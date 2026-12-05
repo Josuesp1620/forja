@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<forja>
+    <record id="view_country_state_list_ubigeo" model="ir.ui.view">
+        <field name="name">res.country.state.list.ubigeo</field>
+        <field name="model">res.country.state</field>
+        <field name="inherit_id" ref="base.view_country_state_list"/>
+        <field name="arch" type="xml">
+            <field name="code" position="after">
+                <field name="l10n_pe_ubigeo" optional="show"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_country_state_form_ubigeo" model="ir.ui.view">
+        <field name="name">res.country.state.form.ubigeo</field>
+        <field name="model">res.country.state</field>
+        <field name="inherit_id" ref="base.view_country_state_form"/>
+        <field name="arch" type="xml">
+            <field name="code" position="after">
+                <field name="l10n_pe_ubigeo"/>
+            </field>
+        </field>
+    </record>
+</forja>

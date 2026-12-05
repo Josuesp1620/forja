@@ -1,0 +1,13 @@
+[package]
+name = "forja-module-l10n-pe"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+forja-core = { version = "0.1.0", path = "../../crates/forja-core" }
+forja-macros = { version = "0.1.0", path = "../../crates/forja-macros" }
+forja-orm = { version = "0.1.0", path = "../../crates/forja-orm" }

@@ -1,0 +1,27 @@
+# Data derived from Unicode CLDR 49 (Unicode License v3), Google libphonenumber via libphonenumber-js 1.13.18 and Google libaddressinput (Apache-2.0).
+xml_id,field,value
+base.state_pe_ama,name,Amazonas
+base.state_pe_anc,name,Áncash
+base.state_pe_apu,name,Apurímac
+base.state_pe_are,name,Arequipa
+base.state_pe_aya,name,Ayacucho
+base.state_pe_caj,name,Cajamarca
+base.state_pe_cal,name,Callao
+base.state_pe_cus,name,Cusco
+base.state_pe_huv,name,Huancavelica
+base.state_pe_huc,name,Huánuco
+base.state_pe_ica,name,Ica
+base.state_pe_jun,name,Junín
+base.state_pe_lal,name,La Libertad
+base.state_pe_lam,name,Lambayeque
+base.state_pe_lim,name,Lima
+base.state_pe_lor,name,Loreto
+base.state_pe_mdd,name,Madre de Dios
+base.state_pe_moq,name,Moquegua
+base.state_pe_pas,name,Pasco
+base.state_pe_piu,name,Piura
+base.state_pe_pun,name,Puno
+base.state_pe_sam,name,San Martín
+base.state_pe_tac,name,Tacna
+base.state_pe_tum,name,Tumbes
+base.state_pe_uca,name,Ucayali

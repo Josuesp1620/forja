@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Peru turns on its language and currency. The main company is left as it is:
+modules have no install hook yet, and data records are written again on every
+update, so setting its country and currency here would overwrite the user's
+choice. Set them from Settings > Companies.
+-->
+<forja>
+    <record id="base.lang_es_PE" model="res.lang">
+        <field name="active">True</field>
+    </record>
+    <record id="base.currency_pen" model="res.currency">
+        <field name="active">True</field>
+    </record>
+</forja>

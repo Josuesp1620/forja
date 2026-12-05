@@ -12,6 +12,7 @@ clap = { version = "4.6.10", features = ["derive", "env"] }
 forja-core = { version = "0.1.0", path = "../forja-core" }
 forja-loader = { version = "0.1.0", path = "../forja-loader" }
 forja-module-base = { version = "0.1.0", path = "../../modules/base" }
+forja-module-l10n-pe = { version = "0.1.0", path = "../../modules/l10n_pe" }
 forja-orm = { version = "0.1.0", path = "../forja-orm" }
 forja-security = { version = "0.1.0", path = "../forja-security" }
 forja-server = { version = "0.1.0", path = "../forja-server" }

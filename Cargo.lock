@@ -541,6 +541,7 @@ dependencies = [
  "forja-core",
  "forja-loader",
  "forja-module-base",
+ "forja-module-l10n-pe",
  "forja-orm",
  "forja-security",
  "forja-server",
@@ -608,6 +609,15 @@ dependencies = [
  "rust_decimal",
  "serde_json",
  "sqlx",
+]
+
+[[package]]
+name = "forja-module-l10n-pe"
+version = "0.1.0"
+dependencies = [
+ "forja-core",
+ "forja-macros",
+ "forja-orm",
 ]
 
 [[package]]

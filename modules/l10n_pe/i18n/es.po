@@ -1,0 +1,11 @@
+# Spanish translation of the `l10n_pe` module.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "INEI ubigeo code of the department, e.g. 15 for Lima"
+msgstr "Código ubigeo INEI del departamento, por ejemplo 15 para Lima"
+
+msgid "Ubigeo"
+msgstr "Ubigeo"

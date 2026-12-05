@@ -1,0 +1,4 @@
+name = "l10n_pe"
+version = "0.1.0"
+summary = "Peru: INEI ubigeo codes, Spanish (Peru) and the Peruvian sol"
+depends = ["base"]
