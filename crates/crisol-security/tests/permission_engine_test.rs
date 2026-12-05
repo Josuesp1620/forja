@@ -110,7 +110,7 @@ async fn grants_are_ored_restrictions_and_prohibitions_always_win() {
 }
 
 #[tokio::test]
-async fn scopes_company_own_shared_and_related() {
+async fn scopes_company_own_and_related() {
     let fixture = PermissionFixture::create("permissions_scopes").await;
     let mut admin = fixture.superuser().await;
     let role = fixture.role(&mut admin, "Seller").await;
@@ -197,33 +197,6 @@ async fn scopes_company_own_shared_and_related() {
         fixture.visible_partners(&mut environment, &all).await,
         vec![created[0]],
         "own"
-    );
-    drop(environment);
-
-    let mut admin = fixture.superuser().await;
-    admin
-        .browse("crisol.grant", vec![grant])
-        .write(&mut admin, FieldValues::new().with("scope", "shared"))
-        .await
-        .unwrap();
-    admin
-        .create(
-            "crisol.share",
-            vec![
-                FieldValues::new()
-                    .with("model", "res.partner")
-                    .with("res_id", created[2])
-                    .with("user_id", ana),
-            ],
-        )
-        .await
-        .unwrap();
-    admin.commit().await.unwrap();
-    let mut environment = fixture.as_user(ana).await;
-    assert_eq!(
-        fixture.visible_partners(&mut environment, &all).await,
-        vec![created[2]],
-        "shared"
     );
     drop(environment);
 

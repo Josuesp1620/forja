@@ -4744,7 +4744,6 @@ msgstr "Creado"
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_uid
-#: model:ir.model.fields,field_description:base.field_crisol_share__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__create_uid
@@ -4776,7 +4775,6 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_date
-#: model:ir.model.fields,field_description:base.field_crisol_share__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model__create_date
@@ -8240,7 +8238,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__id
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__id
-#: model:ir.model.fields,field_description:base.field_crisol_share__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__id
 #: model:ir.model.fields,field_description:base.field_ir_attachment__id
 #: model:ir.model.fields,field_description:base.field_ir_model__id
@@ -8340,11 +8337,6 @@ msgstr "Coronas islandesas"
 #: model:ir.model.fields,help:base.field_ir_model_data__res_id
 msgid "Id of the record"
 msgstr "Id del registro"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_share__res_id
-msgid "Id of the shared record"
-msgstr "ID del registro compartido"
 
 #. module: base
 #: model:res.country.state,name:base.state_ee_45
@@ -10766,17 +10758,11 @@ msgid "Las Tunas"
 msgstr "Provincia de Las Tunas"
 
 #. module: base
-#: model:ir.model.fields,help:base.field_crisol_share__date_to
-msgid "Last day of the share"
-msgstr "Último día en que se comparte"
-
-#. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__write_uid
 #: model:ir.model.fields,field_description:base.field_auth_session__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_uid
-#: model:ir.model.fields,field_description:base.field_crisol_share__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__write_uid
@@ -10808,7 +10794,6 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_date
-#: model:ir.model.fields,field_description:base.field_crisol_share__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model__write_date
@@ -12707,7 +12692,6 @@ msgstr "Mizorán"
 #: model:ir.model.fields,field_description:base.field_audit_log__model
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__model
 #: model:ir.model.fields,field_description:base.field_crisol_grant__model
-#: model:ir.model.fields,field_description:base.field_crisol_share__model
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__res_model
 #: model:ir.model.fields,field_description:base.field_ir_model__model
 #: model:ir.model.fields,field_description:base.field_ir_model_data__model
@@ -16754,7 +16738,6 @@ msgid "Readonly"
 msgstr "Solo lectura"
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_share__res_id
 #: model:ir.model.fields,field_description:base.field_ir_model_data__res_id
 msgid "Record ID"
 msgstr "ID del registro"
@@ -16765,19 +16748,9 @@ msgid "Record IDs"
 msgstr "IDs de registros"
 
 #. module: base
-#: model:crisol.grant,name:base.grant_share_received
-msgid "Records shared with the user"
-msgstr "Registros compartidos con el usuario"
-
-#. module: base
 #: model:ir.model.fields,help:base.field_crisol_grant__scope
 msgid "Records the permission covers"
 msgstr "Registros que cubre el permiso"
-
-#. module: base
-#: model:crisol.grant,name:base.grant_share_own
-msgid "Records the user shared"
-msgstr "Registros que compartió el usuario"
 
 #. module: base
 #: model:res.country.state,name:base.state_eg_ba
@@ -17046,7 +17019,6 @@ msgstr "Provincia de Roi Et"
 #: model:ir.model,name:base.model_res_groups
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__group_id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__group_id
-#: model:ir.model.fields,field_description:base.field_crisol_share__group_id
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 msgid "Role"
@@ -17061,11 +17033,6 @@ msgstr "Rol al que se aplica"
 #: model:ir.model.fields,help:base.field_crisol_grant__group_id
 msgid "Role the permission applies to"
 msgstr "Rol al que se aplica el permiso"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_share__group_id
-msgid "Role the record is shared with"
-msgstr "Rol con el que se comparte el registro"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_groups
@@ -18339,21 +18306,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_groups__share
 msgid "Share Group"
 msgstr "Grupo compartido"
-
-#. module: base
-#: model:ir.model,name:base.model_crisol_share
-msgid "Shared record"
-msgstr "Registro compartido"
-
-#. module: base
-#: model:crisol.grant,name:base.grant_share_access_rights
-msgid "Shared records for access right managers"
-msgstr "Registros compartidos para gestores de permisos"
-
-#. module: base
-#: model:ir.model.fields.selection,name:base.selection__crisol_grant__scope__shared
-msgid "Shared with the user"
-msgstr "Compartidos con el usuario"
 
 #. module: base
 #: model:res.country.state,name:base.state_ae_sh
@@ -20197,7 +20149,6 @@ msgstr "Nombre técnico del campo"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_field_access__model
-#: model:ir.model.fields,help:base.field_crisol_share__model
 #: model:ir.model.fields,help:base.field_ir_model_fields__model
 msgid "Technical name of the model"
 msgstr "Nombre técnico del modelo"
@@ -21435,7 +21386,6 @@ msgstr "Se usa para mostrar fechas y horas"
 #: model:ir.model.fields,field_description:base.field_auth_session__user_id
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__user_id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__user_id
-#: model:ir.model.fields,field_description:base.field_crisol_share__user_id
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 msgid "User"
 msgstr "Usuario"
@@ -21452,11 +21402,6 @@ msgid ""
 "User the permission applies to; without role nor user it applies to everyone"
 msgstr ""
 "Usuario al que se aplica el permiso; sin rol ni usuario se aplica a todos"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_share__user_id
-msgid "User the record is shared with"
-msgstr "Usuario con el que se comparte el registro"
 
 #. module: base
 #: model:res.groups.privilege,name:base.res_groups_privilege_user_type
@@ -21632,11 +21577,6 @@ msgstr "Comunidad Valenciana"
 #: model:res.country.state,name:base.state_ee_81
 msgid "Valgamaa"
 msgstr "condado de Valga"
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_share__date_to
-msgid "Valid until"
-msgstr "Válido hasta"
 
 #. module: base
 #: model:res.country.state,name:base.state_lv_101

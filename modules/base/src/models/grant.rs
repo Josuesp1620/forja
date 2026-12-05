@@ -68,7 +68,6 @@ pub struct Grant {
             ("all", "All records"),
             ("company", "Current company"),
             ("own", "Own records"),
-            ("shared", "Shared with the user"),
             ("related", "Following a related document")
         ],
         required,

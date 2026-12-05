@@ -9,10 +9,8 @@ use crate::{DomainPlaceholders, GrantRow, PermissionSubject, SecurityError};
 pub struct GrantCompiler;
 
 impl GrantCompiler {
-    pub const SHARE_TABLE: &'static str = "crisol_share";
     pub const COMPANY_SCOPE: &'static str = "company";
     pub const OWN_SCOPE: &'static str = "own";
-    pub const SHARED_SCOPE: &'static str = "shared";
     pub const RELATED_SCOPE: &'static str = "related";
     pub const RELATED_ALIAS: &'static str = "related_record";
 
@@ -40,20 +38,6 @@ impl GrantCompiler {
                 let user =
                     parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user_id))?;
                 format!("{column} = {user}")
-            }
-            Self::SHARED_SCOPE => {
-                let id = SqlIdentifier::qualified(alias, ModelSchema::ID)?;
-                let model = parameters.push_text(&schema.name);
-                let user =
-                    parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user_id))?;
-                let groups = parameters.push_ids(&subject.group_ids);
-                let day = parameters.push_value(&FieldKind::Date, &Value::Date(subject.today))?;
-                format!(
-                    "{id} IN (SELECT s.\"res_id\" FROM {} s WHERE s.\"model\" = {model} \
-                     AND (s.\"user_id\" = {user} OR s.\"group_id\" = ANY({groups})) \
-                     AND (s.\"date_to\" IS NULL OR s.\"date_to\" >= {day}))",
-                    SqlIdentifier::quote(Self::SHARE_TABLE)?
-                )
             }
             GrantRow::ALL_SCOPE => return Ok(SqlFragment::constant(true)),
             _ => return Ok(SqlFragment::constant(false)),

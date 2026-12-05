@@ -6,7 +6,7 @@ use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, 
 use crate::models::{
     Attachment, AuditEntry, Company, Country, CountryGroup, CountryState, Currency, CurrencyRate,
     ExternalIdentifier, FieldPermission, Grant, Group, GroupPrivilege, InstalledModule, Language,
-    Menu, ModuleCategory, Partner, PermissionState, RecordShare, ReflectedField, ReflectedModel,
+    Menu, ModuleCategory, Partner, PermissionState, ReflectedField, ReflectedModel,
     ReflectedSelection, Sequence, Session, User, View, WindowAction,
 };
 
@@ -52,7 +52,6 @@ impl Module for BaseModule {
         registry.model(User::definition());
         registry.model(Grant::definition());
         registry.model(FieldPermission::definition());
-        registry.model(RecordShare::definition());
         registry.model(PermissionState::definition());
         registry.model(Session::definition());
         registry.model(Sequence::definition());

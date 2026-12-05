@@ -230,26 +230,6 @@
         <field name="group_id" ref="group_erp_manager"/>
         <field name="operations">read,write,archive,create,import,unlink</field>
     </record>
-    <record id="grant_share_own" model="crisol.grant">
-        <field name="name">Records the user shared</field>
-        <field name="model">crisol.share</field>
-        <field name="group_id" ref="group_user"/>
-        <field name="operations">read,write,archive,create,import,unlink</field>
-        <field name="scope">own</field>
-    </record>
-    <record id="grant_share_received" model="crisol.grant">
-        <field name="name">Records shared with the user</field>
-        <field name="model">crisol.share</field>
-        <field name="group_id" ref="group_user"/>
-        <field name="operations">read</field>
-        <field name="domain">["|", ["user_id", "=", "${user_id}"], ["group_id", "in", "${group_ids}"]]</field>
-    </record>
-    <record id="grant_share_access_rights" model="crisol.grant">
-        <field name="name">Shared records for access right managers</field>
-        <field name="model">crisol.share</field>
-        <field name="group_id" ref="group_erp_manager"/>
-        <field name="operations">read,write,archive,create,import,unlink</field>
-    </record>
     <record id="grant_sequence_system" model="crisol.grant">
         <field name="name">Sequences for administrators</field>
         <field name="model">ir.sequence</field>
@@ -297,7 +277,7 @@
         <field name="model">audit.log</field>
         <field name="group_id" ref="group_erp_manager"/>
         <field name="operations">read</field>
-        <field name="domain">[["model", "in", ["res.groups", "res.groups.privilege", "res.users", "crisol.grant", "crisol.field.access", "crisol.share"]]]</field>
+        <field name="domain">[["model", "in", ["res.groups", "res.groups.privilege", "res.users", "crisol.grant", "crisol.field.access"]]]</field>
     </record>
     <record id="grant_export" model="crisol.grant">
         <field name="name">Export for allowed users</field>

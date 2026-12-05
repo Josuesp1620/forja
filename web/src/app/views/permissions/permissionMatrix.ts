@@ -37,7 +37,7 @@ interface MatrixCell {
 })
 export class PermissionMatrix {
   static readonly grantModel = 'crisol.grant';
-  static readonly scopes = ['all', 'company', 'own', 'shared', 'related'];
+  static readonly scopes = ['all', 'company', 'own', 'related'];
 
   private readonly recordApi = inject(RecordApi);
   private readonly permissionApi = inject(PermissionApi);

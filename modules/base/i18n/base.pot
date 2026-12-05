@@ -4669,7 +4669,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_uid
-#: model:ir.model.fields,field_description:base.field_crisol_share__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__create_uid
@@ -4701,7 +4700,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_date
-#: model:ir.model.fields,field_description:base.field_crisol_share__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model__create_date
@@ -8130,7 +8128,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__id
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__id
-#: model:ir.model.fields,field_description:base.field_crisol_share__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__id
 #: model:ir.model.fields,field_description:base.field_ir_attachment__id
 #: model:ir.model.fields,field_description:base.field_ir_model__id
@@ -8229,11 +8226,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_data__res_id
 msgid "Id of the record"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_share__res_id
-msgid "Id of the shared record"
 msgstr ""
 
 #. module: base
@@ -10644,17 +10636,11 @@ msgid "Las Tunas"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,help:base.field_crisol_share__date_to
-msgid "Last day of the share"
-msgstr ""
-
-#. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__write_uid
 #: model:ir.model.fields,field_description:base.field_auth_session__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_uid
-#: model:ir.model.fields,field_description:base.field_crisol_share__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__write_uid
@@ -10686,7 +10672,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_date
-#: model:ir.model.fields,field_description:base.field_crisol_share__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model__write_date
@@ -12579,7 +12564,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_audit_log__model
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__model
 #: model:ir.model.fields,field_description:base.field_crisol_grant__model
-#: model:ir.model.fields,field_description:base.field_crisol_share__model
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__res_model
 #: model:ir.model.fields,field_description:base.field_ir_model__model
 #: model:ir.model.fields,field_description:base.field_ir_model_data__model
@@ -16557,7 +16541,6 @@ msgid "Readonly"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_share__res_id
 #: model:ir.model.fields,field_description:base.field_ir_model_data__res_id
 msgid "Record ID"
 msgstr ""
@@ -16568,18 +16551,8 @@ msgid "Record IDs"
 msgstr ""
 
 #. module: base
-#: model:crisol.grant,name:base.grant_share_received
-msgid "Records shared with the user"
-msgstr ""
-
-#. module: base
 #: model:ir.model.fields,help:base.field_crisol_grant__scope
 msgid "Records the permission covers"
-msgstr ""
-
-#. module: base
-#: model:crisol.grant,name:base.grant_share_own
-msgid "Records the user shared"
 msgstr ""
 
 #. module: base
@@ -16849,7 +16822,6 @@ msgstr ""
 #: model:ir.model,name:base.model_res_groups
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__group_id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__group_id
-#: model:ir.model.fields,field_description:base.field_crisol_share__group_id
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 msgid "Role"
@@ -16863,11 +16835,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_grant__group_id
 msgid "Role the permission applies to"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_share__group_id
-msgid "Role the record is shared with"
 msgstr ""
 
 #. module: base
@@ -18100,21 +18067,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups__share
 msgid "Share Group"
-msgstr ""
-
-#. module: base
-#: model:ir.model,name:base.model_crisol_share
-msgid "Shared record"
-msgstr ""
-
-#. module: base
-#: model:crisol.grant,name:base.grant_share_access_rights
-msgid "Shared records for access right managers"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields.selection,name:base.selection__crisol_grant__scope__shared
-msgid "Shared with the user"
 msgstr ""
 
 #. module: base
@@ -19919,7 +19871,6 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_field_access__model
-#: model:ir.model.fields,help:base.field_crisol_share__model
 #: model:ir.model.fields,help:base.field_ir_model_fields__model
 msgid "Technical name of the model"
 msgstr ""
@@ -21140,7 +21091,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_auth_session__user_id
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__user_id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__user_id
-#: model:ir.model.fields,field_description:base.field_crisol_share__user_id
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 msgid "User"
 msgstr ""
@@ -21155,11 +21105,6 @@ msgstr ""
 #: model:ir.model.fields,help:base.field_crisol_grant__user_id
 msgid ""
 "User the permission applies to; without role nor user it applies to everyone"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_share__user_id
-msgid "User the record is shared with"
 msgstr ""
 
 #. module: base
@@ -21335,11 +21280,6 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ee_81
 msgid "Valgamaa"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_share__date_to
-msgid "Valid until"
 msgstr ""
 
 #. module: base
