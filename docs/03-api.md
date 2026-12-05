@@ -1,6 +1,6 @@
 # 03 · API v1
 
-JSON over HTTP, served by `forja serve` (crate `forja-server`). One database per server process in phase 1. Every endpoint except login and the OpenAPI document needs the session cookie `forja_session` (HttpOnly, SameSite=Lax), set by login.
+JSON over HTTP, served by `crisol serve` (crate `crisol-server`). One database per server process in phase 1. Every endpoint except login and the OpenAPI document needs the session cookie `crisol_session` (HttpOnly, SameSite=Lax), set by login.
 
 ## Errors
 

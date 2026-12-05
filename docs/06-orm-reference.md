@@ -1,6 +1,6 @@
 # 06 · ORM reference
 
-Every field kind and model option of the Forja ORM, with the builder API (`forja-core`) and the macro syntax (`forja-macros`). The rules behind all of them: SQL is set-based (one statement per batch, never one per record), every dependency is declared, and nothing cascades implicitly.
+Every field kind and model option of the Crisol ORM, with the builder API (`crisol-core`) and the macro syntax (`crisol-macros`). The rules behind all of them: SQL is set-based (one statement per batch, never one per record), every dependency is declared, and nothing cascades implicitly.
 
 ## Field kinds
 
@@ -40,7 +40,7 @@ pub description: Option<Html>,
 The content never enters the database: the column keeps its SHA-256 (64 hex digits) and the bytes go to an `AttachmentStore` set on the environment. `DiskAttachmentStore` stores files under `<directory>/<first two digits>/<hash>`, written to a temporary name and renamed; equal contents are stored once.
 
 ```rust
-let environment = environment.with_attachment_store(Arc::new(DiskAttachmentStore::new("/srv/forja/filestore")));
+let environment = environment.with_attachment_store(Arc::new(DiskAttachmentStore::new("/srv/crisol/filestore")));
 records.write(&mut environment, FieldValues::new().with("logo", png_bytes)).await?;   // Value::Bytes
 let reference = /* read "logo" */;                                                     // Value::Text(hash)
 let bytes = environment.attachment_store().unwrap().load(&reference).await?;
@@ -173,7 +173,7 @@ pub struct Partner { .. }
 #[methods]
 impl Partner {
     #[constraint(fields = ["name"])]
-    fn check_name(records: &[FieldValues]) -> Result<(), ForjaError> { .. }
+    fn check_name(records: &[FieldValues]) -> Result<(), CrisolError> { .. }
 }
 ```
 

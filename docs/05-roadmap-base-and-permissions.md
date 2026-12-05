@@ -1,10 +1,10 @@
 # 05 · Roadmap: full base and granular permissions
 
-Approved on 2026-12-05: integrate everything from the Odoo 19 `base` + `contacts` + `base_setup` inventory, and the Forja permission system that goes beyond Odoo 20's `ir.access`. Every phase lands as granular commits (one logical change each) and keeps `make test`, `make lint` and `make web-check` green.
+Approved on 2026-12-05: integrate everything from the Odoo 19 `base` + `contacts` + `base_setup` inventory, and the Crisol permission system that goes beyond Odoo 20's `ir.access`. Every phase lands as granular commits (one logical change each) and keeps `make test`, `make lint` and `make web-check` green.
 
 ## Module architecture (rule)
 
-Forja follows Odoo's layering: a global core and inheritable modules. Nothing in `base` or in the business applications is tied to a country.
+Crisol follows Odoo's layering: a global core and inheritable modules. Nothing in `base` or in the business applications is tied to a country.
 
 | Layer | Modules | Holds |
 |---|---|---|
@@ -71,7 +71,7 @@ Global data lives in `base`; what only one country needs (codes, fields, its lan
 
 ## Phase 2.5 · Jobs and scheduled actions
 
-- [ ] `forja-jobs`: queue with `SKIP LOCKED`, retries, outbox; `ir.cron`; `forja serve --role worker`.
+- [ ] `crisol-jobs`: queue with `SKIP LOCKED`, retries, outbox; `ir.cron`; `crisol serve --role worker`.
 
 ## Phase 2.6 · Messaging
 

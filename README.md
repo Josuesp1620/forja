@@ -1,4 +1,4 @@
-# Forja (provisional name)
+# Crisol ERP
 
 Open source ERP written in Rust. It is modular and inheritable like Odoo, but it accesses the database in a predictable way, installs as a single binary plus PostgreSQL, and hides no magic.
 
@@ -6,7 +6,7 @@ Open source ERP written in Rust. It is modular and inheritable like Odoo, but it
 
 1. **Familiar to Odoo users.** Named models (`sale.order`), model inheritance, methods and views, `manifest`, `access.csv`, XML views, CSV data and `.po` translations.
 2. **Performance by design.** All data access is translated to set-based SQL, with no implicit recompute cascades and no arbitrary access rules converted to SQL.
-3. **Lightweight.** One static binary (`forja`) and PostgreSQL. No wkhtmltopdf, no Redis and no message broker in version 1.
+3. **Lightweight.** One static binary (`crisol`) and PostgreSQL. No wkhtmltopdf, no Redis and no message broker in version 1.
 4. **Explicit control.** Every extension goes through a declared point, and the inheritance order is set by the dependency graph, never by import order or the linker.
 5. **Simple.** If an Odoo feature exists for historical reasons and almost nobody uses it, it is not copied.
 
@@ -28,7 +28,7 @@ make db-up                      # development PostgreSQL on 127.0.0.1:55432
 make test                       # tests (the ORM tests use the development database)
 make lint                       # rustfmt + clippy without warnings
 make bench RECORDS=1000000      # ORM benchmark on a disposable database
-make cargo ARGS="run -p forja-cli -- inspect res.partner"
+make cargo ARGS="run -p crisol-cli -- inspect res.partner"
 make web-install && make web-build   # web client in web/dist
 make serve                           # API + client at http://127.0.0.1:8090
 ```

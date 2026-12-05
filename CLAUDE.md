@@ -1,13 +1,13 @@
-# Forja — working rules
+# Crisol ERP — working rules
 
-Forja is an open source ERP in Rust: modular and inheritable like Odoo, with predictable SQL. The design lives in `docs/` (start with `docs/01-architecture.md` and `docs/02-phase-0.md`).
+Crisol ERP is an open source ERP in Rust: modular and inheritable like Odoo, with predictable SQL. The design lives in `docs/` (start with `docs/01-architecture.md` and `docs/02-phase-0.md`).
 
 ## Toolchain
 
 - Everything runs in Docker through the Makefile; nothing is installed on the host.
   - `make build`, `make test`, `make lint`, `make fmt`, `make bench RECORDS=1000000`
   - `make cargo ARGS="..."` for any other cargo command.
-  - `make db-up` starts the dev PostgreSQL (`forja-dev-postgres`, 127.0.0.1:55432). Never point tests at another database.
+  - `make db-up` starts the dev PostgreSQL (`crisol-dev-postgres`, 127.0.0.1:55432). Never point tests at another database.
 - Rust edition 2024, latest stable toolchain from the `rust:1-slim-bookworm` image.
 
 ## Code style

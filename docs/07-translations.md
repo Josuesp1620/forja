@@ -1,6 +1,6 @@
 # 07 · Translations
 
-Forja handles translations the way Odoo 19 does: every module ships gettext files with Odoo's comments and references, interface labels are records like any other, translated values live in `jsonb` columns keyed by language, and server messages are read from the files at runtime. A `.po` file written for Odoo reads the same in Forja.
+Crisol handles translations the way Odoo 19 does: every module ships gettext files with Odoo's comments and references, interface labels are records like any other, translated values live in `jsonb` columns keyed by language, and server messages are read from the files at runtime. A `.po` file written for Odoo reads the same in Crisol.
 
 ## Files
 
@@ -29,7 +29,7 @@ msgstr "Ciudad"
 
 #. module: base
 #. odoo-python
-#: code:crates/forja-server/src/serialization/value_labeler.rs:0
+#: code:crates/crisol-server/src/serialization/value_labeler.rs:0
 msgid "None"
 msgstr "Sin valor"
 ```
@@ -42,7 +42,7 @@ msgstr "Sin valor"
 - `#,` flags, `msgctxt`, multi-line strings and C escapes are read and written; obsolete `#~` entries are skipped; plural forms are refused (Odoo has none).
 - When the module has a template, each `.po` takes its comments and references from the `<module>.pot` of its folder (`.po` comments get outdated), and entries whose source the template no longer has are obsolete and ignored. An entry with its own `msgctxt` keeps its own references.
 
-`PoReader` and `PoWriter` (crate `forja-loader`) read and write this format; strings are wrapped at 78 columns and split after line breaks, as Odoo exports them.
+`PoReader` and `PoWriter` (crate `crisol-loader`) read and write this format; strings are wrapped at 78 columns and split after line breaks, as Odoo exports them.
 
 ## The language chain
 
@@ -62,7 +62,7 @@ Every Spanish but Spain's and `es_419` itself reads `es_419.po` after `es.po`. F
 
 - **Record values** (`model:`): translatable fields (`FieldDefinition::translate()`, `#[field(translate)]`) are `jsonb` columns keyed by the full code of each active language: `{"en_US": "Peru", "es_PE": "Perú"}`. `en_US` is the source. Reads fall back from the language to its base, then `en_US` (`docs/06-orm-reference.md`).
 - **Terms** (`model_terms:`): fields translated by terms (`translate_terms()`, `#[field(translate = "terms")]`), today `ir.ui.view.arch_db`, keep one complete value per language built from the `en_US` one by replacing each term. A term is a run of text together with the inline elements inside it (`Fill the <b>address</b>`), written as XML, or the value of a translatable attribute (`string`, `help`, `placeholder`, `title`, `confirm`, `aria-label`, `data-tooltip` and the rest of Odoo's list); `<script>`, `<style>` and `<title>` are skipped, `<attribute name="string">` of view extensions is translated (`ArchTerms`). Writing the `en_US` value drops the other languages; the next import rebuilds them from the new terms.
-- **Server messages** (`code:`) are not stored: `TranslationCatalog` parses every module's files once and `code_message` reads the chain at each call. A message is declared where the code uses it, `CodeTerm::new("base", "None", file!())`; `forja_server::ServerMessages::ALL` lists the server's.
+- **Server messages** (`code:`) are not stored: `TranslationCatalog` parses every module's files once and `code_message` reads the chain at each call. A message is declared where the code uses it, `CodeTerm::new("base", "None", file!())`; `crisol_server::ServerMessages::ALL` lists the server's.
 
 Nothing like Odoo's former `ir.translation` table exists.
 
@@ -98,19 +98,19 @@ Data files mark records `noupdate` with `<data noupdate="1">` (or on the root): 
 
 ### When it runs
 
-- **Module install or update** (`ModuleInstaller`, `forja module-install`): after the schema and the reflection, for each module in dependency order, its data files load, then its terms for every active language. When a module activates a language through its data (as `l10n_pe` does with `es_PE`), the modules loaded before it get their terms in that language too.
+- **Module install or update** (`ModuleInstaller`, `crisol module-install`): after the schema and the reflection, for each module in dependency order, its data files load, then its terms for every active language. When a module activates a language through its data (as `l10n_pe` does with `es_PE`), the modules loaded before it get their terms in that language too.
 - **Language activation through the API**: writing `active = true` on `res.lang` loads the terms of every installed module for the languages that were inactive.
-- **Command line**: `forja language-install es_PE,pt_BR [--overwrite]` activates the languages and loads every installed module's terms for them.
+- **Command line**: `crisol language-install es_PE,pt_BR [--overwrite]` activates the languages and loads every installed module's terms for them.
 
 Only active languages get translations; the language of a user should be active.
 
 ## Export
 
 ```
-forja i18n-export base > modules/base/i18n/base.pot
-forja i18n-export base --lang es > modules/base/i18n/es.po
-forja i18n-export base --lang es_419 > modules/base/i18n/es_419.po
-forja --addons-path ./addons i18n-export my_module
+crisol i18n-export base > modules/base/i18n/base.pot
+crisol i18n-export base --lang es > modules/base/i18n/es.po
+crisol i18n-export base --lang es_419 > modules/base/i18n/es_419.po
+crisol --addons-path ./addons i18n-export my_module
 ```
 
 The export needs no database. It lists, for the module:
@@ -147,7 +147,7 @@ Modules load in dependency order and later modules win, so for `es_PE` the depar
 ## Writing a new module's translations
 
 1. Declare labels in English in the models, data files and views.
-2. `forja i18n-export my_module > i18n/my_module.pot`.
+2. `crisol i18n-export my_module > i18n/my_module.pot`.
 3. Translate in a copy named after the language (`es.po`), or with any gettext tool.
 4. After changing the code, export again with `--lang es` to refresh references and keep the translations; untranslated new entries appear with an empty `msgstr`.
 5. Install or update the module; active languages get the terms.

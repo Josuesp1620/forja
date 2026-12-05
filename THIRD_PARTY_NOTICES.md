@@ -1,11 +1,11 @@
 # Third-party notices
 
-Forja's localization data in `modules/base` and `modules/l10n_pe` (countries,
+Crisol's localization data in `modules/base` and `modules/l10n_pe` (countries,
 states, country groups, currencies, languages and their Spanish names) is
 derived from the sources below. Facts not covered by them (tax ID labels,
 members of the Andean Community, Pacific Alliance and Mercosur, currency
 subunit names, INEI ubigeo department codes) are public information compiled
-by the Forja authors.
+by the Crisol authors.
 
 | Source | Version | License | Used for |
 |---|---|---|---|
@@ -101,4 +101,4 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
 CONDITIONS OF ANY KIND, either express or implied. See the License for the
 specific language governing permissions and limitations under the License.
 
-The address layouts were converted to Forja's `%(field)s` address format.
+The address layouts were converted to Crisol's `%(field)s` address format.
