@@ -6,8 +6,8 @@ use axum::routing::{get, post};
 use tower_http::services::{ServeDir, ServeFile};
 
 use crate::endpoints::{
-    GroupEndpoint, HistoryEndpoint, MenuEndpoints, MetadataEndpoints, OpenApiEndpoint,
-    RecordEndpoints, SessionEndpoints,
+    ActionEndpoints, GroupEndpoint, HistoryEndpoint, MenuEndpoints, MetadataEndpoints,
+    OpenApiEndpoint, RecordEndpoints, SessionEndpoints,
 };
 use crate::{ApiError, ServerState};
 
@@ -21,6 +21,7 @@ impl CrisolServer {
             .route("/session/logout", post(SessionEndpoints::logout))
             .route("/session", get(SessionEndpoints::current))
             .route("/menus", get(MenuEndpoints::list))
+            .route("/actions", get(ActionEndpoints::list))
             .route("/models/{model}/fields", get(MetadataEndpoints::fields))
             .route(
                 "/models/{model}/views/{view_type}",

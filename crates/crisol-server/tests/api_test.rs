@@ -595,3 +595,44 @@ async fn activating_a_language_loads_the_terms_of_every_module() {
         "es_MX reads es.po, then es_419.po"
     );
 }
+
+#[tokio::test]
+async fn actions_expose_their_path_and_external_identifier() {
+    let server = TestServer::start("api_action_paths").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let (_, menus, _) = server
+        .call("GET", "/api/v1/menus", Some(&cookie), json!(null))
+        .await;
+    let contacts = &menus[0]["children"][0]["action"];
+    assert_eq!(contacts["path"], "contacts");
+    assert_eq!(contacts["xml_id"], "base.action_partners");
+
+    let (status, actions, _) = server
+        .call("GET", "/api/v1/actions", Some(&cookie), json!(null))
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let sequences = actions
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|action| action["xml_id"] == "base.action_sequences")
+        .expect("sequences action");
+    assert_eq!(
+        (&sequences["path"], &sequences["model"]),
+        (&json!("sequences"), &json!("ir.sequence"))
+    );
+
+    let (status, body, _) = server
+        .call(
+            "POST",
+            "/api/v1/models/ir.actions.act_window/create",
+            Some(&cookie),
+            json!({ "values": { "name": "Partners", "res_model": "res.partner", "path": "new" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(
+        body["error"]["message"], "'new' está reservado y no se puede usar como ruta.",
+        "constraint messages reach the user in their language"
+    );
+}

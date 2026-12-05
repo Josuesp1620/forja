@@ -16,8 +16,10 @@ Any failure answers with a status code and:
 | 401 | `not_authenticated` |
 | 403 | `access_denied` |
 | 404 | `not_found` (unknown model, method, view or record) |
-| 422 | `validation` (required field, bad selection, computed field written) |
+| 422 | `validation` (required field, bad selection, computed field written, a constraint of the model) |
 | 500 | `internal` |
+
+Constraint messages that modules declare as code terms come in the user's language (`docs/07-translations.md`): `'new' está reservado y no se puede usar como ruta.` for a user in `es_PE`.
 
 ## Session
 
@@ -44,10 +46,16 @@ Any failure answers with a status code and:
 [
   { "id": 1, "name": "Contacts", "sequence": 10, "icon": "users", "color": "#0d7680", "action": null, "children": [
       { "id": 2, "name": "Contacts", "sequence": 10, "children": [],
-        "action": { "id": 5, "name": "Contacts", "model": "res.partner", "view_modes": ["kanban", "list", "form"], "domain": [], "context": {} } }
+        "action": { "id": 5, "xml_id": "base.action_partners", "path": "contacts", "name": "Contacts", "model": "res.partner",
+                    "view_modes": ["kanban", "list", "form"], "domain": [], "context": {} } }
   ]}
 ]
 ```
+
+`GET /api/v1/actions` → every window action the user may open (its model is readable), in a menu or not, with the same fields as the menu's `action`, ordered by id. The web client resolves the paths of its URLs with it.
+
+- `path` is the readable segment of the web client URL (`/crisol/contacts`), Odoo's `ir.actions.act_window.path`. Every window action has one: it is required and unique, matches `[a-z][a-z0-9_-]*`, may not be `new` and may not start with `m-` or `action-` (Odoo's reserved prefixes). The shipped ones follow Odoo 19's names: `contacts`, `companies`, `users`, `groups`, `currencies`, `currency-rates`, `countries`, `country-states`, `country-groups`, `languages`, `access-rights`, `sequences`, `audit-log`, `apps`.
+- `xml_id` is the action's external identifier (`module.name`), `false` for actions created through the API.
 
 ## Model metadata
 

@@ -7,6 +7,7 @@ mod record_serializer;
 mod value_labeler;
 mod values_reader;
 mod view_locator;
+mod window_action_reader;
 
 pub use arch_json_converter::ArchJsonConverter;
 pub use default_view_builder::DefaultViewBuilder;
@@ -17,3 +18,4 @@ pub use record_serializer::RecordSerializer;
 pub use value_labeler::ValueLabeler;
 pub use values_reader::ValuesReader;
 pub use view_locator::ViewLocator;
+pub use window_action_reader::WindowActionReader;
