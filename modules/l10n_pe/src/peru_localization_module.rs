@@ -19,6 +19,12 @@ impl Module for PeruLocalizationModule {
             "Peru: INEI ubigeo codes, Spanish (Peru) and the Peruvian sol",
         )
         .depends(&Self::DEPENDS)
+        .shortdesc("Peru - Localization")
+        .description("Peruvian departments with their INEI ubigeo codes, Spanish (Peru) and the Peruvian sol.")
+        .author("Crisol")
+        .category("Localization")
+        .license("Other OSI approved licence")
+        .icon("flag")
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {

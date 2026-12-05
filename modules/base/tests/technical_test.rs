@@ -128,3 +128,44 @@ async fn reflection_describes_storage_relations_and_views() {
         "archived extensions are not applied"
     );
 }
+
+#[tokio::test]
+async fn installed_modules_carry_their_manifest() {
+    let database = BaseDatabase::create("base_modules").await;
+    let mut environment = database.environment().await;
+    let modules = environment
+        .search_read(
+            "ir.module.module",
+            &Domain::condition("name", DomainOperator::Equal, json!("base")),
+            &[
+                "shortdesc",
+                "author",
+                "state",
+                "latest_version",
+                "category_id",
+                "license",
+            ],
+            &SearchOptions::new(),
+        )
+        .await
+        .unwrap();
+    let base = &modules[0];
+    assert_eq!(base.get("shortdesc"), Some(&Value::from("Base")));
+    assert_eq!(base.get("author"), Some(&Value::from("Crisol")));
+    assert_eq!(base.get("state"), Some(&Value::from("installed")));
+    assert_eq!(
+        base.get("license"),
+        Some(&Value::from("Other OSI approved licence"))
+    );
+    let category = base.get("category_id").and_then(Value::as_integer).unwrap();
+    let core = ExternalIdentifierStore::record_id(
+        &mut environment,
+        &ExternalIdentifier::parse("base.module_category_hidden_core", "").unwrap(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        category, core,
+        "the category path becomes Odoo's identifiers"
+    );
+}

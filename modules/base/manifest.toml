@@ -1,4 +1,9 @@
 name = "base"
 version = "0.1.0"
 summary = "Companies, contacts and the core of every Crisol database"
+shortdesc = "Base"
+author = "Crisol"
+category = "Hidden/Core"
+license = "Other OSI approved licence"
+icon = "box"
 depends = []

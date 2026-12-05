@@ -1,25 +1,105 @@
+use crisol_core::typed::{Many2one, One2many};
 use crisol_macros::model;
 
-/// `ir.module.module`: modules installed in this database and their version.
+use super::{ModuleCategory, ModuleDependency};
+
+/// `ir.module.module`: the modules of this database, with the metadata of
+/// their manifest shown in the Apps screen.
 #[model(
     name = "ir.module.module",
     description = "Module",
-    order = "name",
-    unique = "name"
+    order = "application desc, sequence, name",
+    unique = "name",
+    rec_name = "shortdesc"
 )]
 pub struct InstalledModule {
     pub id: i64,
-    #[field(string = "Technical name", help = "Unique module name", required)]
+    #[field(
+        string = "Technical Name",
+        help = "Unique module name",
+        required,
+        index
+    )]
     pub name: String,
-    #[field(help = "Installed version")]
-    pub version: Option<String>,
-    #[field(help = "What the module does")]
+    #[field(
+        string = "Module Name",
+        help = "Name shown in the Apps screen",
+        translate
+    )]
+    pub shortdesc: Option<String>,
+    #[field(
+        string = "Summary",
+        help = "What the module does, in one line",
+        translate
+    )]
     pub summary: Option<String>,
+    #[field(string = "Description", help = "What the module does", text, translate)]
+    pub description: Option<String>,
+    #[field(string = "Author", help = "Who wrote the module")]
+    pub author: Option<String>,
+    #[field(string = "Website", help = "Website of the module or its author")]
+    pub website: Option<String>,
+    #[field(string = "Installed Version", help = "Version of the installed module")]
+    pub latest_version: Option<String>,
+    #[field(string = "Category", help = "Application the module belongs to")]
+    pub category_id: Many2one<ModuleCategory>,
     #[field(
         string = "Status",
         help = "Installation status",
-        selection = [("installed", "Installed"), ("to_upgrade", "To upgrade")],
-        default = "installed"
+        selection = [
+            ("uninstallable", "Uninstallable"),
+            ("uninstalled", "Not Installed"),
+            ("installed", "Installed"),
+            ("to upgrade", "To be upgraded"),
+            ("to remove", "To be removed"),
+            ("to install", "To be installed")
+        ],
+        default = "uninstalled",
+        index
     )]
     pub state: String,
+    #[field(
+        string = "Dependencies",
+        help = "Modules this one needs",
+        inverse = "module_id"
+    )]
+    pub dependencies_id: One2many<ModuleDependency>,
+    #[field(
+        string = "Automatic Installation",
+        help = "An auto-installable module is automatically installed by the system when all its \
+                dependencies are satisfied. If the module has no dependency, it is always installed.",
+        default = false
+    )]
+    pub auto_install: bool,
+    #[field(
+        string = "Application",
+        help = "A full application rather than a technical module",
+        default = false
+    )]
+    pub application: bool,
+    #[field(
+        string = "License",
+        help = "License the module is published under",
+        selection = [
+            ("GPL-2", "GPL Version 2"),
+            ("GPL-2 or any later version", "GPL-2 or later version"),
+            ("GPL-3", "GPL Version 3"),
+            ("GPL-3 or any later version", "GPL-3 or later version"),
+            ("AGPL-3", "Affero GPL-3"),
+            ("LGPL-3", "LGPL Version 3"),
+            ("Other OSI approved licence", "Other OSI Approved License"),
+            ("OEEL-1", "Odoo Enterprise Edition License v1.0"),
+            ("OPL-1", "Odoo Proprietary License v1.0"),
+            ("Other proprietary", "Other Proprietary")
+        ],
+        default = "LGPL-3"
+    )]
+    pub license: String,
+    #[field(
+        string = "Icon URL",
+        help = "Lucide icon name shown in the Apps screen"
+    )]
+    pub icon: Option<String>,
+    #[field(string = "Sequence", help = "Order in the Apps screen", default = 100)]
+    pub sequence: i64,
 }

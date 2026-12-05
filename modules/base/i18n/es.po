@@ -38,6 +38,11 @@ msgid "A - AGRICULTURE, FORESTRY AND FISHING"
 msgstr "A - AGRICULTURA, GANADERÍA, SILVICULTURA Y PESCA"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_module_module__application
+msgid "A full application rather than a technical module"
+msgstr "Una aplicación completa y no un módulo técnico"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__required
 msgid "A value is mandatory"
 msgstr "Un valor es obligatorio"
@@ -326,6 +331,11 @@ msgstr "Municipalidad de Aerodrom"
 #: model:res.country.state,name:base.state_et_af
 msgid "Afar"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__agpl-3
+msgid "Affero GPL-3"
+msgstr "Affero GPL-3"
 
 #. module: base
 #: model:res.currency,full_name:base.currency_afn
@@ -886,6 +896,17 @@ msgid "An Giang"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_module_module__auto_install
+msgid ""
+"An auto-installable module is automatically installed by the system when all"
+" its dependencies are satisfied. If the module has no dependency, it is "
+"always installed."
+msgstr ""
+"Un módulo autoinstalable se instala automáticamente cuando todas sus "
+"dependencias están satisfechas. Si el módulo no tiene dependencias, siempre "
+"se instala."
+
+#. module: base
 #: model:res.country.state,name:base.state_nr_02
 msgid "Anabar"
 msgstr ""
@@ -1117,8 +1138,14 @@ msgstr "Cantón de Appenzell Rodas Interiores"
 
 #. module: base
 #: model:ir.model,name:base.model_ir_module_category
+#: model:ir.model.fields,field_description:base.field_ir_module_module__application
 msgid "Application"
 msgstr "Aplicación"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_module_module__category_id
+msgid "Application the module belongs to"
+msgstr "Aplicación a la que pertenece el módulo"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_groups_privilege__category_id
@@ -1137,6 +1164,8 @@ msgstr "Aplicaciones para usuarios"
 
 #. module: base
 #: model:ir.ui.menu,name:base.menu_management
+#: model_terms:ir.ui.view,arch_db:base.module_tree
+#: model_terms:ir.ui.view,arch_db:base.view_module_filter
 msgid "Apps"
 msgstr "Aplicaciones"
 
@@ -1651,6 +1680,17 @@ msgstr "Dólares australianos"
 #: model:res.country,name:base.country_at
 msgid "Austria"
 msgstr "Austria"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_module_module__author
+#: model_terms:ir.ui.view,arch_db:base.view_module_filter
+msgid "Author"
+msgstr "Autor"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_module_module__auto_install
+msgid "Automatic Installation"
+msgstr "Instalación automática"
 
 #. module: base
 #: model:res.country.state,name:base.state_fr_ara
@@ -3773,12 +3813,24 @@ msgid "Catamarca"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_module_category__child_ids
+msgid "Categories inside this one"
+msgstr "Categorías dentro de esta"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_module_module__category_id
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__category_id
 #: model:ir.model.fields,field_description:base.field_res_partner_category__parent_id
 #: model_terms:ir.ui.view,arch_db:base.res_partner_category_view_search
+#: model_terms:ir.ui.view,arch_db:base.view_module_filter
 #: model_terms:ir.ui.view,arch_db:base.view_partner_category_list
 msgid "Category"
 msgstr "Categoría"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_module_category__parent_id
+msgid "Category containing this one"
+msgstr "Categoría que contiene a esta"
 
 #. module: base
 #: model:res.country.state,name:base.state_co_cau
@@ -4263,6 +4315,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_mx_chh
 msgid "Chihuahua"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_module_category__child_ids
+msgid "Child Applications"
+msgstr "Aplicaciones hijas"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__child_id
@@ -5182,6 +5239,7 @@ msgstr "Creado"
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_module_category__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_module_module__create_uid
+#: model:ir.model.fields,field_description:base.field_ir_module_module_dependency__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_sequence__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__create_uid
@@ -5218,6 +5276,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__create_date
 #: model:ir.model.fields,field_description:base.field_ir_module_category__create_date
 #: model:ir.model.fields,field_description:base.field_ir_module_module__create_date
+#: model:ir.model.fields,field_description:base.field_ir_module_module_dependency__create_date
 #: model:ir.model.fields,field_description:base.field_ir_sequence__create_date
 #: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__create_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__create_date
@@ -5842,6 +5901,8 @@ msgstr "Prohibir"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__depends
+#: model:ir.model.fields,field_description:base.field_ir_module_module__dependencies_id
+#: model_terms:ir.ui.view,arch_db:base.module_dependency_list
 msgid "Dependencies"
 msgstr "Dependencias"
 
@@ -5851,6 +5912,11 @@ msgid "Dependencies of a computed field, comma separated"
 msgstr "Dependencias de un campo calculado, separadas por comas"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_module_module_dependency__depend_id
+msgid "Dependency"
+msgstr "Dependencia"
+
+#. module: base
 #: model:res.country.state,name:base.state_ly_dr
 msgid "Derna"
 msgstr ""
@@ -5858,6 +5924,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_attachment__description
 #: model:ir.model.fields,field_description:base.field_ir_module_category__description
+#: model:ir.model.fields,field_description:base.field_ir_module_module__description
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__description
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_form
 msgid "Description"
@@ -6825,6 +6892,11 @@ msgid "External identifiers for administrators"
 msgstr "Identificadores externos para administradores"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_module_filter
+msgid "Extra"
+msgstr "Extra"
+
+#. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_U
 msgid "Extraterritorial"
 msgstr "Extraterritorial"
@@ -7371,6 +7443,26 @@ msgid ""
 msgstr ""
 "G - COMERCIO AL POR MAYOR Y AL POR MENOR; REPARACIÓN DE VEHÍCULOS DE MOTOR Y"
 " MOTOCICLETAS"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__gpl-2
+msgid "GPL Version 2"
+msgstr "GPL versión 2"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__gpl-3
+msgid "GPL Version 3"
+msgstr "GPL versión 3"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__gpl-2_or_any_later_version
+msgid "GPL-2 or later version"
+msgstr "GPL-2 o versión posterior"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__gpl-3_or_any_later_version
+msgid "GPL-3 or later version"
+msgstr "GPL-3 o versión posterior"
 
 #. module: base
 #: model:res.country,vat_label:base.country_nz
@@ -8657,6 +8749,11 @@ msgid "Hidden"
 msgstr "Oculto"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_module_category__visible
+msgid "Hidden categories are not shown in the Apps screen"
+msgstr "Las categorías ocultas no se muestran en la pantalla de aplicaciones"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_crisol_field_access__level
 msgid ""
 "Hidden fields are left out of reads, views and exports; read-only fields "
@@ -8989,6 +9086,7 @@ msgstr "I - HOSTELERÍA"
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__id
 #: model:ir.model.fields,field_description:base.field_ir_module_category__id
 #: model:ir.model.fields,field_description:base.field_ir_module_module__id
+#: model:ir.model.fields,field_description:base.field_ir_module_module_dependency__id
 #: model:ir.model.fields,field_description:base.field_ir_sequence__id
 #: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__id
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__id
@@ -9100,6 +9198,11 @@ msgstr "corona islandesa"
 #: model:res.currency,currency_unit_label:base.currency_isk
 msgid "Icelandic krónur"
 msgstr "Coronas islandesas"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_module_module__icon
+msgid "Icon URL"
+msgstr "URL del icono"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_data__res_id
@@ -9383,6 +9486,11 @@ msgid "Industry"
 msgstr "Sector"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.module_form
+msgid "Information"
+msgstr "Información"
+
+#. module: base
 #: model:res.country.state,name:base.state_ru_in
 msgid "Ingushetia"
 msgstr "Ingusetia"
@@ -9429,12 +9537,13 @@ msgstr "Estado de instalación"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_module_module__state__installed
+#: model_terms:ir.ui.view,arch_db:base.view_module_filter
 msgid "Installed"
 msgstr "Instalado"
 
 #. module: base
-#: model:ir.model.fields,help:base.field_ir_module_module__version
-msgid "Installed version"
+#: model:ir.model.fields,field_description:base.field_ir_module_module__latest_version
+msgid "Installed Version"
 msgstr "Versión instalada"
 
 #. module: base
@@ -11372,6 +11481,11 @@ msgid "L - REAL ESTATE ACTIVITIES"
 msgstr "L - ACTIVIDADES INMOBILIARIAS"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__lgpl-3
+msgid "LGPL Version 3"
+msgstr "LGPL versión 3"
+
+#. module: base
 #: model:res.country.state,name:base.state_mc_cl
 msgid "La Colle"
 msgstr ""
@@ -11669,6 +11783,7 @@ msgstr "Último día del rango"
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_module_category__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_module_module__write_uid
+#: model:ir.model.fields,field_description:base.field_ir_module_module_dependency__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_sequence__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__write_uid
@@ -11705,6 +11820,7 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__write_date
 #: model:ir.model.fields,field_description:base.field_ir_module_category__write_date
 #: model:ir.model.fields,field_description:base.field_ir_module_module__write_date
+#: model:ir.model.fields,field_description:base.field_ir_module_module_dependency__write_date
 #: model:ir.model.fields,field_description:base.field_ir_sequence__write_date
 #: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__write_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__write_date
@@ -11946,6 +12062,16 @@ msgstr "dinar libio"
 #: model:res.currency,currency_unit_label:base.currency_lyd
 msgid "Libyan dinars"
 msgstr "Dinares libios"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_module_module__license
+msgid "License"
+msgstr "Licencia"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_module_module__license
+msgid "License the module is published under"
+msgstr "Licencia con la que se publica el módulo"
 
 #. module: base
 #: model:res.country,name:base.country_li
@@ -12354,6 +12480,12 @@ msgstr "Voivodato de Lubusz"
 #: model:res.country.state,name:base.state_ch_lu
 msgid "Lucerne"
 msgstr "Lucerna"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_module_module__icon
+msgid "Lucide icon name shown in the Apps screen"
+msgstr ""
+"Nombre del icono de Lucide que se muestra en la pantalla de aplicaciones"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_menu__web_icon
@@ -13750,9 +13882,33 @@ msgstr "Modelos para usuarios"
 #. module: base
 #: model:ir.model,name:base.model_ir_module_module
 #: model:ir.model.fields,field_description:base.field_ir_model_data__module
+#: model:ir.model.fields,field_description:base.field_ir_module_module_dependency__module_id
+#: model_terms:ir.ui.view,arch_db:base.module_form
 #: model_terms:ir.ui.view,arch_db:base.view_model_data_search
+#: model_terms:ir.ui.view,arch_db:base.view_module_filter
 msgid "Module"
 msgstr "Módulo"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_module_module__shortdesc
+#: model_terms:ir.ui.view,arch_db:base.module_form
+msgid "Module Name"
+msgstr "Nombre del módulo"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_module_dependency_system
+msgid "Module dependencies for administrators"
+msgstr "Dependencias de módulos para administradores"
+
+#. module: base
+#: model:ir.model,name:base.model_ir_module_module_dependency
+msgid "Module dependency"
+msgstr "Dependencia del módulo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_module_module_dependency__module_id
+msgid "Module that depends on the other one"
+msgstr "Módulo que depende del otro"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_data__module
@@ -13769,7 +13925,6 @@ msgstr ""
 #. module: base
 #: model:ir.actions.act_window,name:base.action_modules
 #: model:ir.ui.menu,name:base.menu_modules
-#: model_terms:ir.ui.view,arch_db:base.view_module_list
 msgid "Modules"
 msgstr "Módulos"
 
@@ -13777,6 +13932,11 @@ msgstr "Módulos"
 #: model:crisol.grant,name:base.grant_module_system
 msgid "Modules for administrators"
 msgstr "Módulos para administradores"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_module_module__dependencies_id
+msgid "Modules this one needs"
+msgstr "Módulos que este necesita"
 
 #. module: base
 #: model:res.country.state,name:base.state_mk_506
@@ -14479,6 +14639,7 @@ msgstr "Provincia de Namangán"
 #: model:ir.model.fields,field_description:base.field_ir_model_data__name
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__name
 #: model:ir.model.fields,field_description:base.field_ir_module_category__name
+#: model:ir.model.fields,field_description:base.field_ir_module_module_dependency__name
 #: model:ir.model.fields,field_description:base.field_ir_sequence__name
 #: model:ir.model.fields,field_description:base.field_res_bank__name
 #: model:ir.model.fields,field_description:base.field_res_country_group__name
@@ -14558,6 +14719,11 @@ msgstr "Nombre del número de identificación tributaria en este país"
 #: model:ir.model.fields,help:base.field_res_currency__currency_unit_label
 msgid "Name of the unit, used to write amounts in words"
 msgstr "Nombre de la unidad, usado para escribir importes en letras"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_module_module__shortdesc
+msgid "Name shown in the Apps screen"
+msgstr "Nombre que se muestra en la pantalla de aplicaciones"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner__complete_name
@@ -15122,6 +15288,11 @@ msgid "No gap"
 msgstr "Sin huecos"
 
 #. module: base
+#: model:ir.actions.act_window,help:base.action_modules
+msgid "No module found! You should try other search criteria."
+msgstr "No se encontró ningún módulo. Pruebe con otros criterios de búsqueda."
+
+#. module: base
 #: model:res.country.state,name:base.state_tj_ra
 msgid "Nohiyahoi Tobei Jumhurí"
 msgstr "Región bajo subordinación republicana"
@@ -15560,6 +15731,12 @@ msgid "Norwegian kroner"
 msgstr "Coronas noruegas"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_module_module__state__uninstalled
+#: model_terms:ir.ui.view,arch_db:base.view_module_filter
+msgid "Not Installed"
+msgstr "No instalado"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_grant__note
 #: model_terms:ir.ui.view,arch_db:base.view_grant_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
@@ -15789,6 +15966,16 @@ msgstr "Óblast de Odesa"
 #: model:res.country.state,name:base.state_in_od
 msgid "Odisha"
 msgstr "Orissa"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__oeel-1
+msgid "Odoo Enterprise Edition License v1.0"
+msgstr "Licencia de Odoo Enterprise Edition v1.0"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__opl-1
+msgid "Odoo Proprietary License v1.0"
+msgstr "Licencia propietaria de Odoo v1.0"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_086
@@ -16050,6 +16237,11 @@ msgid "Order among the options of the privilege"
 msgstr "Orden entre las opciones del privilegio"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_module_module__sequence
+msgid "Order in the Apps screen"
+msgstr "Orden en la pantalla de aplicaciones"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_module_category__sequence
 msgid "Order in the user form"
 msgstr "Orden en la ficha del usuario"
@@ -16193,6 +16385,16 @@ msgstr ""
 #: model:ir.model.fields.selection,name:base.selection__res_partner__type__other
 msgid "Other"
 msgstr "Otro"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__other_osi_approved_licence
+msgid "Other OSI Approved License"
+msgstr "Otra licencia aprobada por la OSI"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__other_proprietary
+msgid "Other Proprietary"
+msgstr "Otra propietaria"
 
 #. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_S
@@ -16473,6 +16675,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_cz_53
 msgid "Pardubický"
 msgstr "Región de Pardubice"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_module_category__parent_id
+msgid "Parent Application"
+msgstr "Aplicación padre"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.edit_menu_access_search
@@ -19304,6 +19511,11 @@ msgid "Search Partner Industry"
 msgstr "Buscar sector del contacto"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_module_filter
+msgid "Search modules"
+msgstr "Buscar módulos"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_partner__street2
 msgid "Second line of the address"
 msgstr "Segunda línea de la dirección"
@@ -19419,6 +19631,7 @@ msgstr "Formato de separador"
 #: model:ir.model,name:base.model_ir_sequence
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__sequence
 #: model:ir.model.fields,field_description:base.field_ir_module_category__sequence
+#: model:ir.model.fields,field_description:base.field_ir_module_module__sequence
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__sequence
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__priority
 #: model:ir.model.fields,field_description:base.field_res_groups__sequence
@@ -20668,6 +20881,7 @@ msgstr "Estados para usuarios"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_module_module__state
+#: model_terms:ir.ui.view,arch_db:base.view_module_filter
 msgid "Status"
 msgstr "Estado"
 
@@ -21585,19 +21799,24 @@ msgid "Technical"
 msgstr "Técnico"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.module_form
+msgid "Technical Data"
+msgstr "Datos técnicos"
+
+#. module: base
 #: model:res.groups,name:base.group_no_one
 msgid "Technical Features"
 msgstr "Características técnicas"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_module_module__name
+msgid "Technical Name"
+msgstr "Nombre técnico"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__rate
 msgid "Technical Rate"
 msgstr "Tipo técnico"
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_ir_module_module__name
-msgid "Technical name"
-msgstr "Nombre técnico"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_field_access__field
@@ -21614,6 +21833,11 @@ msgstr "Nombre técnico del modelo"
 #: model:ir.model.fields,help:base.field_crisol_grant__model
 msgid "Technical name of the model, or * for every model"
 msgstr "Nombre técnico del modelo, o * para todos los modelos"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_module_module_dependency__name
+msgid "Technical name of the module depended on"
+msgstr "Nombre técnico del módulo del que se depende"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__name
@@ -21777,6 +22001,11 @@ msgstr ""
 #: model:ir.model.fields,help:base.field_ir_attachment__res_model
 msgid "The database object this attachment will be attached to."
 msgstr "El objeto de la base de datos al que se adjuntará este archivo."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_module_module_dependency__depend_id
+msgid "The module depended on, once known"
+msgstr "El módulo del que se depende, una vez conocido"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence__number_increment
@@ -22035,8 +22264,18 @@ msgid "To"
 msgstr "Hasta"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_module_module__state__to_install
+msgid "To be installed"
+msgstr "Por instalar"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_module_module__state__to_remove
+msgid "To be removed"
+msgstr "Por eliminar"
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_module_module__state__to_upgrade
-msgid "To upgrade"
+msgid "To be upgraded"
 msgstr "Por actualizar"
 
 #. module: base
@@ -22772,6 +23011,11 @@ msgid "Ungheni"
 msgstr "Distrito de Ungheni"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_module_module__state__uninstallable
+msgid "Uninstallable"
+msgstr "No instalable"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_module_module__name
 msgid "Unique module name"
 msgstr "Nombre único del módulo"
@@ -23340,9 +23584,9 @@ msgid "Vermont"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_ir_module_module__version
-msgid "Version"
-msgstr "Versión"
+#: model:ir.model.fields,help:base.field_ir_module_module__latest_version
+msgid "Version of the installed module"
+msgstr "Versión del módulo instalado"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_188
@@ -23579,6 +23823,11 @@ msgstr "Distrito de Viseu"
 #: model_terms:ir.ui.view,arch_db:base.edit_menu_access
 msgid "Visibility"
 msgstr "Visibilidad"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_module_category__visible
+msgid "Visible"
+msgstr "Visible"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -23827,6 +24076,7 @@ msgid "Water supply"
 msgstr "Suministro de agua"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_module_module__website
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "Website"
 msgstr "Sitio web"
@@ -23840,6 +24090,11 @@ msgstr "Enlace al sitio web"
 #: model:ir.model.fields,help:base.field_res_partner__website
 msgid "Website of the contact"
 msgstr "Sitio web del contacto"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_module_module__website
+msgid "Website of the module or its author"
+msgstr "Sitio web del módulo o de su autor"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__week_start__3
@@ -24055,9 +24310,14 @@ msgid "What the group is for"
 msgstr "Para qué sirve el grupo"
 
 #. module: base
-#: model:ir.model.fields,help:base.field_ir_module_module__summary
+#: model:ir.model.fields,help:base.field_ir_module_module__description
 msgid "What the module does"
 msgstr "Qué hace el módulo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_module_module__summary
+msgid "What the module does, in one line"
+msgstr "Qué hace el módulo, en una línea"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_groups_privilege__description
@@ -24135,6 +24395,11 @@ msgstr "Nilo Blanco"
 #: model:ir.model.fields,help:base.field_audit_log__user_id
 msgid "Who did it"
 msgstr "Quién lo hizo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_module_module__author
+msgid "Who wrote the module"
+msgstr "Quién escribió el módulo"
 
 #. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_G

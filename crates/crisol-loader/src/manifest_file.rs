@@ -14,6 +14,24 @@ pub struct ManifestFile {
     pub depends: Vec<String>,
     #[serde(default)]
     pub auto_install: bool,
+    /// Name shown in the Apps screen.
+    #[serde(default)]
+    pub shortdesc: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub author: String,
+    #[serde(default)]
+    pub website: String,
+    #[serde(default)]
+    pub category: String,
+    #[serde(default)]
+    pub license: Option<String>,
+    #[serde(default)]
+    pub application: bool,
+    /// Lucide icon name.
+    #[serde(default)]
+    pub icon: String,
     /// Data files, relative to the module folder, in load order.
     #[serde(default)]
     pub data: Vec<String>,
@@ -31,12 +49,23 @@ impl ManifestFile {
 
     pub fn manifest(&self) -> ModuleManifest {
         let depends: Vec<&str> = self.depends.iter().map(String::as_str).collect();
-        let manifest =
-            ModuleManifest::new(&self.name, &self.version, &self.summary).depends(&depends);
-        if self.auto_install {
-            manifest.auto_install()
-        } else {
-            manifest
+        let mut manifest = ModuleManifest::new(&self.name, &self.version, &self.summary)
+            .depends(&depends)
+            .shortdesc(&self.shortdesc)
+            .description(&self.description)
+            .author(&self.author)
+            .website(&self.website)
+            .category(&self.category)
+            .icon(&self.icon);
+        if let Some(license) = &self.license {
+            manifest = manifest.license(license);
         }
+        if self.auto_install {
+            manifest = manifest.auto_install();
+        }
+        if self.application {
+            manifest = manifest.application();
+        }
+        manifest
     }
 }

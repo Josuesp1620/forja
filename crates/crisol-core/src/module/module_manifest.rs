@@ -7,9 +7,25 @@ pub struct ModuleManifest {
     pub depends: Vec<String>,
     /// Installed automatically once all its dependencies are installed (bridge modules).
     pub auto_install: bool,
+    /// The name shown in the Apps screen (Odoo's `shortdesc`), the technical
+    /// name when empty.
+    pub shortdesc: String,
+    pub description: String,
+    pub author: String,
+    pub website: String,
+    /// Category path, such as `Hidden/Core` or `Accounting/Localizations`.
+    pub category: String,
+    /// One of the licenses of `ir.module.module.license`.
+    pub license: String,
+    /// A full application rather than a technical or bridge module.
+    pub application: bool,
+    /// Lucide icon name shown in the Apps screen.
+    pub icon: String,
 }
 
 impl ModuleManifest {
+    pub const DEFAULT_LICENSE: &'static str = "LGPL-3";
+
     pub fn new(name: &str, version: &str, summary: &str) -> Self {
         Self {
             name: name.to_owned(),
@@ -17,6 +33,14 @@ impl ModuleManifest {
             summary: summary.to_owned(),
             depends: Vec::new(),
             auto_install: false,
+            shortdesc: String::new(),
+            description: String::new(),
+            author: String::new(),
+            website: String::new(),
+            category: String::new(),
+            license: Self::DEFAULT_LICENSE.to_owned(),
+            application: false,
+            icon: String::new(),
         }
     }
 
@@ -27,6 +51,46 @@ impl ModuleManifest {
 
     pub fn auto_install(mut self) -> Self {
         self.auto_install = true;
+        self
+    }
+
+    pub fn shortdesc(mut self, shortdesc: &str) -> Self {
+        self.shortdesc = shortdesc.to_owned();
+        self
+    }
+
+    pub fn description(mut self, description: &str) -> Self {
+        self.description = description.to_owned();
+        self
+    }
+
+    pub fn author(mut self, author: &str) -> Self {
+        self.author = author.to_owned();
+        self
+    }
+
+    pub fn website(mut self, website: &str) -> Self {
+        self.website = website.to_owned();
+        self
+    }
+
+    pub fn category(mut self, category: &str) -> Self {
+        self.category = category.to_owned();
+        self
+    }
+
+    pub fn license(mut self, license: &str) -> Self {
+        self.license = license.to_owned();
+        self
+    }
+
+    pub fn application(mut self) -> Self {
+        self.application = true;
+        self
+    }
+
+    pub fn icon(mut self, icon: &str) -> Self {
+        self.icon = icon.to_owned();
         self
     }
 }

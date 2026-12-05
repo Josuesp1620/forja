@@ -6,9 +6,9 @@ use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, 
 use crate::models::{
     Attachment, AuditEntry, Bank, Company, Country, CountryGroup, CountryState, Currency,
     CurrencyRate, ExternalIdentifier, FieldPermission, Grant, Group, GroupPrivilege,
-    InstalledModule, Language, Menu, ModuleCategory, Partner, PartnerBank, PartnerCategory,
-    PartnerIndustry, PermissionState, ReflectedField, ReflectedModel, ReflectedSelection, Sequence,
-    SequenceDateRange, Session, User, View, WindowAction,
+    InstalledModule, Language, Menu, ModuleCategory, ModuleDependency, Partner, PartnerBank,
+    PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
+    ReflectedSelection, Sequence, SequenceDateRange, Session, User, View, WindowAction,
 };
 
 use crate::services::PermissionGeneration;
@@ -27,6 +27,12 @@ impl Module for BaseModule {
             env!("CARGO_PKG_VERSION"),
             "Companies, contacts, users, access rights and system models",
         )
+        .shortdesc("Base")
+        .description("The kernel of Crisol, needed by every installation.")
+        .author("Crisol")
+        .category("Hidden/Core")
+        .license("Other OSI approved licence")
+        .icon("box")
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {
@@ -52,6 +58,7 @@ impl Module for BaseModule {
         registry.model(Bank::definition());
         registry.model(PartnerBank::definition());
         registry.model(ModuleCategory::definition());
+        registry.model(ModuleDependency::definition());
         registry.model(GroupPrivilege::definition());
         registry.model(Group::definition());
         registry.model(User::definition());

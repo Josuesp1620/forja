@@ -217,15 +217,97 @@
             </form>
         </field>
     </record>
-    <record id="view_module_list" model="ir.ui.view">
+    <record id="view_module_filter" model="ir.ui.view">
+        <field name="name">ir.module.module.list.select</field>
+        <field name="model">ir.module.module</field>
+        <field name="arch" type="xml">
+            <search string="Search modules">
+                <field name="shortdesc" string="Module"/>
+                <field name="name"/>
+                <field name="summary"/>
+                <filter name="app" string="Apps" domain='[["application", "=", true]]'/>
+                <filter name="extra" string="Extra" domain='[["application", "=", false]]'/>
+                <separator/>
+                <filter name="installed" string="Installed" domain='[["state", "in", ["installed", "to upgrade", "to remove"]]]'/>
+                <filter name="not_installed" string="Not Installed" domain='[["state", "in", ["uninstalled", "uninstallable", "to install"]]]'/>
+                <field name="category_id"/>
+                <group>
+                    <filter string="Author" name="author" group_by="author"/>
+                    <filter string="Category" name="category" group_by="category_id"/>
+                    <filter string="Status" name="state" group_by="state"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="module_view_kanban" model="ir.ui.view">
+        <field name="name">Apps Kanban</field>
+        <field name="model">ir.module.module</field>
+        <field name="arch" type="xml">
+            <kanban create="false">
+                <field name="shortdesc"/>
+                <field name="summary"/>
+                <field name="author"/>
+                <field name="state"/>
+            </kanban>
+        </field>
+    </record>
+    <record id="module_tree" model="ir.ui.view">
         <field name="name">ir.module.module.list</field>
         <field name="model">ir.module.module</field>
         <field name="arch" type="xml">
-            <list string="Modules">
+            <list create="0" string="Apps">
+                <field name="shortdesc"/>
                 <field name="name"/>
-                <field name="summary"/>
-                <field name="version"/>
-                <field name="state"/>
+                <field name="author"/>
+                <field name="website"/>
+                <field name="latest_version"/>
+                <field name="state" widget="badge"/>
+                <field name="category_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="module_form" model="ir.ui.view">
+        <field name="name">ir.module.module.form</field>
+        <field name="model">ir.module.module</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" string="Module">
+                <sheet>
+                    <h1><field name="shortdesc" placeholder="Module Name"/></h1>
+                    <field name="summary" invisible="not summary"/>
+                    <group>
+                        <group name="identity">
+                            <field name="name"/>
+                            <field name="category_id"/>
+                            <field name="author"/>
+                            <field name="website" widget="url"/>
+                        </group>
+                        <group name="installation">
+                            <field name="latest_version"/>
+                            <field name="state"/>
+                            <field name="license"/>
+                            <field name="application"/>
+                            <field name="auto_install"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Information" name="information">
+                            <field name="description"/>
+                        </page>
+                        <page string="Technical Data" name="technical_data">
+                            <field name="dependencies_id"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="module_dependency_list" model="ir.ui.view">
+        <field name="name">ir.module.module.dependency.list</field>
+        <field name="model">ir.module.module.dependency</field>
+        <field name="arch" type="xml">
+            <list string="Dependencies">
+                <field name="name"/>
+                <field name="depend_id"/>
             </list>
         </field>
     </record>

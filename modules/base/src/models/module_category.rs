@@ -1,3 +1,4 @@
+use crisol_core::typed::{Many2one, One2many};
 use crisol_macros::model;
 
 /// `ir.module.category`: the applications privileges are grouped by in the
@@ -20,4 +21,22 @@ pub struct ModuleCategory {
         translate
     )]
     pub description: Option<String>,
+    #[field(
+        string = "Parent Application",
+        help = "Category containing this one",
+        index
+    )]
+    pub parent_id: Many2one<ModuleCategory>,
+    #[field(
+        string = "Child Applications",
+        help = "Categories inside this one",
+        inverse = "parent_id"
+    )]
+    pub child_ids: One2many<ModuleCategory>,
+    #[field(
+        string = "Visible",
+        help = "Hidden categories are not shown in the Apps screen",
+        default = true
+    )]
+    pub visible: bool,
 }
