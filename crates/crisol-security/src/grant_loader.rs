@@ -23,13 +23,13 @@ impl GrantLoader {
         ]));
         let day = parameters.push_value(&FieldKind::Date, &Value::Date(subject.today))?;
         let groups = parameters.push_ids(&subject.group_ids);
-        let users = parameters.push_ids(&subject.user_ids);
+        let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user_id))?;
         let filter = format!(
             "g.\"active\" AND g.\"model\" = ANY({models}) \
              AND (g.\"date_from\" IS NULL OR g.\"date_from\" <= {day}) \
              AND (g.\"date_to\" IS NULL OR g.\"date_to\" >= {day}) \
              AND ((g.\"group_id\" IS NULL AND g.\"user_id\" IS NULL) \
-                  OR g.\"group_id\" = ANY({groups}) OR g.\"user_id\" = ANY({users}))"
+                  OR g.\"group_id\" = ANY({groups}) OR g.\"user_id\" = {user})"
         );
         Self::load(environment, &filter, parameters, &subject.language).await
     }

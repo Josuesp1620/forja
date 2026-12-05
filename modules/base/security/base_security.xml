@@ -230,26 +230,6 @@
         <field name="group_id" ref="group_erp_manager"/>
         <field name="operations">read,write,archive,create,import,unlink</field>
     </record>
-    <record id="grant_delegation_own" model="crisol.grant">
-        <field name="name">Own delegations</field>
-        <field name="model">crisol.delegation</field>
-        <field name="group_id" ref="group_user"/>
-        <field name="operations">read,write,archive,create,import,unlink</field>
-        <field name="scope">own</field>
-    </record>
-    <record id="grant_delegation_received" model="crisol.grant">
-        <field name="name">Delegations received</field>
-        <field name="model">crisol.delegation</field>
-        <field name="group_id" ref="group_user"/>
-        <field name="operations">read</field>
-        <field name="domain">[["delegate_id", "=", "${user_id}"]]</field>
-    </record>
-    <record id="grant_delegation_access_rights" model="crisol.grant">
-        <field name="name">Delegations for access right managers</field>
-        <field name="model">crisol.delegation</field>
-        <field name="group_id" ref="group_erp_manager"/>
-        <field name="operations">read,write,archive,create,import,unlink</field>
-    </record>
     <record id="grant_team_user" model="crisol.grant">
         <field name="name">Teams for users</field>
         <field name="model">crisol.team</field>
@@ -329,7 +309,7 @@
         <field name="model">audit.log</field>
         <field name="group_id" ref="group_erp_manager"/>
         <field name="operations">read</field>
-        <field name="domain">[["model", "in", ["res.groups", "res.groups.privilege", "res.users", "crisol.grant", "crisol.field.access", "crisol.delegation", "crisol.team", "crisol.share"]]]</field>
+        <field name="domain">[["model", "in", ["res.groups", "res.groups.privilege", "res.users", "crisol.grant", "crisol.field.access", "crisol.team", "crisol.share"]]]</field>
     </record>
     <record id="grant_export" model="crisol.grant">
         <field name="name">Export for allowed users</field>

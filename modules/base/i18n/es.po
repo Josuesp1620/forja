@@ -166,7 +166,6 @@ msgid "Actions for users"
 msgstr "Acciones para usuarios"
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_delegation__active
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__active
 #: model:ir.model.fields,field_description:base.field_crisol_grant__active
 #: model:ir.model.fields,field_description:base.field_crisol_team__active
@@ -4754,7 +4753,6 @@ msgstr "Creado"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__create_uid
 #: model:ir.model.fields,field_description:base.field_auth_session__create_uid
-#: model:ir.model.fields,field_description:base.field_crisol_delegation__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_uid
@@ -4788,7 +4786,6 @@ msgstr "Creado por"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__create_date
 #: model:ir.model.fields,field_description:base.field_auth_session__create_date
-#: model:ir.model.fields,field_description:base.field_crisol_delegation__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_date
@@ -5278,39 +5275,6 @@ msgstr "Gobernación de Deir ez-Zor"
 #: model:res.country.state,name:base.state_us_de
 msgid "Delaware"
 msgstr ""
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_delegation__delegator_id
-msgid "Delegated by"
-msgstr "Delegado por"
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_delegation__delegate_id
-msgid "Delegated to"
-msgstr "Delegado a"
-
-#. module: base
-#: model:ir.model,name:base.model_crisol_delegation
-#: model_terms:ir.ui.view,arch_db:base.view_delegation_form
-msgid "Delegation"
-msgstr "Delegación"
-
-#. module: base
-#: model:ir.actions.act_window,name:base.action_delegations
-#: model:ir.ui.menu,name:base.menu_delegations
-#: model_terms:ir.ui.view,arch_db:base.view_delegation_list
-msgid "Delegations"
-msgstr "Delegaciones"
-
-#. module: base
-#: model:crisol.grant,name:base.grant_delegation_access_rights
-msgid "Delegations for access right managers"
-msgstr "Delegaciones para gestores de permisos"
-
-#. module: base
-#: model:crisol.grant,name:base.grant_delegation_received
-msgid "Delegations received"
-msgstr "Delegaciones recibidas"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__audit_log__operation__unlink
@@ -6569,11 +6533,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_lang__week_start
 msgid "First Day of Week"
 msgstr "Primer día de la semana"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_delegation__date_from
-msgid "First day of the delegation"
-msgstr "Primer día de la delegación"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_field_access__date_from
@@ -8302,7 +8261,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__id
 #: model:ir.model.fields,field_description:base.field_auth_session__id
-#: model:ir.model.fields,field_description:base.field_crisol_delegation__id
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__id
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__id
@@ -10833,11 +10791,6 @@ msgid "Las Tunas"
 msgstr "Provincia de Las Tunas"
 
 #. module: base
-#: model:ir.model.fields,help:base.field_crisol_delegation__date_to
-msgid "Last day of the delegation"
-msgstr "Último día de la delegación"
-
-#. module: base
 #: model:ir.model.fields,help:base.field_crisol_share__date_to
 msgid "Last day of the share"
 msgstr "Último día en que se comparte"
@@ -10855,7 +10808,6 @@ msgstr "Último día en que se aplica el permiso"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__write_uid
 #: model:ir.model.fields,field_description:base.field_auth_session__write_uid
-#: model:ir.model.fields,field_description:base.field_crisol_delegation__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_uid
@@ -10889,7 +10841,6 @@ msgstr "Actualizado por"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__write_date
 #: model:ir.model.fields,field_description:base.field_auth_session__write_date
-#: model:ir.model.fields,field_description:base.field_crisol_delegation__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_date
@@ -14621,9 +14572,7 @@ msgid "Norwegian kroner"
 msgstr "Coronas noruegas"
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_delegation__note
 #: model:ir.model.fields,field_description:base.field_crisol_grant__note
-#: model_terms:ir.ui.view,arch_db:base.view_delegation_form
 #: model_terms:ir.ui.view,arch_db:base.view_grant_form
 msgid "Note"
 msgstr "Nota"
@@ -14969,11 +14918,6 @@ msgid "One value per language"
 msgstr "Un valor por idioma"
 
 #. module: base
-#: model:ir.model.fields,help:base.field_crisol_delegation__active
-msgid "Only active delegations count"
-msgstr "Solo cuentan las delegaciones activas"
-
-#. module: base
 #: model:ir.model.fields,help:base.field_crisol_field_access__active
 msgid "Only active entries count"
 msgstr "Solo cuentan las entradas activas"
@@ -15261,11 +15205,6 @@ msgstr ""
 #: model:res.country.state,name:base.state_nl_ov
 msgid "Overijssel"
 msgstr ""
-
-#. module: base
-#: model:crisol.grant,name:base.grant_delegation_own
-msgid "Own delegations"
-msgstr "Delegaciones propias"
 
 #. module: base
 #: model:crisol.grant,name:base.grant_users_own
@@ -16869,11 +16808,6 @@ msgid "Readonly"
 msgstr "Solo lectura"
 
 #. module: base
-#: model:ir.model.fields,help:base.field_crisol_delegation__note
-msgid "Reason of the delegation"
-msgstr "Motivo de la delegación"
-
-#. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_share__res_id
 #: model:ir.model.fields,field_description:base.field_ir_model_data__res_id
 msgid "Record ID"
@@ -17189,18 +17123,11 @@ msgstr "Rol con el que se comparte el registro"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_groups
-#: model:ir.model.fields,field_description:base.field_crisol_delegation__group_ids
 #: model:ir.ui.menu,name:base.menu_groups
-#: model_terms:ir.ui.view,arch_db:base.view_delegation_form
 #: model_terms:ir.ui.view,arch_db:base.view_groups_list
 #: model_terms:ir.ui.view,arch_db:base.view_privilege_form
 msgid "Roles"
 msgstr "Roles"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_delegation__group_ids
-msgid "Roles delegated; empty delegates every role"
-msgstr "Roles delegados; vacío delega todos"
 
 #. module: base
 #: model:crisol.grant,name:base.grant_groups_access_rights
@@ -21624,16 +21551,6 @@ msgid "User types"
 msgstr "Tipos de usuario"
 
 #. module: base
-#: model:ir.model.fields,help:base.field_crisol_delegation__delegate_id
-msgid "User who receives them"
-msgstr "Usuario que los recibe"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_delegation__delegator_id
-msgid "User whose permissions are delegated"
-msgstr "Usuario cuyos permisos se delegan"
-
-#. module: base
 #: model:ir.actions.act_window,name:base.action_users
 #: model:ir.model.fields,field_description:base.field_res_groups__user_ids
 #: model:ir.ui.menu,name:base.menu_users
@@ -21804,14 +21721,12 @@ msgid "Valgamaa"
 msgstr "condado de Valga"
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_delegation__date_from
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__date_from
 #: model:ir.model.fields,field_description:base.field_crisol_grant__date_from
 msgid "Valid from"
 msgstr "Válido desde"
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_delegation__date_to
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__date_to
 #: model:ir.model.fields,field_description:base.field_crisol_grant__date_to
 #: model:ir.model.fields,field_description:base.field_crisol_share__date_to

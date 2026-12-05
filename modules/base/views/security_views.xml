@@ -192,49 +192,6 @@
         </field>
     </record>
 
-    <record id="view_delegation_list" model="ir.ui.view">
-        <field name="name">crisol.delegation.list</field>
-        <field name="model">crisol.delegation</field>
-        <field name="arch" type="xml">
-            <list string="Delegations">
-                <field name="delegator_id"/>
-                <field name="delegate_id"/>
-                <field name="date_from"/>
-                <field name="date_to"/>
-                <field name="active"/>
-            </list>
-        </field>
-    </record>
-    <record id="view_delegation_form" model="ir.ui.view">
-        <field name="name">crisol.delegation.form</field>
-        <field name="model">crisol.delegation</field>
-        <field name="arch" type="xml">
-            <form string="Delegation">
-                <sheet>
-                    <group>
-                        <group>
-                            <field name="delegator_id"/>
-                            <field name="delegate_id"/>
-                        </group>
-                        <group>
-                            <field name="date_from"/>
-                            <field name="date_to"/>
-                            <field name="active"/>
-                        </group>
-                    </group>
-                    <notebook>
-                        <page name="roles" string="Roles">
-                            <field name="group_ids"/>
-                        </page>
-                        <page name="note" string="Note">
-                            <field name="note"/>
-                        </page>
-                    </notebook>
-                </sheet>
-            </form>
-        </field>
-    </record>
-
     <record id="view_team_list" model="ir.ui.view">
         <field name="name">crisol.team.list</field>
         <field name="model">crisol.team</field>

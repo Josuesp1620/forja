@@ -109,7 +109,7 @@ impl PermissionExplainer {
             (None, None) => true,
             (group, user) => {
                 group.is_some_and(|group| subject.group_ids.contains(&group))
-                    || user.is_some_and(|user| subject.user_ids.contains(&user))
+                    || user == Some(subject.user_id)
             }
         };
         GrantVerdict {

@@ -429,12 +429,11 @@ async fn named_actions_need_their_own_operation() {
 }
 
 #[tokio::test]
-async fn validity_windows_and_delegation() {
+async fn validity_windows() {
     let fixture = PermissionFixture::create("permissions_validity").await;
     let mut admin = fixture.superuser().await;
     let auditor = fixture.role(&mut admin, "Auditor").await;
     let ana = fixture.user(&mut admin, "ana", vec![auditor]).await;
-    let luis = fixture.user(&mut admin, "luis", vec![]).await;
     let partners = fixture.partners(&mut admin, &["Lima"]).await;
     let today = Utc::now().date_naive();
     let grant = fixture
@@ -469,25 +468,12 @@ async fn validity_windows_and_delegation() {
         )
         .await
         .unwrap();
-    admin
-        .create(
-            "crisol.delegation",
-            vec![
-                FieldValues::new()
-                    .with("delegator_id", ana)
-                    .with("delegate_id", luis)
-                    .with("date_from", Value::Date(today - Duration::days(1)))
-                    .with("date_to", Value::Date(today + Duration::days(7))),
-            ],
-        )
-        .await
-        .unwrap();
     admin.commit().await.unwrap();
-    let mut environment = fixture.as_user(luis).await;
+    let mut environment = fixture.as_user(ana).await;
     assert_eq!(
         fixture.visible_partners(&mut environment, &partners).await,
         partners,
-        "the delegate acts with the delegator's roles"
+        "a permission is valid through its last day"
     );
 }
 
