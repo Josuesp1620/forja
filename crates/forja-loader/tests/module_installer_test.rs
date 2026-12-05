@@ -1,0 +1,99 @@
+use std::path::Path;
+use std::sync::Arc;
+
+use forja_core::FieldKind;
+use forja_loader::{AddonsDirectory, ModuleInstaller, ViewArchService};
+use forja_module_base::BaseModule;
+use forja_orm::{Environment, Module, RegistryBuilder};
+use forja_views::XmlDocumentWriter;
+use sqlx::postgres::{PgPool, PgPoolOptions};
+use sqlx::{AssertSqlSafe, Executor};
+
+async fn fresh_pool(name: &str) -> PgPool {
+    let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
+    let admin = PgPoolOptions::new()
+        .max_connections(1)
+        .connect(&url)
+        .await
+        .unwrap();
+    admin
+        .execute(AssertSqlSafe(format!(
+            "DROP DATABASE IF EXISTS forja_test_{name} WITH (FORCE)"
+        )))
+        .await
+        .unwrap();
+    admin
+        .execute(AssertSqlSafe(format!("CREATE DATABASE forja_test_{name}")))
+        .await
+        .unwrap();
+    let (server, _) = url.rsplit_once('/').unwrap();
+    PgPoolOptions::new()
+        .max_connections(2)
+        .connect(&format!("{server}/forja_test_{name}"))
+        .await
+        .unwrap()
+}
+
+fn addons() -> Vec<forja_loader::DeclarativeModule> {
+    AddonsDirectory::scan(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../addons"))
+        .expect("addons load")
+}
+
+#[tokio::test]
+async fn xml_module_extends_model_and_view_and_reinstall_updates() {
+    let pool = fresh_pool("loader").await;
+    let addons = addons();
+    let mut modules: Vec<&dyn Module> = vec![&BaseModule];
+    modules.extend(addons.iter().map(|module| module as &dyn Module));
+    let registry =
+        Arc::new(RegistryBuilder::build(&modules, &["partner_industry".to_owned()]).unwrap());
+    let partner = registry.model("res.partner").unwrap();
+    assert!(matches!(
+        partner.field("x_industry").unwrap().kind,
+        FieldKind::Selection(_)
+    ));
+    assert_eq!(partner.modules, ["base", "partner_industry"]);
+
+    let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
+    let report = ModuleInstaller::install(&mut environment, &modules)
+        .await
+        .unwrap();
+    assert_eq!(report.modules, ["base", "partner_industry"]);
+    assert_eq!((report.records_created, report.records_updated), (3, 0));
+    environment.commit().await.unwrap();
+
+    let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
+    let again = ModuleInstaller::install(&mut environment, &modules)
+        .await
+        .unwrap();
+    assert_eq!((again.records_created, again.records_updated), (0, 3));
+    assert!(again.schema.is_unchanged());
+
+    let arch = XmlDocumentWriter::write(
+        &ViewArchService::resolve(&mut environment, "base.view_partner_form")
+            .await
+            .unwrap(),
+    );
+    let vat = arch.find("name=\"vat\"").unwrap();
+    let industry = arch.find("name=\"x_industry\"").unwrap();
+    let email = arch.find("name=\"email\"").unwrap();
+    assert!(vat < industry && industry < email, "{arch}");
+    assert!(
+        arch.contains("&quot;op&quot;:&quot;not&quot;"),
+        "invisible must be compiled to JSON: {arch}"
+    );
+}
+
+#[tokio::test]
+async fn base_alone_has_no_industry() {
+    let registry = RegistryBuilder::build(&[&BaseModule], &["base".to_owned()]).unwrap();
+    assert!(
+        !registry
+            .model("res.partner")
+            .unwrap()
+            .has_field("x_industry")
+    );
+    for model in ["ir.module.module", "ir.model.data", "ir.ui.view"] {
+        assert!(registry.model(model).is_ok(), "{model}");
+    }
+}

@@ -1,0 +1,5 @@
+name = "partner_industry"
+version = "0.1.0"
+summary = "Industry of a contact, as an example of a module without Rust code"
+depends = ["base"]
+data = ["data/partner_industry.xml"]
