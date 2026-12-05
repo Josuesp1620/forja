@@ -21,6 +21,7 @@ mod po_reference;
 mod po_string;
 mod po_writer;
 mod translation_exporter;
+mod translation_file_chain;
 mod translator;
 mod view_arch_service;
 
@@ -43,5 +44,6 @@ pub use po_reference::PoReference;
 pub use po_string::PoString;
 pub use po_writer::PoWriter;
 pub use translation_exporter::TranslationExporter;
+pub use translation_file_chain::TranslationFileChain;
 pub use translator::Translator;
 pub use view_arch_service::ViewArchService;

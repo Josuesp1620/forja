@@ -1,0 +1,18 @@
+# Translation of Forja.
+# This file contains the translation of the following modules:
+# 	* partner_note
+#
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. module: partner_note
+#: model:ir.model.fields,field_description:partner_note.field_res_partner__x_note
+msgid "Internal note"
+msgstr "Nota interna"
+
+#. module: partner_note
+#: model:ir.model.fields,help:partner_note.field_res_partner__x_note
+msgid "Short note for the team"
+msgstr "Nota breve para el equipo"

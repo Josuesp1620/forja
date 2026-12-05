@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use forja_orm::Module;
 
-use crate::{LoaderError, PoReader};
+use crate::{LoaderError, PoReader, TranslationFileChain};
 
 /// Translates source labels (field strings, menu names, view texts) using
 /// the `.po` files of the loaded modules. Later modules win, like Odoo.
@@ -25,8 +25,11 @@ impl Translator {
                 continue;
             };
             for file in module.translation_files() {
-                let path = format!("{name}/i18n/{}.po", file.language);
-                let catalog = translator.catalogs.entry(file.language).or_default();
+                let Some(language) = file.language() else {
+                    continue;
+                };
+                let path = format!("{name}/{}", file.path);
+                let catalog = translator.catalogs.entry(language.to_owned()).or_default();
                 for entry in PoReader::read(&path, &file.content)?.entries {
                     if entry.is_translated() {
                         catalog.insert(entry.source, entry.translation);
@@ -37,12 +40,13 @@ impl Translator {
         Ok(translator)
     }
 
-    /// `es_PE` falls back to `es`; unknown texts come back unchanged.
+    /// The most specific file of the language chain wins (`es_PE`, then
+    /// `es_419`, then `es`); unknown texts come back unchanged.
     pub fn translate(&self, language: &str, text: &str) -> String {
-        let base_language = language.split('_').next().unwrap_or(language);
-        [language, base_language]
+        TranslationFileChain::languages(language)
             .iter()
-            .filter_map(|candidate| self.catalogs.get(*candidate))
+            .rev()
+            .filter_map(|candidate| self.catalogs.get(candidate))
             .find_map(|catalog| catalog.get(text))
             .cloned()
             .unwrap_or_else(|| text.to_owned())

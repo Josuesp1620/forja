@@ -1,4 +1,9 @@
-use forja_loader::{PoEntry, PoFile, PoReader, PoReference, PoWriter};
+use std::path::Path;
+
+use forja_loader::{
+    DeclarativeModule, PoEntry, PoFile, PoReader, PoReference, PoWriter, TranslationFileChain,
+};
+use forja_orm::{Module, ModuleTranslationFile};
 
 const SPANISH: &str = r#"# Translation of Forja.
 # This file contains the translation of the following modules:
@@ -167,4 +172,69 @@ fn template_merge_takes_references_and_drops_obsolete_entries() {
         [PoReference::model("res.country", "name", "base.pe")]
     );
     assert_eq!(translations.entries[0].translation, "Perú");
+}
+
+#[test]
+fn language_chain_follows_odoo() {
+    for (language, expected) in [
+        ("es_PE", vec!["es", "es_419", "es_PE"]),
+        ("es_419", vec!["es", "es_419"]),
+        ("es_ES", vec!["es", "es_ES"]),
+        ("es", vec!["es", "es_419"]),
+        ("zh_HK", vec!["zh", "zh_TW", "zh_HK"]),
+        ("zh_CN", vec!["zh", "zh_CN"]),
+        ("pt_BR", vec!["pt", "pt_BR"]),
+        ("en_US", vec!["en", "en_US"]),
+    ] {
+        assert_eq!(
+            TranslationFileChain::languages(language),
+            expected,
+            "{language}"
+        );
+    }
+}
+
+#[test]
+fn chain_reads_i18n_then_i18n_extra_for_each_language() {
+    let files = [
+        ModuleTranslationFile::new("i18n/es_PE.po", ""),
+        ModuleTranslationFile::new("i18n_extra/es.po", ""),
+        ModuleTranslationFile::new("i18n/sale.pot", ""),
+        ModuleTranslationFile::new("i18n/es_419.po", ""),
+        ModuleTranslationFile::new("i18n/es.po", ""),
+        ModuleTranslationFile::new("i18n/es_CL.po", ""),
+    ];
+    let chain: Vec<&str> = TranslationFileChain::files(&files, "es_PE")
+        .iter()
+        .map(|file| file.path.as_str())
+        .collect();
+    assert_eq!(
+        chain,
+        [
+            "i18n/es.po",
+            "i18n_extra/es.po",
+            "i18n/es_419.po",
+            "i18n/es_PE.po"
+        ]
+    );
+    assert!(files[2].is_template() && files[2].language().is_none());
+}
+
+#[test]
+fn xml_only_modules_ship_i18n_and_i18n_extra() {
+    let module = DeclarativeModule::load(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/addons/partner_note"),
+    )
+    .unwrap();
+    let files = module.translation_files();
+    let paths: Vec<&str> = files.iter().map(|file| file.path.as_str()).collect();
+    assert_eq!(
+        paths,
+        ["i18n/es.po", "i18n/partner_note.pot", "i18n_extra/es_PE.po"]
+    );
+    let chain: Vec<&str> = TranslationFileChain::files(&files, "es_PE")
+        .iter()
+        .map(|file| file.path.as_str())
+        .collect();
+    assert_eq!(chain, ["i18n/es.po", "i18n_extra/es_PE.po"]);
 }

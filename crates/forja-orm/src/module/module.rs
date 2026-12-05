@@ -15,7 +15,8 @@ pub trait Module: Send + Sync {
         Vec::new()
     }
 
-    /// Translations of the module's labels, one `.po` file per language.
+    /// The `.po` files of `i18n/` and `i18n_extra/`, one per language, and the
+    /// `i18n/<module>.pot` template. Compiled modules embed them with `include_str!`.
     fn translation_files(&self) -> Vec<ModuleTranslationFile> {
         Vec::new()
     }
