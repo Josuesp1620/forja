@@ -35,16 +35,17 @@ src/
 
 The router works like Odoo 19's, under `/crisol` instead of `/odoo`. The menu is not in the URL: the URL is the breadcrumb stack, one `[active_id/]<path>[/<id>|/new]` group per entry, where `<path>` is the action's `path` (`docs/03-api.md`).
 
-| Screen                                                     | URL                              |
-| ---------------------------------------------------------- | -------------------------------- |
-| Login                                                      | `/login`                         |
-| Home (apps)                                                | `/crisol` (`/` redirects to it)  |
-| An action's list or kanban                                 | `/crisol/contacts`               |
-| A record                                                   | `/crisol/contacts/5`             |
-| A new record                                               | `/crisol/contacts/new`           |
-| General settings                                           | `/crisol/settings`               |
-| A record opened from another record (active id 5)          | `/crisol/contacts/5/companies/3` |
-| An action whose active id (6) is not the record before (5) | `/crisol/contacts/5/6/companies` |
+| Screen                                                     | URL                                                                       |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Login                                                      | `/login`                                                                  |
+| Home (apps)                                                | `/crisol` (`/` redirects to it)                                           |
+| An action's list or kanban                                 | `/crisol/contacts`                                                        |
+| A record                                                   | `/crisol/contacts/5`                                                      |
+| A new record                                               | `/crisol/contacts/new`                                                    |
+| General settings                                           | `/crisol/settings`                                                        |
+| Permission matrix, field matrix, explain (client views)    | `/crisol/access-rights`, `/crisol/field-access`, `/crisol/access-explain` |
+| A record opened from another record (active id 5)          | `/crisol/contacts/5/companies/3`                                          |
+| An action whose active id (6) is not the record before (5) | `/crisol/contacts/5/6/companies`                                          |
 
 - `shell/router/crisolUrl.ts` serializes and parses the stack (`ActionStackEntry`: `path`, `activeId`, `resId`). As in Odoo, a number or `new` after a path is that entry's record and a number before a path is its active id; `/crisol/contacts/5` is the stack `contacts` (list) → `contacts` record 5, and the list entry folds into the record's when serialized. Any other segment (`action-…`, `m-…`, model names, ids not next to a path) makes the URL not found.
 - `shell/router/actionStack.ts` builds the moves: open a record from a list (`withRecord`), pager and "New" in a form (`withRecordReplaced`), back to the previous breadcrumb (`parent`).
@@ -60,4 +61,6 @@ The router works like Odoo 19's, under `/crisol` instead of `/odoo`. The menu is
 - No component stylesheets: Tailwind classes built only from the tokens. Every visible string goes through Transloco.
 - Type assertions live only in `core/api/narrow.ts`, where the server JSON is trusted to match the contract.
 
-Form views are metadata driven: the edited values are one signal map keyed by field name (`views/form/formState.ts`) and each field type has a widget in `views/form/widgets/widgetRegistry.ts`, checked against the API's field types at compile time.
+Actions whose view modes include `permission_matrix`, `field_matrix` or `access_explain` show those screens (`views/permissions/`), drawn by the client from the permission API (`docs/08-permissions.md`); the view switcher moves between them and the list. While "See as this user" is active, every request carries `X-Crisol-Simulate-User` (`core/session/simulationStore.ts`) and a banner offers the way back.
+
+Form views are metadata driven: the edited values are one signal map keyed by field name (`views/form/formState.ts`) and each field type has a widget in `views/form/widgets/widgetRegistry.ts`, checked against the API's field types at compile time; `widget="..."` picks one of `views/form/widgets/namedWidgets.ts` instead (`user_privileges`).

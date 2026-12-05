@@ -47,18 +47,20 @@ Global data lives in `base`; what only one country needs (codes, fields, its lan
 
 ## Phase 2.3 · Permission engine
 
-- [ ] Roles (`res.groups`) and privileges by application (`res.groups.privilege`), Odoo 19/20 compatible.
-- [ ] Grants to roles or users, with operations (read, create, write, unlink, archive, export, import, print and module actions).
-- [ ] Scopes: all, company, own, team, shared, related document; validated custom domains.
-- [ ] Explicit restrictions that always win.
-- [ ] Field access: hidden, read-only, editable, per role or user.
-- [ ] Named action permissions; buttons hidden automatically.
-- [ ] Conditions and limits with approvals.
-- [ ] Validity windows and delegation.
-- [ ] Compiled, cached SQL predicate per user and model.
-- [ ] Explain ("why") and simulate user; permission change history.
-- [ ] Import from Odoo `ir.model.access`, `ir.rule` and `ir.access`.
-- [ ] Web client: permission matrix, field matrix, approvals inbox, explain, user form with privileges.
+Described in `docs/08-permissions.md`.
+
+- [x] Roles (`res.groups`) and privileges by application (`res.groups.privilege`), Odoo 19/20 compatible.
+- [x] Grants to roles or users, with operations (read, create, write, unlink, archive, export, import, print and module actions).
+- [x] Scopes: all, company, own, team, shared, related document; validated custom domains.
+- [x] Explicit restrictions that always win.
+- [x] Field access: hidden, read-only, editable, per role or user.
+- [x] Named action permissions; buttons hidden automatically.
+- [x] Conditions and limits with approvals.
+- [x] Validity windows and delegation.
+- [x] Compiled, cached SQL predicate per user and model.
+- [x] Explain ("why") and simulate user; permission change history.
+- [x] Import from Odoo `ir.model.access`, `ir.rule` and `ir.access`.
+- [x] Web client: permission matrix, field matrix, approvals inbox, explain, user form with privileges.
 
 ## Phase 2.4 · Base models and screens
 

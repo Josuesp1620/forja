@@ -54,7 +54,7 @@ Constraint messages that modules declare as code terms come in the user's langua
 
 `GET /api/v1/actions` → every window action the user may open (its model is readable), in a menu or not, with the same fields as the menu's `action`, ordered by id. The web client resolves the paths of its URLs with it.
 
-- `path` is the readable segment of the web client URL (`/crisol/contacts`), Odoo's `ir.actions.act_window.path`. Every window action has one: it is required and unique, matches `[a-z][a-z0-9_-]*`, may not be `new` and may not start with `m-` or `action-` (Odoo's reserved prefixes). The shipped ones follow Odoo 19's names: `contacts`, `companies`, `users`, `groups`, `currencies`, `currency-rates`, `countries`, `country-states`, `country-groups`, `languages`, `access-rights`, `sequences`, `audit-log`, `apps`.
+- `path` is the readable segment of the web client URL (`/crisol/contacts`), Odoo's `ir.actions.act_window.path`. Every window action has one: it is required and unique, matches `[a-z][a-z0-9_-]*`, may not be `new` and may not start with `m-` or `action-` (Odoo's reserved prefixes). The shipped ones follow Odoo 19's names: `contacts`, `companies`, `users`, `roles`, `privileges`, `approvals`, `delegations`, `teams`, `access-rights`, `restrictions`, `field-access`, `access-explain`, `permission-history`, `currencies`, `currency-rates`, `countries`, `country-states`, `country-groups`, `languages`, `sequences`, `audit-log`, `apps`.
 - `xml_id` is the action's external identifier (`module.name`), `false` for actions created through the API.
 
 ## Model metadata
@@ -70,7 +70,7 @@ Constraint messages that modules declare as code terms come in the user's langua
 }
 ```
 
-`GET /api/v1/models/{model}/views/{type}` with `type` in `list`, `form`, `kanban`, `search` → the primary view of that type (lowest priority, no `inherit_id`) with every extension applied, each view translated term by term into the user's language, as a JSON tree:
+`GET /api/v1/models/{model}/views/{type}` with `type` in `list`, `form`, `kanban`, `search` (and the client-drawn `permission_matrix`, `field_matrix`, `access_explain`, whose arch is an empty root) → the primary view of that type (lowest priority, no `inherit_id`) with every extension applied, each view translated term by term into the user's language, as a JSON tree:
 
 ```json
 { "xml_id": "base.view_partner_form", "arch": { "tag": "form", "attrs": { "string": "Contact" }, "children": [ { "tag": "field", "attrs": { "name": "name" }, "children": [] } ] } }
@@ -171,7 +171,21 @@ Besides `<field>`, the search arch may contain predefined filters and groupings,
 
 ## Access
 
-Model permissions come from `security/access.csv` of each module (`ir.model.access`): read, write, create and unlink per group. Record rules: the multi-company rule. Every create, write, unlink and method call through the API is written to `audit.log`.
+Permissions are `crisol.grant` records (`docs/08-permissions.md`) enforced by the ORM on every endpoint, plus the multi-company rule. Refusals answer `403 access_denied`; an operation that needs an approval answers `403` with `"code": "approval_required"` and the stored request's `approval_id`. Fields hidden to the user are left out of `fields`, views, reads and exports; read-only ones come with `"readonly": true`. Every create, write, unlink, export, import and method call through the API is written to `audit.log`.
+
+`/api/v1/models/{model}/export` `{ "ids": [7], "fields": ["name"] }` → `{ "records": [...] }`, needs `export` on every record.
+
+`/api/v1/models/{model}/import` `{ "rows": [{ "name": "Acme" }] }` → `{ "ids": [8] }`, needs `import` and `create`.
+
+## Permissions
+
+- `GET /api/v1/permissions/operations/{model}` → `[{ "name": "read", "method": false, "description": false }, { "name": "approve", "method": "action_approve", "description": "Approve the request..." }]`.
+- `POST /api/v1/permissions/explain` `{ "user_id": 5, "model": "res.partner", "operation": "write", "record_id": 7 }` → `{ "decision": "approval", "reason": "approval", "deciding_grant_ids": [56], "grants": [...], "fields": [["vat", "hidden"]] }`.
+- `POST /api/v1/permissions/simulate` `{ "user_id": 5, "models": [] }` → `{ "user_id": 5, "models": [{ "model": "res.partner", "operations": ["read", "write"], "limited": ["write"], "fields": [["vat", "hidden"]] }] }`.
+- `GET /api/v1/permissions/grants/{id}/review` → `{ "condition": "...", "uses_index": true, "total_cost": 8.27, "scans": [["Index Scan", "res_partner"]] }`.
+- `GET /api/v1/permissions/privileges` → `{ "categories": [{ "id": 1, "name": "User types", "privileges": [{ "id": 1, "name": "User type", "groups": [...] }] }], "other_groups": [...] }`.
+
+Explain, simulate and review need read access to `crisol.grant`. Those users may also send `X-Crisol-Simulate-User: <user id>` with any request to see the answer of another user; such requests are always rolled back.
 
 ## OpenAPI
 

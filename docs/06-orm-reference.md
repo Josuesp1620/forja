@@ -177,6 +177,15 @@ impl Partner {
 }
 ```
 
+### Owner and permissions
+
+```rust
+ModelDefinition::new("crisol.approval", "Approval request").owner("requested_by")
+#[model(name = "crisol.approval", owner = "requested_by")]
+```
+
+The field naming the user who owns a record, for the `own` and `team` permission scopes: `user_id` (a many2one to `res.users`) or `create_uid` when unset; `res.users` uses `id`. Model methods take a named permission with `#[api(write, permission = "sale.order.confirm")]` (`MethodDefinition::permission`); see `docs/08-permissions.md` for how environments enforce permissions (`with_access_policy`, `enter_sudo`, `ensure_operation`, `field_access`) and how modules observe changes (`RegistryBuilder::change_observer`).
+
 ### Other options
 
 `order = "name, id desc"` (default order), `unique = "company_id, code"` (unique index, may repeat), `description = ".."`.
