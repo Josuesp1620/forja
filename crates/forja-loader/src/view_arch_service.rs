@@ -34,7 +34,7 @@ impl ViewArchService {
             .search_read(
                 Self::VIEW_MODEL,
                 &domain,
-                &["inherit_id", "priority", "arch"],
+                &["inherit_id", "priority", "arch_db"],
                 &SearchOptions::new().order("id"),
             )
             .await?;
@@ -55,7 +55,10 @@ impl ViewArchService {
                 .get("id")
                 .and_then(Value::as_integer)
                 .unwrap_or_default();
-            let arch = row.get("arch").and_then(Value::as_text).unwrap_or_default();
+            let arch = row
+                .get("arch_db")
+                .and_then(Value::as_text)
+                .unwrap_or_default();
             definitions.push(ViewDefinition {
                 xml_id: name_of(id),
                 model: model.clone(),

@@ -30,12 +30,12 @@ impl ViewLocator {
             .search_read(
                 Self::VIEW_MODEL,
                 &domain,
-                &["arch"],
+                &["arch_db"],
                 &SearchOptions::new().order("priority, id"),
             )
             .await?;
         let matching = views.iter().find_map(|view| {
-            let arch = view.get("arch").and_then(Value::as_text)?;
+            let arch = view.get("arch_db").and_then(Value::as_text)?;
             let root = XmlDocumentParser::parse(arch).ok()?;
             (root.name == view_type)
                 .then(|| view.get("id").and_then(Value::as_integer))

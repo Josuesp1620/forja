@@ -3,10 +3,11 @@ use std::sync::Arc;
 use forja_core::{FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value};
 use forja_loader::{
     ExternalIdentifier, ExternalIdentifierStore, LanguageInstaller, ModuleInstaller,
-    TranslationCatalog, TranslationOverwrite,
+    TranslationCatalog, TranslationOverwrite, ViewArchService,
 };
 use forja_module_base::BaseModule;
 use forja_orm::{Environment, Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
+use forja_views::XmlDocumentWriter;
 use sqlx::postgres::{PgPool, PgPoolOptions};
 use sqlx::{AssertSqlSafe, Executor, Row};
 
@@ -15,13 +16,16 @@ use sqlx::{AssertSqlSafe, Executor, Row};
 struct CountryPoModule;
 
 impl CountryPoModule {
+    const FORM_TERMS: &'static str = "model_terms:ir.ui.view,arch_db:country_po.view_country_form";
+
+    /// Entries are `(reference, source, translation)`.
     fn po(language: &str, entries: &[(&str, &str, &str)]) -> String {
         let mut content = format!(
             "msgid \"\"\nmsgstr \"\"\n\"Language: {language}\\n\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n"
         );
-        for (xml_id, source, translation) in entries {
+        for (reference, source, translation) in entries {
             content.push_str(&format!(
-                "\n#. module: country_po\n#: model:test.country,name:{xml_id}\nmsgid \"{source}\"\nmsgstr \"{translation}\"\n"
+                "\n#. module: country_po\n#: {reference}\nmsgid \"{source}\"\nmsgstr \"{translation}\"\n"
             ));
         }
         content
@@ -52,6 +56,16 @@ impl Module for CountryPoModule {
         <field name="name">Peru</field>
         <field name="code">PE</field>
     </record>
+    <record id="view_country_form" model="ir.ui.view">
+        <field name="name">test.country.form</field>
+        <field name="model">test.country</field>
+        <field name="arch" type="xml">
+            <form string="Country">
+                <group string="Identity"><field name="name" placeholder="Name"/></group>
+                <div>Fill <b>both</b> fields</div>
+            </form>
+        </field>
+    </record>
     <data noupdate="1">
         <record id="cl" model="test.country">
             <field name="name">Chile</field>
@@ -69,19 +83,52 @@ impl Module for CountryPoModule {
                 &Self::po(
                     "es",
                     &[
-                        ("country_po.pe", "Peru", "Perú"),
-                        ("country_po.cl", "Chile", "Chile (es)"),
-                        ("country_po.unknown", "Nowhere", "Ninguna parte"),
+                        ("model:test.country,name:country_po.pe", "Peru", "Perú"),
+                        (
+                            "model:test.country,name:country_po.cl",
+                            "Chile",
+                            "Chile (es)",
+                        ),
+                        (
+                            "model:test.country,name:country_po.unknown",
+                            "Nowhere",
+                            "Ninguna parte",
+                        ),
+                        (Self::FORM_TERMS, "Country", "País"),
+                        (Self::FORM_TERMS, "Identity", "Identidad"),
+                        (
+                            Self::FORM_TERMS,
+                            "Fill <b>both</b> fields",
+                            "Complete <b>ambos</b> campos",
+                        ),
+                        (Self::FORM_TERMS, "Name", "Nombre"),
                     ],
                 ),
             ),
             ModuleTranslationFile::new(
                 "i18n/es_419.po",
-                &Self::po("es_419", &[("country_po.pe", "Peru", "Perú (latino)")]),
+                &Self::po(
+                    "es_419",
+                    &[(
+                        "model:test.country,name:country_po.pe",
+                        "Peru",
+                        "Perú (latino)",
+                    )],
+                ),
             ),
             ModuleTranslationFile::new(
                 "i18n_extra/es_PE.po",
-                &Self::po("es_PE", &[("country_po.cl", "Chile", "Chile (Perú)")]),
+                &Self::po(
+                    "es_PE",
+                    &[
+                        (
+                            "model:test.country,name:country_po.cl",
+                            "Chile",
+                            "Chile (Perú)",
+                        ),
+                        (Self::FORM_TERMS, "Name", "Denominación"),
+                    ],
+                ),
             ),
         ]
     }
@@ -189,6 +236,23 @@ async fn module_terms_follow_the_chain_noupdate_and_language_activation() {
         Value::from("Mi Chile"),
         "noupdate records keep their translations"
     );
+    environment.set_language("es_PE");
+    let form = XmlDocumentWriter::write(
+        &ViewArchService::resolve(&mut environment, "country_po.view_country_form")
+            .await
+            .unwrap(),
+    );
+    assert_eq!(
+        form,
+        r#"<form string="País"><group string="Identidad"><field name="name" placeholder="Denominación"/></group><div>Complete <b>ambos</b> campos</div></form>"#
+    );
+    environment.set_language("en_US");
+    let form = XmlDocumentWriter::write(
+        &ViewArchService::resolve(&mut environment, "country_po.view_country_form")
+            .await
+            .unwrap(),
+    );
+    assert!(form.starts_with(r#"<form string="Country">"#), "{form}");
 
     let catalog = TranslationCatalog::from_modules(&modules).unwrap();
     LanguageInstaller::install(

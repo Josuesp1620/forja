@@ -18,10 +18,12 @@ pub struct View {
     #[field(help = "Lower applies first", default = 16)]
     pub priority: i64,
     #[field(
-        string = "Architecture",
-        help = "XML of the view or of the extension",
+        string = "Arch Blob",
+        help = "XML of the view or of the extension, translated term by term; \
+                data files write it as `arch`",
         text,
-        required
+        required,
+        translate = "terms"
     )]
-    pub arch: String,
+    pub arch_db: String,
 }

@@ -17,6 +17,11 @@ use crate::{
 pub struct DataFileLoader;
 
 impl DataFileLoader {
+    /// `(model, name in data files, stored field)`: Odoo data files write
+    /// views through `arch`, which stores `arch_db`.
+    pub const FIELD_ALIASES: [(&'static str, &'static str, &'static str); 1] =
+        [("ir.ui.view", "arch", "arch_db")];
+
     /// Returns `(created, updated)`.
     pub async fn load(
         environment: &mut Environment,
@@ -61,22 +66,22 @@ impl DataFileLoader {
         let mut values = FieldValues::new();
         let mut translations: BTreeMap<&str, FieldValues> = BTreeMap::new();
         for data_field in &record.fields {
-            let field = schema.field(&data_field.name)?;
+            let field_name = Self::stored_field(&record.model, &data_field.name);
+            let field = schema.field(field_name)?;
             let value =
                 DataValueConverter::convert(environment, field, &data_field.value, module).await?;
             match &data_field.language {
-                None => values.insert(&data_field.name, value),
+                None => values.insert(field_name, value),
                 Some(_) if !field.translate => {
                     return Err(ForjaError::Validation(format!(
-                        "field `{}` is not translatable, it cannot have `lang`",
-                        data_field.name
+                        "field `{field_name}` is not translatable, it cannot have `lang`"
                     ))
                     .into());
                 }
                 Some(language) => translations
                     .entry(language.as_str())
                     .or_default()
-                    .insert(&data_field.name, value),
+                    .insert(field_name, value),
             }
         }
         let (record_id, outcome) = match existing {
@@ -103,6 +108,13 @@ impl DataFileLoader {
         };
         Self::write_translations(environment, &record.model, record_id, translations).await?;
         Ok(outcome)
+    }
+
+    fn stored_field<'a>(model: &str, name: &'a str) -> &'a str {
+        Self::FIELD_ALIASES
+            .iter()
+            .find(|(alias_model, alias, _)| *alias_model == model && *alias == name)
+            .map_or(name, |(_, _, stored)| stored)
     }
 
     /// Writes each language's values with the environment switched to it.
