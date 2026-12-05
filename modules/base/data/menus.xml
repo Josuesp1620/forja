@@ -2,59 +2,73 @@
 <crisol>
     <record id="action_partners" model="ir.actions.act_window">
         <field name="name">Contacts</field>
+        <field name="path">contacts</field>
         <field name="res_model">res.partner</field>
         <field name="view_mode">kanban,list,form</field>
     </record>
     <record id="action_companies" model="ir.actions.act_window">
         <field name="name">Companies</field>
+        <field name="path">companies</field>
         <field name="res_model">res.company</field>
     </record>
     <record id="action_users" model="ir.actions.act_window">
         <field name="name">Users</field>
+        <field name="path">users</field>
         <field name="res_model">res.users</field>
     </record>
     <record id="action_groups" model="ir.actions.act_window">
         <field name="name">Access groups</field>
+        <field name="path">groups</field>
         <field name="res_model">res.groups</field>
     </record>
     <record id="action_currencies" model="ir.actions.act_window">
         <field name="name">Currencies</field>
+        <field name="path">currencies</field>
         <field name="res_model">res.currency</field>
     </record>
     <record id="action_currency_rates" model="ir.actions.act_window">
         <field name="name">Currency Rates</field>
+        <field name="path">currency-rates</field>
         <field name="res_model">res.currency.rate</field>
     </record>
     <record id="action_countries" model="ir.actions.act_window">
         <field name="name">Countries</field>
+        <field name="path">countries</field>
         <field name="res_model">res.country</field>
     </record>
     <record id="action_country_states" model="ir.actions.act_window">
         <field name="name">Fed. States</field>
+        <field name="path">country-states</field>
         <field name="res_model">res.country.state</field>
     </record>
     <record id="action_country_groups" model="ir.actions.act_window">
         <field name="name">Country Group</field>
+        <field name="path">country-groups</field>
         <field name="res_model">res.country.group</field>
     </record>
     <record id="action_languages" model="ir.actions.act_window">
         <field name="name">Languages</field>
+        <field name="path">languages</field>
         <field name="res_model">res.lang</field>
     </record>
     <record id="action_access" model="ir.actions.act_window">
         <field name="name">Access rights</field>
+        <field name="path">access-rights</field>
         <field name="res_model">ir.model.access</field>
     </record>
     <record id="action_sequences" model="ir.actions.act_window">
         <field name="name">Sequences</field>
+        <field name="path">sequences</field>
         <field name="res_model">ir.sequence</field>
     </record>
     <record id="action_audit" model="ir.actions.act_window">
         <field name="name">Audit log</field>
+        <field name="path">audit-log</field>
         <field name="res_model">audit.log</field>
     </record>
     <record id="action_modules" model="ir.actions.act_window">
         <field name="name">Modules</field>
+        <field name="path">apps</field>
         <field name="res_model">ir.module.module</field>
         <field name="view_mode">list</field>
     </record>

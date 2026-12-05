@@ -1,4 +1,4 @@
-use crisol_core::ModuleManifest;
+use crisol_core::{CodeTerm, ModuleManifest};
 use crisol_orm::{Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::models::{
@@ -48,6 +48,7 @@ impl Module for BaseModule {
         registry.model(Sequence::definition());
         registry.model(AuditEntry::definition());
         Partner::register_methods(registry);
+        WindowAction::register_methods(registry);
     }
 
     fn data_files(&self) -> Vec<ModuleDataFile> {
@@ -99,5 +100,9 @@ impl Module for BaseModule {
             ModuleTranslationFile::new("i18n/es_419.po", include_str!("../i18n/es_419.po")),
             ModuleTranslationFile::new("i18n/base.pot", include_str!("../i18n/base.pot")),
         ]
+    }
+
+    fn code_terms(&self) -> Vec<CodeTerm> {
+        WindowAction::MESSAGES.to_vec()
     }
 }

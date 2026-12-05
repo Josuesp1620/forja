@@ -1,11 +1,13 @@
 use crisol_core::typed::Html;
-use crisol_macros::model;
+use crisol_core::{CodeTerm, CrisolError, FieldValues, Value};
+use crisol_macros::{methods, model};
 
 /// `ir.actions.act_window`: opens a model in the web client.
 #[model(
     name = "ir.actions.act_window",
     description = "Window action",
-    order = "name"
+    order = "name",
+    unique = "path"
 )]
 pub struct WindowAction {
     pub id: i64,
@@ -23,6 +25,12 @@ pub struct WindowAction {
         translate
     )]
     pub help: Option<Html>,
+    #[field(
+        string = "Path to show in the URL",
+        help = "Readable segment of the web client URL: /crisol/<path>",
+        required
+    )]
+    pub path: String,
     #[field(string = "Model", help = "Model the action opens", required)]
     pub res_model: String,
     #[field(
@@ -45,4 +53,67 @@ pub struct WindowAction {
         default = "{}"
     )]
     pub context: String,
+}
+
+#[methods]
+impl WindowAction {
+    pub const INVALID_PATH: CodeTerm = CodeTerm::new(
+        "base",
+        "The path should contain only lowercase alphanumeric characters, underscore, \
+         and dash, and it should start with a letter.",
+        file!(),
+    );
+    pub const RESERVED_MODEL_PREFIX: CodeTerm =
+        CodeTerm::new("base", "'m-' is a reserved prefix.", file!());
+    pub const RESERVED_ACTION_PREFIX: CodeTerm =
+        CodeTerm::new("base", "'action-' is a reserved prefix.", file!());
+    pub const RESERVED_NEW: CodeTerm = CodeTerm::new(
+        "base",
+        "'new' is reserved, and can not be used as path.",
+        file!(),
+    );
+    pub const MESSAGES: [CodeTerm; 4] = [
+        Self::INVALID_PATH,
+        Self::RESERVED_MODEL_PREFIX,
+        Self::RESERVED_ACTION_PREFIX,
+        Self::RESERVED_NEW,
+    ];
+
+    /// Odoo's rule for action paths: `[a-z][a-z0-9_-]*`, without the
+    /// segments the web client gives another meaning.
+    #[constraint(fields = ["path"])]
+    fn check_path(records: &[FieldValues]) -> Result<(), CrisolError> {
+        let violation = records
+            .iter()
+            .filter_map(|record| record.get("path").and_then(Value::as_text))
+            .find_map(Self::path_violation);
+        match violation {
+            Some(term) => Err(CrisolError::Validation(term.source.to_owned())),
+            None => Ok(()),
+        }
+    }
+
+    fn path_violation(path: &str) -> Option<CodeTerm> {
+        let mut characters = path.chars();
+        let well_formed = characters
+            .next()
+            .is_some_and(|first| first.is_ascii_lowercase())
+            && characters.all(|character| {
+                character.is_ascii_lowercase()
+                    || character.is_ascii_digit()
+                    || character == '_'
+                    || character == '-'
+            });
+        if !well_formed {
+            Some(Self::INVALID_PATH)
+        } else if path.starts_with("m-") {
+            Some(Self::RESERVED_MODEL_PREFIX)
+        } else if path.starts_with("action-") {
+            Some(Self::RESERVED_ACTION_PREFIX)
+        } else if path == "new" {
+            Some(Self::RESERVED_NEW)
+        } else {
+            None
+        }
+    }
 }

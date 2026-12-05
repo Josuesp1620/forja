@@ -14,6 +14,24 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: base
+#. odoo-python
+#: code:modules/base/src/models/window_action.rs:0
+msgid "'action-' is a reserved prefix."
+msgstr ""
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/models/window_action.rs:0
+msgid "'m-' is a reserved prefix."
+msgstr ""
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/models/window_action.rs:0
+msgid "'new' is reserved, and can not be used as path."
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__required
 msgid "A value is mandatory"
 msgstr ""
@@ -14670,6 +14688,11 @@ msgid "Pastaza"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_actions_act_window__path
+msgid "Path to show in the URL"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_th_13
 msgid "Pathum Thani"
 msgstr ""
@@ -15897,6 +15920,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_access__perm_read
 msgid "Read"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_actions_act_window__path
+msgid "Readable segment of the web client URL: /crisol/<path>"
 msgstr ""
 
 #. module: base
@@ -19236,6 +19264,14 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__readonly
 msgid "The client cannot change it"
+msgstr ""
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/models/window_action.rs:0
+msgid ""
+"The path should contain only lowercase alphanumeric characters, underscore, "
+"and dash, and it should start with a letter."
 msgstr ""
 
 #. module: base
