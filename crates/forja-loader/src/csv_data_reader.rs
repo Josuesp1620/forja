@@ -60,6 +60,7 @@ impl CsvDataReader {
                 xml_id: row.get(identifier_position).unwrap_or_default().to_owned(),
                 model: model.clone(),
                 fields,
+                noupdate: false,
             });
         }
         Ok(records)

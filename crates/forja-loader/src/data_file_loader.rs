@@ -6,10 +6,12 @@ use forja_views::{DataFileParser, DataRecord};
 
 use crate::{
     CsvDataReader, DataValueConverter, ExternalIdentifier, ExternalIdentifierStore, LoaderError,
+    RecordOutcome,
 };
 
 /// Loads the `<record>` elements of a data file: creates each record the
 /// first time and updates it afterwards, found by its external identifier.
+/// Records created as `noupdate` are left as they are on later loads.
 /// `<field name="name" lang="es">Perú</field>` sets the value of a
 /// translatable field in that language.
 pub struct DataFileLoader;
@@ -28,17 +30,17 @@ impl DataFileLoader {
         };
         let mut counts = (0, 0);
         for record in &records {
-            let created = Self::load_record(environment, module, record)
+            let outcome = Self::load_record(environment, module, record)
                 .await
                 .map_err(|error| LoaderError::Data {
                     file: format!("{module}/{}", file.path),
                     xml_id: record.xml_id.clone(),
                     reason: error.to_string(),
                 })?;
-            if created {
-                counts.0 += 1
-            } else {
-                counts.1 += 1
+            match outcome {
+                RecordOutcome::Created => counts.0 += 1,
+                RecordOutcome::Updated => counts.1 += 1,
+                RecordOutcome::Kept => {}
             }
         }
         Ok(counts)
@@ -48,7 +50,12 @@ impl DataFileLoader {
         environment: &mut Environment,
         module: &str,
         record: &DataRecord,
-    ) -> Result<bool, LoaderError> {
+    ) -> Result<RecordOutcome, LoaderError> {
+        let identifier = ExternalIdentifier::parse(&record.xml_id, module)?;
+        let existing = ExternalIdentifierStore::lookup(environment, &identifier).await?;
+        if let Some((_, _, true)) = existing {
+            return Ok(RecordOutcome::Kept);
+        }
         let registry = environment.registry().clone();
         let schema = registry.model(&record.model)?;
         let mut values = FieldValues::new();
@@ -72,31 +79,30 @@ impl DataFileLoader {
                     .insert(&data_field.name, value),
             }
         }
-        let identifier = ExternalIdentifier::parse(&record.xml_id, module)?;
-        let (record_id, created) =
-            match ExternalIdentifierStore::lookup(environment, &identifier).await? {
-                Some((_, record_id)) => {
-                    environment
-                        .browse(&record.model, vec![record_id])
-                        .write(environment, values)
-                        .await?;
-                    (record_id, false)
-                }
-                None => {
-                    let created = environment.create(&record.model, vec![values]).await?;
-                    let record_id = created.ids()[0];
-                    ExternalIdentifierStore::register(
-                        environment,
-                        &identifier,
-                        &record.model,
-                        record_id,
-                    )
+        let (record_id, outcome) = match existing {
+            Some((_, record_id, _)) => {
+                environment
+                    .browse(&record.model, vec![record_id])
+                    .write(environment, values)
                     .await?;
-                    (record_id, true)
-                }
-            };
+                (record_id, RecordOutcome::Updated)
+            }
+            None => {
+                let created = environment.create(&record.model, vec![values]).await?;
+                let record_id = created.ids()[0];
+                ExternalIdentifierStore::register(
+                    environment,
+                    &identifier,
+                    &record.model,
+                    record_id,
+                    record.noupdate,
+                )
+                .await?;
+                (record_id, RecordOutcome::Created)
+            }
+        };
         Self::write_translations(environment, &record.model, record_id, translations).await?;
-        Ok(created)
+        Ok(outcome)
     }
 
     /// Writes each language's values with the environment switched to it.

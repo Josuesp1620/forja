@@ -18,4 +18,10 @@ pub struct ExternalIdentifier {
     pub model: String,
     #[field(string = "Record ID", help = "Id of the record", required)]
     pub res_id: i64,
+    #[field(
+        string = "Non Updatable",
+        help = "Module updates neither write the record nor overwrite its translations",
+        default = false
+    )]
+    pub noupdate: bool,
 }

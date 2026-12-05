@@ -6,10 +6,13 @@ pub struct DataRecord {
     pub xml_id: String,
     pub model: String,
     pub fields: Vec<DataField>,
+    /// Inside `<data noupdate="1">` (or a `noupdate` root): created once,
+    /// never written again by module updates.
+    pub noupdate: bool,
 }
 
 impl DataRecord {
-    pub fn from_element(element: &XmlElement) -> Result<Self, ViewError> {
+    pub fn from_element(element: &XmlElement, noupdate: bool) -> Result<Self, ViewError> {
         let xml_id = element.required_attribute("id")?.to_string();
         let fields = element
             .child_elements()
@@ -24,6 +27,7 @@ impl DataRecord {
             model: element.required_attribute("model")?.to_string(),
             xml_id,
             fields,
+            noupdate,
         })
     }
 

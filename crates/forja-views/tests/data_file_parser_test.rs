@@ -209,3 +209,26 @@ fn refs_lists_many2many_identifiers() {
         ]))
     );
 }
+
+#[test]
+fn noupdate_comes_from_the_root_or_a_data_element() {
+    let data_file = DataFileParser::parse(
+        r#"<odoo>
+            <record id="a" model="m"/>
+            <data noupdate="1">
+                <record id="b" model="m"/>
+                <data><record id="c" model="m"/></data>
+            </data>
+        </odoo>"#,
+    )
+    .expect("valid data file");
+    let flags: Vec<bool> = data_file
+        .records
+        .iter()
+        .map(|record| record.noupdate)
+        .collect();
+    assert_eq!(flags, [false, true, true]);
+    let all = DataFileParser::parse(r#"<forja noupdate="True"><record id="a" model="m"/></forja>"#)
+        .expect("valid data file");
+    assert!(all.records[0].noupdate);
+}
