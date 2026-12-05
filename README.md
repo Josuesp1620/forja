@@ -15,7 +15,9 @@ ERP open source escrito en Rust. Es modular y se hereda como Odoo, pero accede a
 | Documento | Contenido |
 |---|---|
 | [01 Arquitectura](docs/01-arquitectura.md) | Stack, procesos, flujo de una petición, estructura del repositorio, despliegue |
-| [02 Fase 0](docs/02-fase-0.md) | Lo construido, benchmark contra Odoo 19 y pendientes |
+| [02 Fase 0](docs/02-fase-0.md) | Núcleo, benchmark contra Odoo 19 |
+| [03 API](docs/03-api.md) | Contrato JSON de la API v1 |
+| [04 Fase 1](docs/04-fase-1.md) | Usuarios, permisos, sesiones, API, traducciones y cliente web |
 
 ## Desarrollo
 
@@ -27,6 +29,8 @@ make test                       # tests (los del ORM usan la base de desarrollo)
 make lint                       # rustfmt + clippy sin warnings
 make bench RECORDS=1000000      # benchmark del ORM sobre una base descartable
 make cargo ARGS="run -p forja-cli -- inspect res.partner"
+make web-install && make web-build   # cliente web en web/dist
+make serve                           # API + cliente en http://127.0.0.1:8090
 ```
 
 El código, los identificadores y los mensajes de commit van en inglés. Estos documentos están en español mientras dura la etapa de diseño.
