@@ -338,6 +338,30 @@
         <field name="group_id" ref="group_system"/>
         <field name="operations">read</field>
     </record>
+    <record id="grant_ir_model_access_rights" model="crisol.grant">
+        <field name="name">Models for access right managers</field>
+        <field name="model">ir.model</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write</field>
+    </record>
+    <record id="grant_ir_model_fields_access_rights" model="crisol.grant">
+        <field name="name">Fields for access right managers</field>
+        <field name="model">ir.model.fields</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write</field>
+    </record>
+    <record id="grant_ir_model_fields_selection_access_rights" model="crisol.grant">
+        <field name="name">Field options for access right managers</field>
+        <field name="model">ir.model.fields.selection</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write</field>
+    </record>
+    <record id="grant_model_data_access_rights" model="crisol.grant">
+        <field name="name">External identifiers for access right managers</field>
+        <field name="model">ir.model.data</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write,create,import,unlink</field>
+    </record>
     <record id="grant_audit_system" model="crisol.grant">
         <field name="name">Audit log for administrators</field>
         <field name="model">audit.log</field>

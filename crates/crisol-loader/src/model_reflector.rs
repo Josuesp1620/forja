@@ -1,7 +1,9 @@
 use std::collections::HashMap;
 use std::hash::Hash;
 
-use crisol_core::{Domain, FieldKind, FieldValues, Value};
+use crisol_core::{
+    Domain, FieldComputation, FieldDefinition, FieldIndex, FieldKind, FieldValues, OnDelete, Value,
+};
 use crisol_orm::sql::TranslatedText;
 use crisol_orm::{Environment, ModelSchema, SearchOptions};
 
@@ -56,7 +58,7 @@ impl ModelReflector {
         let model_ids = Self::synchronize(
             environment,
             Self::MODEL_MODEL,
-            &["model", "name", "order"],
+            &["model", "name", "order", "modules"],
             |row| row.get("model").and_then(Value::as_text).map(str::to_owned),
             schemas
                 .iter()
@@ -64,7 +66,8 @@ impl ModelReflector {
                     let values = FieldValues::new()
                         .with("model", schema.name.as_str())
                         .with("name", schema.description.as_str())
-                        .with("order", schema.order.as_str());
+                        .with("order", schema.order.as_str())
+                        .with("modules", schema.modules.join(", "));
                     (schema.name.clone(), values)
                 })
                 .collect(),
@@ -105,7 +108,13 @@ impl ModelReflector {
                         "readonly",
                         field.readonly || ModelSchema::is_magic(&field.name),
                     )
-                    .with("translate", field.translate);
+                    .with("translate", field.translate)
+                    .with("store", Self::stored(field))
+                    .with("index", field.index != FieldIndex::None)
+                    .with("related", Self::related_path(field))
+                    .with("depends", Self::dependencies(field))
+                    .with("modules", schema.field_modules(&field.name).join(", "));
+                let values = Self::with_relation_details(values, &field.kind);
                 desired_fields.push(((schema.name.clone(), field.name.clone()), values));
             }
         }
@@ -123,6 +132,16 @@ impl ModelReflector {
                 "required",
                 "readonly",
                 "translate",
+                "store",
+                "index",
+                "on_delete",
+                "relation_field",
+                "relation_table",
+                "column1",
+                "column2",
+                "related",
+                "depends",
+                "modules",
             ],
             |row| {
                 let model = row.get("model").and_then(Value::as_text)?;
@@ -195,6 +214,87 @@ impl ModelReflector {
             }
         }
         ExternalIdentifierStore::register_all(environment, &identifiers).await
+    }
+
+    /// Whether the field keeps its value in the database: a column, a
+    /// relation table or an attachment.
+    fn stored(field: &FieldDefinition) -> bool {
+        match &field.kind {
+            FieldKind::One2many { .. } => false,
+            FieldKind::Many2many { .. } | FieldKind::Binary | FieldKind::Image { .. } => {
+                field.related.is_none()
+            }
+            _ => field.has_column(),
+        }
+    }
+
+    fn related_path(field: &FieldDefinition) -> Value {
+        match &field.related {
+            Some(related) if related.delegated_through.is_none() => {
+                Value::from(related.path.join("."))
+            }
+            _ => Value::Null,
+        }
+    }
+
+    fn dependencies(field: &FieldDefinition) -> Value {
+        match &field.computation {
+            Some(FieldComputation::SameRecord { depends, .. }) => Value::from(depends.join(", ")),
+            Some(FieldComputation::Aggregate(aggregate)) => {
+                Value::from(aggregate.relation_field.as_str())
+            }
+            None => Value::Null,
+        }
+    }
+
+    /// `on_delete`, `relation_field`, `relation_table`, `column1` and
+    /// `column2`, set for the relational kinds that have them.
+    fn with_relation_details(values: FieldValues, kind: &FieldKind) -> FieldValues {
+        let (on_delete, relation_field, relation_table, column1, column2) = match kind {
+            FieldKind::Many2one { on_delete, .. } => (
+                Value::from(match on_delete {
+                    OnDelete::Cascade => "cascade",
+                    OnDelete::SetNull => "set null",
+                    OnDelete::Restrict => "restrict",
+                }),
+                Value::Null,
+                Value::Null,
+                Value::Null,
+                Value::Null,
+            ),
+            FieldKind::One2many { inverse, .. } => (
+                Value::Null,
+                Value::from(inverse.as_str()),
+                Value::Null,
+                Value::Null,
+                Value::Null,
+            ),
+            FieldKind::Many2many {
+                relation,
+                column,
+                comodel_column,
+                ..
+            } => (
+                Value::Null,
+                Value::Null,
+                Value::from(relation.as_str()),
+                Value::from(column.as_str()),
+                Value::from(comodel_column.as_str()),
+            ),
+            _ => (
+                Value::Null,
+                Value::Null,
+                Value::Null,
+                Value::Null,
+                Value::Null,
+            ),
+        };
+        values
+            .with("on_delete", on_delete)
+            .with("relation_field", relation_field)
+            .with("relation_table", relation_table)
+            .with("column1", column1)
+            .with("column2", column2)
     }
 
     /// Creates the missing records in one batch and writes the ones that

@@ -127,6 +127,10 @@ impl Module for BaseModule {
                 "views/attachment_views.xml",
                 include_str!("../views/attachment_views.xml"),
             ),
+            ModuleDataFile::new(
+                "views/technical_views.xml",
+                include_str!("../views/technical_views.xml"),
+            ),
             ModuleDataFile::new("data/menus.xml", include_str!("../data/menus.xml")),
         ]
     }

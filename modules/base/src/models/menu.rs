@@ -1,4 +1,4 @@
-use crisol_core::typed::{Many2many, Many2one};
+use crisol_core::typed::{Many2many, Many2one, One2many};
 use crisol_macros::model;
 
 use super::{Group, WindowAction};
@@ -15,8 +15,16 @@ pub struct Menu {
         on_delete = "cascade"
     )]
     pub parent_id: Many2one<Menu>,
+    #[field(
+        string = "Child IDs",
+        help = "Menus inside this one",
+        inverse = "parent_id"
+    )]
+    pub child_id: One2many<Menu>,
     #[field(help = "Lower appears first", default = 10)]
     pub sequence: i64,
+    #[field(string = "Active", help = "Archived menus are hidden", default = true)]
+    pub active: bool,
     #[field(string = "Action", help = "Action opened by the menu")]
     pub action_id: Many2one<WindowAction>,
     #[field(

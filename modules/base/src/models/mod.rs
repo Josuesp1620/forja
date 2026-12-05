@@ -34,6 +34,8 @@ mod sequence_date_range;
 mod session;
 mod user;
 mod view;
+mod view_mode;
+mod view_type;
 mod window_action;
 
 pub use attachment::Attachment;
@@ -72,4 +74,6 @@ pub use sequence_date_range::SequenceDateRange;
 pub use session::Session;
 pub use user::User;
 pub use view::View;
+pub use view_mode::ViewMode;
+pub use view_type::ViewType;
 pub use window_action::WindowAction;

@@ -143,6 +143,44 @@
         <field name="help">Attachments are files and links attached to records, or kept on their own.</field>
     </record>
 
+    <record id="grant_menu_access" model="ir.actions.act_window">
+        <field name="name">Menu Items</field>
+        <field name="path">menu-items</field>
+        <field name="res_model">ir.ui.menu</field>
+        <field name="help">Manage and customize the items available and displayed in your Crisol system menu. You can delete an item by clicking on the box at the beginning of each line and then delete it through the button that appeared. Items can be assigned to specific groups in order to make them accessible to some users within the system.</field>
+    </record>
+    <record id="ir_action_window" model="ir.actions.act_window">
+        <field name="name">Window Actions</field>
+        <field name="path">window-actions</field>
+        <field name="res_model">ir.actions.act_window</field>
+    </record>
+    <record id="action_ui_view" model="ir.actions.act_window">
+        <field name="name">Views</field>
+        <field name="path">views</field>
+        <field name="res_model">ir.ui.view</field>
+        <field name="help">Views allows you to personalize each view of Crisol. You can add new fields, move fields, rename them or delete the ones that you do not need.</field>
+    </record>
+    <record id="action_model_model" model="ir.actions.act_window">
+        <field name="name">Models</field>
+        <field name="path">models</field>
+        <field name="res_model">ir.model</field>
+    </record>
+    <record id="action_model_fields" model="ir.actions.act_window">
+        <field name="name">Fields</field>
+        <field name="path">fields</field>
+        <field name="res_model">ir.model.fields</field>
+    </record>
+    <record id="action_model_fields_selection" model="ir.actions.act_window">
+        <field name="name">Fields Selection</field>
+        <field name="path">fields-selection</field>
+        <field name="res_model">ir.model.fields.selection</field>
+    </record>
+    <record id="action_model_data" model="ir.actions.act_window">
+        <field name="name">External Identifiers</field>
+        <field name="path">external-identifiers</field>
+        <field name="res_model">ir.model.data</field>
+    </record>
+
     <record id="menu_contacts_root" model="ir.ui.menu">
         <field name="name">Contacts</field>
         <field name="web_icon">users</field>
@@ -365,5 +403,51 @@
         <field name="parent_id" ref="next_id_9"/>
         <field name="action_id" ref="action_audit"/>
         <field name="sequence" type="int">60</field>
+    </record>
+    <record id="next_id_2" model="ir.ui.menu">
+        <field name="name">User Interface</field>
+        <field name="parent_id" ref="menu_technical"/>
+    </record>
+    <record id="menu_grant_menu_access" model="ir.ui.menu">
+        <field name="name">Menu Items</field>
+        <field name="parent_id" ref="next_id_2"/>
+        <field name="action_id" ref="grant_menu_access"/>
+        <field name="sequence" type="int">1</field>
+    </record>
+    <record id="menu_action_ui_view" model="ir.ui.menu">
+        <field name="name">Views</field>
+        <field name="parent_id" ref="next_id_2"/>
+        <field name="action_id" ref="action_ui_view"/>
+        <field name="sequence" type="int">2</field>
+    </record>
+    <record id="next_id_6" model="ir.ui.menu">
+        <field name="name">Actions</field>
+        <field name="parent_id" ref="menu_technical"/>
+        <field name="sequence" type="int">5</field>
+    </record>
+    <record id="menu_ir_action_window" model="ir.ui.menu">
+        <field name="name">Window Actions</field>
+        <field name="parent_id" ref="next_id_6"/>
+        <field name="action_id" ref="ir_action_window"/>
+    </record>
+    <record id="ir_model_model_menu" model="ir.ui.menu">
+        <field name="name">Models</field>
+        <field name="parent_id" ref="next_id_9"/>
+        <field name="action_id" ref="action_model_model"/>
+    </record>
+    <record id="ir_model_model_fields" model="ir.ui.menu">
+        <field name="name">Fields</field>
+        <field name="parent_id" ref="next_id_9"/>
+        <field name="action_id" ref="action_model_fields"/>
+    </record>
+    <record id="ir_model_model_fields_selection" model="ir.ui.menu">
+        <field name="name">Fields Selection</field>
+        <field name="parent_id" ref="next_id_9"/>
+        <field name="action_id" ref="action_model_fields_selection"/>
+    </record>
+    <record id="ir_model_data_menu" model="ir.ui.menu">
+        <field name="name">External Identifiers</field>
+        <field name="parent_id" ref="next_id_5"/>
+        <field name="action_id" ref="action_model_data"/>
     </record>
 </crisol>

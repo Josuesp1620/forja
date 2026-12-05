@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="edit_menu_access" model="ir.ui.view">
+        <field name="name">ir.ui.menu.form</field>
+        <field name="model">ir.ui.menu</field>
+        <field name="arch" type="xml">
+            <form string="Menu">
+                <sheet>
+                    <group>
+                        <group name="menu">
+                            <field name="name"/>
+                            <field name="parent_id"/>
+                            <field name="sequence"/>
+                            <field name="group_ids" string="Visibility" widget="many2many_tags"/>
+                        </group>
+                        <group name="target">
+                            <field name="action_id"/>
+                            <field name="web_icon"/>
+                            <field name="web_icon_color"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Submenus" name="submenus">
+                            <field name="child_id"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="edit_menu" model="ir.ui.view">
+        <field name="name">ir.ui.menu.list</field>
+        <field name="model">ir.ui.menu</field>
+        <field name="priority">8</field>
+        <field name="arch" type="xml">
+            <list string="Menu">
+                <field name="sequence" widget="handle"/>
+                <field name="name" string="Menu"/>
+                <field name="parent_id"/>
+                <field name="action_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="edit_menu_access_search" model="ir.ui.view">
+        <field name="name">ir.ui.menu.search</field>
+        <field name="model">ir.ui.menu</field>
+        <field name="arch" type="xml">
+            <search string="Menu">
+                <field name="name" string="Menu"/>
+                <field name="parent_id"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain='[["active", "=", false]]'/>
+                <group>
+                    <filter string="Parent Menu" name="group_parent" group_by="parent_id"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_window_action_tree" model="ir.ui.view">
+        <field name="name">ir.actions.windows.list</field>
+        <field name="model">ir.actions.act_window</field>
+        <field name="arch" type="xml">
+            <list string="Open Window">
+                <field name="name"/>
+                <field name="path"/>
+                <field name="res_model"/>
+                <field name="view_mode"/>
+                <field name="domain" optional="hide"/>
+                <field name="context" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_window_action_form" model="ir.ui.view">
+        <field name="name">ir.actions.windows.form</field>
+        <field name="model">ir.actions.act_window</field>
+        <field name="arch" type="xml">
+            <form string="Open a Window">
+                <sheet>
+                    <group>
+                        <group name="main_details">
+                            <field name="name"/>
+                            <field name="path" string="Path"/>
+                            <field name="res_model" string="Object"/>
+                        </group>
+                        <group name="action_details">
+                            <field name="view_mode"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="general_settings" string="General Settings">
+                            <group>
+                                <group name="filters" string="Filters">
+                                    <field name="domain"/>
+                                    <field name="context"/>
+                                </group>
+                            </group>
+                            <group name="help" string="Help">
+                                <field name="help" nolabel="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_window_action_search" model="ir.ui.view">
+        <field name="name">ir.actions.windows.search</field>
+        <field name="model">ir.actions.act_window</field>
+        <field name="arch" type="xml">
+            <search string="Open a Window">
+                <field name="name" string="Action"/>
+                <field name="res_model"/>
+                <field name="path"/>
+                <group>
+                    <filter string="Object" name="group_res_model" group_by="res_model"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_view_form" model="ir.ui.view">
+        <field name="name">ir.ui.view.form</field>
+        <field name="model">ir.ui.view</field>
+        <field name="arch" type="xml">
+            <form string="Views">
+                <sheet>
+                    <group>
+                        <group name="view">
+                            <field name="name"/>
+                            <field name="type"/>
+                            <field name="model"/>
+                            <field name="priority"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                        <group name="inheritance">
+                            <field name="inherit_id"/>
+                            <field name="mode"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Architecture" name="architecture">
+                            <field name="arch_db" string="View Architecture" widget="code" nolabel="1"/>
+                        </page>
+                        <page name="inherit_children" string="Inherited Views">
+                            <field name="inherit_children_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_view_tree" model="ir.ui.view">
+        <field name="name">ir.ui.view.list</field>
+        <field name="model">ir.ui.view</field>
+        <field name="arch" type="xml">
+            <list string="Views">
+                <field name="priority" string="Sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="type"/>
+                <field name="model"/>
+                <field name="inherit_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_view_search" model="ir.ui.view">
+        <field name="name">ir.ui.view.search</field>
+        <field name="model">ir.ui.view</field>
+        <field name="arch" type="xml">
+            <search string="Views">
+                <field name="name" string="View"/>
+                <field name="model"/>
+                <field name="inherit_id"/>
+                <field name="type"/>
+                <field name="arch_db" string="View Architecture"/>
+                <filter string="Form" name="form" domain='[["type", "=", "form"]]'/>
+                <filter string="List" name="list" domain='[["type", "=", "list"]]'/>
+                <filter string="Kanban" name="kanban" domain='[["type", "=", "kanban"]]'/>
+                <filter string="Search" name="search" domain='[["type", "=", "search"]]'/>
+                <separator/>
+                <filter string="Active" name="active" domain='[["active", "=", true]]'/>
+                <filter string="Inactive" name="inactive" domain='[["active", "=", false]]'/>
+                <group>
+                    <filter string="Model" name="object" group_by="model"/>
+                    <filter string="Type" name="group_type" group_by="type"/>
+                    <filter string="Inherit" name="inherit" group_by="inherit_id"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_model_form" model="ir.ui.view">
+        <field name="name">ir.model.form</field>
+        <field name="model">ir.model</field>
+        <field name="arch" type="xml">
+            <form string="Model Description" create="0" delete="0">
+                <sheet>
+                    <group>
+                        <group name="model">
+                            <field name="name"/>
+                            <field name="model" readonly="1"/>
+                            <field name="order" readonly="1"/>
+                            <field name="transient" readonly="1"/>
+                        </group>
+                        <group name="origin">
+                            <field name="state" readonly="1"/>
+                            <field name="modules" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Fields" name="fields">
+                            <field name="field_id" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_model_tree" model="ir.ui.view">
+        <field name="name">ir.model.list</field>
+        <field name="model">ir.model</field>
+        <field name="arch" type="xml">
+            <list string="Model Description" create="0">
+                <field name="model"/>
+                <field name="name"/>
+                <field name="state"/>
+                <field name="transient" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_model_search" model="ir.ui.view">
+        <field name="name">ir.model.search</field>
+        <field name="model">ir.model</field>
+        <field name="arch" type="xml">
+            <search string="Model Description">
+                <field name="name" string="Model Description"/>
+                <field name="model"/>
+                <filter string="Custom" name="custom" domain='[["state", "=", "manual"]]'/>
+                <filter string="Base" name="base" domain='[["state", "=", "base"]]'/>
+                <separator/>
+                <filter string="Transient" name="transient" domain='[["transient", "=", true]]'/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_model_fields_form" model="ir.ui.view">
+        <field name="name">ir.model.fields.form</field>
+        <field name="model">ir.model.fields</field>
+        <field name="arch" type="xml">
+            <form string="Fields" create="0" delete="0">
+                <sheet>
+                    <group>
+                        <group name="field">
+                            <field name="name" readonly="1"/>
+                            <field name="field_description"/>
+                            <field name="model_id" readonly="1"/>
+                        </group>
+                        <group name="type">
+                            <field name="ttype" readonly="1"/>
+                            <field name="help"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="base" string="Properties">
+                            <group>
+                                <group name="behaviour">
+                                    <field name="required" readonly="1"/>
+                                    <field name="readonly" readonly="1"/>
+                                    <field name="store" readonly="1"/>
+                                    <field name="index" readonly="1"/>
+                                    <field name="state" readonly="1"/>
+                                    <field name="modules" readonly="1"/>
+                                </group>
+                                <group name="relation">
+                                    <field name="translate" readonly="1" invisible="ttype not in ['char', 'text', 'html']"/>
+                                    <field name="relation" readonly="1" invisible="ttype not in ['many2one', 'one2many', 'many2many']"/>
+                                    <field name="on_delete" readonly="1" invisible="ttype != 'many2one'"/>
+                                    <field name="relation_field" readonly="1" invisible="ttype != 'one2many'"/>
+                                    <field name="relation_table" readonly="1" invisible="ttype != 'many2many'"/>
+                                    <field name="column1" readonly="1" invisible="ttype != 'many2many'"/>
+                                    <field name="column2" readonly="1" invisible="ttype != 'many2many'"/>
+                                    <field name="related" readonly="1" invisible="not related"/>
+                                    <field name="depends" readonly="1" invisible="not depends"/>
+                                </group>
+                            </group>
+                            <field name="selection_ids" invisible="ttype != 'selection'" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_model_fields_tree" model="ir.ui.view">
+        <field name="name">ir.model.fields.list</field>
+        <field name="model">ir.model.fields</field>
+        <field name="arch" type="xml">
+            <list string="Fields" create="0">
+                <field name="name"/>
+                <field name="field_description"/>
+                <field name="model_id"/>
+                <field name="ttype"/>
+                <field name="state"/>
+                <field name="index" optional="hide"/>
+                <field name="store" optional="hide"/>
+                <field name="readonly" optional="hide"/>
+                <field name="relation" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_model_fields_search" model="ir.ui.view">
+        <field name="name">ir.model.fields.search</field>
+        <field name="model">ir.model.fields</field>
+        <field name="arch" type="xml">
+            <search string="Fields">
+                <field name="name" string="Field"/>
+                <field name="field_description"/>
+                <field name="model_id"/>
+                <field name="ttype"/>
+                <filter string="Custom" name="custom" domain='[["state", "=", "manual"]]'/>
+                <filter string="Base" name="base" domain='[["state", "=", "base"]]'/>
+                <separator/>
+                <filter string="Translatable" name="translate" domain='[["translate", "=", true]]'/>
+                <filter string="Required" name="required" domain='[["required", "=", true]]'/>
+                <filter string="Readonly" name="readonly" domain='[["readonly", "=", true]]'/>
+                <group>
+                    <filter string="Model" name="group_by_object" group_by="model_id"/>
+                    <filter string="Field Type" name="group_by_ttype" group_by="ttype"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_model_fields_selection_form" model="ir.ui.view">
+        <field name="name">ir.model.fields.selection.form</field>
+        <field name="model">ir.model.fields.selection</field>
+        <field name="arch" type="xml">
+            <form string="Selection" create="0" delete="0">
+                <sheet>
+                    <group>
+                        <field name="field_id" readonly="1"/>
+                        <field name="value" readonly="1"/>
+                        <field name="name"/>
+                        <field name="sequence" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_model_fields_selection_tree" model="ir.ui.view">
+        <field name="name">ir.model.fields.selection.list</field>
+        <field name="model">ir.model.fields.selection</field>
+        <field name="arch" type="xml">
+            <list string="Selection" create="0">
+                <field name="sequence" widget="handle"/>
+                <field name="field_id"/>
+                <field name="value"/>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_model_fields_selection_search" model="ir.ui.view">
+        <field name="name">ir.model.fields.selection.search</field>
+        <field name="model">ir.model.fields.selection</field>
+        <field name="arch" type="xml">
+            <search string="Selection">
+                <field name="field_id"/>
+                <field name="value"/>
+                <field name="name"/>
+                <group>
+                    <filter string="Field" name="group_by_field" group_by="field_id"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_model_data_form" model="ir.ui.view">
+        <field name="name">ir.model.data.form</field>
+        <field name="model">ir.model.data</field>
+        <field name="arch" type="xml">
+            <form string="External Identifiers">
+                <sheet>
+                    <group>
+                        <group name="identifier">
+                            <field name="name"/>
+                            <field name="module"/>
+                        </group>
+                        <group name="record">
+                            <field name="model"/>
+                            <field name="res_id"/>
+                            <field name="noupdate"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_model_data_list" model="ir.ui.view">
+        <field name="name">ir.model.data.list</field>
+        <field name="model">ir.model.data</field>
+        <field name="arch" type="xml">
+            <list string="External Identifiers">
+                <field name="module"/>
+                <field name="name"/>
+                <field name="model"/>
+                <field name="res_id"/>
+                <field name="noupdate" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_model_data_search" model="ir.ui.view">
+        <field name="name">ir.model.data.search</field>
+        <field name="model">ir.model.data</field>
+        <field name="arch" type="xml">
+            <search string="External Identifiers">
+                <field name="name" string="External Identifier"/>
+                <field name="module"/>
+                <field name="model"/>
+                <field name="res_id"/>
+                <filter string="Updatable" name="updatable" domain='[["noupdate", "=", false]]'/>
+                <group>
+                    <filter string="Module" name="group_module" group_by="module"/>
+                    <filter string="Model" name="group_model" group_by="model"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</crisol>

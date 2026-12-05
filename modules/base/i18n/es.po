@@ -179,6 +179,7 @@ msgstr "Estado de Acre"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__action_id
+#: model_terms:ir.ui.view,arch_db:base.view_window_action_search
 msgid "Action"
 msgstr "Acción"
 
@@ -198,6 +199,11 @@ msgid "Action opened by the menu"
 msgstr "Acción que abre el menú"
 
 #. module: base
+#: model:ir.ui.menu,name:base.next_id_6
+msgid "Actions"
+msgstr "Acciones"
+
+#. module: base
 #: model:crisol.grant,name:base.grant_action_system
 msgid "Actions for administrators"
 msgstr "Acciones para administradores"
@@ -211,6 +217,8 @@ msgstr "Acciones para usuarios"
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__active
 #: model:ir.model.fields,field_description:base.field_crisol_grant__active
 #: model:ir.model.fields,field_description:base.field_ir_sequence__active
+#: model:ir.model.fields,field_description:base.field_ir_ui_menu__active
+#: model:ir.model.fields,field_description:base.field_ir_ui_view__active
 #: model:ir.model.fields,field_description:base.field_res_bank__active
 #: model:ir.model.fields,field_description:base.field_res_currency__active
 #: model:ir.model.fields,field_description:base.field_res_lang__active
@@ -219,6 +227,7 @@ msgstr "Acciones para usuarios"
 #: model:ir.model.fields,field_description:base.field_res_partner_category__active
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__active
 #: model:ir.model.fields,field_description:base.field_res_users__active
+#: model_terms:ir.ui.view,arch_db:base.view_view_search
 msgid "Active"
 msgstr "Activo"
 
@@ -1212,6 +1221,12 @@ msgid "Arch Blob"
 msgstr "Arquitectura"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_view_form
+msgid "Architecture"
+msgstr "Arquitectura"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.edit_menu_access_search
 #: model_terms:ir.ui.view,arch_db:base.res_bank_view_search
 #: model_terms:ir.ui.view,arch_db:base.res_partner_category_view_search
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_search
@@ -1242,6 +1257,11 @@ msgstr "Los contactos archivados se ocultan"
 #: model:ir.model.fields,help:base.field_res_partner_industry__active
 msgid "Archived industries are hidden"
 msgstr "Los sectores archivados se ocultan"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_ui_menu__active
+msgid "Archived menus are hidden"
+msgstr "Los menús archivados se ocultan"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence__active
@@ -2169,6 +2189,41 @@ msgstr "Bajo Uele"
 #: model:res.country.state,name:base.state_md_bs
 msgid "Basarabeasca"
 msgstr "Distrito de Basarabeasca"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
+#: model_terms:ir.ui.view,arch_db:base.view_model_search
+msgid "Base"
+msgstr "Base"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_model_fields__state__base
+msgid "Base Field"
+msgstr "Campo base"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_model__state__base
+msgid "Base Object"
+msgstr "Objeto base"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_model_fields__state
+msgid "Base fields come from modules; custom ones are created in the database"
+msgstr ""
+"Los campos base vienen de los módulos; los personalizados se crean en la "
+"base de datos"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_model__state
+msgid "Base models come from modules; custom ones are created in the database"
+msgstr ""
+"Los modelos base vienen de los módulos; los personalizados se crean en la "
+"base de datos"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_ui_view__mode__primary
+msgid "Base view"
+msgstr "Vista base"
 
 #. module: base
 #: model:res.country.state,name:base.state_ch_bl
@@ -3672,6 +3727,7 @@ msgid "Casanare"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_model_fields__on_delete__cascade
 #: model:res.country.state,name:base.state_sc_11
 msgid "Cascade"
 msgstr ""
@@ -4209,6 +4265,11 @@ msgid "Chihuahua"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_ui_menu__child_id
+msgid "Child IDs"
+msgstr "Menús hijos"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner_category__child_ids
 msgid "Child Tags"
 msgstr "Etiquetas hijas"
@@ -4573,6 +4634,26 @@ msgstr "Color de la tarjeta del contacto"
 #: model:res.country.state,name:base.state_us_co
 msgid "Colorado"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_model_fields__column1
+msgid "Column 1"
+msgstr "Columna 1"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_model_fields__column2
+msgid "Column 2"
+msgstr "Columna 2"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_model_fields__column2
+msgid "Column referring to the record in the comodel table"
+msgstr "Columna que se refiere al registro en la tabla del comodelo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_model_fields__column1
+msgid "Column referring to the record in the model table"
+msgstr "Columna que se refiere al registro en la tabla del modelo"
 
 #. module: base
 #: model:res.country.state,name:base.state_pa_3
@@ -5369,6 +5450,22 @@ msgid "Cusco"
 msgstr "Departamento de Cuzco"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
+#: model_terms:ir.ui.view,arch_db:base.view_model_search
+msgid "Custom"
+msgstr "Personalizado"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_model_fields__state__manual
+msgid "Custom Field"
+msgstr "Campo personalizado"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_model__state__manual
+msgid "Custom Object"
+msgstr "Objeto personalizado"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_country__name_position
 msgid "Customer Name Position"
 msgstr "Posición del nombre del cliente"
@@ -5742,6 +5839,16 @@ msgstr ""
 #: model:ir.model.fields.selection,name:base.selection__crisol_grant__effect__deny
 msgid "Deny"
 msgstr "Prohibir"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_model_fields__depends
+msgid "Dependencies"
+msgstr "Dependencias"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_model_fields__depends
+msgid "Dependencies of a computed field, comma separated"
+msgstr "Dependencias de un campo calculado, separadas por comas"
 
 #. module: base
 #: model:res.country.state,name:base.state_ly_dr
@@ -6679,9 +6786,38 @@ msgid "Export records to a file"
 msgstr "Exportar registros a un archivo"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_ui_view__mode__extension
+msgid "Extension View"
+msgstr "Vista de extensión"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_ui_view__inherit_children_ids
+msgid "Extensions of this view"
+msgstr "Extensiones de esta vista"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_model_data_search
+msgid "External Identifier"
+msgstr "Identificador externo"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_model_data
+#: model:ir.ui.menu,name:base.ir_model_data_menu
+#: model_terms:ir.ui.view,arch_db:base.view_model_data_form
+#: model_terms:ir.ui.view,arch_db:base.view_model_data_list
+#: model_terms:ir.ui.view,arch_db:base.view_model_data_search
+msgid "External Identifiers"
+msgstr "Identificadores externos"
+
+#. module: base
 #: model:ir.model,name:base.model_ir_model_data
 msgid "External identifier"
 msgstr "Identificador externo"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_model_data_access_rights
+msgid "External identifiers for access right managers"
+msgstr "Identificadores externos para gestores de derechos de acceso"
 
 #. module: base
 #: model:crisol.grant,name:base.grant_model_data_system
@@ -6852,6 +6988,8 @@ msgstr "Provincia de Fianarantsoa"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__field
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__field_id
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_selection_search
 msgid "Field"
 msgstr "Campo"
 
@@ -6879,6 +7017,7 @@ msgstr "Nombre del campo"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__ttype
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
 msgid "Field Type"
 msgstr "Tipo de campo"
 
@@ -6894,20 +7033,38 @@ msgid "Field access for access right managers"
 msgstr "Acceso a campos para gestores de permisos"
 
 #. module: base
+#: model:crisol.grant,name:base.grant_ir_model_fields_selection_access_rights
+msgid "Field options for access right managers"
+msgstr "Opciones de campos para gestores de derechos de acceso"
+
+#. module: base
 #: model:crisol.grant,name:base.grant_ir_model_fields_selection_user
 msgid "Field options for users"
 msgstr "Opciones de campos para usuarios"
 
 #. module: base
+#: model:ir.actions.act_window,name:base.action_model_fields
 #: model:ir.model,name:base.model_ir_model_fields
 #: model:ir.model.fields,field_description:base.field_ir_model__field_id
+#: model:ir.ui.menu,name:base.ir_model_model_fields
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_form
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_tree
+#: model_terms:ir.ui.view,arch_db:base.view_model_form
 msgid "Fields"
 msgstr "Campos"
 
 #. module: base
+#: model:ir.actions.act_window,name:base.action_model_fields_selection
 #: model:ir.model,name:base.model_ir_model_fields_selection
+#: model:ir.ui.menu,name:base.ir_model_model_fields_selection
 msgid "Fields Selection"
 msgstr "Opciones de campos de selección"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_ir_model_fields_access_rights
+msgid "Fields for access right managers"
+msgstr "Campos para gestores de derechos de acceso"
 
 #. module: base
 #: model:crisol.grant,name:base.grant_ir_model_fields_user
@@ -6955,6 +7112,11 @@ msgstr "Tamaño del archivo"
 #: model:ir.model.fields,help:base.field_ir_attachment__name
 msgid "File name of the attachment"
 msgstr "Nombre del archivo adjunto"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_window_action_form
+msgid "Filters"
+msgstr "Filtros"
 
 #. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_K
@@ -7046,6 +7208,21 @@ msgstr ""
 #: model:res.partner.industry,name:base.res_partner_industry_I
 msgid "Food/Hospitality"
 msgstr "Alimentación/Hostelería"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_model_fields__relation_field
+msgid ""
+"For one2many fields, the field on the target model that implement the "
+"opposite many2one relationship"
+msgstr ""
+"Para campos one2many, el campo del modelo destino que implementa la relación"
+" many2one opuesta"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_ui_view__type__form
+#: model_terms:ir.ui.view,arch_db:base.view_view_search
+msgid "Form"
+msgstr "Formulario"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_lang_form
@@ -7395,6 +7572,11 @@ msgstr "Región Geita"
 #: model:res.country.state,name:base.state_nl_ge
 msgid "Gelderland"
 msgstr "Güeldres"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_window_action_form
+msgid "General Settings"
+msgstr "Ajustes generales"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__generation
@@ -8415,6 +8597,11 @@ msgid "Helmand"
 msgstr "Provincia de Helmand"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_window_action_form
+msgid "Help"
+msgstr "Ayuda"
+
+#. module: base
 #: model:res.country.state,name:base.state_cn_ha
 msgid "Henan"
 msgstr ""
@@ -8950,6 +9137,16 @@ msgid "Ids of the changed records"
 msgstr "Ids de los registros cambiados"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_ui_view__active
+msgid ""
+"If this view is inherited, * if True, the view always extends its parent * "
+"if False, the view currently does not extend its parent but can be enabled"
+msgstr ""
+"Si esta vista es heredada, * si es verdadero, la vista siempre extiende a su"
+" padre * si es falso, la vista no extiende a su padre por ahora, pero se "
+"puede activar"
+
+#. module: base
 #: model:res.country.state,name:base.state_si_037
 msgid "Ig"
 msgstr "Municipalidad del Ig"
@@ -9075,6 +9272,12 @@ msgid "Imtarfa"
 msgstr "Mtarfa"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_model__modules
+#: model:ir.model.fields,field_description:base.field_ir_model_fields__modules
+msgid "In Apps"
+msgstr "En las aplicaciones"
+
+#. module: base
 #: model:res.country.state,name:base.state_dz_54
 msgid "In Guezzam"
 msgstr "Provincia de In Guezzam"
@@ -9086,6 +9289,7 @@ msgstr "Provincia de In Salah"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_lang_search
+#: model_terms:ir.ui.view,arch_db:base.view_view_search
 msgid "Inactive"
 msgstr "Inactivo"
 
@@ -9108,6 +9312,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_mr_12
 msgid "Inchiri"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_model_fields__index
+msgid "Indexed"
+msgstr "Indexado"
 
 #. module: base
 #: model:res.country,name:base.country_in
@@ -9184,9 +9393,19 @@ msgid "Inhambane"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_view_search
+msgid "Inherit"
+msgstr "Heredar"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 msgid "Inherited"
 msgstr "Heredados"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_view_form
+msgid "Inherited Views"
+msgstr "Vistas heredadas"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__inherit_id
@@ -10041,6 +10260,12 @@ msgid "Kanal"
 msgstr "Kanal ob Soči"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_ui_view__type__kanban
+#: model_terms:ir.ui.view,arch_db:base.view_view_search
+msgid "Kanban"
+msgstr "Kanban"
+
+#. module: base
 #: model:res.country.state,name:base.state_th_71
 msgid "Kanchanaburi"
 msgstr "Provincia de Kanchanaburi"
@@ -10564,6 +10789,11 @@ msgstr "Región de Kilimanjaro"
 #: model:res.country.state,name:base.state_tr_79
 msgid "Kilis"
 msgstr "Provincia de Kilis"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_ui_view__type
+msgid "Kind of view, taken from the root element of its architecture"
+msgstr "Tipo de vista, tomado del elemento raíz de su arquitectura"
 
 #. module: base
 #: model:res.country.state,name:base.state_gn_d
@@ -11823,6 +12053,22 @@ msgid "Lisbon"
 msgstr "Distrito de Lisboa"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_ui_view__type__list
+#: model_terms:ir.ui.view,arch_db:base.view_view_search
+msgid "List"
+msgstr "Lista"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_model_fields__modules
+msgid "List of modules in which the field is defined"
+msgstr "Lista de módulos en los que está definido el campo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_model__modules
+msgid "List of modules in which the object is defined or inherited"
+msgstr "Lista de módulos en los que está definido o heredado el objeto"
+
+#. module: base
 #: model:res.country,name:base.country_lt
 msgid "Lithuania"
 msgstr "Lituania"
@@ -12572,6 +12818,21 @@ msgid "Manabí"
 msgstr "Provincia de Manabí"
 
 #. module: base
+#: model:ir.actions.act_window,help:base.grant_menu_access
+msgid ""
+"Manage and customize the items available and displayed in your Crisol system"
+" menu. You can delete an item by clicking on the box at the beginning of "
+"each line and then delete it through the button that appeared. Items can be "
+"assigned to specific groups in order to make them accessible to some users "
+"within the system."
+msgstr ""
+"Gestione y personalice los elementos disponibles y mostrados en el menú de "
+"Crisol. Puede eliminar un elemento marcando la casilla al inicio de cada "
+"línea y luego eliminarlo con el botón que aparece. Los elementos se pueden "
+"asignar a grupos específicos para que solo algunos usuarios del sistema "
+"puedan acceder a ellos."
+
+#. module: base
 #: model:res.groups,comment:base.group_erp_manager
 msgid "Manage users, groups and permissions"
 msgstr "Gestionar usuarios, grupos y permisos"
@@ -13112,8 +13373,17 @@ msgstr ""
 #. module: base
 #: model:ir.model,name:base.model_ir_ui_menu
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__name
+#: model_terms:ir.ui.view,arch_db:base.edit_menu
+#: model_terms:ir.ui.view,arch_db:base.edit_menu_access
+#: model_terms:ir.ui.view,arch_db:base.edit_menu_access_search
 msgid "Menu"
 msgstr "Menú"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.grant_menu_access
+#: model:ir.ui.menu,name:base.menu_grant_menu_access
+msgid "Menu Items"
+msgstr "Elementos del menú"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_menu__parent_id
@@ -13129,6 +13399,11 @@ msgstr "Menús para administradores"
 #: model:crisol.grant,name:base.grant_menu_user
 msgid "Menus for users"
 msgstr "Menús para usuarios"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_ui_menu__child_id
+msgid "Menus inside this one"
+msgstr "Menús dentro de este"
 
 #. module: base
 #: model:res.country.group,name:base.country_group_mercosur
@@ -13411,11 +13686,17 @@ msgstr "Mizorán"
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__model_id
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__model
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
+#: model_terms:ir.ui.view,arch_db:base.view_model_data_search
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
+#: model_terms:ir.ui.view,arch_db:base.view_view_search
 msgid "Model"
 msgstr "Modelo"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model__name
+#: model_terms:ir.ui.view,arch_db:base.view_model_form
+#: model_terms:ir.ui.view,arch_db:base.view_model_search
+#: model_terms:ir.ui.view,arch_db:base.view_model_tree
 msgid "Model Description"
 msgstr "Descripción del modelo"
 
@@ -13450,9 +13731,16 @@ msgid "Model the view displays"
 msgstr "Modelo que muestra la vista"
 
 #. module: base
+#: model:ir.actions.act_window,name:base.action_model_model
 #: model:ir.model,name:base.model_ir_model
+#: model:ir.ui.menu,name:base.ir_model_model_menu
 msgid "Models"
 msgstr "Modelos"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_ir_model_access_rights
+msgid "Models for access right managers"
+msgstr "Modelos para gestores de derechos de acceso"
 
 #. module: base
 #: model:crisol.grant,name:base.grant_ir_model_user
@@ -13462,6 +13750,7 @@ msgstr "Modelos para usuarios"
 #. module: base
 #: model:ir.model,name:base.model_ir_module_module
 #: model:ir.model.fields,field_description:base.field_ir_model_data__module
+#: model_terms:ir.ui.view,arch_db:base.view_model_data_search
 msgid "Module"
 msgstr "Módulo"
 
@@ -15456,6 +15745,12 @@ msgid "Oaxaca"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_window_action_form
+#: model_terms:ir.ui.view,arch_db:base.view_window_action_search
+msgid "Object"
+msgstr "Objeto"
+
+#. module: base
 #: model:res.country.state,name:base.state_dj_ob
 msgid "Obock"
 msgstr "Región de Obock"
@@ -15621,6 +15916,16 @@ msgid "Omusati"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_model_fields__on_delete
+msgid "On Delete"
+msgstr "Al eliminar"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_model_fields__on_delete
+msgid "On delete property for many2one fields"
+msgstr "Propiedad al eliminar de los campos many2one"
+
+#. module: base
 #: model:res.country.state,name:base.state_ng_on
 msgid "Ondo"
 msgstr ""
@@ -15646,6 +15951,25 @@ msgid "Only active permissions count"
 msgstr "Solo cuentan los permisos activos"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_ui_view__mode
+msgid ""
+"Only applies if this view inherits from an other one (inherit_id is not "
+"False/Null). * if extension (default), if this view is requested the closest"
+" primary view is looked up (via inherit_id), then all views inheriting from "
+"it with this view's model are applied * if primary, the closest primary view"
+" is fully resolved (even if it uses a different model than this one), then "
+"this view's inheritance specs (<xpath/>) are applied, and the result is used"
+" as if it were this view's actual arch."
+msgstr ""
+"Solo aplica si esta vista hereda de otra (inherit_id no es falso o nulo). * "
+"si es extensión (por defecto), al solicitar esta vista se busca la vista "
+"primaria más cercana (mediante inherit_id) y se aplican todas las vistas que"
+" heredan de ella con el modelo de esta vista * si es primaria, la vista "
+"primaria más cercana se resuelve por completo (aunque use otro modelo), "
+"luego se aplican las especificaciones de herencia de esta vista (<xpath/>) y"
+" el resultado se usa como la arquitectura real de esta vista."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_menu__group_ids
 msgid "Only these groups see the menu; empty means everyone"
 msgstr "Solo estos grupos ven el menú; vacío significa todos"
@@ -15654,6 +15978,17 @@ msgstr "Solo estos grupos ven el menú; vacío significa todos"
 #: model:res.country.state,name:base.state_ca_on
 msgid "Ontario"
 msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_window_action_tree
+msgid "Open Window"
+msgstr "Abrir ventana"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_window_action_form
+#: model_terms:ir.ui.view,arch_db:base.view_window_action_search
+msgid "Open a Window"
+msgstr "Abrir una ventana"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__operation
@@ -16140,6 +16475,11 @@ msgid "Pardubický"
 msgstr "Región de Pardubice"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.edit_menu_access_search
+msgid "Parent Menu"
+msgstr "Menú padre"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__parent_id
 msgid "Parent company"
 msgstr "Compañía matriz"
@@ -16209,6 +16549,11 @@ msgstr "Hash de contraseña"
 #: model:res.country.state,name:base.state_ec_y
 msgid "Pastaza"
 msgstr "Provincia de Pastaza"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_window_action_form
+msgid "Path"
+msgstr "Ruta"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__path
@@ -16971,11 +17316,6 @@ msgid "Print for users"
 msgstr "Imprimir para usuarios"
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_ir_ui_view__priority
-msgid "Priority"
-msgstr "Prioridad"
-
-#. module: base
 #: model:ir.model,name:base.model_res_groups_privilege
 #: model:ir.model.fields,field_description:base.field_res_groups__privilege_id
 #: model_terms:ir.ui.view,arch_db:base.view_privilege_form
@@ -17003,6 +17343,11 @@ msgstr "Privilegios para usuarios"
 #: model:res.country.state,name:base.state_mk_209
 msgid "Probištip"
 msgstr "Municipalidad de Probištip"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_form
+msgid "Properties"
+msgstr "Propiedades"
 
 #. module: base
 #: model:res.country.state,name:base.state_fr_pac
@@ -17600,6 +17945,7 @@ msgstr "Segmento legible de la URL del cliente web: /crisol/<ruta>"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__readonly
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
 msgid "Readonly"
 msgstr "Solo lectura"
 
@@ -17651,6 +17997,16 @@ msgid "Related Company"
 msgstr "Compañía relacionada"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_model_fields__related
+msgid "Related Field Definition"
+msgstr "Definición del campo relacionado"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_model_fields__relation_field
+msgid "Related Field Name"
+msgstr "Nombre del campo relacionado"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__relation
 msgid "Related Model"
 msgstr "Modelo relacionado"
@@ -17664,6 +18020,11 @@ msgstr "Contacto relacionado"
 #: model:ir.model.fields,field_description:base.field_crisol_grant__related_field
 msgid "Related field"
 msgstr "Campo relacionado"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_model_fields__relation_table
+msgid "Relation Table"
+msgstr "Tabla de relación"
 
 #. module: base
 #: model:res.country.state,name:base.state_dz_48
@@ -17692,6 +18053,7 @@ msgstr "República Srpska"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__required
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
 msgid "Required"
 msgstr "Obligatorio"
 
@@ -17717,6 +18079,7 @@ msgstr "Modelo del recurso"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__crisol_grant__effect__restrict
+#: model:ir.model.fields.selection,name:base.selection__ir_model_fields__on_delete__restrict
 msgid "Restrict"
 msgstr "Restringir"
 
@@ -18915,6 +19278,12 @@ msgid "Scotland"
 msgstr "Escocia"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_ui_view__type__search
+#: model_terms:ir.ui.view,arch_db:base.view_view_search
+msgid "Search"
+msgstr "Búsqueda"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_bank_view_search
 msgid "Search Bank"
 msgstr "Buscar banco"
@@ -18973,6 +19342,13 @@ msgstr ""
 #: model:res.country.state,name:base.state_my_10
 msgid "Selangor"
 msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_selection_form
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_selection_search
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_selection_tree
+msgid "Selection"
+msgstr "Selección"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__selection_ids
@@ -19044,11 +19420,13 @@ msgstr "Formato de separador"
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__sequence
 #: model:ir.model.fields,field_description:base.field_ir_module_category__sequence
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__sequence
+#: model:ir.model.fields,field_description:base.field_ir_ui_view__priority
 #: model:ir.model.fields,field_description:base.field_res_groups__sequence
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__sequence
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__sequence
 #: model_terms:ir.ui.view,arch_db:base.sequence_view
 #: model_terms:ir.ui.view,arch_db:base.view_sequence_search
+#: model_terms:ir.ui.view,arch_db:base.view_view_tree
 msgid "Sequence"
 msgstr "Secuencia"
 
@@ -19141,6 +19519,11 @@ msgstr ""
 #: model:ir.model,name:base.model_auth_session
 msgid "Session"
 msgstr "Sesión"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_model_fields__on_delete__set_null
+msgid "Set NULL"
+msgstr "Establecer NULL"
 
 #. module: base
 #: model:ir.ui.menu,name:base.menu_settings_root
@@ -20309,6 +20692,7 @@ msgid "Stockholm"
 msgstr "provincia de Estocolmo"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_model_fields__store
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_search
 msgid "Stored"
 msgstr "Almacenado"
@@ -20401,6 +20785,11 @@ msgstr "Voivodato de Subcarpacia"
 #: model:ir.model.fields,help:base.field_res_country__state_ids
 msgid "Subdivisions of the country"
 msgstr "Subdivisiones del país"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.edit_menu_access
+msgid "Submenus"
+msgstr "Submenús"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_sequence__date_range_ids
@@ -21376,6 +21765,15 @@ msgid "The client cannot change it"
 msgstr "El cliente no puede cambiarlo"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_model_fields__related
+msgid ""
+"The corresponding related field, if any. This must be a dot-separated list "
+"of field names."
+msgstr ""
+"El campo relacionado correspondiente, si lo hay. Debe ser una lista de "
+"nombres de campos separados por puntos."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_attachment__res_model
 msgid "The database object this attachment will be attached to."
 msgstr "El objeto de la base de datos al que se adjuntará este archivo."
@@ -21818,7 +22216,18 @@ msgid "Trans Nzoia"
 msgstr "Condado de Trans-Nzoia"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_model_search
+msgid "Transient"
+msgstr "Transitorio"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_model__transient
+msgid "Transient Model"
+msgstr "Modelo transitorio"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__translate
+#: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
 msgid "Translatable"
 msgstr "Traducible"
 
@@ -22146,7 +22555,10 @@ msgstr "Óblast de Tver"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_attachment__type
+#: model:ir.model.fields,field_description:base.field_ir_model__state
+#: model:ir.model.fields,field_description:base.field_ir_model_fields__state
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_search
+#: model_terms:ir.ui.view,arch_db:base.view_view_search
 msgid "Type"
 msgstr "Tipo"
 
@@ -22400,6 +22812,11 @@ msgid "Unity"
 msgstr "Unidad"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_model_data_search
+msgid "Updatable"
+msgstr "Actualizable"
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__audit_log__operation__write
 msgid "Updated"
 msgstr "Actualizado"
@@ -22485,6 +22902,14 @@ msgid "Use subsequences per date_range"
 msgstr "Usar subsecuencias por rango de fechas"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_model_fields__relation_table
+msgid ""
+"Used for custom many2many fields to define a custom relation table name"
+msgstr ""
+"Se usa en campos many2many personalizados para definir el nombre de la tabla"
+" de relación"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_users__login
 msgid "Used to log in"
 msgstr "Se usa para ingresar"
@@ -22503,6 +22928,11 @@ msgstr "Se usa para mostrar fechas y horas"
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 msgid "User"
 msgstr "Usuario"
+
+#. module: base
+#: model:ir.ui.menu,name:base.next_id_2
+msgid "User Interface"
+msgstr "Interfaz de usuario"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_field_access__user_id
@@ -23012,8 +23442,25 @@ msgstr ""
 
 #. module: base
 #: model:ir.model,name:base.model_ir_ui_view
+#: model_terms:ir.ui.view,arch_db:base.view_view_search
 msgid "View"
 msgstr "Vista"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_view_form
+#: model_terms:ir.ui.view,arch_db:base.view_view_search
+msgid "View Architecture"
+msgstr "Arquitectura de la vista"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_ui_view__type
+msgid "View Type"
+msgstr "Tipo de vista"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_ui_view__mode
+msgid "View inheritance mode"
+msgstr "Modo de herencia de la vista"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__view_mode
@@ -23031,6 +23478,24 @@ msgid "View this one extends"
 msgstr "Vista que esta extiende"
 
 #. module: base
+#: model:ir.actions.act_window,name:base.action_ui_view
+#: model:ir.ui.menu,name:base.menu_action_ui_view
+#: model_terms:ir.ui.view,arch_db:base.view_view_form
+#: model_terms:ir.ui.view,arch_db:base.view_view_search
+#: model_terms:ir.ui.view,arch_db:base.view_view_tree
+msgid "Views"
+msgstr "Vistas"
+
+#. module: base
+#: model:ir.actions.act_window,help:base.action_ui_view
+msgid ""
+"Views allows you to personalize each view of Crisol. You can add new fields,"
+" move fields, rename them or delete the ones that you do not need."
+msgstr ""
+"Las vistas le permiten personalizar cada pantalla de Crisol. Puede añadir "
+"campos nuevos, moverlos, renombrarlos o eliminar los que no necesite."
+
+#. module: base
 #: model:crisol.grant,name:base.grant_view_system
 msgid "Views for administrators"
 msgstr "Vistas para administradores"
@@ -23039,6 +23504,11 @@ msgstr "Vistas para administradores"
 #: model:crisol.grant,name:base.grant_view_user
 msgid "Views for users"
 msgstr "Vistas para usuarios"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_ui_view__inherit_children_ids
+msgid "Views which inherit from this one"
+msgstr "Vistas que heredan de esta"
 
 #. module: base
 #: model:res.country.state,name:base.state_ke_45
@@ -23104,6 +23574,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_pt_18
 msgid "Viseu"
 msgstr "Distrito de Viseu"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.edit_menu_access
+msgid "Visibility"
+msgstr "Visibilidad"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -23612,6 +24087,11 @@ msgstr ""
 " ej., %(range_year)s en lugar de %(year)s."
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_model_fields__index
+msgid "Whether the field is indexed in the database."
+msgstr "Si el campo está indexado en la base de datos."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_country__name_position
 msgid "Whether the name goes before or after the address"
 msgstr "Si el nombre va antes o después de la dirección"
@@ -23620,6 +24100,16 @@ msgstr "Si el nombre va antes o después de la dirección"
 #: model:ir.model.fields,help:base.field_res_currency__position
 msgid "Whether the symbol goes before or after the amount"
 msgstr "Si el símbolo va antes o después del importe"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_model_fields__store
+msgid "Whether the value is stored in the database."
+msgstr "Si el valor se almacena en la base de datos."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_model__transient
+msgid "Whether this model is transient or not"
+msgstr "Si este modelo es transitorio o no"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence__implementation
@@ -23660,6 +24150,12 @@ msgstr "Por qué existe el permiso"
 #: model:res.country.state,name:base.state_lu_wi
 msgid "Wiltz"
 msgstr "Cantón de Wiltz"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.ir_action_window
+#: model:ir.ui.menu,name:base.menu_ir_action_window
+msgid "Window Actions"
+msgstr "Acciones de ventana"
 
 #. module: base
 #: model:ir.model,name:base.model_ir_actions_act_window

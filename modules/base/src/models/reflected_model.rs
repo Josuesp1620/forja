@@ -31,4 +31,22 @@ pub struct ReflectedModel {
     pub order: String,
     #[field(string = "Fields", help = "Fields of the model", inverse = "model_id")]
     pub field_id: One2many<ReflectedField>,
+    #[field(
+        string = "Type",
+        help = "Base models come from modules; custom ones are created in the database",
+        selection = [("manual", "Custom Object"), ("base", "Base Object")],
+        default = "base"
+    )]
+    pub state: String,
+    #[field(
+        string = "Transient Model",
+        help = "Whether this model is transient or not",
+        default = false
+    )]
+    pub transient: bool,
+    #[field(
+        string = "In Apps",
+        help = "List of modules in which the object is defined or inherited"
+    )]
+    pub modules: Option<String>,
 }
