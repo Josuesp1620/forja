@@ -77,8 +77,10 @@ impl DelegationResolver {
                 let mut delegated = field.clone();
                 delegated.related =
                     Some(RelatedField::delegated(&delegation.link_field, &field.name));
-                delegated.readonly = field.readonly || field.is_computed();
+                delegated.readonly =
+                    field.readonly || field.is_computed() || field.resized_from.is_some();
                 delegated.computation = None;
+                delegated.resized_from = None;
                 delegated.default = None;
                 delegated.dynamic_default = None;
                 delegated.index = FieldIndex::None;
