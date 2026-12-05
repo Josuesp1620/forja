@@ -6,10 +6,12 @@ use sqlx::Row;
 
 use super::{AggregateRefresher, ChangeOrigin, RelatedRefresher, SameRecordRecomputer};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
-use crate::{AggregateTrigger, Environment, OrmError};
+use crate::{AggregateTrigger, Environment, ModelSchema, OrmError};
 
 /// After a change, recomputes what depends on it, explicitly and set-based:
-/// stored related fields of the changed records, same-record fields, stored
+/// stored related fields of the changed records, same-record fields (after a
+/// create, those depending on `id` or on a stored related field, which only
+/// get their values once the rows exist), stored
 /// related fields of other records copying them, then the parents'
 /// aggregates and whatever depends on those. Every step is declared in the
 /// registry.
@@ -29,11 +31,17 @@ impl ChangePropagator {
         Box::pin(async move {
             let mut changed = changed;
             let registry = environment.registry().clone();
+            let mut refreshed = BTreeSet::new();
             for trigger in registry.related_triggers(model) {
                 if trigger.hop == 0 && changed.contains(&trigger.watched_field) {
                     RelatedRefresher::refresh(environment, trigger, ids).await?;
                     changed.insert(trigger.field.clone());
+                    refreshed.insert(trigger.field.clone());
                 }
+            }
+            if origin == ChangeOrigin::Create {
+                refreshed.insert(ModelSchema::ID.to_owned());
+                SameRecordRecomputer::recompute(environment, model, ids, &refreshed).await?;
             }
             if origin == ChangeOrigin::Write {
                 changed.extend(

@@ -115,17 +115,22 @@ async fn stored_related_fields_follow_their_sources() {
     let orders = environment.create("sale.order", rows).await.unwrap();
     assert_eq!(
         environment.query_count() - before,
-        3,
-        "one INSERT and one UPDATE per stored related field"
+        5,
+        "one INSERT, one UPDATE per stored related field, then one read and one UPDATE \
+         for the field computed from them"
     );
     let ids = orders.ids().to_vec();
     assert_eq!(
         stored(&mut environment, &ids[..2]).await,
         [
-            (Value::from("es_PE"), Value::from("PE"), Value::Null),
-            (Value::from("en_US"), Value::Null, Value::Null),
+            (
+                Value::from("es_PE"),
+                Value::from("PE"),
+                Value::from("ES_PE")
+            ),
+            (Value::from("en_US"), Value::Null, Value::from("EN_US")),
         ],
-        "the computed field only follows writes"
+        "fields computed from stored related ones are right after the create"
     );
 
     let before = environment.query_count();
