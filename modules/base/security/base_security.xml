@@ -18,6 +18,31 @@
         <field name="group_id" ref="group_user"/>
         <field name="operations">read,write,create,unlink</field>
     </record>
+    <record id="field_access_attachment_checksum" model="crisol.field.access">
+        <field name="model">ir.attachment</field>
+        <field name="field">checksum</field>
+        <field name="level">readonly</field>
+    </record>
+    <record id="field_access_attachment_file_size" model="crisol.field.access">
+        <field name="model">ir.attachment</field>
+        <field name="field">file_size</field>
+        <field name="level">readonly</field>
+    </record>
+    <record id="field_access_attachment_mimetype" model="crisol.field.access">
+        <field name="model">ir.attachment</field>
+        <field name="field">mimetype</field>
+        <field name="level">readonly</field>
+    </record>
+    <record id="field_access_attachment_res_field" model="crisol.field.access">
+        <field name="model">ir.attachment</field>
+        <field name="field">res_field</field>
+        <field name="level">readonly</field>
+    </record>
+    <record id="field_access_attachment_access_token" model="crisol.field.access">
+        <field name="model">ir.attachment</field>
+        <field name="field">access_token</field>
+        <field name="level">readonly</field>
+    </record>
     <record id="grant_company_user" model="crisol.grant">
         <field name="name">Companies for users</field>
         <field name="model">res.company</field>

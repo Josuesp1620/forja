@@ -5,12 +5,14 @@ use std::sync::{Arc, Mutex};
 
 use crisol_orm::sql::SqlFragment;
 use crisol_orm::{
-    AccessFuture, AccessPolicy, AccessRule, ApprovalCondition, Environment, FieldAccess, OrmError,
+    AccessFuture, AccessPolicy, AccessRule, ApprovalCondition, Environment, FieldAccess,
+    FieldAttachments, OrmError,
 };
 
 use crate::{
-    FieldAccessLoader, GrantCompiler, GrantLoader, GrantRow, GrantValidator, ModelPermissions,
-    PermissionEngine, PermissionSubject, PredicateAlgebra, SecurityError, UserContextLoader,
+    AttachmentRule, FieldAccessLoader, GrantCompiler, GrantLoader, GrantRow, GrantValidator,
+    ModelPermissions, PermissionEngine, PermissionSubject, PredicateAlgebra, SecurityError,
+    UserContextLoader,
 };
 
 /// The access policy of one user for one request. Rules come from the
@@ -117,10 +119,24 @@ impl PermissionPolicy {
             if let Some(rule) = permissions.rule(operation) {
                 return Ok(rule);
             }
-            let rule = Arc::new(
-                self.compile(environment, model, operation, &permissions.grants, depth)
-                    .await?,
-            );
+            let mut rule = self
+                .compile(environment, model, operation, &permissions.grants, depth)
+                .await?;
+            if model == FieldAttachments::MODEL && rule.allowed {
+                let attachments =
+                    AttachmentRule::predicate(self, environment, operation, depth).await?;
+                let restrict = |predicate: Option<SqlFragment>| {
+                    Some(match predicate {
+                        Some(predicate) => PredicateAlgebra::all(&[predicate, attachments.clone()]),
+                        None => attachments.clone(),
+                    })
+                };
+                rule.predicate = restrict(rule.predicate.take());
+                if rule.relaxed.is_some() {
+                    rule.relaxed = restrict(rule.relaxed.take());
+                }
+            }
+            let rule = Arc::new(rule);
             permissions.store_rule(operation, rule.clone());
             Ok(rule)
         })

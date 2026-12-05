@@ -1,6 +1,7 @@
 //! Authentication, sessions and the permission engine (`docs/08-permissions.md`).
 
 mod access_explanation;
+mod attachment_rule;
 mod authenticator;
 mod condition_verdict;
 mod domain_placeholders;
@@ -26,6 +27,7 @@ mod user_context;
 mod user_context_loader;
 
 pub use access_explanation::AccessExplanation;
+pub use attachment_rule::AttachmentRule;
 pub use authenticator::Authenticator;
 pub use condition_verdict::ConditionVerdict;
 pub use domain_placeholders::DomainPlaceholders;
