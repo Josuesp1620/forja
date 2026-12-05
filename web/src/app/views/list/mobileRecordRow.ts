@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import type { ServerRecord } from '../../core/api/types/recordValues';
+import { ContentUrls } from '../../core/api/contentUrls';
 import { FieldFormatter } from '../../core/format/fieldFormatter';
 import { Avatar } from '../../design/avatar/avatar';
 import { Badge } from '../../design/badge/badge';
@@ -15,7 +16,7 @@ import type { ListColumn } from './listColumn';
       class="grid w-full grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 p-3 text-left"
       (click)="opened.emit()"
     >
-      <crisol-avatar class="row-span-3" size="portraitSmall" [name]="title()" />
+      <crisol-avatar class="row-span-3" size="portraitSmall" [name]="title()" [src]="imageUrl()" />
       <b class="truncate font-semibold">{{ title() }}</b>
       <span>
         @if (badge(); as badgeText) {
@@ -32,6 +33,7 @@ import type { ListColumn } from './listColumn';
 })
 export class MobileRecordRow {
   private readonly formatter = inject(FieldFormatter);
+  private readonly contentUrls = inject(ContentUrls);
   readonly record = input.required<ServerRecord>();
   readonly columns = input.required<ListColumn[]>();
   readonly opened = output();
@@ -39,6 +41,10 @@ export class MobileRecordRow {
   private readonly texts = computed(() =>
     this.columns().map((column) => ({ column, text: this.formatter.format(this.record()[column.name], column.field) })),
   );
+  protected readonly imageUrl = computed(() => {
+    const first = this.columns()[0];
+    return first ? this.contentUrls.recordImage(first.model, this.record(), first.imageField) : null;
+  });
   protected readonly title = computed(() => this.texts()[0]?.text || `#${this.record().id}`);
   protected readonly badge = computed(
     () => this.texts().find((entry) => entry.column.field.type === 'selection' && entry.text)?.text ?? null,

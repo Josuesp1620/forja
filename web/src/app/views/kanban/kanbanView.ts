@@ -27,6 +27,7 @@ import { KanbanColumn } from './kanbanColumn';
       <div class="grid gap-2.5 sm:grid-cols-2 md:gap-3 lg:grid-cols-3 xl:grid-cols-4" [class.opacity-60]="stale()">
         @for (record of records(); track record.id) {
           <crisol-kanban-card
+            [model]="model()"
             [record]="record"
             [fields]="fields()"
             (opened)="opened.emit({ recordId: record.id, recordIds: recordIds() })"

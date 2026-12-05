@@ -21,6 +21,7 @@ import { KanbanCard, type CardField } from './kanbanCard';
       }
       @for (record of groupRecords.records(); track record.id) {
         <crisol-kanban-card
+          [model]="model()"
           [record]="record"
           [fields]="fields()"
           (opened)="opened.emit({ recordId: record.id, recordIds: recordIds() })"

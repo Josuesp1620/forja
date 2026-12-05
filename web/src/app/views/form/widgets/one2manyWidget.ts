@@ -70,7 +70,9 @@ export class One2manyWidget extends FieldWidget {
   protected readonly columns = computed(() => {
     const arch = this.relationList.data()?.arch;
     const fields = this.relationFields.data();
-    return arch && fields ? buildListColumns(arch, fields).filter((column) => column.optional !== 'hide') : [];
+    return arch && fields
+      ? buildListColumns(arch, fields, this.relation()).filter((column) => column.optional !== 'hide')
+      : [];
   });
   protected readonly lines = injectQuery(() => ({
     ...this.recordApi.readQuery(

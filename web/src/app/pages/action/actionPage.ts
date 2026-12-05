@@ -136,7 +136,9 @@ export class ActionPage {
 
   private readonly allColumns = computed(() => {
     const arch = this.viewQuery.data()?.arch;
-    return arch && this.viewType() === 'list' && this.fieldsQuery.data() ? buildListColumns(arch, this.fields()) : [];
+    return arch && this.viewType() === 'list' && this.fieldsQuery.data()
+      ? buildListColumns(arch, this.fields(), this.model())
+      : [];
   });
   protected readonly optionalColumns = computed(() => this.allColumns().filter((column) => column.optional !== null));
   protected readonly shownOptional = computed(() =>
@@ -160,7 +162,9 @@ export class ActionPage {
     });
   });
   private readonly fieldNames = computed(() =>
-    (this.viewType() === 'list' ? this.columns() : this.cardFields()).map((entry) => entry.name),
+    this.viewType() === 'list'
+      ? this.columns().flatMap((column) => (column.imageField ? [column.name, column.imageField] : [column.name]))
+      : this.cardFields().map((entry) => entry.name),
   );
   private readonly ready = computed(() => this.fieldNames().length > 0 && !this.searchViewQuery.isPending());
 

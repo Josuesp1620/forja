@@ -1,0 +1,29 @@
+import type { FieldDescriptions } from '../../core/api/types/fieldDescription';
+import type { ArchElement } from '../../core/api/types/viewArch';
+import { buildListColumns } from './listColumn';
+
+describe('buildListColumns', () => {
+  const fields: FieldDescriptions = {
+    image_128: { type: 'image', string: 'Image 128' },
+    name: { type: 'char', string: 'Name' },
+    email: { type: 'char', string: 'Email' },
+  };
+  const field = (name: string): ArchElement => ({ tag: 'field', attrs: { name }, children: [] });
+
+  it('shows the image of the arch as the avatar of the first column', () => {
+    const arch: ArchElement = {
+      tag: 'list',
+      attrs: {},
+      children: [field('image_128'), field('name'), field('email')],
+    };
+    const columns = buildListColumns(arch, fields, 'res.partner');
+    expect(columns.map((column) => column.name)).toEqual(['name', 'email']);
+    expect(columns.map((column) => column.imageField)).toEqual(['image_128', null]);
+    expect(columns.every((column) => column.model === 'res.partner')).toBe(true);
+  });
+
+  it('keeps every column without an image', () => {
+    const arch: ArchElement = { tag: 'list', attrs: {}, children: [field('name'), field('email')] };
+    expect(buildListColumns(arch, fields, 'res.partner').map((column) => column.imageField)).toEqual([null, null]);
+  });
+});

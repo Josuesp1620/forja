@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { MenuTrigger } from '@angular/aria/menu';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { ContentUrls } from '../core/api/contentUrls';
 import { SessionStore } from '../core/session/sessionStore';
 import { Avatar } from '../design/avatar/avatar';
 import { Icon } from '../design/icon/icon';
@@ -26,7 +27,7 @@ import { MenuStore } from './menuStore';
           [menu]="panel.menu"
           [attr.aria-label]="'shell.userMenu' | transloco"
         >
-          <crisol-avatar [name]="user.name" />
+          <crisol-avatar [name]="user.name" [src]="avatarUrl(user.id)" />
         </button>
         <crisol-menu-panel #panel align="end" (itemSelected)="choose($event)">
           <div class="px-2.5 pt-1 pb-2">
@@ -51,10 +52,16 @@ import { MenuStore } from './menuStore';
 })
 export class Systray {
   protected readonly sessionStore = inject(SessionStore);
+  private readonly contentUrls = inject(ContentUrls);
   private readonly menuStore = inject(MenuStore);
   private readonly router = inject(Router);
 
   protected readonly settingsUrl = computed(() => (this.menuStore.settingsApp() ? this.menuStore.settingsUrl() : null));
+
+  /** The user's picture: the image of their contact, an initial avatar when it has none. */
+  protected avatarUrl(userId: number): string {
+    return this.contentUrls.image('res.users', userId, 'image_128', 128);
+  }
 
   protected async choose(value: string | undefined): Promise<void> {
     if (value === 'logout') {
