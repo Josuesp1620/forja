@@ -14,8 +14,6 @@ pub struct PermissionSubject {
     pub group_ids: Vec<i64>,
     /// The user and the users who delegated their permissions to them.
     pub user_ids: Vec<i64>,
-    /// The user and the delegators whose approvals they may decide.
-    pub approver_user_ids: Vec<i64>,
     /// Members of the teams the user leads or belongs to, the user included.
     pub team_user_ids: Vec<i64>,
     pub language: String,
@@ -32,7 +30,6 @@ impl PermissionSubject {
             "company_id" => json!(self.company_id),
             "company_ids" => json!(self.company_ids),
             "group_ids" => json!(self.group_ids),
-            "user_ids" => json!(self.approver_user_ids),
             "team_user_ids" => json!(self.team_user_ids),
             "today" => json!(self.today.to_string()),
             _ => return None,

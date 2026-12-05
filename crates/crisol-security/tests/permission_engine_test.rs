@@ -3,7 +3,7 @@ mod support;
 use chrono::{Duration, Utc};
 use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::{OrmError, SearchOptions};
-use support::PermissionFixture;
+use support::{PartnerReview, PermissionFixture};
 
 #[tokio::test]
 async fn grants_are_ored_restrictions_and_prohibitions_always_win() {
@@ -374,18 +374,11 @@ async fn field_access_hides_and_protects_fields_by_specificity() {
 }
 
 #[tokio::test]
-async fn named_actions_conditions_and_approvals() {
-    let fixture = PermissionFixture::create("permissions_approvals").await;
+async fn named_actions_and_conditions() {
+    let fixture = PermissionFixture::create("permissions_named_actions").await;
     let mut admin = fixture.superuser().await;
     let seller = fixture.role(&mut admin, "Seller").await;
-    let approver_role = fixture.role(&mut admin, "Approver").await;
-    let user_role = fixture.reference(&mut admin, "base.group_user").await;
-    let ana = fixture
-        .user(&mut admin, "ana", vec![seller, user_role])
-        .await;
-    let boss = fixture
-        .user(&mut admin, "boss", vec![approver_role, user_role])
-        .await;
+    let ana = fixture.user(&mut admin, "ana", vec![seller]).await;
     let partner = fixture.partners(&mut admin, &["Lima"]).await[0];
     let grant = fixture
         .grant(
@@ -396,22 +389,19 @@ async fn named_actions_conditions_and_approvals() {
                 .with("operations", "read,write"),
         )
         .await;
-    let condition = admin
+    admin
         .create(
             "crisol.condition",
             vec![
                 FieldValues::new()
                     .with("grant_id", grant)
-                    .with("name", "Only Lima and Cusco without approval")
+                    .with("name", "Only Lima and Cusco")
                     .with("operation", "write")
-                    .with("rule", "[[\"city\", \"in\", [\"Lima\", \"Cusco\"]]]")
-                    .with("otherwise", "approval")
-                    .with("approver_group_id", approver_role),
+                    .with("rule", "[[\"city\", \"in\", [\"Lima\", \"Cusco\"]]]"),
             ],
         )
         .await
-        .unwrap()
-        .ids()[0];
+        .unwrap();
     admin.commit().await.unwrap();
 
     let mut environment = fixture.as_user(ana).await;
@@ -420,81 +410,51 @@ async fn named_actions_conditions_and_approvals() {
         .write(&mut environment, FieldValues::new().with("city", "Cusco"))
         .await
         .unwrap();
-    let asked = records
-        .write(
-            &mut environment,
-            FieldValues::new().with("city", "Arequipa"),
-        )
-        .await
-        .unwrap_err();
-    match &asked {
-        OrmError::ApprovalRequired {
-            operation,
-            ids,
-            condition_ids,
-            ..
-        } => {
-            assert_eq!(
-                (operation.as_str(), ids.clone(), condition_ids.clone()),
-                ("write", vec![partner], vec![condition])
-            );
-        }
-        other => panic!("expected an approval, got {other}"),
-    }
-    drop(environment);
-
-    let mut requester = fixture.superuser().await.with_user(ana);
-    let approval = requester
-        .create(
-            "crisol.approval",
-            vec![
-                FieldValues::new()
-                    .with("name", "Move to Arequipa")
-                    .with("model", "res.partner")
-                    .with("record_ids", Value::Json(serde_json::json!([partner])))
-                    .with("operation", "write")
-                    .with(
-                        "payload",
-                        Value::Json(serde_json::json!({ "city": "Arequipa" })),
-                    )
-                    .with("requested_by", ana)
-                    .with("approver_group_id", approver_role),
-            ],
-        )
-        .await
-        .unwrap();
-    requester.commit().await.unwrap();
-
-    let mut environment = fixture.as_user(ana).await;
     assert!(
         matches!(
-            approval
-                .call(&mut environment, "action_approve", serde_json::Value::Null)
+            records
+                .write(
+                    &mut environment,
+                    FieldValues::new().with("city", "Arequipa"),
+                )
                 .await,
-            Err(OrmError::AccessDenied { .. })
+            Err(OrmError::AccessDenied { ref ids, .. }) if ids == &vec![partner]
         ),
-        "the requester cannot approve"
+        "records that leave the condition are refused"
+    );
+    assert!(
+        matches!(
+            records
+                .call(&mut environment, PartnerReview::METHOD, serde_json::Value::Null)
+                .await,
+            Err(OrmError::OperationDenied { ref operation, .. }) if operation == "review"
+        ),
+        "a named action needs its own operation, not write"
     );
     drop(environment);
-    let mut environment = fixture.as_user(boss).await;
-    approval
-        .call(&mut environment, "action_approve", serde_json::Value::Null)
-        .await
-        .unwrap();
-    environment.commit().await.unwrap();
+
     let mut admin = fixture.superuser().await;
-    let partner_values = admin
+    fixture
+        .grant(
+            &mut admin,
+            FieldValues::new()
+                .with("model", "res.partner")
+                .with("group_id", seller)
+                .with("operations", "review"),
+        )
+        .await;
+    admin.commit().await.unwrap();
+    let mut environment = fixture.as_user(ana).await;
+    let reviewed = environment
         .browse("res.partner", vec![partner])
-        .read(&mut admin, &["city"])
+        .call(
+            &mut environment,
+            PartnerReview::METHOD,
+            serde_json::Value::Null,
+        )
         .await
         .unwrap();
-    assert_eq!(
-        partner_values[0].get("city"),
-        Some(&Value::from("Arequipa")),
-        "approving ran the write as the requester"
-    );
-    let state = approval.read(&mut admin, &["state"]).await.unwrap();
-    assert_eq!(state[0].get("state"), Some(&Value::from("done")));
+    assert_eq!(reviewed, serde_json::json!(1));
 }
 
 #[tokio::test]

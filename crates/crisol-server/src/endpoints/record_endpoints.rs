@@ -5,7 +5,6 @@ use crisol_core::DomainParser;
 use crisol_orm::{MethodExposure, Operation, SearchOptions};
 use serde_json::{Value as JsonValue, json};
 
-use crate::approval_requester::ApprovalRequester;
 use crate::audit_recorder::AuditRecorder;
 use crate::language_activation::LanguageActivation;
 use crate::request_scope::RequestScope;
@@ -17,8 +16,7 @@ use crate::serialization::{RecordSerializer, ValuesReader};
 use crate::{ApiError, ServerState};
 
 /// CRUD, name search and method calls on any model. The ORM enforces the
-/// user's permissions; every change gets an audit entry, and operations
-/// that need an approval store an approval request.
+/// user's permissions; every change gets an audit entry.
 pub struct RecordEndpoints;
 
 impl RecordEndpoints {
@@ -81,13 +79,13 @@ impl RecordEndpoints {
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
         let values = ValuesReader::read(state.registry.model(&model)?, &request.values)?;
-        let created = match scope.environment.create(&model, vec![values]).await {
-            Ok(created) => created,
-            Err(error) => {
-                let payload = JsonValue::Object(request.values);
-                return Err(ApprovalRequester::answer(&state, &scope, error, None, payload).await);
-            }
-        };
+        let created = scope
+            .environment
+            .create(&model, vec![values])
+            .await
+            .map_err(|error| {
+                ApiError::from(error).localized(&state.translations, &scope.user.lang)
+            })?;
         AuditRecorder::record(
             &mut scope.environment,
             &model,
@@ -117,10 +115,12 @@ impl RecordEndpoints {
         let activated =
             LanguageActivation::activated_by(&mut scope.environment, &model, &request.ids, &values)
                 .await?;
-        if let Err(error) = records.write(&mut scope.environment, values.clone()).await {
-            let payload = JsonValue::Object(request.values);
-            return Err(ApprovalRequester::answer(&state, &scope, error, None, payload).await);
-        }
+        records
+            .write(&mut scope.environment, values.clone())
+            .await
+            .map_err(|error| {
+                ApiError::from(error).localized(&state.translations, &scope.user.lang)
+            })?;
         LanguageActivation::load_terms(&mut scope.environment, &state, &activated).await?;
         AuditRecorder::record_changes(&mut scope.environment, &model, &previous, &values).await?;
         scope.commit().await?;
@@ -135,11 +135,7 @@ impl RecordEndpoints {
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
         let records = scope.environment.browse(&model, request.ids.clone());
-        if let Err(error) = records.unlink(&mut scope.environment).await {
-            return Err(
-                ApprovalRequester::answer(&state, &scope, error, None, JsonValue::Null).await,
-            );
-        }
+        records.unlink(&mut scope.environment).await?;
         AuditRecorder::record(
             &mut scope.environment,
             &model,
@@ -260,22 +256,12 @@ impl RecordEndpoints {
         }
         let changes = chain.exposure == MethodExposure::Write;
         let records = scope.environment.browse(&model, request.ids.clone());
-        let result = match records
+        let result = records
             .call(&mut scope.environment, &method, request.arguments.clone())
             .await
-        {
-            Ok(result) => result,
-            Err(error) => {
-                return Err(ApprovalRequester::answer(
-                    &state,
-                    &scope,
-                    error,
-                    Some(&method),
-                    request.arguments,
-                )
-                .await);
-            }
-        };
+            .map_err(|error| {
+                ApiError::from(error).localized(&state.translations, &scope.user.lang)
+            })?;
         if changes {
             AuditRecorder::record(
                 &mut scope.environment,

@@ -6,7 +6,7 @@ use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
 use super::SearchOptions;
-use crate::access::{AccessPolicy, AccessRule, FieldAccess, GrantedApproval, RecordGuard};
+use crate::access::{AccessPolicy, AccessRule, FieldAccess, RecordGuard};
 use crate::records::{
     CreateExecutor, DisplayNameResolver, GroupExecutor, HierarchyResolver, SearchExecutor,
 };
@@ -26,7 +26,6 @@ pub struct Environment {
     attachment_store: Option<Arc<dyn AttachmentStore>>,
     access_policy: Option<Arc<dyn AccessPolicy>>,
     sudo_depth: u32,
-    granted_approvals: Vec<GrantedApproval>,
     query_count: u64,
 }
 
@@ -46,7 +45,6 @@ impl Environment {
             attachment_store: None,
             access_policy: None,
             sudo_depth: 0,
-            granted_approvals: Vec::new(),
             query_count: 0,
         })
     }
@@ -130,15 +128,6 @@ impl Environment {
 
     pub fn leave_sudo(&mut self) {
         self.sudo_depth = self.sudo_depth.saturating_sub(1);
-    }
-
-    /// Records an approver accepted: their approval conditions pass.
-    pub fn grant_approval(&mut self, approval: GrantedApproval) {
-        self.granted_approvals.push(approval);
-    }
-
-    pub fn granted_approvals(&self) -> &[GrantedApproval] {
-        &self.granted_approvals
     }
 
     /// The rule of an operation, `None` when access is not enforced.

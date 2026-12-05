@@ -5,7 +5,7 @@ use crisol_macros::model;
 use super::{Group, User};
 
 /// `crisol.delegation`: someone acts with another user's roles (all, or
-/// the chosen ones) and approves for them during a period, e.g. holidays.
+/// the chosen ones) during a period, e.g. holidays.
 #[model(
     name = "crisol.delegation",
     description = "Delegation",
@@ -48,12 +48,6 @@ pub struct PermissionDelegation {
         comodel_column = "group_id"
     )]
     pub group_ids: Many2many<Group>,
-    #[field(
-        string = "Approvals",
-        help = "The delegate also approves requests addressed to the delegator",
-        default = true
-    )]
-    pub include_approvals: bool,
     #[field(string = "Note", help = "Reason of the delegation", text)]
     pub note: Option<String>,
 }

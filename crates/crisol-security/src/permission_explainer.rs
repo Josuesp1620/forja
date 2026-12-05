@@ -18,7 +18,6 @@ pub struct PermissionExplainer;
 impl PermissionExplainer {
     pub const ALLOWED: &'static str = "allowed";
     pub const DENIED: &'static str = "denied";
-    pub const APPROVAL: &'static str = "approval";
 
     pub async fn explain(
         environment: &mut Environment,
@@ -131,7 +130,6 @@ impl PermissionExplainer {
                     id: condition.id,
                     operation: condition.operation.clone(),
                     rule: condition.rule.clone(),
-                    otherwise: condition.otherwise.clone(),
                     met: None,
                 })
                 .collect(),
@@ -291,23 +289,10 @@ impl PermissionExplainer {
         if in_scope.is_empty() {
             return (Self::DENIED, "outside_scope", Vec::new());
         }
-        let waiting: Vec<i64> = in_scope
-            .iter()
-            .filter(|verdict| {
-                verdict.conditions.iter().all(|condition| {
-                    condition.met != Some(false) || condition.otherwise == "approval"
-                })
-            })
-            .map(|verdict| verdict.id)
-            .collect();
-        if waiting.is_empty() {
-            (
-                Self::DENIED,
-                "condition",
-                in_scope.iter().map(|verdict| verdict.id).collect(),
-            )
-        } else {
-            (Self::APPROVAL, "approval", waiting)
-        }
+        (
+            Self::DENIED,
+            "condition",
+            in_scope.iter().map(|verdict| verdict.id).collect(),
+        )
     }
 }

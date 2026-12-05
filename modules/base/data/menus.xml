@@ -26,11 +26,6 @@
         <field name="path">privileges</field>
         <field name="res_model">res.groups.privilege</field>
     </record>
-    <record id="action_approvals" model="ir.actions.act_window">
-        <field name="name">Approvals</field>
-        <field name="path">approvals</field>
-        <field name="res_model">crisol.approval</field>
-    </record>
     <record id="action_delegations" model="ir.actions.act_window">
         <field name="name">Delegations</field>
         <field name="path">delegations</field>
@@ -200,12 +195,6 @@
         <field name="parent_id" ref="menu_users_companies"/>
         <field name="action_id" ref="action_privileges"/>
         <field name="sequence" type="int">5</field>
-    </record>
-    <record id="menu_approvals" model="ir.ui.menu">
-        <field name="name">Approvals</field>
-        <field name="parent_id" ref="menu_users_companies"/>
-        <field name="action_id" ref="action_approvals"/>
-        <field name="sequence" type="int">7</field>
     </record>
     <record id="menu_delegations" model="ir.ui.menu">
         <field name="name">Delegations</field>

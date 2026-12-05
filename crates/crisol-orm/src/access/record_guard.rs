@@ -47,11 +47,11 @@ impl RecordGuard {
         if ids.is_empty() {
             return Ok(());
         }
-        let denied = Self::outside(environment, model, ids, rules, true, false).await?;
+        let denied = Self::outside(environment, model, ids, rules, true).await?;
         if denied.is_empty() {
             return Ok(());
         }
-        Self::refuse(environment, model, rules, denied).await
+        Err(Self::refuse(model, rules, denied))
     }
 
     /// After a create or a write: fails unless the records still meet the
@@ -66,22 +66,20 @@ impl RecordGuard {
         if ids.is_empty() || rules.iter().all(|rule| rule.record_predicate().is_none()) {
             return Ok(());
         }
-        let denied = Self::outside(environment, model, ids, rules, false, false).await?;
+        let denied = Self::outside(environment, model, ids, rules, false).await?;
         if denied.is_empty() {
             return Ok(());
         }
-        Self::refuse(environment, model, rules, denied).await
+        Err(Self::refuse(model, rules, denied))
     }
 
-    /// The records that fail the company rule or one of the rules (strict
-    /// predicates, or the relaxed ones when `relaxed`).
+    /// The records that fail the company rule or one of the rules.
     async fn outside(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
         rules: &[Arc<AccessRule>],
         with_company_rule: bool,
-        relaxed: bool,
     ) -> Result<Vec<i64>, OrmError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
@@ -98,12 +96,7 @@ impl RecordGuard {
             conditions.push(company);
         }
         for rule in rules {
-            let predicate = if relaxed {
-                rule.relaxed.as_ref().or(rule.record_predicate())
-            } else {
-                rule.record_predicate()
-            };
-            if let Some(predicate) = predicate.filter(|predicate| !predicate.is_true()) {
+            if let Some(predicate) = rule.record_predicate() {
                 conditions.push(format!(
                     "COALESCE(({}), FALSE)",
                     parameters.append(predicate, Self::ALIAS)
@@ -128,16 +121,8 @@ impl RecordGuard {
             .collect()
     }
 
-    /// Decides between a plain refusal and an approval request for records
-    /// that failed: an approval when they fail only conditions that ask for
-    /// one, and nothing when an approver already accepted them.
-    async fn refuse(
-        environment: &mut Environment,
-        model: &str,
-        rules: &[Arc<AccessRule>],
-        denied: Vec<i64>,
-    ) -> Result<(), OrmError> {
-        let refused = |ids: Vec<i64>| OrmError::AccessDenied {
+    fn refuse(model: &str, rules: &[Arc<AccessRule>], ids: Vec<i64>) -> OrmError {
+        OrmError::AccessDenied {
             model: model.to_owned(),
             operation: rules
                 .iter()
@@ -145,78 +130,6 @@ impl RecordGuard {
                 .collect::<Vec<_>>()
                 .join(", "),
             ids,
-        };
-        let Some(asking) = rules.iter().find(|rule| rule.relaxed.is_some()) else {
-            return Err(refused(denied));
-        };
-        let hard = Self::outside(environment, model, &denied, rules, true, true).await?;
-        if !hard.is_empty() {
-            return Err(refused(hard));
         }
-        let pending: Vec<i64> = denied
-            .iter()
-            .copied()
-            .filter(|id| {
-                !environment
-                    .granted_approvals()
-                    .iter()
-                    .any(|approval| approval.covers(model, &asking.operation, *id))
-            })
-            .collect();
-        if pending.is_empty() {
-            return Ok(());
-        }
-        let condition_ids = Self::failed_conditions(environment, model, asking, &pending).await?;
-        Err(OrmError::ApprovalRequired {
-            model: model.to_owned(),
-            operation: asking.operation.clone(),
-            ids: pending,
-            condition_ids,
-        })
-    }
-
-    /// The approval conditions that some of the records do not meet.
-    async fn failed_conditions(
-        environment: &mut Environment,
-        model: &str,
-        rule: &AccessRule,
-        ids: &[i64],
-    ) -> Result<Vec<i64>, OrmError> {
-        if rule.approval_conditions.is_empty() {
-            return Ok(Vec::new());
-        }
-        let registry = environment.registry().clone();
-        let schema = registry.model(model)?;
-        let mut parameters = SqlParameters::new();
-        let columns: Vec<String> = rule
-            .approval_conditions
-            .iter()
-            .map(|condition| {
-                format!(
-                    "bool_and(COALESCE(({}), FALSE))",
-                    parameters.append(&condition.predicate, Self::ALIAS)
-                )
-            })
-            .collect();
-        let placeholder = parameters.push_ids(ids);
-        let sql = format!(
-            "SELECT {} FROM {} {alias} WHERE {alias}.\"id\" = ANY({placeholder})",
-            columns.join(", "),
-            SqlIdentifier::quote(&schema.table)?,
-            alias = Self::ALIAS
-        );
-        let rows = environment
-            .fetch_all(SqlStatement::new(sql, parameters))
-            .await?;
-        let Some(row) = rows.first() else {
-            return Ok(Vec::new());
-        };
-        let mut failed = Vec::new();
-        for (position, condition) in rule.approval_conditions.iter().enumerate() {
-            if !row.try_get::<Option<bool>, _>(position)?.unwrap_or(false) {
-                failed.push(condition.condition_id);
-            }
-        }
-        Ok(failed)
     }
 }

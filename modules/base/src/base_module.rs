@@ -4,14 +4,14 @@ use crisol_core::{CodeTerm, ModuleManifest};
 use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::models::{
-    ApprovalRequest, Attachment, AuditEntry, Company, Country, CountryGroup, CountryState,
-    Currency, CurrencyRate, ExternalIdentifier, FieldPermission, Grant, GrantCondition, Group,
-    GroupPrivilege, InstalledModule, Language, Menu, ModuleCategory, Partner, PermissionDelegation,
+    Attachment, AuditEntry, Company, Country, CountryGroup, CountryState, Currency, CurrencyRate,
+    ExternalIdentifier, FieldPermission, Grant, GrantCondition, Group, GroupPrivilege,
+    InstalledModule, Language, Menu, ModuleCategory, Partner, PermissionDelegation,
     PermissionState, RecordShare, ReflectedField, ReflectedModel, ReflectedSelection, Sequence,
     Session, Team, User, View, WindowAction,
 };
 
-use crate::services::{ApprovalExecutor, PermissionGeneration};
+use crate::services::PermissionGeneration;
 
 /// Registers the base models, methods, data, views, menus and translations.
 pub struct BaseModule;
@@ -55,7 +55,6 @@ impl Module for BaseModule {
         registry.model(GrantCondition::definition());
         registry.model(FieldPermission::definition());
         registry.model(PermissionDelegation::definition());
-        registry.model(ApprovalRequest::definition());
         registry.model(Team::definition());
         registry.model(RecordShare::definition());
         registry.model(PermissionState::definition());
@@ -64,7 +63,6 @@ impl Module for BaseModule {
         registry.model(AuditEntry::definition());
         Partner::register_methods(registry);
         WindowAction::register_methods(registry);
-        ApprovalRequest::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
     }
 
@@ -133,7 +131,6 @@ impl Module for BaseModule {
 
     fn code_terms(&self) -> Vec<CodeTerm> {
         let mut terms = WindowAction::MESSAGES.to_vec();
-        terms.push(ApprovalExecutor::NOT_PENDING);
         terms.extend(ImageProcessor::MESSAGES);
         terms
     }

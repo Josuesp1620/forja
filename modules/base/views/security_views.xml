@@ -163,16 +163,9 @@
                 <sheet>
                     <h1><field name="name"/></h1>
                     <group>
-                        <group>
-                            <field name="grant_id"/>
-                            <field name="operation"/>
-                            <field name="rule"/>
-                        </group>
-                        <group>
-                            <field name="otherwise"/>
-                            <field name="approver_group_id" invisible="otherwise != 'approval'"/>
-                            <field name="approver_user_id" invisible="otherwise != 'approval'"/>
-                        </group>
+                        <field name="grant_id"/>
+                        <field name="operation"/>
+                        <field name="rule"/>
                     </group>
                 </sheet>
             </form>
@@ -186,8 +179,6 @@
                 <field name="name"/>
                 <field name="operation"/>
                 <field name="rule"/>
-                <field name="otherwise"/>
-                <field name="approver_group_id"/>
             </list>
         </field>
     </record>
@@ -232,77 +223,6 @@
         </field>
     </record>
 
-    <record id="view_approval_list" model="ir.ui.view">
-        <field name="name">crisol.approval.list</field>
-        <field name="model">crisol.approval</field>
-        <field name="arch" type="xml">
-            <list string="Approvals">
-                <field name="create_date"/>
-                <field name="name"/>
-                <field name="requested_by"/>
-                <field name="approver_group_id"/>
-                <field name="approver_user_id"/>
-                <field name="state"/>
-            </list>
-        </field>
-    </record>
-    <record id="view_approval_form" model="ir.ui.view">
-        <field name="name">crisol.approval.form</field>
-        <field name="model">crisol.approval</field>
-        <field name="arch" type="xml">
-            <form string="Approval request">
-                <header>
-                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'pending'"/>
-                    <button name="action_reject" type="object" string="Reject" invisible="state != 'pending'"/>
-                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'pending'"/>
-                    <field name="state" widget="statusbar"/>
-                </header>
-                <sheet>
-                    <h1><field name="name" readonly="1"/></h1>
-                    <group>
-                        <group>
-                            <field name="requested_by" readonly="1"/>
-                            <field name="model" readonly="1"/>
-                            <field name="operation" readonly="1"/>
-                            <field name="method" readonly="1"/>
-                        </group>
-                        <group>
-                            <field name="approver_group_id" readonly="1"/>
-                            <field name="approver_user_id" readonly="1"/>
-                            <field name="decided_by" readonly="1"/>
-                            <field name="decided_at" readonly="1"/>
-                        </group>
-                    </group>
-                    <field name="reason" readonly="1"/>
-                    <notebook>
-                        <page name="conditions" string="Conditions">
-                            <field name="condition_ids" readonly="1"/>
-                        </page>
-                        <page name="decision" string="Decision">
-                            <field name="decision_note"/>
-                        </page>
-                    </notebook>
-                </sheet>
-            </form>
-        </field>
-    </record>
-    <record id="view_approval_search" model="ir.ui.view">
-        <field name="name">crisol.approval.search</field>
-        <field name="model">crisol.approval</field>
-        <field name="arch" type="xml">
-            <search>
-                <field name="name"/>
-                <field name="requested_by"/>
-                <filter name="to_approve" string="To approve" domain='[["state", "=", "pending"]]'/>
-                <filter name="decided" string="Decided" domain='[["state", "in", ["approved", "rejected", "done"]]]'/>
-                <group>
-                    <filter name="group_state" string="Status" group_by="state"/>
-                    <filter name="group_requester" string="Requested by" group_by="requested_by"/>
-                </group>
-            </search>
-        </field>
-    </record>
-
     <record id="view_delegation_list" model="ir.ui.view">
         <field name="name">crisol.delegation.list</field>
         <field name="model">crisol.delegation</field>
@@ -312,7 +232,6 @@
                 <field name="delegate_id"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
-                <field name="include_approvals"/>
                 <field name="active"/>
             </list>
         </field>
@@ -327,7 +246,6 @@
                         <group>
                             <field name="delegator_id"/>
                             <field name="delegate_id"/>
-                            <field name="include_approvals"/>
                         </group>
                         <group>
                             <field name="date_from"/>

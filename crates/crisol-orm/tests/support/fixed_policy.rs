@@ -72,17 +72,4 @@ impl AccessPolicy for FixedPolicy {
     ) -> AccessFuture<'a, ()> {
         Box::pin(async { Ok(()) })
     }
-
-    fn for_user<'a>(
-        &'a self,
-        _environment: &'a mut Environment,
-        _user_id: i64,
-    ) -> AccessFuture<'a, Arc<dyn AccessPolicy>> {
-        Box::pin(async move {
-            let policy: Arc<dyn AccessPolicy> = Arc::new(FixedPolicy {
-                city: self.city.clone(),
-            });
-            Ok(policy)
-        })
-    }
 }

@@ -10,8 +10,6 @@ use crate::{GrantCompiler, GrantLoader, GrantRow, PermissionSubject, SecurityErr
 pub struct GrantValidator;
 
 impl GrantValidator {
-    pub const OTHERWISE: [&'static str; 2] = ["deny", "approval"];
-
     pub async fn validate(
         environment: &mut Environment,
         subject: &PermissionSubject,
@@ -76,12 +74,6 @@ impl GrantValidator {
                 return Err(invalid(format!(
                     "the condition on `{}` names an operation the permission does not give",
                     condition.operation
-                )));
-            }
-            if !Self::OTHERWISE.contains(&condition.otherwise.as_str()) {
-                return Err(invalid(format!(
-                    "unknown outcome `{}`",
-                    condition.otherwise
                 )));
             }
             GrantCompiler::domain(environment, schema, Some(&condition.rule), subject)

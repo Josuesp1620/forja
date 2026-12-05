@@ -9,7 +9,10 @@ use serde_json::json;
 use sqlx::postgres::{PgPool, PgPoolOptions};
 use sqlx::{AssertSqlSafe, Executor};
 
-/// A database with `base` installed, users and roles made on demand, and
+use super::PartnerReviewModule;
+
+/// A database with `base` (and a test module adding a named permission to
+/// contacts) installed, users and roles made on demand, and
 /// one permission engine shared by every environment, as in the server.
 pub struct PermissionFixture {
     pub pool: PgPool,
@@ -46,8 +49,14 @@ impl PermissionFixture {
             .connect(&format!("{server}/{database}"))
             .await
             .unwrap();
-        let modules: Vec<&dyn Module> = vec![&BaseModule];
-        let registry = Arc::new(RegistryBuilder::build(&modules, &["base".to_owned()]).unwrap());
+        let modules: Vec<&dyn Module> = vec![&BaseModule, &PartnerReviewModule];
+        let registry = Arc::new(
+            RegistryBuilder::build(
+                &modules,
+                &["base".to_owned(), PartnerReviewModule::NAME.to_owned()],
+            )
+            .unwrap(),
+        );
         let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
         ModuleInstaller::install(&mut environment, &modules)
             .await

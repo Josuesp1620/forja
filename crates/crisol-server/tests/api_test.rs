@@ -692,7 +692,7 @@ async fn actions_expose_their_path_and_external_identifier() {
 }
 
 #[tokio::test]
-async fn permissions_explain_simulate_approve_and_hide_fields() {
+async fn permissions_explain_simulate_and_hide_fields() {
     let server = TestServer::start("api_permissions").await;
     let admin = server.login("admin", "admin-password").await;
     let (_, session, _) = server
@@ -710,15 +710,6 @@ async fn permissions_explain_simulate_approve_and_hide_fields() {
         .await;
     let ana_id = ana["id"].as_i64().unwrap();
     server.set_password("ana", "ana-password").await;
-    let (status, approver_role, _) = server
-        .call(
-            "POST",
-            &format!("{models}/res.groups/create"),
-            Some(&admin),
-            json!({ "values": { "name": "Approvers" } }),
-        )
-        .await;
-    assert_eq!(status, StatusCode::OK, "{approver_role}");
     let (status, grant, _) = server
         .call(
             "POST",
@@ -733,8 +724,8 @@ async fn permissions_explain_simulate_approve_and_hide_fields() {
             "POST",
             &format!("{models}/crisol.condition/create"),
             Some(&admin),
-            json!({ "values": { "grant_id": grant["id"], "name": "Lima needs approval", "operation": "write",
-                                "rule": "[[\"city\", \"!=\", \"Lima\"]]", "otherwise": "approval", "approver_user_id": admin_id } }),
+            json!({ "values": { "grant_id": grant["id"], "name": "Not in Lima", "operation": "write",
+                                "rule": "[[\"city\", \"!=\", \"Lima\"]]" } }),
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{condition}");
@@ -802,7 +793,7 @@ async fn permissions_explain_simulate_approve_and_hide_fields() {
         !view.to_string().contains("\"vat\""),
         "hidden fields leave the views"
     );
-    let (status, asked, _) = server
+    let (status, refused, _) = server
         .call(
             "POST",
             &format!("{models}/res.partner/write"),
@@ -811,29 +802,10 @@ async fn permissions_explain_simulate_approve_and_hide_fields() {
         )
         .await;
     assert_eq!(
-        (status, asked["error"]["code"].as_str()),
-        (StatusCode::FORBIDDEN, Some("approval_required")),
-        "{asked}"
+        (status, refused["error"]["code"].as_str()),
+        (StatusCode::FORBIDDEN, Some("access_denied")),
+        "{refused}"
     );
-    let approval_id = asked["error"]["approval_id"].as_i64().expect("approval id");
-    let (status, approved, _) = server
-        .call(
-            "POST",
-            &format!("{models}/crisol.approval/call/action_approve"),
-            Some(&admin),
-            json!({ "ids": [approval_id], "arguments": {} }),
-        )
-        .await;
-    assert_eq!(status, StatusCode::OK, "{approved}");
-    let (_, read, _) = server
-        .call(
-            "POST",
-            &format!("{models}/res.partner/read"),
-            Some(&admin),
-            json!({ "ids": [partner_id], "fields": ["city"] }),
-        )
-        .await;
-    assert_eq!(read["records"][0]["city"], "Lima");
 
     let (status, explained, _) = server
         .call(
@@ -856,7 +828,11 @@ async fn permissions_explain_simulate_approve_and_hide_fields() {
             json!({ "user_id": ana_id, "model": "res.partner", "operation": "write", "record_id": partner_id }),
         )
         .await;
-    assert_eq!(explained["decision"], "approval", "{explained}");
+    assert_eq!(
+        (explained["decision"].as_str(), explained["reason"].as_str()),
+        (Some("allowed"), Some("granted")),
+        "{explained}"
+    );
     let (status, _, _) = server
         .call(
             "POST",
@@ -916,7 +892,7 @@ async fn permissions_explain_simulate_approve_and_hide_fields() {
     let (_, operations, _) = server
         .call(
             "GET",
-            "/api/v1/permissions/operations/crisol.approval",
+            "/api/v1/permissions/operations/res.partner",
             Some(&admin),
             json!(null),
         )
@@ -926,7 +902,7 @@ async fn permissions_explain_simulate_approve_and_hide_fields() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|operation| operation["name"] == "approve")
+            .any(|operation| operation["name"] == "archive")
     );
     let (_, privileges, _) = server
         .call(

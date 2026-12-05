@@ -5,14 +5,12 @@ use std::sync::{Arc, Mutex};
 
 use crisol_orm::sql::SqlFragment;
 use crisol_orm::{
-    AccessFuture, AccessPolicy, AccessRule, ApprovalCondition, Environment, FieldAccess,
-    FieldAttachments, OrmError,
+    AccessFuture, AccessPolicy, AccessRule, Environment, FieldAccess, FieldAttachments, OrmError,
 };
 
 use crate::{
     AttachmentRule, FieldAccessLoader, GrantCompiler, GrantLoader, GrantRow, GrantValidator,
     ModelPermissions, PermissionEngine, PermissionSubject, PredicateAlgebra, SecurityError,
-    UserContextLoader,
 };
 
 /// The access policy of one user for one request. Rules come from the
@@ -28,13 +26,6 @@ pub struct PermissionPolicy {
 /// The future of a rule compilation, boxed for the related scope recursion.
 type RuleFuture<'a> =
     Pin<Box<dyn Future<Output = Result<Arc<AccessRule>, SecurityError>> + Send + 'a>>;
-
-/// What one grant contributes to a rule.
-struct GrantPredicate {
-    strict: SqlFragment,
-    relaxed: SqlFragment,
-    approvals: Vec<ApprovalCondition>,
-}
 
 impl PermissionPolicy {
     /// Models whose changes alter compiled permissions; base's change
@@ -125,16 +116,10 @@ impl PermissionPolicy {
             if model == FieldAttachments::MODEL && rule.allowed {
                 let attachments =
                     AttachmentRule::predicate(self, environment, operation, depth).await?;
-                let restrict = |predicate: Option<SqlFragment>| {
-                    Some(match predicate {
-                        Some(predicate) => PredicateAlgebra::all(&[predicate, attachments.clone()]),
-                        None => attachments.clone(),
-                    })
-                };
-                rule.predicate = restrict(rule.predicate.take());
-                if rule.relaxed.is_some() {
-                    rule.relaxed = restrict(rule.relaxed.take());
-                }
+                rule.predicate = Some(match rule.predicate.take() {
+                    Some(predicate) => PredicateAlgebra::all(&[predicate, attachments]),
+                    None => attachments,
+                });
             }
             let rule = Arc::new(rule);
             permissions.store_rule(operation, rule.clone());
@@ -163,19 +148,14 @@ impl PermissionPolicy {
         if allows.is_empty() || relevant.iter().any(|grant| grant.denies_everything()) {
             return Ok(AccessRule::denied(model, operation));
         }
-        let mut strict = Vec::new();
-        let mut relaxed = Vec::new();
-        let mut approval_conditions = Vec::new();
+        let mut granted = Vec::new();
         for grant in &allows {
-            let Some(predicate) = self
+            if let Some(predicate) = self
                 .grant_predicate(environment, model, operation, grant, depth)
                 .await?
-            else {
-                continue;
-            };
-            strict.push(predicate.strict);
-            relaxed.push(predicate.relaxed);
-            approval_conditions.extend(predicate.approvals);
+            {
+                granted.push(predicate);
+            }
         }
         let mut restrictions = Vec::new();
         let mut prohibitions = Vec::new();
@@ -190,29 +170,21 @@ impl PermissionPolicy {
                 continue;
             };
             if grant.effect == GrantRow::DENY {
-                prohibitions.push(predicate.strict);
+                prohibitions.push(predicate);
             } else {
-                restrictions.push(predicate.strict);
+                restrictions.push(predicate);
             }
         }
-        let limits = [
+        let predicate = PredicateAlgebra::all(&[
+            PredicateAlgebra::any(&granted),
             PredicateAlgebra::all(&restrictions),
             PredicateAlgebra::not(&PredicateAlgebra::any(&prohibitions)),
-        ];
-        let combine = |granted: &[SqlFragment]| {
-            let mut parts = vec![PredicateAlgebra::any(granted)];
-            parts.extend(limits.iter().cloned());
-            PredicateAlgebra::all(&parts)
-        };
-        let predicate = combine(&strict);
-        let relaxed = (!approval_conditions.is_empty()).then(|| combine(&relaxed));
+        ]);
         Ok(AccessRule {
             model: model.to_owned(),
             operation: operation.to_owned(),
-            allowed: !predicate.is_false() || relaxed.is_some(),
+            allowed: !predicate.is_false(),
             predicate: Some(predicate),
-            relaxed,
-            approval_conditions,
         })
     }
 
@@ -225,7 +197,7 @@ impl PermissionPolicy {
         operation: &str,
         grant: &GrantRow,
         depth: usize,
-    ) -> Result<Option<GrantPredicate>, SecurityError> {
+    ) -> Result<Option<SqlFragment>, SecurityError> {
         let compiled = self
             .compile_grant(environment, model, operation, grant, depth)
             .await;
@@ -242,7 +214,7 @@ impl PermissionPolicy {
         operation: &str,
         grant: &GrantRow,
         depth: usize,
-    ) -> Result<GrantPredicate, SecurityError> {
+    ) -> Result<SqlFragment, SecurityError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         let scope = if grant.scope == GrantCompiler::RELATED_SCOPE {
@@ -266,33 +238,14 @@ impl PermissionPolicy {
         let domain =
             GrantCompiler::domain(environment, schema, grant.domain.as_deref(), &self.subject)
                 .await?;
-        let mut denials = Vec::new();
-        let mut approvals = Vec::new();
+        let mut conditions = Vec::new();
         for condition in grant.conditions_for(operation) {
-            let predicate =
+            conditions.push(
                 GrantCompiler::domain(environment, schema, Some(&condition.rule), &self.subject)
-                    .await?;
-            if condition.asks_approval() {
-                approvals.push(ApprovalCondition {
-                    condition_id: condition.id,
-                    predicate,
-                });
-            } else {
-                denials.push(predicate);
-            }
+                    .await?,
+            );
         }
-        let relaxed =
-            GrantCompiler::grant_predicate(scope.clone(), domain.clone(), denials.clone());
-        denials.extend(
-            approvals
-                .iter()
-                .map(|condition| condition.predicate.clone()),
-        );
-        Ok(GrantPredicate {
-            strict: GrantCompiler::grant_predicate(scope, domain, denials),
-            relaxed,
-            approvals,
-        })
+        Ok(GrantCompiler::grant_predicate(scope, domain, conditions))
     }
 
     /// The predicate of one grant alone, for explanations.
@@ -303,10 +256,8 @@ impl PermissionPolicy {
         operation: &str,
         grant: &GrantRow,
     ) -> Result<SqlFragment, SecurityError> {
-        Ok(self
-            .compile_grant(environment, model, operation, grant, 0)
-            .await?
-            .strict)
+        self.compile_grant(environment, model, operation, grant, 0)
+            .await
     }
 
     async fn changed_records(
@@ -368,25 +319,6 @@ impl AccessPolicy for PermissionPolicy {
             self.changed_records(environment, model)
                 .await
                 .map_err(OrmError::from)
-        })
-    }
-
-    fn for_user<'a>(
-        &'a self,
-        environment: &'a mut Environment,
-        user_id: i64,
-    ) -> AccessFuture<'a, Arc<dyn AccessPolicy>> {
-        Box::pin(async move {
-            environment.enter_sudo();
-            let user = UserContextLoader::load(environment, user_id).await;
-            environment.leave_sudo();
-            let policy = self
-                .engine
-                .policy(environment, &user.map_err(OrmError::from)?)
-                .await
-                .map_err(OrmError::from)?;
-            let policy: Arc<dyn AccessPolicy> = policy;
-            Ok(policy)
         })
     }
 }

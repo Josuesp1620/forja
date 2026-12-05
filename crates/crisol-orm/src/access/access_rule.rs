@@ -1,4 +1,3 @@
-use super::ApprovalCondition;
 use crate::sql::SqlFragment;
 
 /// What a user may do with one operation on one model, compiled once and
@@ -11,11 +10,6 @@ pub struct AccessRule {
     pub allowed: bool,
     /// Records the operation applies to; `None` means every record.
     pub predicate: Option<SqlFragment>,
-    /// The predicate without the conditions that ask for approval: records
-    /// in it but not in `predicate` need an approval. `None` when no
-    /// condition asks for one.
-    pub relaxed: Option<SqlFragment>,
-    pub approval_conditions: Vec<ApprovalCondition>,
 }
 
 impl AccessRule {
@@ -26,8 +20,6 @@ impl AccessRule {
             operation: operation.to_owned(),
             allowed: true,
             predicate: None,
-            relaxed: None,
-            approval_conditions: Vec::new(),
         }
     }
 

@@ -226,7 +226,6 @@
     "viewTitle": "The view could not be loaded",
     "recordsTitle": "The records could not be loaded",
     "recordTitle": "The record could not be loaded",
-    "approvalRequired": "This operation needs an approval: a request was sent to the approver.",
     "tooLarge": "The file is too large."
   },
   "simulation": {
@@ -288,8 +287,7 @@
     },
     "decision": {
       "allowed": "Allowed",
-      "denied": "Denied",
-      "approval": "Needs approval"
+      "denied": "Denied"
     },
     "reason": {
       "granted": "A permission gives the operation on what was asked.",
@@ -297,8 +295,7 @@
       "prohibited": "A prohibition or restriction prevents it.",
       "outside_scope": "The record is outside the scope of their permissions.",
       "company": "The record belongs to a company they cannot access.",
-      "condition": "The record does not meet a condition of their permission.",
-      "approval": "The record does not meet a condition; it can be done with an approval."
+      "condition": "The record does not meet a condition of their permission."
     },
     "operation": {
       "read": "Read",

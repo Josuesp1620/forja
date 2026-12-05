@@ -36,7 +36,7 @@ describe('grantRecord', () => {
     const grant = toGrantRecord({ id: 1, operations: '*', domain: '[]', effect: 'deny' });
     expect(grant.hasDomain).toBe(false);
     expect(grant.effect).toBe('deny');
-    expect(grantCovers(grant, 'approve')).toBe(true);
+    expect(grantCovers(grant, 'confirm')).toBe(true);
   });
 
   it('knows the view types the client draws', () => {

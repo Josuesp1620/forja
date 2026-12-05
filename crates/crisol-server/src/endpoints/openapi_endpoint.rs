@@ -21,7 +21,7 @@ impl OpenApiEndpoint {
                 "summary": summary,
                 "parameters": [model_parameter.clone()],
                 "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } },
-                "responses": { "200": { "description": "OK" }, "403": { "description": "Access denied, or approval required (code approval_required, approval_id)" }, "422": { "description": "Validation error" } }
+                "responses": { "200": { "description": "OK" }, "403": { "description": "Access denied" }, "422": { "description": "Validation error" } }
             }})
         };
         let mut paths = serde_json::Map::new();

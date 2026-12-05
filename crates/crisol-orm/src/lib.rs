@@ -12,8 +12,7 @@ pub mod schema;
 pub mod sql;
 
 pub use access::{
-    AccessFuture, AccessPolicy, AccessRule, ApprovalCondition, FieldAccess, FieldAccessLevel,
-    GrantedApproval, Operation,
+    AccessFuture, AccessPolicy, AccessRule, FieldAccess, FieldAccessLevel, Operation,
 };
 pub use attachment::{
     AttachmentFuture, AttachmentGarbageCollector, AttachmentStore, ContentHash,

@@ -38,12 +38,4 @@ pub trait AccessPolicy: Send + Sync {
         environment: &'a mut Environment,
         model: &'a str,
     ) -> AccessFuture<'a, ()>;
-
-    /// The same policy for another user: approvals run the approved
-    /// operation as the user who asked for it.
-    fn for_user<'a>(
-        &'a self,
-        environment: &'a mut Environment,
-        user_id: i64,
-    ) -> AccessFuture<'a, Arc<dyn AccessPolicy>>;
 }

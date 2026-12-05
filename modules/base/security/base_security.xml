@@ -256,26 +256,6 @@
         <field name="group_id" ref="group_erp_manager"/>
         <field name="operations">read,write,archive,create,import,unlink</field>
     </record>
-    <record id="grant_approval_own" model="crisol.grant">
-        <field name="name">Own approval requests</field>
-        <field name="model">crisol.approval</field>
-        <field name="group_id" ref="group_user"/>
-        <field name="operations">read,cancel</field>
-        <field name="scope">own</field>
-    </record>
-    <record id="grant_approval_approver" model="crisol.grant">
-        <field name="name">Approval requests to approve</field>
-        <field name="model">crisol.approval</field>
-        <field name="group_id" ref="group_user"/>
-        <field name="operations">read,approve,reject</field>
-        <field name="domain">["|", ["approver_user_id", "in", "${user_ids}"], ["approver_group_id", "in", "${group_ids}"]]</field>
-    </record>
-    <record id="grant_approval_access_rights" model="crisol.grant">
-        <field name="name">Approval requests for access right managers</field>
-        <field name="model">crisol.approval</field>
-        <field name="group_id" ref="group_erp_manager"/>
-        <field name="operations">read</field>
-    </record>
     <record id="grant_team_user" model="crisol.grant">
         <field name="name">Teams for users</field>
         <field name="model">crisol.team</field>

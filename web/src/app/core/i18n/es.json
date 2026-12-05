@@ -226,7 +226,6 @@
     "viewTitle": "No se pudo cargar la vista",
     "recordsTitle": "No se pudieron cargar los registros",
     "recordTitle": "No se pudo cargar el registro",
-    "approvalRequired": "Esta operación necesita aprobación: se envió una solicitud a quien aprueba.",
     "tooLarge": "El archivo es demasiado grande."
   },
   "simulation": {
@@ -288,8 +287,7 @@
     },
     "decision": {
       "allowed": "Permitido",
-      "denied": "Negado",
-      "approval": "Requiere aprobación"
+      "denied": "Negado"
     },
     "reason": {
       "granted": "Un permiso le da la operación sobre lo pedido.",
@@ -297,8 +295,7 @@
       "prohibited": "Una prohibición o restricción se lo impide.",
       "outside_scope": "El registro está fuera del alcance de sus permisos.",
       "company": "El registro es de una compañía a la que no tiene acceso.",
-      "condition": "El registro no cumple una condición de su permiso.",
-      "approval": "El registro no cumple una condición; puede hacerlo con aprobación."
+      "condition": "El registro no cumple una condición de su permiso."
     },
     "operation": {
       "read": "Leer",

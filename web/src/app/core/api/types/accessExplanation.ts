@@ -1,13 +1,11 @@
-export type AccessDecision = 'allowed' | 'denied' | 'approval';
+export type AccessDecision = 'allowed' | 'denied';
 
-export type AccessReason =
-  'granted' | 'no_grant' | 'prohibited' | 'outside_scope' | 'company' | 'condition' | 'approval';
+export type AccessReason = 'granted' | 'no_grant' | 'prohibited' | 'outside_scope' | 'company' | 'condition';
 
 export interface ConditionVerdict {
   id: number;
   operation: string;
   rule: string;
-  otherwise: 'deny' | 'approval';
   met: boolean | null;
 }
 

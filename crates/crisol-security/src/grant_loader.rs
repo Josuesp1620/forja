@@ -66,7 +66,7 @@ impl GrantLoader {
             "SELECT g.\"id\", {name}, g.\"model\", g.\"effect\", g.\"group_id\", g.\"user_id\", \
                     g.\"operations\", g.\"scope\", g.\"related_field\", g.\"domain\", \
                     COALESCE((SELECT json_agg(json_build_object('id', c.\"id\", 'operation', c.\"operation\", \
-                              'rule', c.\"rule\", 'otherwise', c.\"otherwise\") ORDER BY c.\"id\") \
+                              'rule', c.\"rule\") ORDER BY c.\"id\") \
                               FROM \"crisol_condition\" c WHERE c.\"grant_id\" = g.\"id\"), '[]')::text \
              FROM \"crisol_grant\" g WHERE {filter} ORDER BY g.\"id\""
         );

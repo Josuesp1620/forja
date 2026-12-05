@@ -1043,52 +1043,6 @@ msgid "Applications for users"
 msgstr ""
 
 #. module: base
-#: model:ir.model,name:base.model_crisol_approval
-#: model_terms:ir.ui.view,arch_db:base.view_approval_form
-msgid "Approval request"
-msgstr ""
-
-#. module: base
-#: model:crisol.grant,name:base.grant_approval_access_rights
-msgid "Approval requests for access right managers"
-msgstr ""
-
-#. module: base
-#: model:crisol.grant,name:base.grant_approval_approver
-msgid "Approval requests to approve"
-msgstr ""
-
-#. module: base
-#: model:ir.actions.act_window,name:base.action_approvals
-#: model:ir.model.fields,field_description:base.field_crisol_delegation__include_approvals
-#: model:ir.ui.menu,name:base.menu_approvals
-#: model_terms:ir.ui.view,arch_db:base.view_approval_list
-msgid "Approvals"
-msgstr ""
-
-#. module: base
-#: model_terms:ir.ui.view,arch_db:base.view_approval_form
-msgid "Approve"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields.selection,name:base.selection__crisol_approval__state__approved
-msgid "Approved"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_approval__approver_user_id
-#: model:ir.model.fields,field_description:base.field_crisol_condition__approver_user_id
-msgid "Approver"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_approval__approver_group_id
-#: model:ir.model.fields,field_description:base.field_crisol_condition__approver_group_id
-msgid "Approver role"
-msgstr ""
-
-#. module: base
 #: model:res.country.state,name:base.state_it_75
 msgid "Apulia"
 msgstr ""
@@ -1364,11 +1318,6 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_sa_14
 msgid "Asir"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields.selection,name:base.selection__crisol_condition__otherwise__approval
-msgid "Ask for approval"
 msgstr ""
 
 #. module: base
@@ -3335,16 +3284,6 @@ msgid "Canary Islands"
 msgstr ""
 
 #. module: base
-#: model_terms:ir.ui.view,arch_db:base.view_approval_form
-msgid "Cancel"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields.selection,name:base.selection__crisol_approval__state__cancelled
-msgid "Cancelled"
-msgstr ""
-
-#. module: base
 #: model:res.country.state,name:base.state_uy_ca
 msgid "Canelones"
 msgstr ""
@@ -4342,11 +4281,6 @@ msgid "Comment"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,help:base.field_crisol_approval__decision_note
-msgid "Comment of the approver"
-msgstr ""
-
-#. module: base
 #: model:res.country.state,name:base.state_sr_cm
 msgid "Commewijne"
 msgstr ""
@@ -4458,17 +4392,10 @@ msgid "Concepción"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_approval__condition_ids
 #: model:ir.model.fields,field_description:base.field_crisol_grant__condition_ids
-#: model_terms:ir.ui.view,arch_db:base.view_approval_form
 #: model_terms:ir.ui.view,arch_db:base.view_condition_list
 #: model_terms:ir.ui.view,arch_db:base.view_grant_form
 msgid "Conditions"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_approval__condition_ids
-msgid "Conditions the operation did not meet"
 msgstr ""
 
 #. module: base
@@ -4759,7 +4686,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__create_uid
 #: model:ir.model.fields,field_description:base.field_auth_session__create_uid
-#: model:ir.model.fields,field_description:base.field_crisol_approval__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_condition__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_delegation__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_uid
@@ -4795,7 +4721,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__create_date
 #: model:ir.model.fields,field_description:base.field_auth_session__create_date
-#: model:ir.model.fields,field_description:base.field_crisol_approval__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_condition__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_delegation__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_date
@@ -5259,21 +5184,6 @@ msgid "Debub"
 msgstr ""
 
 #. module: base
-#: model_terms:ir.ui.view,arch_db:base.view_approval_search
-msgid "Decided"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_approval__decided_by
-msgid "Decided by"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_approval__decided_at
-msgid "Decided on"
-msgstr ""
-
-#. module: base
 #: model:ir.model.fields,field_description:base.field_res_lang__decimal_point
 msgid "Decimal Separator"
 msgstr ""
@@ -5281,16 +5191,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_currency__decimal_places
 msgid "Decimal places"
-msgstr ""
-
-#. module: base
-#: model_terms:ir.ui.view,arch_db:base.view_approval_form
-msgid "Decision"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_approval__decision_note
-msgid "Decision note"
 msgstr ""
 
 #. module: base
@@ -5707,11 +5607,6 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_md_do
 msgid "Dondușeni"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields.selection,name:base.selection__crisol_approval__state__done
-msgid "Done"
 msgstr ""
 
 #. module: base
@@ -8306,7 +8201,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__id
 #: model:ir.model.fields,field_description:base.field_auth_session__id
-#: model:ir.model.fields,field_description:base.field_crisol_approval__id
 #: model:ir.model.fields,field_description:base.field_crisol_condition__id
 #: model:ir.model.fields,field_description:base.field_crisol_delegation__id
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__id
@@ -8447,11 +8341,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_audit_log__record_ids
 msgid "Ids of the changed records"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_approval__record_ids
-msgid "Ids of the records"
 msgstr ""
 
 #. module: base
@@ -10859,7 +10748,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__write_uid
 #: model:ir.model.fields,field_description:base.field_auth_session__write_uid
-#: model:ir.model.fields,field_description:base.field_crisol_approval__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_condition__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_delegation__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_uid
@@ -10895,7 +10783,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__write_date
 #: model:ir.model.fields,field_description:base.field_auth_session__write_date
-#: model:ir.model.fields,field_description:base.field_crisol_approval__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_condition__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_delegation__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_date
@@ -12578,7 +12465,6 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__method
-#: model:ir.model.fields,field_description:base.field_crisol_approval__method
 msgid "Method"
 msgstr ""
 
@@ -12590,11 +12476,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_audit_log__method
 msgid "Method name, for method calls"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_approval__method
-msgid "Method to call once approved"
 msgstr ""
 
 #. module: base
@@ -12815,7 +12696,6 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__model
-#: model:ir.model.fields,field_description:base.field_crisol_approval__model
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__model
 #: model:ir.model.fields,field_description:base.field_crisol_grant__model
 #: model:ir.model.fields,field_description:base.field_crisol_share__model
@@ -14942,12 +14822,6 @@ msgid "Only active permissions count"
 msgstr ""
 
 #. module: base
-#. odoo-python
-#: code:modules/base/src/services/approval_executor.rs:0
-msgid "Only pending requests can be decided."
-msgstr ""
-
-#. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_menu__group_ids
 msgid "Only these groups see the menu; empty means everyone"
 msgstr ""
@@ -14959,7 +14833,6 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__operation
-#: model:ir.model.fields,field_description:base.field_crisol_approval__operation
 #: model:ir.model.fields,field_description:base.field_crisol_condition__operation
 msgid "Operation"
 msgstr ""
@@ -14967,11 +14840,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_condition__operation
 msgid "Operation the condition applies to"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_approval__operation
-msgid "Operation waiting for approval"
 msgstr ""
 
 #. module: base
@@ -15167,11 +15035,6 @@ msgid "Otago"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_condition__otherwise
-msgid "Otherwise"
-msgstr ""
-
-#. module: base
 #: model:res.country.state,name:base.state_gh_ot
 msgid "Oti"
 msgstr ""
@@ -15234,11 +15097,6 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_nl_ov
 msgid "Overijssel"
-msgstr ""
-
-#. module: base
-#: model:crisol.grant,name:base.grant_approval_own
-msgid "Own approval requests"
 msgstr ""
 
 #. module: base
@@ -15519,11 +15377,6 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_kz_55
 msgid "Pavlodar oblysy"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_approval__payload
-msgid "Payload"
 msgstr ""
 
 #. module: base
@@ -16865,11 +16718,6 @@ msgid "Readonly"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_approval__reason
-msgid "Reason"
-msgstr ""
-
-#. module: base
 #: model:ir.model.fields,help:base.field_crisol_delegation__note
 msgid "Reason of the delegation"
 msgstr ""
@@ -16883,11 +16731,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__record_ids
 msgid "Record IDs"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_approval__record_ids
-msgid "Records"
 msgstr ""
 
 #. module: base
@@ -16919,21 +16762,6 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ag_11
 msgid "Redonda"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields.selection,name:base.selection__crisol_condition__otherwise__deny
-msgid "Refuse"
-msgstr ""
-
-#. module: base
-#: model_terms:ir.ui.view,arch_db:base.view_approval_form
-msgid "Reject"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields.selection,name:base.selection__crisol_approval__state__rejected
-msgid "Rejected"
 msgstr ""
 
 #. module: base
@@ -16979,12 +16807,6 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ba_srp
 msgid "Republika Srpska"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_approval__requested_by
-#: model_terms:ir.ui.view,arch_db:base.view_approval_search
-msgid "Requested by"
 msgstr ""
 
 #. module: base
@@ -17212,12 +17034,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_share__group_id
 msgid "Role the record is shared with"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_approval__approver_group_id
-#: model:ir.model.fields,help:base.field_crisol_condition__approver_group_id
-msgid "Role whose members approve"
 msgstr ""
 
 #. module: base
@@ -19436,9 +19252,7 @@ msgid "States for users"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_approval__state
 #: model:ir.model.fields,field_description:base.field_ir_module_module__state
-#: model_terms:ir.ui.view,arch_db:base.view_approval_search
 msgid "Status"
 msgstr ""
 
@@ -19614,7 +19428,6 @@ msgid "Sumatra"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_approval__name
 #: model:ir.model.fields,field_description:base.field_ir_module_module__summary
 msgid "Summary"
 msgstr ""
@@ -20311,7 +20124,6 @@ msgid "Technical name of the field"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,help:base.field_crisol_approval__model
 #: model:ir.model.fields,help:base.field_crisol_field_access__model
 #: model:ir.model.fields,help:base.field_crisol_share__model
 #: model:ir.model.fields,help:base.field_ir_model_fields__model
@@ -20473,11 +20285,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_attachment__res_model
 msgid "The database object this attachment will be attached to."
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_delegation__include_approvals
-msgid "The delegate also approves requests addressed to the delegator"
 msgstr ""
 
 #. module: base
@@ -20700,12 +20507,6 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_dz_13
 msgid "Tlemcen"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields.selection,name:base.selection__crisol_approval__state__pending
-#: model_terms:ir.ui.view,arch_db:base.view_approval_search
-msgid "To approve"
 msgstr ""
 
 #. module: base
@@ -21578,17 +21379,6 @@ msgid "User types"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,help:base.field_crisol_approval__approver_user_id
-#: model:ir.model.fields,help:base.field_crisol_condition__approver_user_id
-msgid "User who approves"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_approval__requested_by
-msgid "User who asked"
-msgstr ""
-
-#. module: base
 #: model:ir.model.fields,help:base.field_crisol_delegation__delegate_id
 msgid "User who receives them"
 msgstr ""
@@ -21826,11 +21616,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__value
 msgid "Value"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_approval__payload
-msgid "Values or arguments of the operation"
 msgstr ""
 
 #. module: base
@@ -22599,11 +22384,6 @@ msgid "What happened"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,help:base.field_crisol_condition__otherwise
-msgid "What happens when a record does not meet the rule"
-msgstr ""
-
-#. module: base
 #: model:ir.model.fields,help:base.field_ir_module_category__description
 msgid "What the application covers"
 msgstr ""
@@ -22629,21 +22409,6 @@ msgid "What the role is for"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,help:base.field_crisol_approval__name
-msgid "What was asked"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_approval__decided_at
-msgid "When it was approved or rejected"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_approval__state
-msgid "Where the request stands"
-msgstr ""
-
-#. module: base
 #: model:ir.model.fields,help:base.field_res_country__name_position
 msgid "Whether the name goes before or after the address"
 msgstr ""
@@ -22659,11 +22424,6 @@ msgid "White Nile"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,help:base.field_crisol_approval__decided_by
-msgid "Who approved or rejected"
-msgstr ""
-
-#. module: base
 #: model:ir.model.fields,help:base.field_audit_log__user_id
 msgid "Who did it"
 msgstr ""
@@ -22671,11 +22431,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_team__leader_id
 msgid "Who leads the team"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_approval__reason
-msgid "Why the approval is needed"
 msgstr ""
 
 #. module: base

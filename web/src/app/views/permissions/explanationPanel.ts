@@ -18,26 +18,12 @@ export class ExplanationPanel {
   readonly roleNames = input.required<ReadonlyMap<number, string>>();
   readonly userNames = input.required<ReadonlyMap<number, string>>();
 
-  protected readonly decisionTone = computed<BadgeTone>(() => {
-    switch (this.explanation().decision) {
-      case 'allowed':
-        return 'success';
-      case 'approval':
-        return 'warning';
-      default:
-        return 'danger';
-    }
-  });
-  protected readonly decisionIcon = computed<IconName>(() => {
-    switch (this.explanation().decision) {
-      case 'allowed':
-        return 'check';
-      case 'approval':
-        return 'hourglass';
-      default:
-        return 'ban';
-    }
-  });
+  protected readonly decisionTone = computed<BadgeTone>(() =>
+    this.explanation().decision === 'allowed' ? 'success' : 'danger',
+  );
+  protected readonly decisionIcon = computed<IconName>(() =>
+    this.explanation().decision === 'allowed' ? 'check' : 'ban',
+  );
   protected readonly decidingNames = computed(() =>
     this.explanation()
       .grants.filter((grant) => this.explanation().deciding_grant_ids.includes(grant.id))

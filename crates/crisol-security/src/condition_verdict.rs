@@ -6,7 +6,6 @@ pub struct ConditionVerdict {
     pub id: i64,
     pub operation: String,
     pub rule: String,
-    pub otherwise: String,
     /// `None` without record.
     pub met: Option<bool>,
 }

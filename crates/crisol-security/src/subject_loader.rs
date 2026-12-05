@@ -22,7 +22,7 @@ impl SubjectLoader {
         let day = parameters.push_value(&FieldKind::Date, &Value::Date(today))?;
         let sql = format!(
             "WITH RECURSIVE delegations AS ( \
-                 SELECT d.\"id\", d.\"delegator_id\", d.\"include_approvals\" FROM \"crisol_delegation\" d \
+                 SELECT d.\"id\", d.\"delegator_id\" FROM \"crisol_delegation\" d \
                  WHERE d.\"delegate_id\" = {user_id} AND d.\"active\" AND d.\"date_from\" <= {day} AND d.\"date_to\" >= {day}), \
              direct(gid) AS ( \
                  SELECT \"gid\" FROM \"res_groups_users_rel\" WHERE \"uid\" = {user_id} \
@@ -34,7 +34,6 @@ impl SubjectLoader {
                  UNION SELECT i.\"hid\" FROM \"res_groups_implied_rel\" i JOIN granted g ON i.\"gid\" = g.id) \
              SELECT ARRAY(SELECT id FROM granted ORDER BY id), \
                     ARRAY(SELECT DISTINCT \"delegator_id\" FROM delegations ORDER BY 1), \
-                    ARRAY(SELECT DISTINCT \"delegator_id\" FROM delegations WHERE \"include_approvals\" ORDER BY 1), \
                     ARRAY(SELECT DISTINCT m.\"user_id\" FROM \"crisol_team\" t JOIN \"crisol_team_member_rel\" m ON m.\"team_id\" = t.\"id\" \
                           WHERE t.\"active\" AND (t.\"leader_id\" = {user_id} OR t.\"id\" IN \
                                 (SELECT \"team_id\" FROM \"crisol_team_member_rel\" WHERE \"user_id\" = {user_id})) ORDER BY 1), \
@@ -53,16 +52,15 @@ impl SubjectLoader {
         };
         Ok(PermissionSubject {
             user_id: user.user_id,
-            partner_id: row.try_get(5)?,
+            partner_id: row.try_get(4)?,
             company_id: user.company_id,
             company_ids: user.company_ids.clone(),
             group_ids: row.try_get(0)?,
             user_ids: with_user(row.try_get(1)?),
-            approver_user_ids: with_user(row.try_get(2)?),
-            team_user_ids: with_user(row.try_get(3)?),
+            team_user_ids: with_user(row.try_get(2)?),
             language: user.lang.clone(),
             today,
-            generation: row.try_get(4)?,
+            generation: row.try_get(3)?,
         })
     }
 }

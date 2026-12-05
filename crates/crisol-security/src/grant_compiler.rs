@@ -147,7 +147,7 @@ impl GrantCompiler {
         }
     }
 
-    /// Scope, domain and (deny, and when `strict` approval) conditions.
+    /// Scope, domain and conditions.
     pub fn grant_predicate(
         scope: SqlFragment,
         domain: SqlFragment,

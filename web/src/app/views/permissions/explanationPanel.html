@@ -58,9 +58,6 @@
               <span class="mr-1 inline-flex items-center gap-1 text-sm">
                 <crisol-icon [name]="verdictIcon(condition.met)" [size]="12" />
                 <code class="text-xs">{{ condition.rule }}</code>
-                @if (condition.otherwise === 'approval') {
-                  <crisol-icon name="hourglass" [size]="12" />
-                }
               </span>
             }
           </td>

@@ -22,14 +22,6 @@ pub enum OrmError {
     },
     #[error("you may not access the field `{field}` of `{model}`")]
     FieldAccessDenied { model: String, field: String },
-    #[error("{operation} on `{model}` records {ids:?} needs an approval")]
-    ApprovalRequired {
-        model: String,
-        operation: String,
-        ids: Vec<i64>,
-        /// The `crisol.condition` records the operation does not meet.
-        condition_ids: Vec<i64>,
-    },
     #[error("attachment store error: {0}")]
     Attachment(String),
     #[error("`{model}.{method}` has no parent implementation to call")]
@@ -44,7 +36,6 @@ impl OrmError {
             OrmError::OperationDenied { .. }
                 | OrmError::AccessDenied { .. }
                 | OrmError::FieldAccessDenied { .. }
-                | OrmError::ApprovalRequired { .. }
         )
     }
 }
