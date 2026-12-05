@@ -41,6 +41,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         CliCommand::I18nExport { module, lang } => {
             commands::TranslationExportCommand::run(&catalog, &module, lang.as_deref())?
         }
+        CliCommand::PermissionImport { module, files } => {
+            commands::PermissionImportCommand::run(database_url, &catalog, &module, &files).await?
+        }
         CliCommand::LanguageInstall { codes, overwrite } => {
             commands::LanguageInstallCommand::run(database_url, &catalog, &codes, overwrite).await?
         }

@@ -60,6 +60,15 @@ pub enum CliCommand {
         #[arg(long)]
         overwrite: bool,
     },
+    /// Import Odoo permissions (`ir.model.access.csv`, `ir.access.csv`, XML
+    /// with `ir.rule` or `ir.access` records) as Crisol permissions.
+    PermissionImport {
+        /// Module the external identifiers belong to.
+        #[arg(long)]
+        module: String,
+        #[arg(required = true)]
+        files: Vec<PathBuf>,
+    },
     /// Set a user's password, read from the CRISOL_PASSWORD environment variable.
     UserPassword { login: String },
     /// Print the final XML of a view with every installed extension applied.
