@@ -26,6 +26,9 @@ pub struct FieldDefinition {
 }
 
 impl FieldDefinition {
+    /// Largest image accepted by `image` fields unless `max_bytes` says otherwise.
+    pub const DEFAULT_IMAGE_MAX_BYTES: u64 = 10 * 1024 * 1024;
+
     pub fn new(name: &str, kind: FieldKind) -> Self {
         let index = if matches!(kind, FieldKind::Many2one { .. }) {
             FieldIndex::Btree
@@ -58,6 +61,21 @@ impl FieldDefinition {
     /// Rich text; written values are sanitized (see the ORM's `HtmlSanitizer`).
     pub fn html(name: &str) -> Self {
         Self::new(name, FieldKind::Html)
+    }
+
+    /// File content stored outside the database (see the ORM's `AttachmentStore`).
+    pub fn binary(name: &str) -> Self {
+        Self::new(name, FieldKind::Binary)
+    }
+
+    /// An image, at most `DEFAULT_IMAGE_MAX_BYTES` unless `max_bytes` changes it.
+    pub fn image(name: &str) -> Self {
+        Self::new(
+            name,
+            FieldKind::Image {
+                max_bytes: Self::DEFAULT_IMAGE_MAX_BYTES,
+            },
+        )
     }
 
     pub fn boolean(name: &str) -> Self {
@@ -204,6 +222,14 @@ impl FieldDefinition {
     fn dynamic(mut self, default: DynamicDefault) -> Self {
         self.dynamic_default = Some(default);
         self.default = None;
+        self
+    }
+
+    /// Largest accepted size of an `image` field, in bytes.
+    pub fn max_bytes(mut self, limit: u64) -> Self {
+        if let FieldKind::Image { max_bytes } = &mut self.kind {
+            *max_bytes = limit;
+        }
         self
     }
 

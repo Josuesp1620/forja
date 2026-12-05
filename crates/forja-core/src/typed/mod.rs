@@ -1,6 +1,8 @@
+mod binary;
 mod field_reader;
 mod from_field_value;
 mod html;
+mod image;
 mod many2many;
 mod many2one;
 mod model_name;
@@ -8,9 +10,11 @@ mod one2many;
 mod typed_model;
 mod value_mismatch;
 
+pub use binary::Binary;
 pub use field_reader::FieldReader;
 pub use from_field_value::FromFieldValue;
 pub use html::Html;
+pub use image::Image;
 pub use many2many::Many2many;
 pub use many2one::Many2one;
 pub use model_name::ModelName;

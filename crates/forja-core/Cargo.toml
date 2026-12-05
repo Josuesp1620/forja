@@ -8,6 +8,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+base64 = "0.22.1"
 chrono = "0.4.45"
 rust_decimal = "1.43.0"
 serde = { version = "1.0.229", features = ["derive"] }

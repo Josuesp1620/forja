@@ -23,9 +23,12 @@ pub enum ColumnValues {
 impl ColumnValues {
     pub fn for_kind(kind: &FieldKind) -> Result<Self, OrmError> {
         Ok(match kind {
-            FieldKind::Char | FieldKind::Text | FieldKind::Html | FieldKind::Selection(_) => {
-                ColumnValues::Text(Vec::new())
-            }
+            FieldKind::Char
+            | FieldKind::Text
+            | FieldKind::Html
+            | FieldKind::Binary
+            | FieldKind::Image { .. }
+            | FieldKind::Selection(_) => ColumnValues::Text(Vec::new()),
             FieldKind::Boolean => ColumnValues::Boolean(Vec::new()),
             FieldKind::Integer | FieldKind::Many2one { .. } => ColumnValues::Integer(Vec::new()),
             FieldKind::Float => ColumnValues::Float(Vec::new()),

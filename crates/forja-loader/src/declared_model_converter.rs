@@ -32,6 +32,8 @@ impl DeclaredModelConverter {
             "char" => FieldDefinition::char(name),
             "text" => FieldDefinition::text(name),
             "html" => FieldDefinition::html(name),
+            "binary" => FieldDefinition::binary(name),
+            "image" => FieldDefinition::image(name),
             "boolean" => FieldDefinition::boolean(name),
             "integer" => FieldDefinition::integer(name),
             "float" => FieldDefinition::float(name),

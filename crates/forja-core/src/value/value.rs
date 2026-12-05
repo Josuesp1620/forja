@@ -1,3 +1,5 @@
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
 use chrono::{DateTime, NaiveDate, Utc};
 use rust_decimal::Decimal;
 
@@ -15,6 +17,8 @@ pub enum Value {
     Date(NaiveDate),
     DateTime(DateTime<Utc>),
     Json(serde_json::Value),
+    /// Raw content written to a binary or image field.
+    Bytes(Vec<u8>),
     /// Ids of a one2many or many2many field.
     Ids(Vec<i64>),
     /// New child records for a one2many field, created with their parent.
@@ -48,7 +52,8 @@ impl Value {
         }
     }
 
-    /// JSON representation used by the API (Odoo style: null becomes `false`).
+    /// JSON representation used by the API (Odoo style: null becomes `false`,
+    /// bytes become base64).
     pub fn to_json(&self) -> serde_json::Value {
         match self {
             Value::Null => serde_json::Value::Bool(false),
@@ -60,6 +65,7 @@ impl Value {
             Value::Date(date) => serde_json::Value::String(date.to_string()),
             Value::DateTime(moment) => serde_json::Value::String(moment.to_rfc3339()),
             Value::Json(json) => json.clone(),
+            Value::Bytes(content) => serde_json::Value::String(STANDARD.encode(content)),
             Value::Ids(ids) => serde_json::Value::from(ids.clone()),
             Value::Children(children) => {
                 serde_json::Value::Array(children.iter().map(FieldValues::to_json).collect())
@@ -89,6 +95,12 @@ impl From<i64> for Value {
 impl From<bool> for Value {
     fn from(flag: bool) -> Self {
         Value::Boolean(flag)
+    }
+}
+
+impl From<Vec<u8>> for Value {
+    fn from(content: Vec<u8>) -> Self {
+        Value::Bytes(content)
     }
 }
 

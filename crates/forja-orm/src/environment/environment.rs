@@ -8,7 +8,7 @@ use sqlx::{AssertSqlSafe, Postgres, Transaction};
 use super::SearchOptions;
 use crate::records::{CreateExecutor, DisplayNameResolver, GroupExecutor, SearchExecutor};
 use crate::sql::SqlStatement;
-use crate::{GroupRow, OrmError, RecordSet, Registry};
+use crate::{AttachmentStore, GroupRow, OrmError, RecordSet, Registry};
 
 /// Everything one request works with: the registry, one short database
 /// transaction, the user and the companies they may see.
@@ -19,6 +19,7 @@ pub struct Environment {
     company_ids: Vec<i64>,
     company_id: Option<i64>,
     timezone: Option<String>,
+    attachment_store: Option<Arc<dyn AttachmentStore>>,
     query_count: u64,
 }
 
@@ -34,6 +35,7 @@ impl Environment {
             company_ids: Vec::new(),
             company_id: None,
             timezone: None,
+            attachment_store: None,
             query_count: 0,
         })
     }
@@ -57,6 +59,16 @@ impl Environment {
 
     pub fn timezone(&self) -> Option<&str> {
         self.timezone.as_deref()
+    }
+
+    /// Where binary and image fields keep their content.
+    pub fn with_attachment_store(mut self, store: Arc<dyn AttachmentStore>) -> Self {
+        self.attachment_store = Some(store);
+        self
+    }
+
+    pub fn attachment_store(&self) -> Option<&Arc<dyn AttachmentStore>> {
+        self.attachment_store.as_ref()
     }
 
     pub fn registry(&self) -> &Arc<Registry> {

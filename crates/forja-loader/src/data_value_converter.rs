@@ -1,5 +1,6 @@
 use forja_core::{FieldDefinition, FieldKind, ForjaError, Value};
 use forja_orm::Environment;
+use forja_orm::sql::JsonValueReader;
 use forja_views::{DataValue, XmlDocumentWriter};
 
 use crate::{ExternalIdentifier, ExternalIdentifierStore, LoaderError};
@@ -59,6 +60,10 @@ impl DataValueConverter {
             FieldKind::Float => Value::Float(text.trim().parse().ok()?),
             FieldKind::Boolean => Value::Boolean(DataValue::parse_boolean(text.trim())?),
             FieldKind::Json => Value::Json(serde_json::from_str(text).ok()?),
+            FieldKind::Binary | FieldKind::Image { .. } => {
+                JsonValueReader::read(kind, &serde_json::Value::String(text.trim().to_owned()))
+                    .ok()?
+            }
             FieldKind::Many2one { .. }
             | FieldKind::One2many { .. }
             | FieldKind::Many2many { .. } => return None,

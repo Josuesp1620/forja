@@ -14,6 +14,8 @@ pub enum OrmError {
     MissingRecords { model: String, ids: Vec<i64> },
     #[error("access denied to `{model}` records {ids:?} for the current companies")]
     AccessDenied { model: String, ids: Vec<i64> },
+    #[error("attachment store error: {0}")]
+    Attachment(String),
     #[error("`{model}.{method}` has no parent implementation to call")]
     NoParentMethod { model: String, method: String },
 }

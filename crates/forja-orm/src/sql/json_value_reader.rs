@@ -1,9 +1,14 @@
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
 use forja_core::{FieldKind, ForjaError, Value};
 use rust_decimal::Decimal;
 use serde_json::Value as Json;
 
+use crate::ContentHash;
+
 /// Converts API/domain JSON into typed values. Follows Odoo: `false` means
-/// "no value" for every non-boolean field.
+/// "no value" for every non-boolean field. Binary fields take base64 content,
+/// or an existing content reference (64 hex digits) to reuse stored content.
 pub struct JsonValueReader;
 
 impl JsonValueReader {
@@ -47,6 +52,13 @@ impl JsonValueReader {
                 Value::Text(text.clone())
             }
             (FieldKind::Json, other) => Value::Json(other.clone()),
+            (FieldKind::Binary | FieldKind::Image { .. }, Json::String(text)) => {
+                if ContentHash::is_valid(text) {
+                    Value::Text(text.clone())
+                } else {
+                    Value::Bytes(STANDARD.decode(text).map_err(|_| invalid())?)
+                }
+            }
             (FieldKind::One2many { .. } | FieldKind::Many2many { .. }, Json::Array(items)) => {
                 Value::Ids(
                     items

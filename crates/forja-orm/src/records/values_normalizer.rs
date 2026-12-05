@@ -1,10 +1,11 @@
-use forja_core::{FieldKind, FieldValues, Value};
+use forja_core::{FieldDefinition, FieldKind, FieldValues, ForjaError, Value};
 
 use super::HtmlSanitizer;
-use crate::{Environment, ModelSchema, OrmError};
+use crate::{ContentHash, Environment, ModelSchema, OrmError};
 
 /// Rewrites written values into their stored form before they reach SQL:
-/// HTML is sanitized. One normalizer serves every row of a create or write.
+/// HTML is sanitized and binary content goes to the attachment store, leaving
+/// its reference. One normalizer serves every row of a create or write.
 pub struct ValuesNormalizer {
     sanitizer: HtmlSanitizer,
 }
@@ -18,21 +19,57 @@ impl ValuesNormalizer {
 
     pub async fn normalize(
         &self,
-        _environment: &mut Environment,
+        environment: &mut Environment,
         schema: &ModelSchema,
         values: &mut FieldValues,
     ) -> Result<(), OrmError> {
         let field_names: Vec<String> = values.field_names().map(str::to_owned).collect();
         for field_name in field_names {
             let field = schema.field(&field_name)?;
-            if let (FieldKind::Html, Some(Value::Text(markup))) =
-                (&field.kind, values.get(&field_name))
-            {
-                let clean = self.sanitizer.sanitize(markup);
-                values.insert(&field_name, Value::Text(clean));
-            }
+            let normalized = match (&field.kind, values.get(&field_name)) {
+                (FieldKind::Html, Some(Value::Text(markup))) => {
+                    Value::Text(self.sanitizer.sanitize(markup))
+                }
+                (FieldKind::Binary | FieldKind::Image { .. }, Some(Value::Bytes(content))) => {
+                    Self::check_size(schema, field, content.len())?;
+                    let store = environment.attachment_store().ok_or_else(|| {
+                        OrmError::Attachment(format!(
+                            "`{}.{field_name}` needs an attachment store in the environment",
+                            schema.name
+                        ))
+                    })?;
+                    Value::Text(store.store(content).await?)
+                }
+                (FieldKind::Binary | FieldKind::Image { .. }, Some(Value::Text(reference)))
+                    if !ContentHash::is_valid(reference) =>
+                {
+                    return Err(ForjaError::Validation(format!(
+                        "`{}.{field_name}` takes content bytes or a content reference",
+                        schema.name
+                    ))
+                    .into());
+                }
+                _ => continue,
+            };
+            values.insert(&field_name, normalized);
         }
         Ok(())
+    }
+
+    fn check_size(
+        schema: &ModelSchema,
+        field: &FieldDefinition,
+        size: usize,
+    ) -> Result<(), ForjaError> {
+        match field.kind {
+            FieldKind::Image { max_bytes } if size as u64 > max_bytes => {
+                Err(ForjaError::Validation(format!(
+                    "`{}.{}` accepts images up to {max_bytes} bytes, got {size}",
+                    schema.name, field.name
+                )))
+            }
+            _ => Ok(()),
+        }
     }
 }
 

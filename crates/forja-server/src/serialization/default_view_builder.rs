@@ -55,6 +55,8 @@ impl DefaultViewBuilder {
                         | FieldKind::Many2many { .. }
                         | FieldKind::Text
                         | FieldKind::Html
+                        | FieldKind::Binary
+                        | FieldKind::Image { .. }
                         | FieldKind::Json
                 )
             })

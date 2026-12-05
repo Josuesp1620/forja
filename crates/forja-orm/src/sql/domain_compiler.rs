@@ -184,6 +184,7 @@ impl<'a> DomainCompiler<'a> {
         operand: &Json,
     ) -> Result<String, OrmError> {
         let kind = &field.kind;
+        Self::check_operator(field, operator, operand)?;
         Ok(match operator {
             DomainOperator::Equal | DomainOperator::NotEqual => {
                 let value = JsonValueReader::read(kind, operand)?;
@@ -236,6 +237,25 @@ impl<'a> DomainCompiler<'a> {
             }
             DomainOperator::Any | DomainOperator::NotAny => unreachable!("handled as relations"),
         })
+    }
+
+    /// Binary columns hold content references: they can only be tested for
+    /// being set (`!= false`) or empty (`= false`).
+    fn check_operator(
+        field: &FieldDefinition,
+        operator: DomainOperator,
+        operand: &Json,
+    ) -> Result<(), ForjaError> {
+        let is_emptiness_test =
+            matches!(operator, DomainOperator::Equal | DomainOperator::NotEqual)
+                && matches!(operand, Json::Bool(false) | Json::Null);
+        if field.kind.is_binary() && !is_emptiness_test {
+            return Err(ForjaError::InvalidDomain(format!(
+                "`{}` can only be compared with false",
+                field.name
+            )));
+        }
+        Ok(())
     }
 
     fn membership(

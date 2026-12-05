@@ -19,5 +19,7 @@ pub use model::{
     CheckConstraint, ConstraintDefinition, ModelConstraint, ModelDefinition, ModelExtension,
 };
 pub use module::{ModuleGraph, ModuleManifest};
-pub use typed::{FromFieldValue, Html, Many2many, Many2one, ModelName, One2many, TypedModel};
+pub use typed::{
+    Binary, FromFieldValue, Html, Image, Many2many, Many2one, ModelName, One2many, TypedModel,
+};
 pub use value::{FieldValues, Value};

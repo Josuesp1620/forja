@@ -1,5 +1,6 @@
 //! Forja ORM: registry, inheritance chains and set-based SQL execution.
 
+pub mod attachment;
 pub mod environment;
 pub mod error;
 pub mod method;
@@ -9,6 +10,7 @@ pub mod registry;
 pub mod schema;
 pub mod sql;
 
+pub use attachment::{AttachmentFuture, AttachmentStore, ContentHash, DiskAttachmentStore};
 pub use environment::{Environment, SearchOptions};
 pub use error::OrmError;
 pub use method::{

@@ -602,6 +602,7 @@ dependencies = [
 name = "forja-core"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "chrono",
  "rust_decimal",
  "serde",
@@ -669,10 +670,12 @@ name = "forja-orm"
 version = "0.1.0"
 dependencies = [
  "ammonia",
+ "base64",
  "chrono",
  "forja-core",
  "rust_decimal",
  "serde_json",
+ "sha2",
  "sqlx",
  "thiserror",
  "tokio",
