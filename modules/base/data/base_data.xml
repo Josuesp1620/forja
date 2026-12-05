@@ -46,8 +46,7 @@
 
     <record id="main_company" model="res.company">
         <field name="name">My Company</field>
-        <field name="currency_id" ref="currency_pen"/>
-        <field name="country_id" ref="country_pe"/>
+        <field name="currency_id" ref="currency_usd"/>
     </record>
 
     <record id="group_user" model="res.groups">

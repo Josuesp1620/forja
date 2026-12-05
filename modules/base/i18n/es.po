@@ -454,9 +454,6 @@ msgstr "RUC / NIF"
 msgid "Tax identification number"
 msgstr "Número de identificación tributaria"
 
-msgid "Tax identification number (RUC in Peru)"
-msgstr "Número de identificación tributaria (RUC en Perú)"
-
 msgid "Technical name"
 msgstr "Nombre técnico"
 

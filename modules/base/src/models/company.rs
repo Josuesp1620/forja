@@ -9,7 +9,7 @@ pub struct Company {
     pub id: i64,
     #[field(string = "Company name", help = "Legal name of the company", required)]
     pub name: String,
-    #[field(string = "Tax ID", help = "Tax identification number (RUC in Peru)")]
+    #[field(string = "Tax ID", help = "Tax identification number")]
     pub vat: Option<String>,
     #[field(string = "Parent company", help = "Holding company, if any")]
     pub parent_id: Many2one<Company>,

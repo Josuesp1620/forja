@@ -30,7 +30,7 @@ pub struct User {
     #[field(
         string = "Timezone",
         help = "Used to show dates and times",
-        default = "America/Lima"
+        default = "UTC"
     )]
     pub tz: String,
     #[field(
