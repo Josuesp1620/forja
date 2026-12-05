@@ -46,10 +46,12 @@ impl CsvDataReader {
                     Some(name) => DataField {
                         name: name.to_owned(),
                         value: DataValue::Reference(cell.to_owned()),
+                        language: None,
                     },
                     None => DataField {
                         name: header.to_owned(),
                         value: DataValue::Text(cell.to_owned()),
+                        language: None,
                     },
                 };
                 fields.push(field);

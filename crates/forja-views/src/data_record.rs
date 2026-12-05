@@ -27,10 +27,11 @@ impl DataRecord {
         })
     }
 
+    /// The value of a field, not counting its translations.
     pub fn field(&self, name: &str) -> Option<&DataValue> {
         self.fields
             .iter()
-            .find(|field| field.name == name)
+            .find(|field| field.name == name && field.language.is_none())
             .map(|field| &field.value)
     }
 }

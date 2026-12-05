@@ -1,0 +1,106 @@
+use std::sync::Arc;
+
+use forja_core::{FieldDefinition, ModelDefinition, ModuleManifest, Value};
+use forja_loader::{ExternalIdentifier, ExternalIdentifierStore, ModuleInstaller};
+use forja_module_base::BaseModule;
+use forja_orm::{Environment, Module, ModuleDataFile, RegistryBuilder};
+use sqlx::postgres::PgPoolOptions;
+use sqlx::{AssertSqlSafe, Executor};
+
+/// A module with a translatable country name and its data in two languages.
+struct CountryDataModule;
+
+impl Module for CountryDataModule {
+    fn manifest(&self) -> ModuleManifest {
+        ModuleManifest::new("country_data", "1.0.0", "Countries").depends(&["base"])
+    }
+
+    fn register(&self, registry: &mut RegistryBuilder) {
+        registry.model(
+            ModelDefinition::new("test.country", "Country")
+                .field(FieldDefinition::char("name").translate().required())
+                .field(FieldDefinition::char("code")),
+        );
+    }
+
+    fn data_files(&self) -> Vec<ModuleDataFile> {
+        vec![ModuleDataFile::new(
+            "data/countries.xml",
+            r#"<forja>
+    <record id="pe" model="test.country">
+        <field name="name">Peru</field>
+        <field name="name" lang="es">Perú</field>
+        <field name="name" lang="pt_BR">Peru (pt)</field>
+        <field name="code">PE</field>
+    </record>
+</forja>"#,
+        )]
+    }
+}
+
+#[tokio::test]
+async fn data_files_load_translations_of_record_values() {
+    let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
+    let admin = PgPoolOptions::new()
+        .max_connections(1)
+        .connect(&url)
+        .await
+        .unwrap();
+    let database = "forja_test_orm2_loader_translations";
+    admin
+        .execute(AssertSqlSafe(format!(
+            "DROP DATABASE IF EXISTS {database} WITH (FORCE)"
+        )))
+        .await
+        .unwrap();
+    admin
+        .execute(AssertSqlSafe(format!("CREATE DATABASE {database}")))
+        .await
+        .unwrap();
+    let (server, _) = url.rsplit_once('/').unwrap();
+    let pool = PgPoolOptions::new()
+        .max_connections(2)
+        .connect(&format!("{server}/{database}"))
+        .await
+        .unwrap();
+    let modules: Vec<&dyn Module> = vec![&BaseModule, &CountryDataModule];
+    let registry =
+        Arc::new(RegistryBuilder::build(&modules, &["country_data".to_owned()]).unwrap());
+    for _ in 0..2 {
+        let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
+        ModuleInstaller::install(&mut environment, &modules)
+            .await
+            .unwrap();
+        assert_eq!(environment.language(), "en_US", "the language is restored");
+        environment.commit().await.unwrap();
+    }
+
+    let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
+    let identifier = ExternalIdentifier::parse("country_data.pe", "country_data").unwrap();
+    let id = ExternalIdentifierStore::record_id(&mut environment, &identifier)
+        .await
+        .unwrap();
+    for (language, expected) in [
+        ("en_US", "Peru"),
+        ("es_PE", "Perú"),
+        ("es", "Perú"),
+        ("pt_BR", "Peru (pt)"),
+        ("de_DE", "Peru"),
+    ] {
+        environment.set_language(language);
+        let row = &environment
+            .browse("test.country", vec![id])
+            .read(&mut environment, &["name"])
+            .await
+            .unwrap()[0];
+        assert_eq!(row.get("name"), Some(&Value::from(expected)), "{language}");
+    }
+}
+
+#[test]
+fn lang_is_refused_on_references() {
+    let parsed = forja_views::DataFileParser::parse(
+        r#"<forja><record id="x" model="m"><field name="a" ref="b" lang="es"/></record></forja>"#,
+    );
+    assert!(parsed.is_err());
+}

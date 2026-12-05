@@ -1,14 +1,16 @@
 use crate::{DataValue, ViewError, XmlElement, XmlNode};
 
-/// A `<field>` of a `<record>`.
+/// A `<field>` of a `<record>`. With `lang="es_PE"` it is the translation
+/// of a translatable field's value in that language.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DataField {
     pub name: String,
     pub value: DataValue,
+    pub language: Option<String>,
 }
 
 impl DataField {
-    const ALLOWED_ATTRIBUTES: [&'static str; 4] = ["name", "ref", "refs", "type"];
+    const ALLOWED_ATTRIBUTES: [&'static str; 5] = ["name", "ref", "refs", "type", "lang"];
     const WRAPPER_ELEMENT: &'static str = "data";
 
     pub fn from_element(element: &XmlElement) -> Result<Self, ViewError> {
@@ -26,8 +28,11 @@ impl DataField {
             )));
         }
         if let Some(references) = element.attribute("refs") {
-            if element.attribute("ref").is_some() || element.attribute("type").is_some() {
-                return Err(invalid("`refs` excludes `ref` and `type`".into()));
+            if element.attribute("ref").is_some()
+                || element.attribute("type").is_some()
+                || element.attribute("lang").is_some()
+            {
+                return Err(invalid("`refs` excludes `ref`, `type` and `lang`".into()));
             }
             let references = references
                 .split(',')
@@ -38,6 +43,7 @@ impl DataField {
             return Ok(Self {
                 name,
                 value: DataValue::References(references),
+                language: None,
             });
         }
         let value = match (element.attribute("ref"), element.attribute("type")) {
@@ -57,7 +63,15 @@ impl DataField {
             }
             (None, None) => DataValue::Text(element.text()),
         };
-        Ok(Self { name, value })
+        let language = element.attribute("lang").map(str::to_string);
+        if language.is_some() && !matches!(value, DataValue::Text(_) | DataValue::Xml(_)) {
+            return Err(invalid("`lang` is only valid on text values".into()));
+        }
+        Ok(Self {
+            name,
+            value,
+            language,
+        })
     }
 
     /// The single child element, or a `<data>` wrapper around several children.

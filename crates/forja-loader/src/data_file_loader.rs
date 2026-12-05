@@ -1,4 +1,6 @@
-use forja_core::FieldValues;
+use std::collections::BTreeMap;
+
+use forja_core::{FieldValues, ForjaError};
 use forja_orm::{Environment, ModuleDataFile};
 use forja_views::{DataFileParser, DataRecord};
 
@@ -8,6 +10,8 @@ use crate::{
 
 /// Loads the `<record>` elements of a data file: creates each record the
 /// first time and updates it afterwards, found by its external identifier.
+/// `<field name="name" lang="es">Perú</field>` sets the value of a
+/// translatable field in that language.
 pub struct DataFileLoader;
 
 impl DataFileLoader {
@@ -48,32 +52,70 @@ impl DataFileLoader {
         let registry = environment.registry().clone();
         let schema = registry.model(&record.model)?;
         let mut values = FieldValues::new();
+        let mut translations: BTreeMap<&str, FieldValues> = BTreeMap::new();
         for data_field in &record.fields {
             let field = schema.field(&data_field.name)?;
             let value =
                 DataValueConverter::convert(environment, field, &data_field.value, module).await?;
-            values.insert(&data_field.name, value);
+            match &data_field.language {
+                None => values.insert(&data_field.name, value),
+                Some(_) if !field.translate => {
+                    return Err(ForjaError::Validation(format!(
+                        "field `{}` is not translatable, it cannot have `lang`",
+                        data_field.name
+                    ))
+                    .into());
+                }
+                Some(language) => translations
+                    .entry(language.as_str())
+                    .or_default()
+                    .insert(&data_field.name, value),
+            }
         }
         let identifier = ExternalIdentifier::parse(&record.xml_id, module)?;
-        match ExternalIdentifierStore::lookup(environment, &identifier).await? {
-            Some((_, record_id)) => {
-                environment
-                    .browse(&record.model, vec![record_id])
-                    .write(environment, values)
+        let (record_id, created) =
+            match ExternalIdentifierStore::lookup(environment, &identifier).await? {
+                Some((_, record_id)) => {
+                    environment
+                        .browse(&record.model, vec![record_id])
+                        .write(environment, values)
+                        .await?;
+                    (record_id, false)
+                }
+                None => {
+                    let created = environment.create(&record.model, vec![values]).await?;
+                    let record_id = created.ids()[0];
+                    ExternalIdentifierStore::register(
+                        environment,
+                        &identifier,
+                        &record.model,
+                        record_id,
+                    )
                     .await?;
-                Ok(false)
-            }
-            None => {
-                let created = environment.create(&record.model, vec![values]).await?;
-                ExternalIdentifierStore::register(
-                    environment,
-                    &identifier,
-                    &record.model,
-                    created.ids()[0],
-                )
-                .await?;
-                Ok(true)
-            }
+                    (record_id, true)
+                }
+            };
+        Self::write_translations(environment, &record.model, record_id, translations).await?;
+        Ok(created)
+    }
+
+    /// Writes each language's values with the environment switched to it.
+    async fn write_translations(
+        environment: &mut Environment,
+        model: &str,
+        record_id: i64,
+        translations: BTreeMap<&str, FieldValues>,
+    ) -> Result<(), LoaderError> {
+        let original = environment.language().to_owned();
+        for (language, values) in translations {
+            environment.set_language(language);
+            let written = environment
+                .browse(model, vec![record_id])
+                .write(environment, values)
+                .await;
+            environment.set_language(&original);
+            written?;
         }
+        Ok(())
     }
 }
