@@ -7,7 +7,7 @@ use crate::model_delegation::ModelDelegation;
 
 /// The arguments of `#[model(name = "..", description = "..", order = "..",
 /// unique = "a, b", inherits = "res.partner:partner_id", parent_store,
-/// parent_name = "parent_id", rec_name = "code", check(..))]`.
+/// parent_name = "parent_id", rec_name = "code", owner = "user_id", check(..))]`.
 /// `unique`, `inherits` and `check` may repeat.
 pub struct ModelArguments {
     pub name: LitStr,
@@ -18,12 +18,14 @@ pub struct ModelArguments {
     pub parent_store: Option<Span>,
     pub parent_name: Option<LitStr>,
     pub rec_name: Option<LitStr>,
+    /// The field naming the user who owns a record (the `own` scope).
+    pub owner: Option<LitStr>,
     pub checks: Vec<ModelCheck>,
 }
 
 impl ModelArguments {
     const KNOWN_OPTIONS: &'static str = "`name`, `description`, `order`, `unique`, `inherits`, \
-        `parent_store`, `parent_name`, `rec_name` or `check`";
+        `parent_store`, `parent_name`, `rec_name`, `owner` or `check`";
 
     pub fn parse(arguments: TokenStream) -> syn::Result<Self> {
         let mut name: Option<LitStr> = None;
@@ -34,6 +36,7 @@ impl ModelArguments {
         let mut parent_store: Option<Span> = None;
         let mut parent_name: Option<LitStr> = None;
         let mut rec_name: Option<LitStr> = None;
+        let mut owner: Option<LitStr> = None;
         let mut checks: Vec<ModelCheck> = Vec::new();
         let parser = syn::meta::parser(|meta| {
             if meta.path.is_ident("name") {
@@ -52,6 +55,8 @@ impl ModelArguments {
                 parent_name = Some(meta.value()?.parse()?);
             } else if meta.path.is_ident("rec_name") {
                 rec_name = Some(meta.value()?.parse()?);
+            } else if meta.path.is_ident("owner") {
+                owner = Some(meta.value()?.parse()?);
             } else if meta.path.is_ident("check") {
                 checks.push(ModelCheck::parse(&meta)?);
             } else {
@@ -85,6 +90,7 @@ impl ModelArguments {
             parent_store,
             parent_name,
             rec_name,
+            owner,
             checks,
         })
     }

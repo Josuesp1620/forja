@@ -11,7 +11,12 @@ use crisol_macros::{extend, methods, model};
 use crisol_orm::{DiskAttachmentStore, Module, OrmError, RegistryBuilder};
 use support::TestDatabase;
 
-#[model(name = "res.country", description = "Country", rec_name = "code")]
+#[model(
+    name = "res.country",
+    description = "Country",
+    rec_name = "code",
+    owner = "create_uid"
+)]
 pub struct Country {
     #[field(translate, required)]
     pub name: String,
@@ -167,6 +172,7 @@ fn model_options_become_definition_calls() {
     assert_eq!(category.parent_name, "parent_id");
     assert_eq!(AccountGroup::definition().parent_name, "group_parent_id");
     assert_eq!(Country::definition().rec_name.as_deref(), Some("code"));
+    assert_eq!(Country::definition().owner.as_deref(), Some("create_uid"));
     let partner = Partner::definition();
     assert_eq!(partner.checks[0].name, "email_has_at");
     assert_eq!(partner.checks[0].message, "Invalid email.");

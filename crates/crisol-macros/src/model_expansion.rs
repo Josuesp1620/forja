@@ -101,6 +101,7 @@ impl ModelExpansion {
             .rec_name
             .as_ref()
             .map(|rec_name| quote!(.rec_name(#rec_name)));
+        let owner = arguments.owner.as_ref().map(|owner| quote!(.owner(#owner)));
         let checks = arguments.checks.iter().map(|check| {
             let (check_name, sql, message) = (&check.name, &check.sql, &check.message);
             quote!(.check(#check_name, #sql, #message))
@@ -121,6 +122,7 @@ impl ModelExpansion {
                         #parent_store
                         #parent_name
                         #rec_name
+                        #owner
                         #(#checks)*
                         #(.field(#fields))*
                 }

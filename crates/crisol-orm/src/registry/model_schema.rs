@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use crisol_core::{
     CheckConstraint, ConstraintDefinition, CrisolError, Delegation, FieldComputation,
-    FieldDefinition, FieldIndex, ModelDefinition, OnDelete,
+    FieldDefinition, FieldIndex, FieldKind, ModelDefinition, OnDelete,
 };
 
 /// A model after every module's extensions have been merged: the final
@@ -23,6 +23,8 @@ pub struct ModelSchema {
     /// The field naming records, resolved by the registry: the declared
     /// `rec_name`, else `name` when the model has it.
     pub rec_name: Option<String>,
+    /// The declared owner field, see `owner_field`.
+    pub owner: Option<String>,
     /// Rust validators of every module, run after create and write.
     pub constraints: Vec<ConstraintDefinition>,
     /// SQL `CHECK` constraints of every module.
@@ -41,6 +43,8 @@ impl ModelSchema {
     pub const CREATE_UID: &'static str = "create_uid";
     pub const WRITE_UID: &'static str = "write_uid";
     pub const COMPANY_ID: &'static str = "company_id";
+    pub const USER_ID: &'static str = "user_id";
+    pub const USER_MODEL: &'static str = "res.users";
     /// The materialized path of hierarchical models: `"1/5/12/"`.
     pub const PARENT_PATH: &'static str = "parent_path";
     /// The default `rec_name`.
@@ -59,6 +63,7 @@ impl ModelSchema {
                 .then(|| definition.parent_name.clone()),
             delegations: definition.inherits,
             rec_name: definition.rec_name,
+            owner: definition.owner,
             constraints: definition.constraints,
             checks: definition.checks,
             fields: Vec::new(),
@@ -158,6 +163,23 @@ impl ModelSchema {
         self.fields
             .iter()
             .filter(|field| matches!(field.computation, Some(FieldComputation::SameRecord { .. })))
+    }
+
+    /// The field naming the user who owns a record: the declared one, else
+    /// `user_id` when it is a many2one to `res.users`, else `create_uid`.
+    pub fn owner_field(&self) -> &str {
+        if let Some(owner) = &self.owner {
+            return owner;
+        }
+        let user_link = self.field(Self::USER_ID).is_ok_and(|field| {
+            matches!(&field.kind, FieldKind::Many2one { comodel, .. } if comodel == Self::USER_MODEL)
+                && field.has_column()
+        });
+        if user_link {
+            Self::USER_ID
+        } else {
+            Self::CREATE_UID
+        }
     }
 
     pub fn is_magic(name: &str) -> bool {

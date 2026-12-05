@@ -39,7 +39,7 @@ use model_expansion::ModelExpansion;
 /// Declares a new model: `#[model(name = "sale.order", description = "Sales order", order = "id desc")]`.
 ///
 /// Model options (see `docs/06-orm-reference.md`): `inherits = "res.partner:partner_id"`,
-/// `parent_store`, `parent_name = ".."`, `rec_name = ".."`, `unique = "a, b"` and
+/// `parent_store`, `parent_name = ".."`, `rec_name = ".."`, `owner = ".."`, `unique = "a, b"` and
 /// `check(name = "..", sql = "..", message = "..")`. Mistakes are compile errors:
 ///
 /// ```
