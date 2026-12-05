@@ -11,6 +11,10 @@ use sqlx::{AssertSqlSafe, Executor};
 
 async fn fresh_pool(name: &str) -> PgPool {
     let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
+    let database = format!(
+        "{}_{name}",
+        std::env::var("FORJA_TEST_DATABASE_PREFIX").unwrap_or_else(|_| "forja_test".to_owned())
+    );
     let admin = PgPoolOptions::new()
         .max_connections(1)
         .connect(&url)
@@ -18,18 +22,18 @@ async fn fresh_pool(name: &str) -> PgPool {
         .unwrap();
     admin
         .execute(AssertSqlSafe(format!(
-            "DROP DATABASE IF EXISTS forja_test_{name} WITH (FORCE)"
+            "DROP DATABASE IF EXISTS {database} WITH (FORCE)"
         )))
         .await
         .unwrap();
     admin
-        .execute(AssertSqlSafe(format!("CREATE DATABASE forja_test_{name}")))
+        .execute(AssertSqlSafe(format!("CREATE DATABASE {database}")))
         .await
         .unwrap();
     let (server, _) = url.rsplit_once('/').unwrap();
     PgPoolOptions::new()
         .max_connections(2)
-        .connect(&format!("{server}/forja_test_{name}"))
+        .connect(&format!("{server}/{database}"))
         .await
         .unwrap()
 }

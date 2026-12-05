@@ -4,6 +4,8 @@ HOST_UID ?= $(shell id -u)
 HOST_GID ?= $(shell id -g)
 DATABASE_URL ?= postgres://forja:forja@127.0.0.1:55432/forja
 DEV_DATABASE_CONTAINER ?= forja-dev-postgres
+# Each checkout (main, worktrees) gets its own test databases, so parallel runs never drop each other's.
+TEST_DATABASE_PREFIX ?= $(subst -,_,$(notdir $(CURDIR)))_test
 NODE_IMAGE ?= node:24
 SERVER_PORT ?= 8090
 WEB_DEV_PORT ?= 5190
@@ -12,6 +14,7 @@ DOCKER_RUN = docker run --rm --network host \
 	-u $(HOST_UID):$(HOST_GID) \
 	-e CARGO_HOME=/workspace/.cargo-home \
 	-e DATABASE_URL=$(DATABASE_URL) \
+	-e FORJA_TEST_DATABASE_PREFIX=$(TEST_DATABASE_PREFIX) \
 	-v $(CURDIR):/workspace -w /workspace \
 	$(RUST_IMAGE)
 

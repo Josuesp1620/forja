@@ -46,7 +46,10 @@ async fn data_files_load_translations_of_record_values() {
         .connect(&url)
         .await
         .unwrap();
-    let database = "forja_test_orm2_loader_translations";
+    let database = format!(
+        "{}_loader_translations",
+        std::env::var("FORJA_TEST_DATABASE_PREFIX").unwrap_or_else(|_| "forja_test".to_owned())
+    );
     admin
         .execute(AssertSqlSafe(format!(
             "DROP DATABASE IF EXISTS {database} WITH (FORCE)"

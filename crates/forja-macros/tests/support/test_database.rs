@@ -19,7 +19,10 @@ impl TestDatabase {
             .connect(&url)
             .await
             .expect("connect to dev database");
-        let database = format!("forja_test_{name}");
+        let database = format!(
+            "{}_{name}",
+            std::env::var("FORJA_TEST_DATABASE_PREFIX").unwrap_or_else(|_| "forja_test".to_owned())
+        );
         admin
             .execute(AssertSqlSafe(format!(
                 "DROP DATABASE IF EXISTS {database} WITH (FORCE)"

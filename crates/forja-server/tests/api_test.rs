@@ -21,6 +21,10 @@ struct TestServer {
 impl TestServer {
     async fn start(name: &str) -> Self {
         let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
+        let database = format!(
+            "{}_{name}",
+            std::env::var("FORJA_TEST_DATABASE_PREFIX").unwrap_or_else(|_| "forja_test".to_owned())
+        );
         let admin = PgPoolOptions::new()
             .max_connections(1)
             .connect(&url)
@@ -28,18 +32,18 @@ impl TestServer {
             .unwrap();
         admin
             .execute(AssertSqlSafe(format!(
-                "DROP DATABASE IF EXISTS forja_test_{name} WITH (FORCE)"
+                "DROP DATABASE IF EXISTS {database} WITH (FORCE)"
             )))
             .await
             .unwrap();
         admin
-            .execute(AssertSqlSafe(format!("CREATE DATABASE forja_test_{name}")))
+            .execute(AssertSqlSafe(format!("CREATE DATABASE {database}")))
             .await
             .unwrap();
         let (server, _) = url.rsplit_once('/').unwrap();
         let pool = PgPoolOptions::new()
             .max_connections(4)
-            .connect(&format!("{server}/forja_test_{name}"))
+            .connect(&format!("{server}/{database}"))
             .await
             .unwrap();
         let modules: Vec<&dyn Module> = vec![&BaseModule];
@@ -264,7 +268,11 @@ async fn internal_users_get_no_settings_and_no_writes_on_admin_models() {
         let (server_url, _) = url.rsplit_once('/').unwrap();
         let pool = PgPoolOptions::new()
             .max_connections(1)
-            .connect(&format!("{server_url}/forja_test_api_access"))
+            .connect(&format!(
+                "{server_url}/{}_api_access",
+                std::env::var("FORJA_TEST_DATABASE_PREFIX")
+                    .unwrap_or_else(|_| "forja_test".to_owned())
+            ))
             .await
             .unwrap();
         let registry =
