@@ -43,9 +43,10 @@ impl Module for PeruLocalizationModule {
     }
 
     fn translation_files(&self) -> Vec<ModuleTranslationFile> {
-        vec![ModuleTranslationFile::new(
-            "i18n/es.po",
-            include_str!("../i18n/es.po"),
-        )]
+        vec![
+            ModuleTranslationFile::new("i18n/es.po", include_str!("../i18n/es.po")),
+            ModuleTranslationFile::new("i18n/es_PE.po", include_str!("../i18n/es_PE.po")),
+            ModuleTranslationFile::new("i18n/l10n_pe.pot", include_str!("../i18n/l10n_pe.pot")),
+        ]
     }
 }

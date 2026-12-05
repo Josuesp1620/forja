@@ -16,7 +16,11 @@ pub struct Currency {
     pub id: i64,
     #[field(string = "Code", help = "ISO 4217 code, e.g. USD", required)]
     pub name: String,
-    #[field(string = "Name", help = "Full name of the currency, e.g. US Dollar")]
+    #[field(
+        string = "Name",
+        help = "Full name of the currency, e.g. US Dollar",
+        translate
+    )]
     pub full_name: Option<String>,
     #[field(help = "Symbol shown next to amounts", required)]
     pub symbol: String,
@@ -42,12 +46,14 @@ pub struct Currency {
     pub iso_numeric: Option<i64>,
     #[field(
         string = "Currency Unit",
-        help = "Name of the unit, used to write amounts in words"
+        help = "Name of the unit, used to write amounts in words",
+        translate
     )]
     pub currency_unit_label: Option<String>,
     #[field(
         string = "Currency Subunit",
-        help = "Name of the hundredth part, used to write amounts in words"
+        help = "Name of the hundredth part, used to write amounts in words",
+        translate
     )]
     pub currency_subunit_label: Option<String>,
     #[field(help = "Inactive currencies are hidden", default = true)]

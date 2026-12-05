@@ -43,7 +43,7 @@ Global data lives in `base`; what only one country needs (codes, fields, its lan
 - [ ] Peru provinces and districts (INEI ubigeo) in `l10n_pe`.
 - [x] All active currencies (ISO 4217) with symbols, decimals and unit names; rates by date and company.
 - [x] Languages with date, time and number formats.
-- [ ] Load the translated names of countries, states and currencies from `i18n/data/<lang>.csv` (columns `xml_id,field,value`, `#` comment lines first) once translatable fields exist (phase 2.0).
+- [x] Translated names of countries, states, country groups and currencies as `model:` entries of the modules' `.po` files (`docs/07-translations.md`); Peru's department names are `l10n_pe`'s `es_PE.po` overrides.
 
 ## Phase 2.3 · Permission engine
 

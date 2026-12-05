@@ -1,0 +1,169 @@
+# Translation of Forja.
+# This file contains the translation of the following modules:
+# 	* l10n_pe
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Forja\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_ama
+msgid "Amazonas"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_anc
+msgid "Ancash"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_apu
+msgid "Apurímac"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_are
+msgid "Arequipa"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_aya
+msgid "Ayacucho"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_caj
+msgid "Cajamarca"
+msgstr ""
+
+#. module: l10n_pe
+#: model:ir.model,name:l10n_pe.model_res_country_state
+msgid "Country state"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_cus
+msgid "Cusco"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.currency,currency_subunit_label:base.currency_pen
+msgid "Céntimos"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_cal
+msgid "El Callao"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_huv
+msgid "Huancavelica"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_huc
+msgid "Huánuco"
+msgstr ""
+
+#. module: l10n_pe
+#: model:ir.model.fields,help:l10n_pe.field_res_country_state__l10n_pe_ubigeo
+msgid "INEI ubigeo code of the department, e.g. 15 for Lima"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_ica
+msgid "Ica"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_jun
+msgid "Junín"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_lal
+msgid "La Libertad"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_lam
+msgid "Lambayeque"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_lim
+msgid "Lima Region"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_lor
+msgid "Loreto"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_mdd
+msgid "Madre de Dios"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_moq
+msgid "Moquegua"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_pas
+msgid "Pasco"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.currency,full_name:base.currency_pen
+msgid "Peruvian Sol"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.currency,currency_unit_label:base.currency_pen
+msgid "Peruvian soles"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_piu
+msgid "Piura"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_pun
+msgid "Puno"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_sam
+msgid "San Martín"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_tac
+msgid "Tacna"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_tum
+msgid "Tumbes"
+msgstr ""
+
+#. module: l10n_pe
+#: model:ir.model.fields,field_description:l10n_pe.field_res_country_state__l10n_pe_ubigeo
+msgid "Ubigeo"
+msgstr ""
+
+#. module: l10n_pe
+#: model:res.country.state,name:base.state_pe_uca
+msgid "Ucayali"
+msgstr ""

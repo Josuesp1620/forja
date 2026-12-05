@@ -23,7 +23,8 @@ pub struct CountryState {
     #[field(
         string = "State Name",
         help = "Administrative divisions of a country. E.g. Fed. State, Department, Canton",
-        required
+        required,
+        translate
     )]
     pub name: String,
     #[field(

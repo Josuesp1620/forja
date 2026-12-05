@@ -12,7 +12,7 @@ use super::Country;
 )]
 pub struct CountryGroup {
     pub id: i64,
-    #[field(string = "Name", help = "Name of the group", required)]
+    #[field(string = "Name", help = "Name of the group", required, translate)]
     pub name: String,
     #[field(string = "Code", help = "Short code of the group, e.g. EU")]
     pub code: Option<String>,

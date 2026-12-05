@@ -94,9 +94,10 @@ impl Module for BaseModule {
     }
 
     fn translation_files(&self) -> Vec<ModuleTranslationFile> {
-        vec![ModuleTranslationFile::new(
-            "i18n/es.po",
-            include_str!("../i18n/es.po"),
-        )]
+        vec![
+            ModuleTranslationFile::new("i18n/es.po", include_str!("../i18n/es.po")),
+            ModuleTranslationFile::new("i18n/es_419.po", include_str!("../i18n/es_419.po")),
+            ModuleTranslationFile::new("i18n/base.pot", include_str!("../i18n/base.pot")),
+        ]
     }
 }

@@ -13,7 +13,7 @@ use super::{CountryGroup, CountryState, Currency};
 )]
 pub struct Country {
     pub id: i64,
-    #[field(string = "Country Name", help = "Country name", required)]
+    #[field(string = "Country Name", help = "Country name", required, translate)]
     pub name: String,
     #[field(string = "Country Code", help = "ISO 3166 two letter code", required)]
     pub code: String,
@@ -43,7 +43,8 @@ pub struct Country {
     pub name_position: String,
     #[field(
         string = "Vat Label",
-        help = "Name of the tax identification number in this country"
+        help = "Name of the tax identification number in this country",
+        translate
     )]
     pub vat_label: Option<String>,
     #[field(
