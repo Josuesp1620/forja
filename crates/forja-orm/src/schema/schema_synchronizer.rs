@@ -1,21 +1,24 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use forja_core::{FieldDefinition, FieldIndex, FieldKind};
 use sqlx::Row;
 
 use super::SchemaReport;
 use crate::records::ParentPathMaintainer;
-use crate::sql::{ColumnType, ConstraintName, SqlIdentifier, SqlStatement};
+use crate::sql::{ColumnType, ConstraintName, SqlIdentifier, SqlStatement, TranslatedText};
 use crate::{Environment, ModelSchema, OrmError};
 
 /// Brings the database in line with the registry. It only adds tables,
-/// columns, foreign keys and indexes; it never drops or rewrites anything.
-/// Destructive changes go in explicit, versioned module migrations.
+/// columns, foreign keys and indexes, and turns the column of a field that
+/// became translatable into `jsonb` (the old text becomes its `en_US`
+/// value, like Odoo); it never drops anything. Destructive changes go in
+/// explicit, versioned module migrations.
 pub struct SchemaSynchronizer;
 
 impl SchemaSynchronizer {
     /// Needs a role allowed to create extensions, or pg_trgm installed beforehand.
     pub const TRIGRAM_EXTENSION_SQL: &'static str = "CREATE EXTENSION IF NOT EXISTS pg_trgm";
+    pub const JSONB: &'static str = "jsonb";
 
     pub async fn synchronize(environment: &mut Environment) -> Result<SchemaReport, OrmError> {
         let registry = environment.registry().clone();
@@ -25,7 +28,7 @@ impl SchemaSynchronizer {
         for schema in registry.models() {
             let table = SqlIdentifier::quote(&schema.table)?;
             let is_new = !columns
-                .iter()
+                .keys()
                 .any(|(existing, _)| existing == &schema.table);
             if is_new {
                 environment
@@ -40,12 +43,23 @@ impl SchemaSynchronizer {
                     ModelSchema::CREATE_UID,
                     ModelSchema::WRITE_UID,
                 ] {
-                    columns.insert((schema.table.clone(), magic.to_owned()));
+                    columns.insert((schema.table.clone(), magic.to_owned()), String::new());
                 }
                 report.tables_created.push(schema.table.clone());
             }
             for field in schema.column_fields() {
-                if columns.contains(&(schema.table.clone(), field.name.clone())) {
+                let key = (schema.table.clone(), field.name.clone());
+                if let Some(column_type) = columns.get(&key) {
+                    if field.translate && column_type != Self::JSONB {
+                        environment
+                            .execute(SqlStatement::without_parameters(
+                                Self::translatable_column_sql(&table, &field.name)?,
+                            ))
+                            .await?;
+                        report
+                            .columns_translated
+                            .push(format!("{}.{}", schema.table, field.name));
+                    }
                     continue;
                 }
                 environment
@@ -53,7 +67,7 @@ impl SchemaSynchronizer {
                         &table, field, is_new,
                     )?))
                     .await?;
-                columns.insert((schema.table.clone(), field.name.clone()));
+                columns.insert(key, String::new());
                 if !is_new && field.name == ModelSchema::PARENT_PATH {
                     ParentPathMaintainer::rebuild(environment, schema).await?;
                 }
@@ -192,6 +206,17 @@ impl SchemaSynchronizer {
         ))
     }
 
+    /// `{"en_US": <old text>}`, keeping empty values empty.
+    fn translatable_column_sql(table: &str, column: &str) -> Result<String, OrmError> {
+        let column = SqlIdentifier::quote(column)?;
+        Ok(format!(
+            "ALTER TABLE {table} ALTER COLUMN {column} TYPE jsonb USING \
+             CASE WHEN {column} IS NULL THEN NULL \
+             ELSE jsonb_build_object('{}', {column}::text) END",
+            TranslatedText::SOURCE_LANGUAGE
+        ))
+    }
+
     fn relation_table_sql(
         schema: &ModelSchema,
         target: &ModelSchema,
@@ -270,16 +295,22 @@ impl SchemaSynchronizer {
         ))
     }
 
+    /// `(table, column)` → data type.
     async fn existing_columns(
         environment: &mut Environment,
-    ) -> Result<HashSet<(String, String)>, OrmError> {
+    ) -> Result<HashMap<(String, String), String>, OrmError> {
         let rows = environment
             .fetch_all(SqlStatement::without_parameters(
-                "SELECT table_name::text, column_name::text FROM information_schema.columns WHERE table_schema = current_schema()".to_owned(),
+                "SELECT table_name::text, column_name::text, data_type::text FROM information_schema.columns WHERE table_schema = current_schema()".to_owned(),
             ))
             .await?;
         rows.iter()
-            .map(|row| Ok((row.try_get::<String, _>(0)?, row.try_get::<String, _>(1)?)))
+            .map(|row| {
+                Ok((
+                    (row.try_get::<String, _>(0)?, row.try_get::<String, _>(1)?),
+                    row.try_get::<String, _>(2)?,
+                ))
+            })
             .collect()
     }
 

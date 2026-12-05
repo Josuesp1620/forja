@@ -188,3 +188,49 @@ async fn only_text_fields_can_be_translated() {
         .unwrap();
     assert!(error.to_string().contains("can be translated"));
 }
+
+#[tokio::test]
+async fn a_field_that_becomes_translatable_keeps_its_text_as_english() {
+    struct PlainModule;
+    impl Module for PlainModule {
+        fn manifest(&self) -> ModuleManifest {
+            ModuleManifest::new("plain", "1.0.0", "Plain")
+        }
+        fn register(&self, registry: &mut RegistryBuilder) {
+            registry.model(
+                ModelDefinition::new("res.country", "Country")
+                    .field(FieldDefinition::char("name").required()),
+            );
+        }
+    }
+    let database =
+        TestDatabase::create("orm2_translatable_column", &[&PlainModule], &["plain"]).await;
+    let mut environment = database.environment().await;
+    let peru = environment
+        .create("res.country", vec![FieldValues::new().with("name", "Peru")])
+        .await
+        .unwrap();
+    environment.commit().await.unwrap();
+
+    let registry = std::sync::Arc::new(
+        RegistryBuilder::build(&[&CountryModule], &["country".to_owned()]).unwrap(),
+    );
+    let mut environment = Environment::begin(registry.clone(), &database.pool)
+        .await
+        .unwrap();
+    let report = forja_orm::SchemaSynchronizer::synchronize(&mut environment)
+        .await
+        .unwrap();
+    assert_eq!(report.columns_translated, ["res_country.name"]);
+    let again = forja_orm::SchemaSynchronizer::synchronize(&mut environment)
+        .await
+        .unwrap();
+    assert!(again.columns_translated.is_empty());
+    environment.set_language("es_PE");
+    let row = &environment
+        .browse("res.country", peru.ids().to_vec())
+        .read(&mut environment, &["name"])
+        .await
+        .unwrap()[0];
+    assert_eq!(row.get("name"), Some(&Value::from("Peru")));
+}

@@ -67,6 +67,8 @@ Char, text and html fields only. The column is `jsonb`: `{"en_US": "Peru", "es":
 - Writes set the current language only; creating (or writing a field that was empty) also fills `en_US`. Writing `false` clears every language.
 - `=`, `ilike` and the other operators, `order` and `read_group` use `COALESCE(name->>'es_PE', name->>'es', name->>'en_US')`.
 - Translatable fields get no index (the expression differs per language) and cannot be computed.
+- Making an existing field translatable turns its column into `jsonb` at schema sync, the old text becoming the `en_US` value.
+
 
 Data files load translations with a `lang` attribute; the other values of the record load first, then each language is written with the environment switched to it:
 
