@@ -4,7 +4,7 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use forja_core::{Domain, DomainOperator, FieldValues};
-use forja_loader::{ModuleInstaller, Translator};
+use forja_loader::{ModuleInstaller, TranslationCatalog, Translator};
 use forja_module_base::BaseModule;
 use forja_orm::{Environment, Module, RegistryBuilder, SearchOptions};
 use forja_security::Authenticator;
@@ -68,10 +68,12 @@ impl TestServer {
         environment.commit().await.unwrap();
         let translator =
             Arc::new(Translator::from_modules(&modules, registry.module_order()).unwrap());
+        let translations = Arc::new(TranslationCatalog::from_modules(&modules).unwrap());
         let state = ServerState {
             registry,
             pool,
             translator,
+            translations,
             secure_cookie: false,
         };
         Self {

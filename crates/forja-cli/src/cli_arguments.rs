@@ -46,6 +46,14 @@ pub enum CliCommand {
     },
     /// Print the translation template (.pot) of a module.
     I18nExport { module: String },
+    /// Activate languages (`es_PE,pt_BR`) and load every installed module's terms for them.
+    LanguageInstall {
+        #[arg(value_delimiter = ',', required = true)]
+        codes: Vec<String>,
+        /// Also replace the translations of `noupdate` records.
+        #[arg(long)]
+        overwrite: bool,
+    },
     /// Set a user's password, read from the FORJA_PASSWORD environment variable.
     UserPassword { login: String },
     /// Print the final XML of a view with every installed extension applied.

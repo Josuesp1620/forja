@@ -4,6 +4,7 @@ mod api_error;
 mod audit_recorder;
 mod endpoints;
 mod forja_server;
+mod language_activation;
 mod request_scope;
 mod requests;
 mod serialization;

@@ -7,6 +7,7 @@ use forja_security::Permission;
 use serde_json::{Value as JsonValue, json};
 
 use crate::audit_recorder::AuditRecorder;
+use crate::language_activation::LanguageActivation;
 use crate::request_scope::RequestScope;
 use crate::requests::{
     CallRequest, CreateRequest, IdsRequest, NameSearchRequest, ReadRequest, SearchReadRequest,
@@ -110,9 +111,13 @@ impl RecordEndpoints {
         let previous = records
             .read(&mut scope.environment, &written_fields)
             .await?;
+        let activated =
+            LanguageActivation::activated_by(&mut scope.environment, &model, &request.ids, &values)
+                .await?;
         records
             .write(&mut scope.environment, values.clone())
             .await?;
+        LanguageActivation::load_terms(&mut scope.environment, &state, &activated).await?;
         AuditRecorder::record_changes(&mut scope.environment, &model, &previous, &values).await?;
         scope.commit().await?;
         Ok(Json(json!({ "ok": true })))

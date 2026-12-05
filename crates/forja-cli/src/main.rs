@@ -1,6 +1,7 @@
 mod bench;
 mod cli_arguments;
 mod commands;
+mod installed_modules;
 mod module_catalog;
 
 use clap::Parser;
@@ -39,6 +40,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         CliCommand::I18nExport { module } => {
             commands::TranslationExportCommand::run(&catalog, &module)?
+        }
+        CliCommand::LanguageInstall { codes, overwrite } => {
+            commands::LanguageInstallCommand::run(database_url, &catalog, &codes, overwrite).await?
         }
         CliCommand::UserPassword { login } => {
             commands::UserPasswordCommand::run(database_url, &catalog, &login).await?
