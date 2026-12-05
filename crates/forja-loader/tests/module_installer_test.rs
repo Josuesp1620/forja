@@ -90,12 +90,7 @@ async fn xml_module_extends_model_and_view_and_reinstall_updates() {
 #[tokio::test]
 async fn base_alone_has_no_note() {
     let registry = RegistryBuilder::build(&[&BaseModule], &["base".to_owned()]).unwrap();
-    assert!(
-        !registry
-            .model("res.partner")
-            .unwrap()
-            .has_field("x_note")
-    );
+    assert!(!registry.model("res.partner").unwrap().has_field("x_note"));
     for model in ["ir.module.module", "ir.model.data", "ir.ui.view"] {
         assert!(registry.model(model).is_ok(), "{model}");
     }
