@@ -17,6 +17,9 @@ pub struct CliArguments {
     /// Folder with XML-only modules (like Odoo's addons_path).
     #[arg(long, env = "CRISOL_ADDONS_PATH", global = true)]
     pub addons_path: Option<PathBuf>,
+    /// Folder of the attachment contents; `filestore/<database name>` by default.
+    #[arg(long, env = "CRISOL_FILESTORE", global = true)]
+    pub filestore: Option<PathBuf>,
     #[command(subcommand)]
     pub command: CliCommand,
 }
@@ -82,6 +85,12 @@ pub enum CliCommand {
         target: String,
         #[arg(long, value_delimiter = ',', default_value = "base")]
         modules: Vec<String>,
+    },
+    /// Delete the stored contents no attachment uses any more.
+    AttachmentGc {
+        /// Keep contents written during the last minutes (transactions in flight).
+        #[arg(long, default_value_t = 60)]
+        grace_minutes: u64,
     },
     /// Measure the ORM on a throw-away database.
     Bench {

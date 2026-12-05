@@ -1,3 +1,4 @@
+mod attachment_gc_command;
 mod bench_command;
 mod database_sync_command;
 mod inspect_command;
@@ -9,6 +10,7 @@ mod translation_export_command;
 mod user_password_command;
 mod view_command;
 
+pub use attachment_gc_command::AttachmentGcCommand;
 pub use bench_command::BenchCommand;
 pub use database_sync_command::DatabaseSyncCommand;
 pub use inspect_command::InspectCommand;

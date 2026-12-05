@@ -1,12 +1,14 @@
 mod bench;
 mod cli_arguments;
 mod commands;
+mod filestore_location;
 mod installed_modules;
 mod module_catalog;
 
 use clap::Parser;
 
 use cli_arguments::{CliArguments, CliCommand};
+use filestore_location::FilestoreLocation;
 use module_catalog::ModuleCatalog;
 
 #[tokio::main]
@@ -55,6 +57,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         CliCommand::Inspect { target, modules } => {
             commands::InspectCommand::run(&catalog, &target, &modules)?
+        }
+        CliCommand::AttachmentGc { grace_minutes } => {
+            let filestore =
+                FilestoreLocation::resolve(arguments.filestore.as_deref(), database_url)?;
+            commands::AttachmentGcCommand::run(database_url, &catalog, &filestore, grace_minutes)
+                .await?
         }
         CliCommand::Bench { records } => {
             commands::BenchCommand::run(database_url, &catalog, records).await?
