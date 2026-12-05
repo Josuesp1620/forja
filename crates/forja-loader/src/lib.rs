@@ -35,7 +35,6 @@ mod translation_file_chain;
 mod translation_importer;
 mod translation_lookup;
 mod translation_overwrite;
-mod translator;
 mod view_arch_service;
 
 pub use addons_directory::AddonsDirectory;
@@ -71,5 +70,4 @@ pub use translation_file_chain::TranslationFileChain;
 pub use translation_importer::TranslationImporter;
 pub use translation_lookup::TranslationLookup;
 pub use translation_overwrite::TranslationOverwrite;
-pub use translator::Translator;
 pub use view_arch_service::ViewArchService;

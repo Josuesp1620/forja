@@ -2,7 +2,7 @@ use std::net::SocketAddr;
 use std::path::Path;
 use std::sync::Arc;
 
-use forja_loader::{TranslationCatalog, Translator};
+use forja_loader::TranslationCatalog;
 use forja_orm::RegistryBuilder;
 use forja_server::{ForjaServer, ServerState};
 use sqlx::postgres::PgPoolOptions;
@@ -30,13 +30,11 @@ impl ServeCommand {
         let installed = InstalledModules::read(&pool).await?;
         let modules = catalog.modules();
         let registry = Arc::new(RegistryBuilder::build(&modules, &installed)?);
-        let translator = Arc::new(Translator::from_modules(&modules, registry.module_order())?);
         let translations = Arc::new(TranslationCatalog::from_modules(&modules)?);
         println!("modules: {}", registry.module_order().join(", "));
         let state = ServerState {
             registry,
             pool,
-            translator,
             translations,
             secure_cookie,
         };

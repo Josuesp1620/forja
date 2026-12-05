@@ -1,13 +1,16 @@
 use std::collections::HashMap;
 
 use forja_core::{FieldDefinition, FieldKind, Value};
-use forja_loader::{CodeTerm, Translator};
+use forja_loader::{CodeTerm, TranslationCatalog};
+
+use super::FieldLabels;
 
 /// Human text for a field value: option labels, record names, Yes/No, or
-/// the translated "None" for empty values.
+/// "None" for empty values, in the user's language.
 pub struct ValueLabeler<'a> {
-    pub translator: &'a Translator,
+    pub translations: &'a TranslationCatalog,
     pub language: &'a str,
+    pub labels: &'a FieldLabels,
     /// Display names of the many2one values involved, by id.
     pub names: &'a HashMap<i64, String>,
 }
@@ -19,16 +22,21 @@ impl ValueLabeler<'_> {
 
     pub fn label(&self, field: &FieldDefinition, value: &Value) -> String {
         match (&field.kind, value) {
-            (_, Value::Null) => self.translate(Self::EMPTY.source),
-            (FieldKind::Boolean, Value::Boolean(flag)) => self.translate(if *flag {
-                Self::YES.source
-            } else {
-                Self::NO.source
-            }),
+            (_, Value::Null) => self.message(&Self::EMPTY),
+            (FieldKind::Boolean, Value::Boolean(flag)) => {
+                self.message(if *flag { &Self::YES } else { &Self::NO })
+            }
             (FieldKind::Selection(options), Value::Text(text)) => options
                 .iter()
                 .find(|option| &option.value == text)
-                .map_or_else(|| text.clone(), |option| self.translate(&option.label)),
+                .map_or_else(
+                    || text.clone(),
+                    |option| {
+                        self.labels
+                            .option(field, &option.value, &option.label)
+                            .to_owned()
+                    },
+                ),
             (FieldKind::Many2one { .. }, Value::Integer(id)) => self
                 .names
                 .get(id)
@@ -43,7 +51,7 @@ impl ValueLabeler<'_> {
         }
     }
 
-    fn translate(&self, text: &str) -> String {
-        self.translator.translate(self.language, text)
+    fn message(&self, term: &CodeTerm) -> String {
+        self.translations.code_message(term, self.language)
     }
 }

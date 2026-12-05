@@ -4,7 +4,7 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use forja_core::{Domain, DomainOperator, FieldValues};
-use forja_loader::{ModuleInstaller, TranslationCatalog, Translator};
+use forja_loader::{LanguageInstaller, ModuleInstaller, TranslationCatalog, TranslationOverwrite};
 use forja_module_base::BaseModule;
 use forja_orm::{Environment, Module, RegistryBuilder, SearchOptions};
 use forja_security::Authenticator;
@@ -49,10 +49,19 @@ impl TestServer {
             .unwrap();
         let modules: Vec<&dyn Module> = vec![&BaseModule];
         let registry = Arc::new(RegistryBuilder::build(&modules, &["base".to_owned()]).unwrap());
+        let translations = Arc::new(TranslationCatalog::from_modules(&modules).unwrap());
         let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
         ModuleInstaller::install(&mut environment, &modules)
             .await
             .unwrap();
+        LanguageInstaller::install(
+            &mut environment,
+            &translations,
+            &["es_PE".to_owned()],
+            TranslationOverwrite::UpdatableRecords,
+        )
+        .await
+        .unwrap();
         Authenticator::set_password(&mut environment, "admin", "admin-password")
             .await
             .unwrap();
@@ -66,13 +75,9 @@ impl TestServer {
             .await
             .unwrap();
         environment.commit().await.unwrap();
-        let translator =
-            Arc::new(Translator::from_modules(&modules, registry.module_order()).unwrap());
-        let translations = Arc::new(TranslationCatalog::from_modules(&modules).unwrap());
         let state = ServerState {
             registry,
             pool,
-            translator,
             translations,
             secure_cookie: false,
         };
@@ -205,7 +210,7 @@ async fn crud_with_audit_translations_and_hidden_secrets() {
         .await;
     assert_eq!(
         fields["city"]["string"], "Ciudad",
-        "labels follow the user's language (es_PE -> es)"
+        "labels are ir.model.fields records translated to the user's language"
     );
     let (_, user_fields, _) = server
         .call(
@@ -236,7 +241,11 @@ async fn crud_with_audit_translations_and_hidden_secrets() {
         )
         .await;
     assert_eq!(found["total"], 1);
-    assert_eq!(found["records"][0]["country_id"], json!([peru, "Peru"]));
+    assert_eq!(
+        found["records"][0]["country_id"],
+        json!([peru, "Perú"]),
+        "country names are translated records"
+    );
 
     let (status, _, _) = server
         .call(
@@ -359,6 +368,10 @@ async fn views_are_resolved_or_generated() {
         .await;
     assert_eq!(form["xml_id"], "base.view_partner_form");
     assert_eq!(form["arch"]["tag"], "form");
+    assert_eq!(
+        form["arch"]["attrs"]["string"], "Contacto",
+        "views are translated term by term in the user's language"
+    );
     let (_, generated, _) = server
         .call(
             "GET",
@@ -435,7 +448,7 @@ async fn read_group_and_history_with_old_and_new_values() {
             json!({ "domain": [["name", "=", "Acme"]], "groupby": "country_id" }),
         )
         .await;
-    assert_eq!(by_country["groups"][0]["value"], json!([peru, "Peru"]));
+    assert_eq!(by_country["groups"][0]["value"], json!([peru, "Perú"]));
 
     let (_, found, _) = server
         .call(
@@ -491,7 +504,7 @@ async fn read_group_and_history_with_old_and_new_values() {
         .unwrap();
     assert_eq!(
         (country["old"].as_str(), country["new"].as_str()),
-        (Some("Peru"), Some("United States"))
+        (Some("Perú"), Some("Estados Unidos"))
     );
     let company = changes
         .iter()
@@ -508,4 +521,76 @@ async fn read_group_and_history_with_old_and_new_values() {
         .await;
     assert_eq!(menus[0]["icon"], "users");
     assert_eq!(menus[0]["children"][0]["icon"], Value::Null);
+}
+
+#[tokio::test]
+async fn activating_a_language_loads_the_terms_of_every_module() {
+    let server = TestServer::start("api_language").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let peru = server.country(&cookie, "PE").await;
+    let models = "/api/v1/models";
+    let (_, languages, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.lang/search_read"),
+            Some(&cookie),
+            json!({ "domain": [["code", "=", "es_MX"], ["active", "=", false]], "fields": ["code"] }),
+        )
+        .await;
+    let mexican = languages["records"][0]["id"]
+        .as_i64()
+        .expect("es_MX is inactive");
+    let (status, _, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.lang/write"),
+            Some(&cookie),
+            json!({ "ids": [mexican], "values": { "active": true } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, _, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users/write"),
+            Some(&cookie),
+            json!({ "ids": [1], "values": { "lang": "es_MX" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, found, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.country/read"),
+            Some(&cookie),
+            json!({ "ids": [peru], "fields": ["name"] }),
+        )
+        .await;
+    assert_eq!(found["records"][0]["name"], "Perú");
+    let (_, fields, _) = server
+        .call(
+            "GET",
+            &format!("{models}/res.currency.rate/fields"),
+            Some(&cookie),
+            json!(null),
+        )
+        .await;
+    let (_, country_fields, _) = server
+        .call(
+            "GET",
+            &format!("{models}/res.country/fields"),
+            Some(&cookie),
+            json!(null),
+        )
+        .await;
+    assert_eq!(
+        country_fields["name_position"]["selection"][0],
+        json!(["before", "Antes de la dirección"]),
+        "selection labels are ir.model.fields.selection records"
+    );
+    assert_eq!(
+        fields["company_id"]["help"],
+        "Compañía que usa la tasa; vacío significa todas las compañías",
+        "es_MX reads es.po, then es_419.po"
+    );
 }

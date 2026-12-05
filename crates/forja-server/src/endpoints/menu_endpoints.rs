@@ -11,7 +11,8 @@ use serde_json::{Value as JsonValue, json};
 use crate::request_scope::RequestScope;
 use crate::{ApiError, ServerState};
 
-/// `GET /menus`: the menu tree the user may see, with the actions it opens.
+/// `GET /menus`: the menu tree the user may see, with the actions it opens;
+/// names are translatable fields read in the user's language.
 pub struct MenuEndpoints;
 
 impl MenuEndpoints {
@@ -40,7 +41,7 @@ impl MenuEndpoints {
                 &SearchOptions::new(),
             )
             .await?;
-        let actions = Self::actions(&mut scope, &state).await?;
+        let actions = Self::actions(&mut scope).await?;
         let visible: Vec<&FieldValues> = menus
             .iter()
             .filter(|menu| match menu.get("group_ids") {
@@ -50,16 +51,13 @@ impl MenuEndpoints {
                 _ => true,
             })
             .collect();
-        let tree = Self::children(&visible, None, &actions, &state, &scope.user.lang);
+        let tree = Self::children(&visible, None, &actions);
         scope.commit().await?;
         Ok(Json(JsonValue::Array(tree)))
     }
 
     /// Actions whose model the user may read, by id.
-    async fn actions(
-        scope: &mut RequestScope,
-        state: &ServerState,
-    ) -> Result<HashMap<i64, JsonValue>, ApiError> {
+    async fn actions(scope: &mut RequestScope) -> Result<HashMap<i64, JsonValue>, ApiError> {
         let rows = scope
             .environment
             .search_read(
@@ -104,7 +102,7 @@ impl MenuEndpoints {
                 id,
                 json!({
                     "id": id,
-                    "name": state.translator.translate(&scope.user.lang, &text("name", "")),
+                    "name": text("name", ""),
                     "model": model,
                     "view_modes": view_modes,
                     "domain": serde_json::from_str::<JsonValue>(&text("domain", "[]")).unwrap_or(json!([])),
@@ -119,8 +117,6 @@ impl MenuEndpoints {
         menus: &[&FieldValues],
         parent: Option<i64>,
         actions: &HashMap<i64, JsonValue>,
-        state: &ServerState,
-        language: &str,
     ) -> Vec<JsonValue> {
         let mut children: Vec<(i64, JsonValue)> = Vec::new();
         for menu in menus
@@ -138,7 +134,7 @@ impl MenuEndpoints {
             if action_id.is_some() && action.is_none() {
                 continue;
             }
-            let grandchildren = Self::children(menus, Some(id), actions, state, language);
+            let grandchildren = Self::children(menus, Some(id), actions);
             if action.is_none() && grandchildren.is_empty() {
                 continue;
             }
@@ -154,7 +150,7 @@ impl MenuEndpoints {
                 sequence,
                 json!({
                     "id": id,
-                    "name": state.translator.translate(language, name),
+                    "name": name,
                     "sequence": sequence,
                     "icon": Self::root_only(parent, menu.get("web_icon")),
                     "color": Self::root_only(parent, menu.get("web_icon_color")),

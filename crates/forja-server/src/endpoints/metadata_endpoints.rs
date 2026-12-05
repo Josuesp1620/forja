@@ -6,7 +6,9 @@ use forja_security::Permission;
 use serde_json::{Value as JsonValue, json};
 
 use crate::request_scope::RequestScope;
-use crate::serialization::{ArchJsonConverter, DefaultViewBuilder, FieldMetadata, ViewLocator};
+use crate::serialization::{
+    ArchJsonConverter, DefaultViewBuilder, FieldLabels, FieldMetadata, ViewLocator,
+};
 use crate::{ApiError, ServerState};
 
 /// Field descriptions and resolved views of a model.
@@ -21,7 +23,8 @@ impl MetadataEndpoints {
         let mut scope = RequestScope::open(&state, &headers).await?;
         scope.ensure(&model, Permission::Read).await?;
         let schema = state.registry.model(&model)?;
-        let body = FieldMetadata::describe(schema, &state.translator, &scope.user.lang);
+        let labels = FieldLabels::load(&mut scope.environment, schema).await?;
+        let body = FieldMetadata::describe(schema, &labels);
         scope.commit().await?;
         Ok(Json(body))
     }
@@ -45,7 +48,7 @@ impl MetadataEndpoints {
                 DefaultViewBuilder::build(schema, &view_type),
             ),
         };
-        let body = json!({ "xml_id": xml_id, "arch": ArchJsonConverter::convert(&arch, &state.translator, &scope.user.lang) });
+        let body = json!({ "xml_id": xml_id, "arch": ArchJsonConverter::convert(&arch) });
         scope.commit().await?;
         Ok(Json(body))
     }
