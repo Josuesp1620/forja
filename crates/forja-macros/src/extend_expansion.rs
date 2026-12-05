@@ -1,0 +1,44 @@
+use proc_macro2::TokenStream;
+use quote::quote;
+
+use crate::extend_arguments::ExtendArguments;
+use crate::model_struct::ModelStruct;
+
+/// Expands `#[extend(model = "...")]`: the struct, its `ModelExtension` and `TypedModel`.
+pub struct ExtendExpansion;
+
+impl ExtendExpansion {
+    pub fn expand(arguments: TokenStream, item: TokenStream) -> TokenStream {
+        let fallback = ModelStruct::without_field_attributes(&item);
+        Self::try_expand(arguments, item).unwrap_or_else(|error| {
+            let error = error.into_compile_error();
+            quote!(#fallback #error)
+        })
+    }
+
+    fn try_expand(arguments: TokenStream, item: TokenStream) -> syn::Result<TokenStream> {
+        let arguments = ExtendArguments::parse(arguments)?;
+        let extension = ModelStruct::parse(item)?;
+        let fields = extension.field_definitions()?;
+        let typed_model = extension.typed_model_tokens(&arguments.model);
+        let item = &extension.item;
+        let ident = &item.ident;
+        let model = &arguments.model;
+        Ok(quote! {
+            #item
+
+            impl #ident {
+                /// The technical name of the extended model.
+                pub const NAME: &'static str = #model;
+
+                /// The fields this struct adds to the extended model.
+                pub fn extension() -> ::forja_core::ModelExtension {
+                    ::forja_core::ModelExtension::new(#model)
+                        #(.field(#fields))*
+                }
+            }
+
+            #typed_model
+        })
+    }
+}

@@ -4,6 +4,8 @@ members = [
     "crates/forja-core",
     "crates/forja-orm",
     "crates/forja-views",
+    "crates/forja-macros",
+    "crates/forja-loader",
     "crates/forja-cli",
     "modules/base",
 ]

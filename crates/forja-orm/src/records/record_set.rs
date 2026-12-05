@@ -1,4 +1,4 @@
-use forja_core::FieldValues;
+use forja_core::{FieldValues, ForjaError, TypedModel};
 
 use super::{ReadExecutor, UnlinkExecutor, WriteExecutor};
 use crate::{Environment, NextMethod, OrmError};
@@ -41,6 +41,26 @@ impl RecordSet {
         field_names: &[&str],
     ) -> Result<Vec<FieldValues>, OrmError> {
         ReadExecutor::read(environment, &self.model, &self.ids, field_names).await
+    }
+
+    /// Reads the fields of `T` and converts each record into a `T`.
+    pub async fn read_as<T: TypedModel>(
+        &self,
+        environment: &mut Environment,
+    ) -> Result<Vec<T>, OrmError> {
+        if T::MODEL != self.model {
+            return Err(ForjaError::Validation(format!(
+                "cannot read `{}` records as `{}`",
+                self.model,
+                T::MODEL
+            ))
+            .into());
+        }
+        let records = self.read(environment, T::FIELD_NAMES).await?;
+        Ok(records
+            .iter()
+            .map(T::from_values)
+            .collect::<Result<_, _>>()?)
     }
 
     /// Writes the same values on every record with one UPDATE.

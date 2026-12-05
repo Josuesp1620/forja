@@ -6,14 +6,16 @@ pub mod error;
 pub mod field;
 pub mod model;
 pub mod module;
+pub mod typed;
 pub mod value;
 
 pub use domain::{Domain, DomainCondition, DomainOperator, DomainParser};
 pub use error::ForjaError;
 pub use field::{
     AggregateDefinition, AggregateFunction, FieldComputation, FieldComputer, FieldDefinition,
-    FieldKind, OnDelete, SelectionOption,
+    FieldIndex, FieldKind, OnDelete, SelectionOption,
 };
 pub use model::{ModelDefinition, ModelExtension};
 pub use module::{ModuleGraph, ModuleManifest};
+pub use typed::{FromFieldValue, Many2many, Many2one, ModelName, One2many, TypedModel};
 pub use value::{FieldValues, Value};

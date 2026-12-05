@@ -1,0 +1,84 @@
+use syn::{GenericArgument, PathArguments, Type};
+
+/// The field kind deduced from a struct field's Rust type. `Option<T>` is
+/// accepted and ignored; type names are matched by their last path segment.
+pub enum FieldType {
+    Char,
+    Boolean,
+    Integer,
+    Float,
+    Monetary,
+    Date,
+    DateTime,
+    Json,
+    Many2one(Type),
+    One2many(Type),
+    Many2many(Type),
+}
+
+impl FieldType {
+    const SUPPORTED: &'static str = "String, bool, i64, f64, Decimal, NaiveDate, DateTime<Utc>, \
+        serde_json::Value, Many2one<T>, One2many<T>, Many2many<T>, or an Option of one of them";
+
+    pub fn from_type(field_type: &Type) -> syn::Result<Self> {
+        let unknown = || {
+            syn::Error::new_spanned(
+                field_type,
+                format!("unsupported field type; expected {}", Self::SUPPORTED),
+            )
+        };
+        let Type::Path(type_path) = field_type else {
+            return Err(unknown());
+        };
+        if type_path.qself.is_some() {
+            return Err(unknown());
+        }
+        let segment = type_path.path.segments.last().ok_or_else(unknown)?;
+        let generic = Self::single_generic(&segment.arguments);
+        let name = segment.ident.to_string();
+        match (name.as_str(), generic) {
+            ("Option", Some(inner)) => Self::from_type(inner),
+            ("String", None) => Ok(Self::Char),
+            ("bool", None) => Ok(Self::Boolean),
+            ("i64", None) => Ok(Self::Integer),
+            ("f64", None) => Ok(Self::Float),
+            ("Decimal", None) => Ok(Self::Monetary),
+            ("NaiveDate", None) => Ok(Self::Date),
+            ("DateTime", _) => Ok(Self::DateTime),
+            ("Value", None) => Ok(Self::Json),
+            ("Many2one", Some(comodel)) => Ok(Self::Many2one(comodel.clone())),
+            ("One2many", Some(comodel)) => Ok(Self::One2many(comodel.clone())),
+            ("Many2many", Some(comodel)) => Ok(Self::Many2many(comodel.clone())),
+            _ => Err(unknown()),
+        }
+    }
+
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::Char => "char",
+            Self::Boolean => "boolean",
+            Self::Integer => "integer",
+            Self::Float => "float",
+            Self::Monetary => "monetary",
+            Self::Date => "date",
+            Self::DateTime => "datetime",
+            Self::Json => "json",
+            Self::Many2one(_) => "many2one",
+            Self::One2many(_) => "one2many",
+            Self::Many2many(_) => "many2many",
+        }
+    }
+
+    fn single_generic(arguments: &PathArguments) -> Option<&Type> {
+        let PathArguments::AngleBracketed(bracketed) = arguments else {
+            return None;
+        };
+        if bracketed.args.len() != 1 {
+            return None;
+        }
+        match bracketed.args.first() {
+            Some(GenericArgument::Type(inner)) => Some(inner),
+            _ => None,
+        }
+    }
+}
