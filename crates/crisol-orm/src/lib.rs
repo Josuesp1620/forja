@@ -15,7 +15,9 @@ pub use access::{
     AccessFuture, AccessPolicy, AccessRule, ApprovalCondition, FieldAccess, FieldAccessLevel,
     GrantedApproval, Operation,
 };
-pub use attachment::{AttachmentFuture, AttachmentStore, ContentHash, DiskAttachmentStore};
+pub use attachment::{
+    AttachmentFuture, AttachmentStore, ContentHash, DiskAttachmentStore, MimeSniffer,
+};
 pub use environment::{Environment, SearchOptions};
 pub use error::OrmError;
 pub use method::{
