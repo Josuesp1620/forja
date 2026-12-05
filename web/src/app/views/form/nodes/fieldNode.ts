@@ -6,6 +6,7 @@ import { FieldFormatter } from '../../../core/format/fieldFormatter';
 import { DeveloperModeStore } from '../../../core/preferences/developerModeStore';
 import { FormContext } from '../formContext';
 import type { WidgetDisplay } from '../widgets/fieldWidget';
+import { namedWidgets } from '../widgets/namedWidgets';
 import { widgetRegistry } from '../widgets/widgetRegistry';
 
 /** A field with its label (in groups) and the widget of its type; read-only simple values render as text. */
@@ -88,7 +89,9 @@ export class FieldNode {
     const field = this.field();
     return field ? this.formatter.format(this.form.state.values()[this.fieldName()], field) : '';
   });
-  protected readonly widget = computed(() => widgetRegistry[this.field()?.type ?? 'char']);
+  protected readonly widget = computed(
+    () => namedWidgets[this.node().attrs['widget'] ?? ''] ?? widgetRegistry[this.field()?.type ?? 'char'],
+  );
   protected readonly widgetInputs = computed(() => ({
     fieldName: this.fieldName(),
     field: this.field(),
