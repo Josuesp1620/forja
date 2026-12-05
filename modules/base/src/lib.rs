@@ -2,6 +2,7 @@
 //! Forja database needs (installed modules, external identifiers, views).
 
 pub mod models;
+pub mod services;
 
 mod base_module;
 

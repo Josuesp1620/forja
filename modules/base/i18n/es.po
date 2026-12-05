@@ -1,0 +1,536 @@
+# Spanish translation of the `base` module.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Access group"
+msgstr "Grupo de acceso"
+
+msgid "Access groups"
+msgstr "Grupos de acceso"
+
+msgid "Access groups of the user"
+msgstr "Grupos de acceso del usuario"
+
+msgid "Access rights"
+msgstr "Permisos de acceso"
+
+msgid "Action"
+msgstr "Acción"
+
+msgid "Action name"
+msgstr "Nombre de la acción"
+
+msgid "Action opened by the menu"
+msgstr "Acción que abre el menú"
+
+msgid "Active"
+msgstr "Activo"
+
+msgid "Allowed companies"
+msgstr "Compañías permitidas"
+
+msgid "Application"
+msgstr "Aplicación"
+
+msgid "Architecture"
+msgstr "Arquitectura"
+
+msgid "Archive"
+msgstr "Archivar"
+
+msgid "Archived contacts are hidden"
+msgstr "Los contactos archivados se ocultan"
+
+msgid "Archived users cannot log in"
+msgstr "Los usuarios archivados no pueden ingresar"
+
+msgid "Area the group belongs to"
+msgstr "Área a la que pertenece el grupo"
+
+msgid "Argon2 hash of the password"
+msgstr "Hash Argon2 de la contraseña"
+
+msgid "Audit entry"
+msgstr "Registro de auditoría"
+
+msgid "Audit log"
+msgstr "Auditoría"
+
+msgid "Changes"
+msgstr "Cambios"
+
+msgid "City"
+msgstr "Ciudad"
+
+msgid "City of the main address"
+msgstr "Ciudad de la dirección principal"
+
+msgid "Code"
+msgstr "Código"
+
+msgid "Code used by modules to find the sequence"
+msgstr "Código con el que los módulos encuentran la secuencia"
+
+msgid "Comma separated: kanban,list,form"
+msgstr "Separadas por comas: kanban,list,form"
+
+msgid "Companies"
+msgstr "Compañías"
+
+msgid "Companies whose records the user may see"
+msgstr "Compañías cuyos registros puede ver el usuario"
+
+msgid "Company"
+msgstr "Compañía"
+
+msgid "Company name"
+msgstr "Nombre de la compañía"
+
+msgid "Company that owns the contact; empty means shared by all companies"
+msgstr "Compañía dueña del contacto; vacío significa compartido por todas"
+
+msgid "Company used by default"
+msgstr "Compañía que se usa por defecto"
+
+msgid "Company using the sequence; empty means every company"
+msgstr "Compañía que usa la secuencia; vacío significa todas"
+
+msgid "Contact"
+msgstr "Contacto"
+
+msgid "Contact holding the user's address and email"
+msgstr "Contacto con la dirección y el correo del usuario"
+
+msgid "Contacts"
+msgstr "Contactos"
+
+msgid "Context"
+msgstr "Contexto"
+
+msgid "Countries"
+msgstr "Países"
+
+msgid "Country"
+msgstr "País"
+
+msgid "Country name"
+msgstr "Nombre del país"
+
+msgid "Country of the company"
+msgstr "País de la compañía"
+
+msgid "Country of the main address"
+msgstr "País de la dirección principal"
+
+msgid "Create"
+msgstr "Crear"
+
+msgid "Created"
+msgstr "Creado"
+
+msgid "Created by"
+msgstr "Creado por"
+
+msgid "Created on"
+msgstr "Creado el"
+
+msgid "Currencies"
+msgstr "Monedas"
+
+msgid "Currency"
+msgstr "Moneda"
+
+msgid "Currency of the accounting"
+msgstr "Moneda de la contabilidad"
+
+msgid "Current company"
+msgstr "Compañía actual"
+
+msgid "Decimal places"
+msgstr "Decimales"
+
+msgid "Delete"
+msgstr "Eliminar"
+
+msgid "Deleted"
+msgstr "Eliminado"
+
+msgid "Description of the rule"
+msgstr "Descripción de la regla"
+
+msgid "Descriptive name"
+msgstr "Nombre descriptivo"
+
+msgid "Digits of the number, padded with zeros"
+msgstr "Dígitos del número, completados con ceros"
+
+msgid "Digits shown after the decimal point"
+msgstr "Dígitos después del punto decimal"
+
+msgid "Direct members"
+msgstr "Miembros directos"
+
+msgid "Domain"
+msgstr "Dominio"
+
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgid "Expires"
+msgstr "Vence"
+
+msgid "External identifier"
+msgstr "Identificador externo"
+
+msgid "Full name shown in the interface"
+msgstr "Nombre completo que se muestra en la interfaz"
+
+msgid "Group"
+msgstr "Grupo"
+
+msgid "Group the rule applies to; empty means every user"
+msgstr "Grupo al que aplica la regla; vacío significa todos los usuarios"
+
+msgid "Groups"
+msgstr "Grupos"
+
+msgid "Holding company, if any"
+msgstr "Compañía matriz, si existe"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "ISO 3166 two letter code"
+msgstr "Código ISO 3166 de dos letras"
+
+msgid "ISO 4217 code, e.g. PEN"
+msgstr "Código ISO 4217, por ejemplo PEN"
+
+msgid "Id of the record"
+msgstr "Id del registro"
+
+msgid "Identifier inside the module"
+msgstr "Identificador dentro del módulo"
+
+msgid "Ids of the changed records"
+msgstr "Ids de los registros cambiados"
+
+msgid "Implied groups"
+msgstr "Grupos incluidos"
+
+msgid "Inactive currencies are hidden"
+msgstr "Las monedas inactivas se ocultan"
+
+msgid "Inherited view"
+msgstr "Vista heredada"
+
+msgid "Installation status"
+msgstr "Estado de instalación"
+
+msgid "Installed"
+msgstr "Instalado"
+
+msgid "Installed version"
+msgstr "Versión instalada"
+
+msgid "Interface language"
+msgstr "Idioma de la interfaz"
+
+msgid "Is a company"
+msgstr "Es una compañía"
+
+msgid "JSON context with defaults"
+msgstr "Contexto JSON con valores por defecto"
+
+msgid "JSON domain filtering the records"
+msgstr "Dominio JSON que filtra los registros"
+
+msgid "Label of the menu"
+msgstr "Etiqueta del menú"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Last updated by"
+msgstr "Actualizado por"
+
+msgid "Last updated on"
+msgstr "Actualizado el"
+
+msgid "Legal name of the company"
+msgstr "Razón social de la compañía"
+
+msgid "Login"
+msgstr "Usuario"
+
+msgid "Lower appears first"
+msgstr "Menor aparece primero"
+
+msgid "Lower applies first"
+msgstr "Menor se aplica primero"
+
+msgid "Main currency of the country"
+msgstr "Moneda principal del país"
+
+msgid "Main email address"
+msgstr "Correo principal"
+
+msgid "Main phone number"
+msgstr "Teléfono principal"
+
+msgid "May create records"
+msgstr "Puede crear registros"
+
+msgid "May delete records"
+msgstr "Puede eliminar registros"
+
+msgid "May modify records"
+msgstr "Puede modificar registros"
+
+msgid "May read records"
+msgstr "Puede leer registros"
+
+msgid "Members also get these groups"
+msgstr "Los miembros también reciben estos grupos"
+
+msgid "Menu"
+msgstr "Menú"
+
+msgid "Menu containing this one"
+msgstr "Menú que contiene a este"
+
+msgid "Method"
+msgstr "Método"
+
+msgid "Method call"
+msgstr "Llamada a método"
+
+msgid "Method name, for method calls"
+msgstr "Nombre del método, para llamadas a métodos"
+
+msgid "Model"
+msgstr "Modelo"
+
+msgid "Model access"
+msgstr "Acceso a modelo"
+
+msgid "Model of the changed records"
+msgstr "Modelo de los registros cambiados"
+
+msgid "Model of the record"
+msgstr "Modelo del registro"
+
+msgid "Model the action opens"
+msgstr "Modelo que abre la acción"
+
+msgid "Model the view displays"
+msgstr "Modelo que muestra la vista"
+
+msgid "Module"
+msgstr "Módulo"
+
+msgid "Module that owns the identifier"
+msgstr "Módulo dueño del identificador"
+
+msgid "Modules"
+msgstr "Módulos"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Name of the group"
+msgstr "Nombre del grupo"
+
+msgid "Name of the person or organization"
+msgstr "Nombre de la persona u organización"
+
+msgid "Name of the sequence"
+msgstr "Nombre de la secuencia"
+
+msgid "Next number"
+msgstr "Siguiente número"
+
+msgid "Number the next document gets"
+msgstr "Número que recibirá el siguiente documento"
+
+msgid "Only these groups see the menu; empty means everyone"
+msgstr "Solo estos grupos ven el menú; vacío significa todos"
+
+msgid "Operation"
+msgstr "Operación"
+
+msgid "Organization rather than a person"
+msgstr "Organización en lugar de persona"
+
+msgid "Organization this contact works for"
+msgstr "Organización para la que trabaja este contacto"
+
+msgid "Owner of the session"
+msgstr "Dueño de la sesión"
+
+msgid "Padding"
+msgstr "Relleno"
+
+msgid "Parent company"
+msgstr "Compañía matriz"
+
+msgid "Parent menu"
+msgstr "Menú padre"
+
+msgid "Password hash"
+msgstr "Hash de contraseña"
+
+msgid "People of this organization"
+msgstr "Personas de esta organización"
+
+msgid "Phone"
+msgstr "Teléfono"
+
+msgid "Prefix"
+msgstr "Prefijo"
+
+msgid "Priority"
+msgstr "Prioridad"
+
+msgid "Read"
+msgstr "Leer"
+
+msgid "Record ID"
+msgstr "ID del registro"
+
+msgid "Record IDs"
+msgstr "IDs de registros"
+
+msgid "Related company"
+msgstr "Compañía relacionada"
+
+msgid "Related contact"
+msgstr "Contacto relacionado"
+
+msgid "Rounding"
+msgstr "Redondeo"
+
+msgid "SHA-256 of the session token"
+msgstr "SHA-256 del token de sesión"
+
+msgid "Sequence"
+msgstr "Secuencia"
+
+msgid "Sequences"
+msgstr "Secuencias"
+
+msgid "Session"
+msgstr "Sesión"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Smallest unit, e.g. 0.01"
+msgstr "Unidad mínima, por ejemplo 0.01"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Street"
+msgstr "Calle"
+
+msgid "Street of the main address"
+msgstr "Calle de la dirección principal"
+
+msgid "Summary"
+msgstr "Resumen"
+
+msgid "Symbol"
+msgstr "Símbolo"
+
+msgid "Symbol shown next to amounts"
+msgstr "Símbolo junto a los importes"
+
+msgid "Tax ID"
+msgstr "RUC / NIF"
+
+msgid "Tax identification number"
+msgstr "Número de identificación tributaria"
+
+msgid "Tax identification number (RUC in Peru)"
+msgstr "Número de identificación tributaria (RUC en Perú)"
+
+msgid "Technical name"
+msgstr "Nombre técnico"
+
+msgid "Technical name of the model"
+msgstr "Nombre técnico del modelo"
+
+msgid "Text before the number"
+msgstr "Texto antes del número"
+
+msgid "The session stops working after this moment"
+msgstr "La sesión deja de funcionar después de este momento"
+
+msgid "Timezone"
+msgstr "Zona horaria"
+
+msgid "Title shown in breadcrumbs"
+msgstr "Título en la ruta de navegación"
+
+msgid "To upgrade"
+msgstr "Por actualizar"
+
+msgid "Token hash"
+msgstr "Hash del token"
+
+msgid "Unique module name"
+msgstr "Nombre único del módulo"
+
+msgid "Updated"
+msgstr "Actualizado"
+
+msgid "Used to log in"
+msgstr "Se usa para ingresar"
+
+msgid "Used to show dates and times"
+msgstr "Se usa para mostrar fechas y horas"
+
+msgid "User"
+msgstr "Usuario"
+
+msgid "Users"
+msgstr "Usuarios"
+
+msgid "Values sent with the change"
+msgstr "Valores enviados con el cambio"
+
+msgid "Version"
+msgstr "Versión"
+
+msgid "View"
+msgstr "Vista"
+
+msgid "View modes"
+msgstr "Modos de vista"
+
+msgid "View name"
+msgstr "Nombre de la vista"
+
+msgid "View this one extends"
+msgstr "Vista que esta extiende"
+
+msgid "What happened"
+msgstr "Qué pasó"
+
+msgid "What the module does"
+msgstr "Qué hace el módulo"
+
+msgid "Who did it"
+msgstr "Quién lo hizo"
+
+msgid "Window action"
+msgstr "Acción de ventana"
+
+msgid "Write"
+msgstr "Escribir"
+
+msgid "XML of the view or of the extension"
+msgstr "XML de la vista o de la extensión"

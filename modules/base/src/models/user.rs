@@ -1,0 +1,59 @@
+use forja_core::typed::{Many2many, Many2one};
+use forja_macros::model;
+
+use super::{Company, Group, Partner};
+
+/// `res.users`: people who log in. The password hash never leaves the server.
+#[model(
+    name = "res.users",
+    description = "User",
+    order = "name",
+    unique = "login"
+)]
+pub struct User {
+    pub id: i64,
+    #[field(help = "Full name shown in the interface", required, index = "trigram")]
+    pub name: String,
+    #[field(help = "Used to log in", required)]
+    pub login: String,
+    #[field(
+        string = "Password hash",
+        help = "Argon2 hash of the password",
+        sensitive,
+        readonly
+    )]
+    pub password_hash: Option<String>,
+    #[field(help = "Archived users cannot log in", default = true)]
+    pub active: bool,
+    #[field(string = "Language", help = "Interface language", default = "es_PE")]
+    pub lang: String,
+    #[field(
+        string = "Timezone",
+        help = "Used to show dates and times",
+        default = "America/Lima"
+    )]
+    pub tz: String,
+    #[field(
+        string = "Related contact",
+        help = "Contact holding the user's address and email"
+    )]
+    pub partner_id: Many2one<Partner>,
+    #[field(string = "Current company", help = "Company used by default", required)]
+    pub company_id: Many2one<Company>,
+    #[field(
+        string = "Allowed companies",
+        help = "Companies whose records the user may see",
+        relation = "res_company_users_rel",
+        column = "user_id",
+        comodel_column = "company_id"
+    )]
+    pub company_ids: Many2many<Company>,
+    #[field(
+        string = "Groups",
+        help = "Access groups of the user",
+        relation = "res_groups_users_rel",
+        column = "uid",
+        comodel_column = "gid"
+    )]
+    pub group_ids: Many2many<Group>,
+}

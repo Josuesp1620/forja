@@ -5,19 +5,24 @@
         <field name="model">res.partner</field>
         <field name="arch" type="xml">
             <form string="Contact">
+                <header>
+                    <button name="archive" type="object" string="Archive" invisible="not active"/>
+                </header>
                 <sheet>
+                    <h1><field name="name" placeholder="Name"/></h1>
                     <group name="main">
                         <group name="identity">
-                            <field name="name"/>
                             <field name="is_company"/>
                             <field name="parent_id" invisible="is_company"/>
                             <field name="vat"/>
+                            <field name="company_id"/>
                         </group>
                         <group name="contact">
                             <field name="email"/>
                             <field name="phone"/>
+                            <field name="street"/>
                             <field name="city"/>
-                            <field name="company_id"/>
+                            <field name="country_id"/>
                         </group>
                     </group>
                     <notebook>
@@ -39,7 +44,34 @@
                 <field name="email"/>
                 <field name="phone"/>
                 <field name="city"/>
+                <field name="country_id"/>
+                <field name="vat" optional="hide"/>
             </list>
+        </field>
+    </record>
+
+    <record id="view_partner_kanban" model="ir.ui.view">
+        <field name="name">res.partner.kanban</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="name"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="city"/>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_partner_search" model="ir.ui.view">
+        <field name="name">res.partner.search</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="email"/>
+                <field name="vat"/>
+            </search>
         </field>
     </record>
 </forja>

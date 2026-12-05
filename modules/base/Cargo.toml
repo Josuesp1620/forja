@@ -14,3 +14,4 @@ forja-macros = { version = "0.1.0", path = "../../crates/forja-macros" }
 forja-orm = { version = "0.1.0", path = "../../crates/forja-orm" }
 rust_decimal = "1.43.0"
 serde_json = "1.0.154"
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }

@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<forja>
+    <record id="view_users_form" model="ir.ui.view">
+        <field name="name">res.users.form</field>
+        <field name="model">res.users</field>
+        <field name="arch" type="xml">
+            <form string="User">
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group name="access">
+                            <field name="login"/>
+                            <field name="active"/>
+                            <field name="company_id"/>
+                            <field name="company_ids"/>
+                        </group>
+                        <group name="preferences">
+                            <field name="lang"/>
+                            <field name="tz"/>
+                            <field name="partner_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="groups" string="Access groups">
+                            <field name="group_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_users_list" model="ir.ui.view">
+        <field name="name">res.users.list</field>
+        <field name="model">res.users</field>
+        <field name="arch" type="xml">
+            <list string="Users">
+                <field name="name"/>
+                <field name="login"/>
+                <field name="company_id"/>
+                <field name="lang"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_groups_form" model="ir.ui.view">
+        <field name="name">res.groups.form</field>
+        <field name="model">res.groups</field>
+        <field name="arch" type="xml">
+            <form string="Access group">
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <field name="category"/>
+                        <field name="implied_ids"/>
+                    </group>
+                    <notebook>
+                        <page name="users" string="Users">
+                            <field name="user_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_groups_list" model="ir.ui.view">
+        <field name="name">res.groups.list</field>
+        <field name="model">res.groups</field>
+        <field name="arch" type="xml">
+            <list string="Access groups">
+                <field name="category"/>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_company_form" model="ir.ui.view">
+        <field name="name">res.company.form</field>
+        <field name="model">res.company</field>
+        <field name="arch" type="xml">
+            <form string="Company">
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group name="legal">
+                            <field name="vat"/>
+                            <field name="parent_id"/>
+                        </group>
+                        <group name="locale">
+                            <field name="currency_id"/>
+                            <field name="country_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_company_list" model="ir.ui.view">
+        <field name="name">res.company.list</field>
+        <field name="model">res.company</field>
+        <field name="arch" type="xml">
+            <list string="Companies">
+                <field name="name"/>
+                <field name="vat"/>
+                <field name="currency_id"/>
+                <field name="country_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_currency_list" model="ir.ui.view">
+        <field name="name">res.currency.list</field>
+        <field name="model">res.currency</field>
+        <field name="arch" type="xml">
+            <list string="Currencies">
+                <field name="name"/>
+                <field name="symbol"/>
+                <field name="rounding"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_country_list" model="ir.ui.view">
+        <field name="name">res.country.list</field>
+        <field name="model">res.country</field>
+        <field name="arch" type="xml">
+            <list string="Countries">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="currency_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_access_list" model="ir.ui.view">
+        <field name="name">ir.model.access.list</field>
+        <field name="model">ir.model.access</field>
+        <field name="arch" type="xml">
+            <list string="Access rights">
+                <field name="name"/>
+                <field name="model"/>
+                <field name="group_id"/>
+                <field name="perm_read"/>
+                <field name="perm_write"/>
+                <field name="perm_create"/>
+                <field name="perm_unlink"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_sequence_list" model="ir.ui.view">
+        <field name="name">ir.sequence.list</field>
+        <field name="model">ir.sequence</field>
+        <field name="arch" type="xml">
+            <list string="Sequences">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="prefix"/>
+                <field name="padding"/>
+                <field name="number_next"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_audit_list" model="ir.ui.view">
+        <field name="name">audit.log.list</field>
+        <field name="model">audit.log</field>
+        <field name="arch" type="xml">
+            <list string="Audit log">
+                <field name="create_date"/>
+                <field name="user_id"/>
+                <field name="operation"/>
+                <field name="model"/>
+                <field name="method"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_audit_form" model="ir.ui.view">
+        <field name="name">audit.log.form</field>
+        <field name="model">audit.log</field>
+        <field name="arch" type="xml">
+            <form string="Audit entry">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="create_date"/>
+                            <field name="user_id"/>
+                            <field name="operation"/>
+                        </group>
+                        <group>
+                            <field name="model"/>
+                            <field name="method"/>
+                            <field name="record_ids"/>
+                        </group>
+                    </group>
+                    <field name="changes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_module_list" model="ir.ui.view">
+        <field name="name">ir.module.module.list</field>
+        <field name="model">ir.module.module</field>
+        <field name="arch" type="xml">
+            <list string="Modules">
+                <field name="name"/>
+                <field name="summary"/>
+                <field name="version"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+</forja>

@@ -1,9 +1,12 @@
 use forja_core::ModuleManifest;
-use forja_orm::{Module, ModuleDataFile, RegistryBuilder};
+use forja_orm::{Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
-use crate::models::{Company, ExternalIdentifier, InstalledModule, Partner, View};
+use crate::models::{
+    AuditEntry, Company, Country, Currency, ExternalIdentifier, Group, InstalledModule, Menu,
+    ModelAccess, Partner, Sequence, Session, User, View, WindowAction,
+};
 
-/// Registers the base models, methods and views.
+/// Registers the base models, methods, data, views, menus and translations.
 pub struct BaseModule;
 
 impl BaseModule {
@@ -15,7 +18,7 @@ impl Module for BaseModule {
         ModuleManifest::new(
             Self::NAME,
             env!("CARGO_PKG_VERSION"),
-            "Companies, contacts and system models",
+            "Companies, contacts, users, access rights and system models",
         )
     }
 
@@ -23,15 +26,44 @@ impl Module for BaseModule {
         registry.model(InstalledModule::definition());
         registry.model(ExternalIdentifier::definition());
         registry.model(View::definition());
+        registry.model(WindowAction::definition());
+        registry.model(Menu::definition());
+        registry.model(Currency::definition());
+        registry.model(Country::definition());
         registry.model(Company::definition());
         registry.model(Partner::definition());
+        registry.model(Group::definition());
+        registry.model(User::definition());
+        registry.model(ModelAccess::definition());
+        registry.model(Session::definition());
+        registry.model(Sequence::definition());
+        registry.model(AuditEntry::definition());
         Partner::register_methods(registry);
     }
 
     fn data_files(&self) -> Vec<ModuleDataFile> {
-        vec![ModuleDataFile::new(
-            "views/partner_views.xml",
-            include_str!("../views/partner_views.xml"),
+        vec![
+            ModuleDataFile::new("data/base_data.xml", include_str!("../data/base_data.xml")),
+            ModuleDataFile::new(
+                "security/ir.model.access.csv",
+                include_str!("../security/ir.model.access.csv"),
+            ),
+            ModuleDataFile::new(
+                "views/partner_views.xml",
+                include_str!("../views/partner_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/settings_views.xml",
+                include_str!("../views/settings_views.xml"),
+            ),
+            ModuleDataFile::new("data/menus.xml", include_str!("../data/menus.xml")),
+        ]
+    }
+
+    fn translation_files(&self) -> Vec<ModuleTranslationFile> {
+        vec![ModuleTranslationFile::new(
+            "es",
+            include_str!("../i18n/es.po"),
         )]
     }
 }

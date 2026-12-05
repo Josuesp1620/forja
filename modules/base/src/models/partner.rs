@@ -3,7 +3,7 @@ use forja_core::typed::{Many2one, One2many};
 use forja_macros::{methods, model};
 use forja_orm::{Environment, OrmError, RecordSet};
 
-use super::Company;
+use super::{Company, Country};
 
 /// `res.partner`: any person or organization we deal with.
 #[model(name = "res.partner", description = "Contact", order = "name")]
@@ -41,8 +41,12 @@ pub struct Partner {
     pub email: Option<String>,
     #[field(help = "Main phone number")]
     pub phone: Option<String>,
+    #[field(help = "Street of the main address")]
+    pub street: Option<String>,
     #[field(help = "City of the main address")]
     pub city: Option<String>,
+    #[field(string = "Country", help = "Country of the main address")]
+    pub country_id: Many2one<Country>,
     #[field(help = "Company that owns the contact; empty means shared by all companies")]
     pub company_id: Many2one<Company>,
 }
