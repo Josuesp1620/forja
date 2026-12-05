@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use forja_orm::Module;
 
-use crate::PoCatalog;
+use crate::{LoaderError, PoReader};
 
 /// Translates source labels (field strings, menu names, view texts) using
 /// the `.po` files of the loaded modules. Later modules win, like Odoo.
@@ -12,7 +12,10 @@ pub struct Translator {
 }
 
 impl Translator {
-    pub fn from_modules(modules: &[&dyn Module], load_order: &[String]) -> Self {
+    pub fn from_modules(
+        modules: &[&dyn Module],
+        load_order: &[String],
+    ) -> Result<Self, LoaderError> {
         let mut translator = Self::default();
         for name in load_order {
             let Some(module) = modules
@@ -22,14 +25,16 @@ impl Translator {
                 continue;
             };
             for file in module.translation_files() {
-                translator
-                    .catalogs
-                    .entry(file.language)
-                    .or_default()
-                    .extend(PoCatalog::parse(&file.content));
+                let path = format!("{name}/i18n/{}.po", file.language);
+                let catalog = translator.catalogs.entry(file.language).or_default();
+                for entry in PoReader::read(&path, &file.content)?.entries {
+                    if entry.is_translated() {
+                        catalog.insert(entry.source, entry.translation);
+                    }
+                }
             }
         }
-        translator
+        Ok(translator)
     }
 
     /// `es_PE` falls back to `es`; unknown texts come back unchanged.

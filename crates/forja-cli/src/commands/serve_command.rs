@@ -40,7 +40,7 @@ impl ServeCommand {
         .collect();
         let modules = catalog.modules();
         let registry = Arc::new(RegistryBuilder::build(&modules, &installed)?);
-        let translator = Arc::new(Translator::from_modules(&modules, registry.module_order()));
+        let translator = Arc::new(Translator::from_modules(&modules, registry.module_order())?);
         println!("modules: {}", registry.module_order().join(", "));
         let state = ServerState {
             registry,

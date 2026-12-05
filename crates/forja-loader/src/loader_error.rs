@@ -16,6 +16,12 @@ pub enum LoaderError {
     Manifest { path: String, reason: String },
     #[error("unknown external identifier `{0}`")]
     UnknownExternalIdentifier(String),
+    #[error("{path}:{line}: {reason}")]
+    Translation {
+        path: String,
+        line: usize,
+        reason: String,
+    },
     #[error("{file}: record `{xml_id}`: {reason}")]
     Data {
         file: String,

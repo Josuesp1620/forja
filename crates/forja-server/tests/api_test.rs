@@ -66,7 +66,8 @@ impl TestServer {
             .await
             .unwrap();
         environment.commit().await.unwrap();
-        let translator = Arc::new(Translator::from_modules(&modules, registry.module_order()));
+        let translator =
+            Arc::new(Translator::from_modules(&modules, registry.module_order()).unwrap());
         let state = ServerState {
             registry,
             pool,
