@@ -34,6 +34,7 @@ impl DeclaredModelConverter {
             "html" => FieldDefinition::html(name),
             "binary" => FieldDefinition::binary(name),
             "image" => FieldDefinition::image(name),
+            "properties" => FieldDefinition::properties(name),
             "boolean" => FieldDefinition::boolean(name),
             "integer" => FieldDefinition::integer(name),
             "float" => FieldDefinition::float(name),

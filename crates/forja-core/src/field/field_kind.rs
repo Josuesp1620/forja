@@ -37,6 +37,8 @@ pub enum FieldKind {
     Image {
         max_bytes: u64,
     },
+    /// A JSON object of free-form properties (`jsonb`), e.g. Odoo's property fields.
+    Properties,
 }
 
 impl FieldKind {
@@ -92,6 +94,7 @@ impl FieldKind {
             FieldKind::Html => "html",
             FieldKind::Binary => "binary",
             FieldKind::Image { .. } => "image",
+            FieldKind::Properties => "properties",
         }
     }
 }

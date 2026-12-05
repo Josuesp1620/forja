@@ -35,7 +35,7 @@ impl ColumnValues {
             FieldKind::Monetary => ColumnValues::Decimal(Vec::new()),
             FieldKind::Date => ColumnValues::Date(Vec::new()),
             FieldKind::DateTime => ColumnValues::DateTime(Vec::new()),
-            FieldKind::Json => ColumnValues::Json(Vec::new()),
+            FieldKind::Json | FieldKind::Properties => ColumnValues::Json(Vec::new()),
             FieldKind::One2many { .. } | FieldKind::Many2many { .. } => {
                 return Err(OrmError::Binding(format!(
                     "`{}` fields have no column",

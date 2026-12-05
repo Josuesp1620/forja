@@ -57,6 +57,7 @@ impl DefaultViewBuilder {
                         | FieldKind::Html
                         | FieldKind::Binary
                         | FieldKind::Image { .. }
+                        | FieldKind::Properties
                         | FieldKind::Json
                 )
             })

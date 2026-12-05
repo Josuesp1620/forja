@@ -239,8 +239,8 @@ impl<'a> DomainCompiler<'a> {
         })
     }
 
-    /// Binary columns hold content references: they can only be tested for
-    /// being set (`!= false`) or empty (`= false`).
+    /// Binary columns hold content references and properties are free-form
+    /// JSON: both can only be tested for being set (`!= false`) or empty (`= false`).
     fn check_operator(
         field: &FieldDefinition,
         operator: DomainOperator,
@@ -249,7 +249,8 @@ impl<'a> DomainCompiler<'a> {
         let is_emptiness_test =
             matches!(operator, DomainOperator::Equal | DomainOperator::NotEqual)
                 && matches!(operand, Json::Bool(false) | Json::Null);
-        if field.kind.is_binary() && !is_emptiness_test {
+        let only_emptiness = field.kind.is_binary() || field.kind == FieldKind::Properties;
+        if only_emptiness && !is_emptiness_test {
             return Err(ForjaError::InvalidDomain(format!(
                 "`{}` can only be compared with false",
                 field.name

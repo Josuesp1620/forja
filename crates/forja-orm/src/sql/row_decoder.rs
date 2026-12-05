@@ -35,7 +35,7 @@ impl RowDecoder {
                 row.try_get::<Option<DateTime<Utc>>, _>(index)?,
                 Value::DateTime,
             ),
-            FieldKind::Json => Self::wrap(
+            FieldKind::Json | FieldKind::Properties => Self::wrap(
                 row.try_get::<Option<serde_json::Value>, _>(index)?,
                 Value::Json,
             ),

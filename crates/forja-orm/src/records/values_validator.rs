@@ -22,6 +22,17 @@ impl ValuesValidator {
                     schema.name
                 )));
             }
+            if field.kind == FieldKind::Properties
+                && !matches!(
+                    value,
+                    Value::Null | Value::Json(serde_json::Value::Object(_))
+                )
+            {
+                return Err(ForjaError::Validation(format!(
+                    "`{}.{field_name}` takes a JSON object",
+                    schema.name
+                )));
+            }
             if let (FieldKind::Selection(options), Value::Text(text)) = (&field.kind, value)
                 && !options.iter().any(|option| &option.value == text)
             {

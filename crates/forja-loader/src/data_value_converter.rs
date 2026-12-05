@@ -59,7 +59,9 @@ impl DataValueConverter {
             FieldKind::Integer => Value::Integer(text.trim().parse().ok()?),
             FieldKind::Float => Value::Float(text.trim().parse().ok()?),
             FieldKind::Boolean => Value::Boolean(DataValue::parse_boolean(text.trim())?),
-            FieldKind::Json => Value::Json(serde_json::from_str(text).ok()?),
+            FieldKind::Json | FieldKind::Properties => {
+                Value::Json(serde_json::from_str(text).ok()?)
+            }
             FieldKind::Binary | FieldKind::Image { .. } => {
                 JsonValueReader::read(kind, &serde_json::Value::String(text.trim().to_owned()))
                     .ok()?

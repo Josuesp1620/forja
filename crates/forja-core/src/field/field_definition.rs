@@ -78,6 +78,11 @@ impl FieldDefinition {
         )
     }
 
+    /// A JSON object of free-form properties, stored as `jsonb`.
+    pub fn properties(name: &str) -> Self {
+        Self::new(name, FieldKind::Properties)
+    }
+
     pub fn boolean(name: &str) -> Self {
         Self::new(name, FieldKind::Boolean)
     }

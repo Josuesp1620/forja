@@ -52,6 +52,7 @@ impl JsonValueReader {
                 Value::Text(text.clone())
             }
             (FieldKind::Json, other) => Value::Json(other.clone()),
+            (FieldKind::Properties, Json::Object(_)) => Value::Json(json.clone()),
             (FieldKind::Binary | FieldKind::Image { .. }, Json::String(text)) => {
                 if ContentHash::is_valid(text) {
                     Value::Text(text.clone())

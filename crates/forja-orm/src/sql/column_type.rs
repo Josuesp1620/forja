@@ -15,7 +15,7 @@ impl ColumnType {
             FieldKind::Monetary => "numeric",
             FieldKind::Date => "date",
             FieldKind::DateTime => "timestamp with time zone",
-            FieldKind::Json => "jsonb",
+            FieldKind::Json | FieldKind::Properties => "jsonb",
             FieldKind::One2many { .. } | FieldKind::Many2many { .. } => return None,
         })
     }
