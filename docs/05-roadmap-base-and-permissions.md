@@ -36,10 +36,14 @@ What the rest needs from the ORM.
 
 ## Phase 2.2 · Localization data
 
-- [ ] All countries (ISO 3166-1) with phone codes, address formats and tax ID labels; country groups.
-- [ ] States: ISO 3166-2 subdivisions, Peru departments, provinces and districts (INEI ubigeo).
-- [ ] All active currencies (ISO 4217) with symbols, decimals and unit names; rates by date and company.
-- [ ] Languages with date, time and number formats.
+Global data lives in `base`; what only one country needs (codes, fields, its language and currency turned on) lives in its `l10n_<cc>` module, which writes on the `base` records by external id. Data sources and licenses are listed in `THIRD_PARTY_NOTICES.md`.
+
+- [x] All countries (ISO 3166-1) with phone codes, address formats and tax ID labels; country groups.
+- [x] States: first-level ISO 3166-2 subdivisions; Peru departments with their INEI ubigeo code (`l10n_pe`).
+- [ ] Peru provinces and districts (INEI ubigeo) in `l10n_pe`.
+- [x] All active currencies (ISO 4217) with symbols, decimals and unit names; rates by date and company.
+- [x] Languages with date, time and number formats.
+- [ ] Load the translated names of countries, states and currencies from `i18n/data/<lang>.csv` (columns `xml_id,field,value`, `#` comment lines first) once translatable fields exist (phase 2.0).
 
 ## Phase 2.3 · Permission engine
 
