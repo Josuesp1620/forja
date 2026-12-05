@@ -1,6 +1,6 @@
-use forja_core::FieldKind;
-use forja_orm::sql::{SqlParameters, SqlStatement};
-use forja_orm::{Environment, OrmError};
+use crisol_core::FieldKind;
+use crisol_orm::sql::{SqlParameters, SqlStatement};
+use crisol_orm::{Environment, OrmError};
 use sqlx::Row;
 
 /// Takes the next number of an `ir.sequence` with one UPDATE that locks the
@@ -24,7 +24,7 @@ impl SequenceNumber {
             .fetch_all(SqlStatement::new(sql, parameters))
             .await?;
         let row = rows.first().ok_or_else(|| {
-            OrmError::Core(forja_core::ForjaError::Validation(format!(
+            OrmError::Core(crisol_core::CrisolError::Validation(format!(
                 "no sequence with code `{code}`"
             )))
         })?;

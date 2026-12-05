@@ -1,5 +1,5 @@
 # Runs inside `odoo shell` against a fresh database with only `base`.
-# Mirrors the contact steps of `forja bench` so both can be compared.
+# Mirrors the contact steps of `crisol bench` so both can be compared.
 import os
 import time
 

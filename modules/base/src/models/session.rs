@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
-use forja_core::typed::Many2one;
-use forja_macros::model;
+use crisol_core::typed::Many2one;
+use crisol_macros::model;
 
 use super::User;
 

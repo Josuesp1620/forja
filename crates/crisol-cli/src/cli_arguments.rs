@@ -1,0 +1,82 @@
+use std::net::SocketAddr;
+use std::path::PathBuf;
+
+use clap::{Parser, Subcommand};
+
+/// Command line of the `crisol` binary.
+#[derive(Parser)]
+#[command(name = "crisol", version, about = "Crisol ERP")]
+pub struct CliArguments {
+    #[arg(
+        long,
+        env = "DATABASE_URL",
+        global = true,
+        default_value = "postgres://crisol:crisol@127.0.0.1:55432/crisol"
+    )]
+    pub database_url: String,
+    /// Folder with XML-only modules (like Odoo's addons_path).
+    #[arg(long, env = "CRISOL_ADDONS_PATH", global = true)]
+    pub addons_path: Option<PathBuf>,
+    #[command(subcommand)]
+    pub command: CliCommand,
+}
+
+#[derive(Subcommand)]
+pub enum CliCommand {
+    /// Create or update the tables of the given modules (never drops anything).
+    DbSync {
+        #[arg(long, value_delimiter = ',', default_value = "base")]
+        modules: Vec<String>,
+    },
+    /// Install or update modules: schema, module records and data files.
+    ModuleInstall {
+        #[arg(value_delimiter = ',', default_value = "base")]
+        modules: Vec<String>,
+    },
+    /// Serve the API and the web client.
+    Serve {
+        #[arg(long, default_value = "127.0.0.1:8090")]
+        listen: SocketAddr,
+        /// Folder with the built web client (web/dist).
+        #[arg(long)]
+        web_dir: Option<PathBuf>,
+        /// Mark the session cookie Secure (behind HTTPS).
+        #[arg(long)]
+        secure_cookie: bool,
+    },
+    /// Print the translation template (.pot) of a module, or with `--lang` its .po file.
+    I18nExport {
+        module: String,
+        /// Language of the .po file (`es`, `es_419`, `es_PE`); its translations
+        /// come from the module's current files of that language.
+        #[arg(long)]
+        lang: Option<String>,
+    },
+    /// Activate languages (`es_PE,pt_BR`) and load every installed module's terms for them.
+    LanguageInstall {
+        #[arg(value_delimiter = ',', required = true)]
+        codes: Vec<String>,
+        /// Also replace the translations of `noupdate` records.
+        #[arg(long)]
+        overwrite: bool,
+    },
+    /// Set a user's password, read from the CRISOL_PASSWORD environment variable.
+    UserPassword { login: String },
+    /// Print the final XML of a view with every installed extension applied.
+    View {
+        xml_id: String,
+        #[arg(long, value_delimiter = ',', default_value = "base")]
+        modules: Vec<String>,
+    },
+    /// Show a model (`res.partner`) or a method chain (`res.partner.archive`).
+    Inspect {
+        target: String,
+        #[arg(long, value_delimiter = ',', default_value = "base")]
+        modules: Vec<String>,
+    },
+    /// Measure the ORM on a throw-away database.
+    Bench {
+        #[arg(long, default_value_t = 100_000)]
+        records: usize,
+    },
+}

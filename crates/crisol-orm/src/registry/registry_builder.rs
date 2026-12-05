@@ -1,0 +1,395 @@
+use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
+
+use crisol_core::{
+    ConstraintDefinition, CrisolError, FieldComputation, FieldKind, ModelDefinition,
+    ModelExtension, ModuleGraph,
+};
+
+use super::{
+    AggregateTrigger, DefaultsProvider, DelegationResolver, ModelSchema, Registry, RelatedResolver,
+    RelatedTrigger,
+};
+use crate::sql::{ConstraintName, SqlIdentifier};
+use crate::{MethodChain, MethodDefinition, MethodHandler, MethodLink, Module};
+
+/// Collects what each module registers, in dependency order, and merges it
+/// into a `Registry`. This is where Odoo-style inheritance is resolved.
+#[derive(Default)]
+pub struct RegistryBuilder {
+    current_module: String,
+    models: BTreeMap<String, ModelSchema>,
+    extensions: Vec<(String, ModelExtension)>,
+    definitions: Vec<(String, String, String, MethodDefinition)>,
+    overrides: Vec<(String, String, String, Arc<dyn MethodHandler>)>,
+    constraints: Vec<(String, ConstraintDefinition)>,
+    defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
+    errors: Vec<CrisolError>,
+}
+
+impl RegistryBuilder {
+    /// Builds the registry for the requested modules among the available ones.
+    pub fn build(available: &[&dyn Module], requested: &[String]) -> Result<Registry, CrisolError> {
+        let graph = ModuleGraph::new(available.iter().map(|module| module.manifest()));
+        let order = graph.load_order(&graph.closure(requested)?)?;
+        let modules: HashMap<String, &dyn Module> = available
+            .iter()
+            .map(|module| (module.manifest().name, *module))
+            .collect();
+        let mut builder = Self::default();
+        for name in &order {
+            builder.current_module = name.clone();
+            modules[name].register(&mut builder);
+        }
+        builder.finish(order)
+    }
+
+    /// Records a problem found while a module registers; `build` returns it.
+    pub fn report_error(&mut self, error: CrisolError) {
+        self.errors.push(error);
+    }
+
+    pub fn model(&mut self, definition: ModelDefinition) {
+        if self.models.contains_key(&definition.name) {
+            self.errors.push(CrisolError::InvalidDefinition(format!(
+                "model `{}` is declared twice",
+                definition.name
+            )));
+            return;
+        }
+        let schema = ModelSchema::from_definition(definition, &self.current_module);
+        self.models.insert(schema.name.clone(), schema);
+    }
+
+    pub fn extend(&mut self, extension: ModelExtension) {
+        self.extensions
+            .push((self.current_module.clone(), extension));
+    }
+
+    pub fn method(&mut self, model: &str, method: &str, definition: MethodDefinition) {
+        self.definitions.push((
+            self.current_module.clone(),
+            model.to_owned(),
+            method.to_owned(),
+            definition,
+        ));
+    }
+
+    pub fn override_method(&mut self, model: &str, method: &str, handler: Arc<dyn MethodHandler>) {
+        self.overrides.push((
+            self.current_module.clone(),
+            model.to_owned(),
+            method.to_owned(),
+            handler,
+        ));
+    }
+
+    /// Registers a Rust validator on a model declared by this or another module
+    /// (what `#[constraint]` in a `#[methods]` block generates).
+    pub fn constraint(&mut self, model: &str, constraint: ConstraintDefinition) {
+        self.constraints.push((model.to_owned(), constraint));
+    }
+
+    /// Adds a source of stored defaults (`ir.default`); later modules win.
+    pub fn defaults_provider(&mut self, provider: Arc<dyn DefaultsProvider>) {
+        self.defaults_providers.push(provider);
+    }
+
+    fn finish(mut self, order: Vec<String>) -> Result<Registry, CrisolError> {
+        if let Some(error) = self.errors.pop() {
+            return Err(error);
+        }
+        self.apply_extensions()?;
+        self.apply_constraints()?;
+        DelegationResolver::resolve(&mut self.models)?;
+        Self::validate_relations(&self.models)?;
+        RelatedResolver::resolve(&mut self.models)?;
+        self.resolve_record_names()?;
+        Self::validate_constraints(&self.models)?;
+        Self::validate_hierarchies(&self.models)?;
+        let check_messages = Self::check_messages(&self.models)?;
+        let aggregate_triggers = Self::aggregate_triggers(&self.models)?;
+        let related_triggers = Self::related_triggers(&self.models)?;
+        let methods = self.method_chains()?;
+        Ok(Registry {
+            models: self.models,
+            methods,
+            aggregate_triggers,
+            related_triggers,
+            check_messages,
+            defaults_providers: self.defaults_providers,
+            module_order: order,
+        })
+    }
+
+    fn apply_extensions(&mut self) -> Result<(), CrisolError> {
+        for (module, extension) in std::mem::take(&mut self.extensions) {
+            let schema = self
+                .models
+                .get_mut(&extension.model)
+                .ok_or_else(|| CrisolError::UnknownModel(extension.model.clone()))?;
+            if !schema.modules.contains(&module) {
+                schema.modules.push(module.clone());
+            }
+            for field in extension.fields {
+                schema.add_field_module(&field.name, &module);
+                schema.put_field(field);
+            }
+            schema.constraints.extend(extension.constraints);
+            schema.checks.extend(extension.checks);
+        }
+        Ok(())
+    }
+
+    fn apply_constraints(&mut self) -> Result<(), CrisolError> {
+        for (model, constraint) in std::mem::take(&mut self.constraints) {
+            self.models
+                .get_mut(&model)
+                .ok_or(CrisolError::UnknownModel(model))?
+                .constraints
+                .push(constraint);
+        }
+        Ok(())
+    }
+
+    fn resolve_record_names(&mut self) -> Result<(), CrisolError> {
+        for schema in self.models.values_mut() {
+            match &schema.rec_name {
+                Some(rec_name) => {
+                    let field = schema.field(rec_name)?;
+                    if !field.kind.has_column() {
+                        return Err(CrisolError::InvalidDefinition(format!(
+                            "{}: rec_name `{rec_name}` must be a single-valued field",
+                            schema.name
+                        )));
+                    }
+                }
+                None if schema.has_field(ModelSchema::NAME) => {
+                    schema.rec_name = Some(ModelSchema::NAME.to_owned());
+                }
+                None => {}
+            }
+        }
+        Ok(())
+    }
+
+    fn validate_constraints(models: &BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
+        for schema in models.values() {
+            for constraint in &schema.constraints {
+                if constraint.fields.is_empty() {
+                    return Err(CrisolError::InvalidDefinition(format!(
+                        "{}: constraint `{}` needs at least one field",
+                        schema.name, constraint.name
+                    )));
+                }
+                for field_name in &constraint.fields {
+                    schema.field(field_name).map_err(|error| {
+                        CrisolError::InvalidDefinition(format!(
+                            "{}: constraint `{}`: {error}",
+                            schema.name, constraint.name
+                        ))
+                    })?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// `parent_store` needs a stored many2one to the model itself.
+    fn validate_hierarchies(models: &BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
+        for schema in models.values() {
+            let Some(parent_name) = &schema.parent_store else {
+                continue;
+            };
+            let parent = schema.field(parent_name)?;
+            let points_to_itself = matches!(&parent.kind, FieldKind::Many2one { comodel, .. } if comodel == &schema.name);
+            if !points_to_itself || !parent.has_column() {
+                return Err(CrisolError::InvalidDefinition(format!(
+                    "{}: parent_store needs `{parent_name}` to be a stored many2one to `{}`",
+                    schema.name, schema.name
+                )));
+            }
+        }
+        Ok(())
+    }
+
+    /// Messages of the SQL checks, by the constraint name used in the database.
+    fn check_messages(
+        models: &BTreeMap<String, ModelSchema>,
+    ) -> Result<HashMap<String, String>, CrisolError> {
+        let mut messages = HashMap::new();
+        for schema in models.values() {
+            for check in &schema.checks {
+                SqlIdentifier::quote(&check.name)?;
+                messages.insert(
+                    ConstraintName::of(&schema.table, &check.name, ConstraintName::CHECK_SUFFIX),
+                    check.message.clone(),
+                );
+            }
+        }
+        Ok(messages)
+    }
+
+    fn validate_relations(models: &BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
+        for schema in models.values() {
+            for field in schema
+                .fields()
+                .iter()
+                .filter(|field| field.related.is_none())
+            {
+                let invalid = |reason: String| {
+                    CrisolError::InvalidDefinition(format!(
+                        "{}.{}: {reason}",
+                        schema.name, field.name
+                    ))
+                };
+                if let Some(comodel) = field.kind.comodel() {
+                    let target = models
+                        .get(comodel)
+                        .ok_or_else(|| invalid(format!("unknown comodel `{comodel}`")))?;
+                    if let FieldKind::One2many { inverse, .. } = &field.kind {
+                        let inverse_field = target
+                            .field(inverse)
+                            .map_err(|error| invalid(error.to_string()))?;
+                        if inverse_field.kind.comodel() != Some(schema.name.as_str()) {
+                            return Err(invalid(format!(
+                                "inverse `{inverse}` must be a many2one to `{}`",
+                                schema.name
+                            )));
+                        }
+                    }
+                }
+                if field.translate {
+                    if !matches!(
+                        field.kind,
+                        FieldKind::Char | FieldKind::Text | FieldKind::Html
+                    ) {
+                        return Err(invalid(
+                            "only char, text and html fields can be translated".to_owned(),
+                        ));
+                    }
+                    if field.is_computed() {
+                        return Err(invalid("computed fields cannot be translated".to_owned()));
+                    }
+                }
+                if let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation {
+                    for depend in depends {
+                        schema
+                            .field(depend)
+                            .map_err(|error| invalid(error.to_string()))?;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn aggregate_triggers(
+        models: &BTreeMap<String, ModelSchema>,
+    ) -> Result<HashMap<String, Vec<AggregateTrigger>>, CrisolError> {
+        let mut triggers: HashMap<String, Vec<AggregateTrigger>> = HashMap::new();
+        for schema in models.values() {
+            for field in schema.fields() {
+                let Some(FieldComputation::Aggregate(aggregate)) = &field.computation else {
+                    continue;
+                };
+                let relation = schema.field(&aggregate.relation_field)?;
+                let FieldKind::One2many { comodel, inverse } = &relation.kind else {
+                    return Err(CrisolError::InvalidDefinition(format!(
+                        "{}.{}: aggregates need a one2many, `{}` is not one",
+                        schema.name, field.name, aggregate.relation_field
+                    )));
+                };
+                if let Some(target) = &aggregate.target_field {
+                    models[comodel].field(target)?;
+                }
+                triggers
+                    .entry(comodel.clone())
+                    .or_default()
+                    .push(AggregateTrigger {
+                        parent_model: schema.name.clone(),
+                        parent_field: field.name.clone(),
+                        child_model: comodel.clone(),
+                        inverse_field: inverse.clone(),
+                        function: aggregate.function,
+                        target_field: aggregate.target_field.clone(),
+                    });
+            }
+        }
+        Ok(triggers)
+    }
+
+    /// For every stored related field, one trigger per hop of its path.
+    fn related_triggers(
+        models: &BTreeMap<String, ModelSchema>,
+    ) -> Result<HashMap<String, Vec<RelatedTrigger>>, CrisolError> {
+        let mut triggers: HashMap<String, Vec<RelatedTrigger>> = HashMap::new();
+        for schema in models.values() {
+            for field in schema.fields() {
+                let Some(related) = field.related.as_ref().filter(|related| related.stored) else {
+                    continue;
+                };
+                let mut current = schema;
+                for (hop, watched_field) in related.path.iter().enumerate() {
+                    triggers
+                        .entry(current.name.clone())
+                        .or_default()
+                        .push(RelatedTrigger {
+                            watched_model: current.name.clone(),
+                            watched_field: watched_field.clone(),
+                            model: schema.name.clone(),
+                            field: field.name.clone(),
+                            hop,
+                        });
+                    if let Some(comodel) = current.field(watched_field)?.kind.comodel() {
+                        current = models
+                            .get(comodel)
+                            .ok_or_else(|| CrisolError::UnknownModel(comodel.to_owned()))?;
+                    }
+                }
+            }
+        }
+        Ok(triggers)
+    }
+
+    fn method_chains(&mut self) -> Result<HashMap<(String, String), MethodChain>, CrisolError> {
+        let mut chains: HashMap<(String, String), (MethodDefinition, Vec<MethodLink>)> =
+            HashMap::new();
+        for (module, model, method, definition) in std::mem::take(&mut self.definitions) {
+            if !self.models.contains_key(&model) {
+                return Err(CrisolError::UnknownModel(model));
+            }
+            let link = MethodLink {
+                module,
+                handler: definition.handler.clone(),
+            };
+            if chains
+                .insert((model.clone(), method.clone()), (definition, vec![link]))
+                .is_some()
+            {
+                return Err(CrisolError::InvalidDefinition(format!(
+                    "method `{model}.{method}` is declared twice"
+                )));
+            }
+        }
+        for (module, model, method, handler) in std::mem::take(&mut self.overrides) {
+            let (_, links) = chains
+                .get_mut(&(model.clone(), method.clone()))
+                .ok_or(CrisolError::UnknownMethod { model, method })?;
+            links.push(MethodLink { module, handler });
+        }
+        Ok(chains
+            .into_iter()
+            .map(|((model, method), (definition, links))| {
+                let chain = MethodChain::new(
+                    &model,
+                    &method,
+                    definition.exposure,
+                    &definition.description,
+                    links,
+                );
+                ((model, method), chain)
+            })
+            .collect())
+    }
+}

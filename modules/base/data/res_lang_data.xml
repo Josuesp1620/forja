@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Data derived from Unicode CLDR 49 (Unicode License v3), Google libphonenumber via libphonenumber-js 1.13.18 and Google libaddressinput (Apache-2.0). -->
-<forja>
+<crisol>
     <record id="lang_en_US" model="res.lang">
         <field name="name">English (United States)</field>
         <field name="code">en_US</field>
@@ -105,4 +105,4 @@
         <field name="grouping">[3,0]</field>
         <field name="week_start">1</field>
     </record>
-</forja>
+</crisol>

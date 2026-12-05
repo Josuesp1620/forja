@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <model inherit="res.partner">
+        <field name="x_note" type="char" string="Internal note" help="Short note for the team"/>
+    </model>
+
+    <record id="view_partner_form_note" model="ir.ui.view">
+        <field name="name">res.partner.form.note</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <field name="vat" position="after">
+                <field name="x_note" placeholder="Write a note" invisible="not is_company"/>
+            </field>
+        </field>
+    </record>
+</crisol>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Data derived from Unicode CLDR 49 (Unicode License v3), Google libphonenumber via libphonenumber-js 1.13.18 and Google libaddressinput (Apache-2.0). -->
-<forja>
+<crisol>
     <record id="country_pe" model="res.country">
         <field name="name">Peru</field>
         <field name="code">PE</field>
@@ -2776,4 +2776,4 @@
         <field name="zip_required">False</field>
         <field name="state_required">False</field>
     </record>
-</forja>
+</crisol>

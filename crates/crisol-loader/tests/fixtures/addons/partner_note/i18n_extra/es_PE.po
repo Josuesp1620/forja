@@ -1,0 +1,13 @@
+# Translation of Crisol.
+# This file contains the translation of the following modules:
+# 	* partner_note
+#
+msgid ""
+msgstr ""
+"Language: es_PE\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. module: partner_note
+#: model:ir.model.fields,field_description:partner_note.field_res_partner__x_note
+msgid "Internal note"
+msgstr "Apunte interno"

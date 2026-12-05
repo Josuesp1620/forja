@@ -1,0 +1,26 @@
+//! Crisol core: model metadata, values, domains and the module graph.
+//! Nothing here touches the database; execution lives in `crisol-orm`.
+
+pub mod domain;
+pub mod error;
+pub mod field;
+pub mod model;
+pub mod module;
+pub mod typed;
+pub mod value;
+
+pub use domain::{Domain, DomainCondition, DomainOperator, DomainParser};
+pub use error::CrisolError;
+pub use field::{
+    AggregateDefinition, AggregateFunction, DynamicDefault, FieldComputation, FieldComputer,
+    FieldDefinition, FieldIndex, FieldKind, OnDelete, RelatedField, SelectionOption,
+};
+pub use model::{
+    CheckConstraint, ConstraintDefinition, Delegation, ModelConstraint, ModelDefinition,
+    ModelExtension,
+};
+pub use module::{ModuleGraph, ModuleManifest};
+pub use typed::{
+    Binary, FromFieldValue, Html, Image, Many2many, Many2one, ModelName, One2many, TypedModel,
+};
+pub use value::{FieldValues, Value};

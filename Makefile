@@ -2,8 +2,8 @@
 RUST_IMAGE ?= rust:1-slim-bookworm
 HOST_UID ?= $(shell id -u)
 HOST_GID ?= $(shell id -g)
-DATABASE_URL ?= postgres://forja:forja@127.0.0.1:55432/forja
-DEV_DATABASE_CONTAINER ?= forja-dev-postgres
+DATABASE_URL ?= postgres://crisol:crisol@127.0.0.1:55432/crisol
+DEV_DATABASE_CONTAINER ?= crisol-dev-postgres
 # Each checkout (main, worktrees) gets its own test databases, so parallel runs never drop each other's.
 TEST_DATABASE_PREFIX ?= $(subst -,_,$(notdir $(CURDIR)))_test
 NODE_IMAGE ?= node:24
@@ -14,7 +14,7 @@ DOCKER_RUN = docker run --rm --network host \
 	-u $(HOST_UID):$(HOST_GID) \
 	-e CARGO_HOME=/workspace/.cargo-home \
 	-e DATABASE_URL=$(DATABASE_URL) \
-	-e FORJA_TEST_DATABASE_PREFIX=$(TEST_DATABASE_PREFIX) \
+	-e CRISOL_TEST_DATABASE_PREFIX=$(TEST_DATABASE_PREFIX) \
 	-v $(CURDIR):/workspace -w /workspace \
 	$(RUST_IMAGE)
 
@@ -33,15 +33,15 @@ fmt:
 	$(DOCKER_RUN) sh -c "rustup component add rustfmt >/dev/null 2>&1; cargo fmt --all"
 
 bench:
-	$(DOCKER_RUN) cargo run --release -p forja-cli -- bench --records $(or $(RECORDS),1000000)
+	$(DOCKER_RUN) cargo run --release -p crisol-cli -- bench --records $(or $(RECORDS),1000000)
 
-# Pass any cargo command: make cargo ARGS="add -p forja-core serde"
+# Pass any cargo command: make cargo ARGS="add -p crisol-core serde"
 cargo:
 	$(DOCKER_RUN) cargo $(ARGS)
 
 db-up:
 	docker start $(DEV_DATABASE_CONTAINER) >/dev/null 2>&1 || docker run -d --name $(DEV_DATABASE_CONTAINER) \
-		-e POSTGRES_USER=forja -e POSTGRES_PASSWORD=forja -e POSTGRES_DB=forja \
+		-e POSTGRES_USER=crisol -e POSTGRES_PASSWORD=crisol -e POSTGRES_DB=crisol \
 		-p 127.0.0.1:55432:5432 postgres:17 -c shared_buffers=1GB -c max_wal_size=4GB
 
 db-down:
@@ -49,20 +49,20 @@ db-down:
 
 # Runs the server on SERVER_PORT with the built web client (make web-build first).
 serve:
-	$(DOCKER_RUN) cargo run -p forja-cli -- serve --listen 0.0.0.0:$(SERVER_PORT) --web-dir web/dist $(ARGS)
+	$(DOCKER_RUN) cargo run -p crisol-cli -- serve --listen 0.0.0.0:$(SERVER_PORT) --web-dir web/dist $(ARGS)
 
 NODE_RUN = docker run --rm --network host \
 	-u $(HOST_UID):$(HOST_GID) \
 	-e HOME=/workspace/web/.home -e COREPACK_HOME=/workspace/web/.home/corepack \
 	-e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
-	-e FORJA_SERVER=http://127.0.0.1:$(SERVER_PORT) -e WEB_DEV_PORT=$(WEB_DEV_PORT) \
+	-e CRISOL_SERVER=http://127.0.0.1:$(SERVER_PORT) -e WEB_DEV_PORT=$(WEB_DEV_PORT) \
 	-v $(CURDIR):/workspace -w /workspace/web \
 	$(NODE_IMAGE)
 
 web-install:
 	$(NODE_RUN) sh -c "corepack pnpm install"
 
-# Angular dev server on WEB_DEV_PORT, proxying /api to FORJA_SERVER (web/proxy.conf.mjs).
+# Angular dev server on WEB_DEV_PORT, proxying /api to CRISOL_SERVER (web/proxy.conf.mjs).
 web-dev:
 	$(NODE_RUN) sh -c "corepack pnpm dev --host 0.0.0.0 --port $(WEB_DEV_PORT)"
 

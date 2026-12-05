@@ -1,5 +1,5 @@
-use forja_core::ModuleManifest;
-use forja_orm::{Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
+use crisol_core::ModuleManifest;
+use crisol_orm::{Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::models::CountryStateUbigeo;
 

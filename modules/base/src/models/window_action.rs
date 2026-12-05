@@ -1,5 +1,5 @@
-use forja_core::typed::Html;
-use forja_macros::model;
+use crisol_core::typed::Html;
+use crisol_macros::model;
 
 /// `ir.actions.act_window`: opens a model in the web client.
 #[model(

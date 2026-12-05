@@ -1,0 +1,38 @@
+use crisol_loader::TranslationExporter;
+use crisol_orm::RegistryBuilder;
+use crisol_server::ServerMessages;
+
+use crate::module_catalog::ModuleCatalog;
+
+/// `crisol i18n-export base [--lang es]`: prints the `.pot` template of a
+/// module, or its `.po` file for a language, in Odoo's format.
+pub struct TranslationExportCommand;
+
+impl TranslationExportCommand {
+    pub fn run(
+        catalog: &ModuleCatalog,
+        module_name: &str,
+        language: Option<&str>,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let modules = catalog.modules();
+        let registry = RegistryBuilder::build(&modules, &[module_name.to_owned()])?;
+        if !registry
+            .module_order()
+            .iter()
+            .any(|name| name == module_name)
+        {
+            return Err(format!("unknown module `{module_name}`").into());
+        }
+        print!(
+            "{}",
+            TranslationExporter::export(
+                &registry,
+                &modules,
+                module_name,
+                &ServerMessages::ALL,
+                language
+            )?
+        );
+        Ok(())
+    }
+}

@@ -1,0 +1,23 @@
+use crisol_core::ModuleManifest;
+
+use super::{ModuleDataFile, ModuleTranslationFile};
+use crate::RegistryBuilder;
+
+/// A Crisol module compiled into the binary: it declares its manifest and
+/// registers models, extensions, methods and overrides.
+pub trait Module: Send + Sync {
+    fn manifest(&self) -> ModuleManifest;
+
+    fn register(&self, registry: &mut RegistryBuilder);
+
+    /// Data files (views, records) in load order. Compiled modules embed them with `include_str!`.
+    fn data_files(&self) -> Vec<ModuleDataFile> {
+        Vec::new()
+    }
+
+    /// The `.po` files of `i18n/` and `i18n_extra/`, one per language, and the
+    /// `i18n/<module>.pot` template. Compiled modules embed them with `include_str!`.
+    fn translation_files(&self) -> Vec<ModuleTranslationFile> {
+        Vec::new()
+    }
+}

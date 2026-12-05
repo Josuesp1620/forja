@@ -1,5 +1,5 @@
-use forja_core::typed::{Many2one, One2many};
-use forja_macros::model;
+use crisol_core::typed::{Many2one, One2many};
+use crisol_macros::model;
 
 use super::{ReflectedModel, ReflectedSelection};
 

@@ -1,4 +1,4 @@
-use forja_macros::model;
+use crisol_macros::model;
 
 /// `ir.model.data`: external identifiers (`module.name`) of records loaded
 /// from data files, so updates find the same record again.

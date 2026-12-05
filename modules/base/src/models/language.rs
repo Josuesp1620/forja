@@ -1,4 +1,4 @@
-use forja_macros::model;
+use crisol_macros::model;
 
 /// `res.lang`: languages with the formats used to show dates, times and
 /// numbers. Only active languages can be chosen by users.

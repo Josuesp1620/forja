@@ -1,4 +1,4 @@
-use forja_macros::extend;
+use crisol_macros::extend;
 
 /// Adds the INEI ubigeo department code to `res.country.state`.
 #[extend(model = "res.country.state")]

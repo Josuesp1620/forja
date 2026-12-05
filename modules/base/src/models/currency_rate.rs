@@ -1,6 +1,6 @@
 use chrono::NaiveDate;
-use forja_core::typed::Many2one;
-use forja_macros::model;
+use crisol_core::typed::Many2one;
+use crisol_macros::model;
 use rust_decimal::Decimal;
 
 use super::{Company, Currency, InverseRate};

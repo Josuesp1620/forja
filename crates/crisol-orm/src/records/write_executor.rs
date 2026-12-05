@@ -1,0 +1,231 @@
+use std::collections::{BTreeSet, HashMap};
+use std::future::Future;
+use std::pin::Pin;
+
+use crisol_core::{CrisolError, FieldKind, FieldValues, Value};
+
+use super::{
+    ChangeOrigin, ChangePropagator, CompanyRule, ConstraintChecker, CreateExecutor,
+    ParentPathMaintainer, RelatedValues, ValuesNormalizer, ValuesValidator,
+};
+use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
+use crate::{Environment, ModelSchema, OrmError};
+
+/// Writes the same values on many records: one UPDATE for the columns, then
+/// many2many replacement, new one2many children, related and delegated values
+/// on the linked records, and change propagation.
+pub struct WriteExecutor;
+
+impl WriteExecutor {
+    pub fn write<'a>(
+        environment: &'a mut Environment,
+        model: &'a str,
+        ids: &'a [i64],
+        values: FieldValues,
+    ) -> Pin<Box<dyn Future<Output = Result<(), OrmError>> + Send + 'a>> {
+        Box::pin(Self::write_records(environment, model, ids, values))
+    }
+
+    async fn write_records(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+        mut values: FieldValues,
+    ) -> Result<(), OrmError> {
+        if ids.is_empty() || values.is_empty() {
+            return Ok(());
+        }
+        CompanyRule::ensure_allowed(environment, model, ids).await?;
+        let registry = environment.registry().clone();
+        let schema = registry.model(model)?;
+        ValuesValidator::check_writable(schema, &values)?;
+        ValuesNormalizer::new()
+            .normalize(environment, schema, &mut values)
+            .await?;
+        let changed: BTreeSet<String> = values.field_names().map(str::to_owned).collect();
+        let forwarded = RelatedValues::split(schema, &mut values)?;
+        let mut previous_parents = HashMap::new();
+        for trigger in registry.aggregate_triggers(model) {
+            if values.contains(&trigger.inverse_field) {
+                let parents = ChangePropagator::current_parents(
+                    environment,
+                    model,
+                    &trigger.inverse_field,
+                    ids,
+                )
+                .await?;
+                previous_parents.insert(trigger.inverse_field.clone(), parents);
+            }
+        }
+        let mut relations = Vec::new();
+        for field in schema.fields().iter().filter(|field| !field.has_column()) {
+            if let Some(value) = values.remove(&field.name) {
+                relations.push((field.name.clone(), value));
+            }
+        }
+        let moved_parent = schema
+            .parent_store
+            .as_ref()
+            .and_then(|parent_name| values.get(parent_name))
+            .cloned();
+        if let Some(parent) = &moved_parent {
+            ParentPathMaintainer::check_move(environment, schema, ids, parent).await?;
+        }
+        Self::update_columns(environment, schema, ids, &values).await?;
+        if moved_parent.is_some() {
+            ParentPathMaintainer::after_move(environment, schema, ids).await?;
+        }
+        for (field_name, value) in relations {
+            Self::write_relation(environment, schema, ids, &field_name, value).await?;
+        }
+        for (link, linked_values) in forwarded {
+            Self::write_linked(environment, schema, ids, &link, linked_values).await?;
+        }
+        ChangePropagator::propagate(
+            environment,
+            model,
+            ids,
+            changed.clone(),
+            previous_parents,
+            ChangeOrigin::Write,
+        )
+        .await?;
+        ConstraintChecker::check(environment, model, ids, Some(&changed)).await
+    }
+
+    /// Writes related and delegated values on the records the link points to:
+    /// one query for the distinct links, then one write on the linked model.
+    async fn write_linked(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        ids: &[i64],
+        link: &str,
+        values: FieldValues,
+    ) -> Result<(), OrmError> {
+        let Some(comodel) = schema.field(link)?.kind.comodel() else {
+            return Ok(());
+        };
+        let targets =
+            ChangePropagator::current_parents(environment, &schema.name, link, ids).await?;
+        Self::write(environment, comodel, &targets, values).await
+    }
+
+    async fn update_columns(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        ids: &[i64],
+        values: &FieldValues,
+    ) -> Result<(), OrmError> {
+        let mut parameters = SqlParameters::new();
+        let mut assignments = Vec::with_capacity(values.len() + 2);
+        let language = environment.language().to_owned();
+        for (field_name, value) in values.iter() {
+            let field = schema.field(field_name)?;
+            let column = SqlIdentifier::quote(field_name)?;
+            if field.translate_terms && language == TranslatedText::SOURCE_LANGUAGE {
+                assignments.push(TranslatedText::source_assignment(
+                    &column,
+                    value,
+                    &mut parameters,
+                ));
+                continue;
+            }
+            if field.translate {
+                assignments.push(TranslatedText::assignment(
+                    &column,
+                    value,
+                    &language,
+                    &mut parameters,
+                ));
+                continue;
+            }
+            assignments.push(format!(
+                "{column} = {}",
+                parameters.push_value(&field.kind, value)?
+            ));
+        }
+        assignments.push("\"write_date\" = now()".to_owned());
+        let user = environment
+            .user_id()
+            .map(Value::Integer)
+            .unwrap_or(Value::Null);
+        assignments.push(format!(
+            "\"write_uid\" = {}",
+            parameters.push_value(&FieldKind::Integer, &user)?
+        ));
+        let placeholder = parameters.push_ids(ids);
+        let sql = format!(
+            "UPDATE {} SET {} WHERE \"id\" = ANY({placeholder})",
+            SqlIdentifier::quote(&schema.table)?,
+            assignments.join(", ")
+        );
+        environment
+            .execute(SqlStatement::new(sql, parameters))
+            .await?;
+        Ok(())
+    }
+
+    async fn write_relation(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        ids: &[i64],
+        field_name: &str,
+        value: Value,
+    ) -> Result<(), OrmError> {
+        let field = schema.field(field_name)?;
+        match (&field.kind, value) {
+            (
+                FieldKind::Many2many {
+                    relation,
+                    column,
+                    comodel_column,
+                    ..
+                },
+                Value::Ids(linked),
+            ) => {
+                let relation = SqlIdentifier::quote(relation)?;
+                let column = SqlIdentifier::quote(column)?;
+                let comodel_column = SqlIdentifier::quote(comodel_column)?;
+                let mut parameters = SqlParameters::new();
+                let placeholder = parameters.push_ids(ids);
+                let delete = format!("DELETE FROM {relation} WHERE {column} = ANY({placeholder})");
+                environment
+                    .execute(SqlStatement::new(delete, parameters))
+                    .await?;
+                let owners: Vec<i64> = ids
+                    .iter()
+                    .flat_map(|id| std::iter::repeat_n(*id, linked.len()))
+                    .collect();
+                let targets: Vec<i64> = ids.iter().flat_map(|_| linked.iter().copied()).collect();
+                let mut parameters = SqlParameters::new();
+                let owners = parameters.push_ids(&owners);
+                let targets = parameters.push_ids(&targets);
+                let insert = format!(
+                    "INSERT INTO {relation} ({column}, {comodel_column}) SELECT * FROM unnest({owners}, {targets})"
+                );
+                environment
+                    .execute(SqlStatement::new(insert, parameters))
+                    .await?;
+            }
+            (FieldKind::One2many { comodel, inverse }, Value::Children(children)) => {
+                let rows = ids
+                    .iter()
+                    .flat_map(|id| {
+                        children
+                            .iter()
+                            .map(move |child| child.clone().with(inverse, *id))
+                    })
+                    .collect();
+                CreateExecutor::create(environment, comodel, rows).await?;
+            }
+            (_, other) => {
+                return Err(CrisolError::Validation(format!(
+                    "`{}.{field_name}` cannot be set from {other:?}",
+                    schema.name
+                ))
+                .into());
+            }
+        }
+        Ok(())
+    }
+}

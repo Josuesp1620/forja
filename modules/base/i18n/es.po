@@ -1,10 +1,10 @@
-# Translation of Forja.
+# Translation of Crisol.
 # This file contains the translation of the following modules:
 # 	* base
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Forja\n"
+"Project-Id-Version: Crisol\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -13580,7 +13580,7 @@ msgstr "Región del Njombe"
 
 #. module: base
 #. odoo-python
-#: code:crates/forja-server/src/serialization/value_labeler.rs:0
+#: code:crates/crisol-server/src/serialization/value_labeler.rs:0
 msgid "No"
 msgstr "No"
 
@@ -13596,7 +13596,7 @@ msgstr "No actualizable"
 
 #. module: base
 #. odoo-python
-#: code:crates/forja-server/src/serialization/value_labeler.rs:0
+#: code:crates/crisol-server/src/serialization/value_labeler.rs:0
 msgid "None"
 msgstr "Sin valor"
 
@@ -21719,7 +21719,7 @@ msgstr "Ereván"
 
 #. module: base
 #. odoo-python
-#: code:crates/forja-server/src/serialization/value_labeler.rs:0
+#: code:crates/crisol-server/src/serialization/value_labeler.rs:0
 msgid "Yes"
 msgstr "Sí"
 

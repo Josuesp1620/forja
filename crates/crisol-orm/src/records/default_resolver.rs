@@ -1,0 +1,100 @@
+use chrono::{NaiveDate, Utc};
+use crisol_core::{CrisolError, DynamicDefault, FieldDefinition, FieldValues, Value};
+
+use sqlx::Row;
+
+use crate::sql::{SqlParameters, SqlStatement};
+use crate::{Environment, ModelSchema, OrmError};
+
+/// The defaults of one create call, resolved once for every row: values of
+/// the defaults providers (`ir.default`), then dynamic defaults taken from the
+/// environment (today in the user's timezone, UTC without one), then the
+/// fields' constant defaults.
+pub struct DefaultResolver {
+    provided: FieldValues,
+    user: Value,
+    company: Value,
+    today: Value,
+    now: Value,
+}
+
+impl DefaultResolver {
+    pub async fn prepare(environment: &mut Environment, model: &str) -> Result<Self, OrmError> {
+        let registry = environment.registry().clone();
+        let schema = registry.model(model)?;
+        let mut provided = FieldValues::new();
+        for provider in registry.defaults_providers() {
+            let values = provider.defaults(environment, model).await?;
+            for (field_name, value) in values.iter() {
+                if !schema.field(field_name)?.has_column() {
+                    return Err(CrisolError::Validation(format!(
+                        "stored defaults cannot set `{model}.{field_name}`, it has no column"
+                    ))
+                    .into());
+                }
+                provided.insert(field_name, value.clone());
+            }
+        }
+        let now = Utc::now();
+        let needs_today = schema
+            .column_fields()
+            .any(|field| field.dynamic_default == Some(DynamicDefault::Today));
+        let today = match (needs_today, environment.timezone().map(str::to_owned)) {
+            (true, Some(timezone)) => Self::today_in(environment, &timezone).await?,
+            _ => now.date_naive(),
+        };
+        Ok(Self {
+            provided,
+            user: environment.user_id().map_or(Value::Null, Value::Integer),
+            company: environment.company_id().map_or(Value::Null, Value::Integer),
+            today: Value::Date(today),
+            now: Value::DateTime(now),
+        })
+    }
+
+    /// Today's date in the user's timezone, from PostgreSQL's timezone database.
+    async fn today_in(
+        environment: &mut Environment,
+        timezone: &str,
+    ) -> Result<NaiveDate, OrmError> {
+        let mut parameters = SqlParameters::new();
+        let placeholder = parameters.push_text(timezone);
+        let rows = environment
+            .fetch_all(SqlStatement::new(
+                format!("SELECT (now() AT TIME ZONE {placeholder})::date"),
+                parameters,
+            ))
+            .await?;
+        let row = rows.first().ok_or_else(|| {
+            OrmError::Binding("the current date query returned no row".to_owned())
+        })?;
+        Ok(row.try_get::<NaiveDate, _>(0)?)
+    }
+
+    /// Fills every field of the row that the caller left out and has a default.
+    pub fn apply(&self, schema: &ModelSchema, row: &mut FieldValues) {
+        for (field_name, value) in self.provided.iter() {
+            if !row.contains(field_name) {
+                row.insert(field_name, value.clone());
+            }
+        }
+        for field in schema.column_fields() {
+            if row.contains(&field.name) {
+                continue;
+            }
+            if let Some(value) = self.default_of(field) {
+                row.insert(&field.name, value);
+            }
+        }
+    }
+
+    fn default_of(&self, field: &FieldDefinition) -> Option<Value> {
+        match field.dynamic_default {
+            Some(DynamicDefault::CurrentUser) => Some(self.user.clone()),
+            Some(DynamicDefault::CurrentCompany) => Some(self.company.clone()),
+            Some(DynamicDefault::Today) => Some(self.today.clone()),
+            Some(DynamicDefault::Now) => Some(self.now.clone()),
+            None => field.default.clone(),
+        }
+    }
+}

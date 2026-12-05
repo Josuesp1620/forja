@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<forja>
+<crisol>
     <record id="main_company" model="res.company">
         <field name="name">My Company</field>
         <field name="currency_id" ref="currency_usd"/>
@@ -27,4 +27,4 @@
         <field name="company_ids" refs="main_company"/>
         <field name="group_ids" refs="group_system"/>
     </record>
-</forja>
+</crisol>

@@ -1,0 +1,78 @@
+use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
+
+use crisol_core::CrisolError;
+
+use super::{AggregateTrigger, DefaultsProvider, ModelSchema, RelatedTrigger};
+use crate::MethodChain;
+
+/// Every model, method chain and trigger of one set of installed modules.
+/// Built once and shared (behind an `Arc`) by every database with that set.
+pub struct Registry {
+    pub(crate) models: BTreeMap<String, ModelSchema>,
+    pub(crate) methods: HashMap<(String, String), MethodChain>,
+    pub(crate) aggregate_triggers: HashMap<String, Vec<AggregateTrigger>>,
+    /// Message of each SQL check, by its constraint name in the database.
+    /// Stored related fields to refresh, by the model whose change they copy.
+    pub(crate) related_triggers: HashMap<String, Vec<RelatedTrigger>>,
+    pub(crate) check_messages: HashMap<String, String>,
+    pub(crate) defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
+    pub(crate) module_order: Vec<String>,
+}
+
+impl Registry {
+    pub fn model(&self, name: &str) -> Result<&ModelSchema, CrisolError> {
+        self.models
+            .get(name)
+            .ok_or_else(|| CrisolError::UnknownModel(name.to_owned()))
+    }
+
+    pub fn models(&self) -> impl Iterator<Item = &ModelSchema> {
+        self.models.values()
+    }
+
+    pub fn method(&self, model: &str, method: &str) -> Result<&MethodChain, CrisolError> {
+        self.methods
+            .get(&(model.to_owned(), method.to_owned()))
+            .ok_or_else(|| CrisolError::UnknownMethod {
+                model: model.to_owned(),
+                method: method.to_owned(),
+            })
+    }
+
+    pub fn methods_of<'a>(&'a self, model: &'a str) -> impl Iterator<Item = &'a MethodChain> {
+        self.methods
+            .values()
+            .filter(move |chain| chain.model == model)
+    }
+
+    /// Aggregates of parent models that depend on this child model.
+    pub fn aggregate_triggers(&self, child_model: &str) -> &[AggregateTrigger] {
+        self.aggregate_triggers
+            .get(child_model)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    }
+
+    /// Stored related fields that copy a field of this model.
+    pub fn related_triggers(&self, watched_model: &str) -> &[RelatedTrigger] {
+        self.related_triggers
+            .get(watched_model)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    }
+
+    /// The validation message of a SQL check, from the violated constraint's name.
+    pub fn check_message(&self, constraint_name: &str) -> Option<&str> {
+        self.check_messages.get(constraint_name).map(String::as_str)
+    }
+
+    /// Sources of stored defaults, in module order.
+    pub fn defaults_providers(&self) -> &[Arc<dyn DefaultsProvider>] {
+        &self.defaults_providers
+    }
+
+    pub fn module_order(&self) -> &[String] {
+        &self.module_order
+    }
+}

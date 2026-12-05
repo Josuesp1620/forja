@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Data derived from Unicode CLDR 49 (Unicode License v3), Google libphonenumber via libphonenumber-js 1.13.18 and Google libaddressinput (Apache-2.0). -->
-<forja>
+<crisol>
     <record id="base.state_pe_ama" model="res.country.state">
         <field name="l10n_pe_ubigeo">01</field>
     </record>
@@ -76,4 +76,4 @@
     <record id="base.state_pe_uca" model="res.country.state">
         <field name="l10n_pe_ubigeo">25</field>
     </record>
-</forja>
+</crisol>

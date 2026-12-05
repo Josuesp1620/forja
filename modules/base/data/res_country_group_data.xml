@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Data derived from Unicode CLDR 49 (Unicode License v3), Google libphonenumber via libphonenumber-js 1.13.18 and Google libaddressinput (Apache-2.0). -->
-<forja>
+<crisol>
     <record id="country_group_european_union" model="res.country.group">
         <field name="name">European Union</field>
         <field name="code">EU</field>
@@ -26,4 +26,4 @@
         <field name="code">MERCOSUR</field>
         <field name="country_ids" refs="country_ar,country_bo,country_br,country_py,country_uy"/>
     </record>
-</forja>
+</crisol>

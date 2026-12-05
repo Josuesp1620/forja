@@ -1,0 +1,281 @@
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+
+use crisol_core::{FieldDefinition, FieldKind, FieldValues, RelatedField, Value};
+use sqlx::Row;
+
+use super::CompanyRule;
+use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement};
+use crate::{Environment, ModelSchema, OrmError};
+
+/// Reads records: one SELECT for the columns plus one per x2many field and
+/// one per related hop. Only requested fields are loaded; there is no
+/// implicit prefetch.
+pub struct ReadExecutor;
+
+impl ReadExecutor {
+    /// Reads with the company rule applied, as the public API does.
+    pub async fn read(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+        field_names: &[&str],
+    ) -> Result<Vec<FieldValues>, OrmError> {
+        CompanyRule::ensure_allowed(environment, model, ids).await?;
+        Self::read_unchecked(environment, model, ids, field_names).await
+    }
+
+    /// Reads without record rules, for the ORM's own recomputations.
+    pub async fn read_unchecked(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+        field_names: &[&str],
+    ) -> Result<Vec<FieldValues>, OrmError> {
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let registry = environment.registry().clone();
+        let schema = registry.model(model)?;
+        let fields: Vec<FieldDefinition> = if field_names.is_empty() {
+            schema.fields().to_vec()
+        } else {
+            field_names
+                .iter()
+                .map(|name| schema.field(name).cloned())
+                .collect::<Result<_, _>>()?
+        };
+        let records = Self::read_fields(environment, model, ids, &fields).await?;
+        Ok(ids
+            .iter()
+            .filter_map(|id| records.get(id).cloned())
+            .collect())
+    }
+
+    /// Reads field definitions by id: one SELECT for the columns, one per
+    /// x2many field and, for related fields, one per hop shared by every
+    /// field that follows the same many2one.
+    async fn read_fields(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+        fields: &[FieldDefinition],
+    ) -> Result<HashMap<i64, FieldValues>, OrmError> {
+        let registry = environment.registry().clone();
+        let schema = registry.model(model)?;
+        let mut columns: Vec<&FieldDefinition> = fields
+            .iter()
+            .filter(|field| field.has_column() && field.name != ModelSchema::ID)
+            .collect();
+        let related: Vec<&FieldDefinition> = fields
+            .iter()
+            .filter(|field| field.is_related_through_path())
+            .collect();
+        let mut hidden_links = Vec::new();
+        for field in &related {
+            let link = field.related.as_ref().map_or("", |related| related.link());
+            if !columns.iter().any(|column| column.name == link) {
+                columns.push(schema.field(link)?);
+                hidden_links.push(link.to_owned());
+            }
+        }
+        let mut records = Self::read_columns(environment, schema, ids, &columns).await?;
+        for field in fields
+            .iter()
+            .filter(|field| !field.has_column() && !field.is_related_through_path())
+        {
+            Self::read_relation(environment, field, ids, &mut records).await?;
+        }
+        Self::read_related(environment, schema, &related, &mut records).await?;
+        for record in records.values_mut() {
+            for link in &hidden_links {
+                record.remove(link);
+            }
+        }
+        let missing: Vec<i64> = ids
+            .iter()
+            .copied()
+            .filter(|id| !records.contains_key(id))
+            .collect();
+        if !missing.is_empty() {
+            return Err(OrmError::MissingRecords {
+                model: model.to_owned(),
+                ids: missing,
+            });
+        }
+        Ok(records)
+    }
+
+    /// Follows the first hop of each related field, grouped by many2one, and
+    /// reads the rest of the path on the linked records in one batch.
+    async fn read_related(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        related: &[&FieldDefinition],
+        records: &mut HashMap<i64, FieldValues>,
+    ) -> Result<(), OrmError> {
+        let mut by_link: BTreeMap<&str, Vec<&FieldDefinition>> = BTreeMap::new();
+        for field in related {
+            if let Some(path) = &field.related {
+                by_link.entry(path.link()).or_default().push(field);
+            }
+        }
+        for (link, group) in by_link {
+            let Some(comodel) = schema.field(link)?.kind.comodel() else {
+                continue;
+            };
+            let targets: Vec<i64> = records
+                .values()
+                .filter_map(|record| record.get(link).and_then(Value::as_integer))
+                .collect::<BTreeSet<i64>>()
+                .into_iter()
+                .collect();
+            let remainders: Vec<FieldDefinition> = group
+                .iter()
+                .map(|field| Self::remainder(environment, comodel, field))
+                .collect::<Result<_, _>>()?;
+            let mut unique: Vec<FieldDefinition> = Vec::with_capacity(remainders.len());
+            for remainder in &remainders {
+                if !unique.iter().any(|known| known.name == remainder.name) {
+                    unique.push(remainder.clone());
+                }
+            }
+            let linked = if targets.is_empty() {
+                HashMap::new()
+            } else {
+                Box::pin(Self::read_fields(environment, comodel, &targets, &unique)).await?
+            };
+            for record in records.values_mut() {
+                let target = record
+                    .get(link)
+                    .and_then(Value::as_integer)
+                    .and_then(|id| linked.get(&id));
+                for (field, remainder) in group.iter().zip(&remainders) {
+                    let value = match target.and_then(|values| values.get(&remainder.name)) {
+                        Some(value) => value.clone(),
+                        None if field.kind.has_column() => Value::Null,
+                        None => Value::Ids(Vec::new()),
+                    };
+                    record.insert(&field.name, value);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// The field to read on the linked model: the last field itself, or a
+    /// related field over the rest of the path.
+    fn remainder(
+        environment: &Environment,
+        comodel: &str,
+        field: &FieldDefinition,
+    ) -> Result<FieldDefinition, OrmError> {
+        let rest = field
+            .related
+            .as_ref()
+            .map(|related| related.path[1..].to_vec())
+            .unwrap_or_default();
+        if let [single] = rest.as_slice() {
+            return Ok(environment
+                .registry()
+                .model(comodel)?
+                .field(single)?
+                .clone());
+        }
+        let mut remainder = field.clone();
+        remainder.name = rest.join(".");
+        remainder.related = Some(RelatedField {
+            path: rest,
+            stored: false,
+            delegated_through: None,
+        });
+        Ok(remainder)
+    }
+
+    async fn read_columns(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        ids: &[i64],
+        columns: &[&FieldDefinition],
+    ) -> Result<HashMap<i64, FieldValues>, OrmError> {
+        let mut selected = vec!["\"id\"".to_owned()];
+        for field in columns {
+            selected.push(SqlIdentifier::quote(&field.name)?);
+        }
+        let mut parameters = SqlParameters::new();
+        let placeholder = parameters.push_ids(ids);
+        let sql = format!(
+            "SELECT {} FROM {} WHERE \"id\" = ANY({placeholder})",
+            selected.join(", "),
+            SqlIdentifier::quote(&schema.table)?
+        );
+        let rows = environment
+            .fetch_all(SqlStatement::new(sql, parameters))
+            .await?;
+        let language = environment.language();
+        let mut records = HashMap::with_capacity(rows.len());
+        for row in &rows {
+            let id: i64 = row.try_get(0)?;
+            let mut record = FieldValues::new().with(ModelSchema::ID, id);
+            for (position, field) in columns.iter().enumerate() {
+                record.insert(
+                    &field.name,
+                    RowDecoder::decode_field(row, position + 1, field, language)?,
+                );
+            }
+            records.insert(id, record);
+        }
+        Ok(records)
+    }
+
+    async fn read_relation(
+        environment: &mut Environment,
+        field: &FieldDefinition,
+        ids: &[i64],
+        records: &mut HashMap<i64, FieldValues>,
+    ) -> Result<(), OrmError> {
+        let mut parameters = SqlParameters::new();
+        let placeholder = parameters.push_ids(ids);
+        let sql = match &field.kind {
+            FieldKind::One2many { comodel, inverse } => {
+                let registry = environment.registry().clone();
+                let target = registry.model(comodel)?;
+                let inverse = SqlIdentifier::quote(inverse)?;
+                format!(
+                    "SELECT {inverse}, \"id\" FROM {} WHERE {inverse} = ANY({placeholder}) ORDER BY \"id\"",
+                    SqlIdentifier::quote(&target.table)?
+                )
+            }
+            FieldKind::Many2many {
+                relation,
+                column,
+                comodel_column,
+                ..
+            } => {
+                let column = SqlIdentifier::quote(column)?;
+                let comodel_column = SqlIdentifier::quote(comodel_column)?;
+                format!(
+                    "SELECT {column}, {comodel_column} FROM {} WHERE {column} = ANY({placeholder}) ORDER BY {comodel_column}",
+                    SqlIdentifier::quote(relation)?
+                )
+            }
+            _ => return Ok(()),
+        };
+        let rows = environment
+            .fetch_all(SqlStatement::new(sql, parameters))
+            .await?;
+        let mut related: HashMap<i64, Vec<i64>> = HashMap::new();
+        for row in &rows {
+            related
+                .entry(row.try_get(0)?)
+                .or_default()
+                .push(row.try_get(1)?);
+        }
+        for (id, record) in records.iter_mut() {
+            record.insert(
+                &field.name,
+                Value::Ids(related.remove(id).unwrap_or_default()),
+            );
+        }
+        Ok(())
+    }
+}

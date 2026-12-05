@@ -1,0 +1,221 @@
+use std::path::Path;
+use std::sync::Arc;
+
+use crisol_core::FieldKind;
+use crisol_loader::{
+    AddonsDirectory, ExternalIdentifier, ExternalIdentifierStore, ModuleInstaller, ViewArchService,
+};
+use crisol_module_base::BaseModule;
+use crisol_orm::{Environment, Module, RegistryBuilder};
+use crisol_views::XmlDocumentWriter;
+use sqlx::postgres::{PgPool, PgPoolOptions};
+use sqlx::{AssertSqlSafe, Executor};
+
+async fn fresh_pool(name: &str) -> PgPool {
+    let url = std::env::var("DATABASE_URL").expect("DATABASE_URL");
+    let database = format!(
+        "{}_{name}",
+        std::env::var("CRISOL_TEST_DATABASE_PREFIX").unwrap_or_else(|_| "crisol_test".to_owned())
+    );
+    let admin = PgPoolOptions::new()
+        .max_connections(1)
+        .connect(&url)
+        .await
+        .unwrap();
+    admin
+        .execute(AssertSqlSafe(format!(
+            "DROP DATABASE IF EXISTS {database} WITH (FORCE)"
+        )))
+        .await
+        .unwrap();
+    admin
+        .execute(AssertSqlSafe(format!("CREATE DATABASE {database}")))
+        .await
+        .unwrap();
+    let (server, _) = url.rsplit_once('/').unwrap();
+    PgPoolOptions::new()
+        .max_connections(2)
+        .connect(&format!("{server}/{database}"))
+        .await
+        .unwrap()
+}
+
+fn addons() -> Vec<crisol_loader::DeclarativeModule> {
+    AddonsDirectory::scan(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/addons"))
+        .expect("addons load")
+}
+
+#[tokio::test]
+async fn xml_module_extends_model_and_view_and_reinstall_updates() {
+    let pool = fresh_pool("loader").await;
+    let addons = addons();
+    let mut modules: Vec<&dyn Module> = vec![&BaseModule];
+    modules.extend(addons.iter().map(|module| module as &dyn Module));
+    let registry =
+        Arc::new(RegistryBuilder::build(&modules, &["partner_note".to_owned()]).unwrap());
+    let partner = registry.model("res.partner").unwrap();
+    assert!(matches!(
+        partner.field("x_note").unwrap().kind,
+        FieldKind::Char
+    ));
+    assert_eq!(partner.modules, ["base", "partner_note"]);
+
+    let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
+    let report = ModuleInstaller::install(&mut environment, &modules)
+        .await
+        .unwrap();
+    assert_eq!(report.modules, ["base", "partner_note"]);
+    assert!(report.records_created > 0 && report.records_updated == 0);
+    environment.commit().await.unwrap();
+
+    let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
+    let again = ModuleInstaller::install(&mut environment, &modules)
+        .await
+        .unwrap();
+    assert_eq!(
+        (again.records_created, again.records_updated),
+        (0, report.records_created)
+    );
+    assert!(again.schema.is_unchanged());
+
+    let arch = XmlDocumentWriter::write(
+        &ViewArchService::resolve(&mut environment, "base.view_partner_form")
+            .await
+            .unwrap(),
+    );
+    let vat = arch.find("name=\"vat\"").unwrap();
+    let note = arch.find("name=\"x_note\"").unwrap();
+    let email = arch.find("name=\"email\"").unwrap();
+    assert!(vat < note && note < email, "{arch}");
+    assert!(
+        arch.contains("&quot;op&quot;:&quot;not&quot;"),
+        "invisible must be compiled to JSON: {arch}"
+    );
+}
+
+async fn reflected_field(environment: &mut Environment, id: i64) -> crisol_core::FieldValues {
+    environment
+        .browse("ir.model.fields", vec![id])
+        .read(
+            environment,
+            &["field_description", "help", "ttype", "write_date"],
+        )
+        .await
+        .unwrap()
+        .remove(0)
+}
+
+async fn identifiers(environment: &mut Environment, names: &[&str]) -> Vec<(String, i64)> {
+    let mut found = Vec::new();
+    for name in names {
+        let identifier = ExternalIdentifier::parse(name, "").unwrap();
+        if let Some((model, id, _)) = ExternalIdentifierStore::lookup(environment, &identifier)
+            .await
+            .unwrap()
+        {
+            found.push((model, id));
+        }
+    }
+    found
+}
+
+#[tokio::test]
+async fn models_fields_and_options_are_reflected_with_odoo_identifiers() {
+    let pool = fresh_pool("loader_reflection").await;
+    let addons = addons();
+    let mut modules: Vec<&dyn Module> = vec![&BaseModule];
+    modules.extend(addons.iter().map(|module| module as &dyn Module));
+    let registry =
+        Arc::new(RegistryBuilder::build(&modules, &["partner_note".to_owned()]).unwrap());
+    let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
+    ModuleInstaller::install(&mut environment, &modules)
+        .await
+        .unwrap();
+    let found = identifiers(
+        &mut environment,
+        &[
+            "base.model_res_partner",
+            "partner_note.model_res_partner",
+            "base.field_res_partner__city",
+            "base.field_res_users__login",
+            "partner_note.field_res_partner__x_note",
+            "base.selection__res_country__name_position__before",
+        ],
+    )
+    .await;
+    let models: Vec<&str> = found.iter().map(|(model, _)| model.as_str()).collect();
+    assert_eq!(
+        models,
+        [
+            "ir.model",
+            "ir.model",
+            "ir.model.fields",
+            "ir.model.fields",
+            "ir.model.fields",
+            "ir.model.fields.selection"
+        ]
+    );
+    assert_eq!(
+        found[0].1, found[1].1,
+        "one record, an identifier per module"
+    );
+    assert!(
+        identifiers(&mut environment, &["base.field_res_partner__x_note"])
+            .await
+            .is_empty(),
+        "base does not define the note"
+    );
+    let note = found[4].1;
+    let row = reflected_field(&mut environment, note).await;
+    assert_eq!(
+        row.get("field_description"),
+        Some(&crisol_core::Value::from("Internal note"))
+    );
+    assert_eq!(row.get("ttype"), Some(&crisol_core::Value::from("char")));
+    environment.commit().await.unwrap();
+
+    let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
+    ModuleInstaller::install(&mut environment, &modules)
+        .await
+        .unwrap();
+    let again = reflected_field(&mut environment, note).await;
+    assert_eq!(
+        again.get("write_date"),
+        row.get("write_date"),
+        "unchanged fields are not written again"
+    );
+    let catalog = crisol_loader::TranslationCatalog::from_modules(&modules).unwrap();
+    crisol_loader::LanguageInstaller::install(
+        &mut environment,
+        &catalog,
+        &["es_PE".to_owned(), "es_ES".to_owned()],
+        crisol_loader::TranslationOverwrite::UpdatableRecords,
+    )
+    .await
+    .unwrap();
+    environment.set_language("es_PE");
+    let peruvian = reflected_field(&mut environment, note).await;
+    assert_eq!(
+        peruvian.get("field_description"),
+        Some(&crisol_core::Value::from("Apunte interno"))
+    );
+    assert_eq!(
+        peruvian.get("help"),
+        Some(&crisol_core::Value::from("Nota breve para el equipo"))
+    );
+    environment.set_language("es_ES");
+    let spanish = reflected_field(&mut environment, note).await;
+    assert_eq!(
+        spanish.get("field_description"),
+        Some(&crisol_core::Value::from("Nota interna"))
+    );
+}
+
+#[tokio::test]
+async fn base_alone_has_no_note() {
+    let registry = RegistryBuilder::build(&[&BaseModule], &["base".to_owned()]).unwrap();
+    assert!(!registry.model("res.partner").unwrap().has_field("x_note"));
+    for model in ["ir.module.module", "ir.model.data", "ir.ui.view"] {
+        assert!(registry.model(model).is_ok(), "{model}");
+    }
+}

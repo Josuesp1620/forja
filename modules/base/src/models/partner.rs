@@ -1,7 +1,7 @@
-use forja_core::FieldValues;
-use forja_core::typed::{Many2one, One2many};
-use forja_macros::{methods, model};
-use forja_orm::{Environment, OrmError, RecordSet};
+use crisol_core::FieldValues;
+use crisol_core::typed::{Many2one, One2many};
+use crisol_macros::{methods, model};
+use crisol_orm::{Environment, OrmError, RecordSet};
 
 use super::{Company, Country};
 

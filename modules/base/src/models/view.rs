@@ -1,5 +1,5 @@
-use forja_core::typed::Many2one;
-use forja_macros::model;
+use crisol_core::typed::Many2one;
+use crisol_macros::model;
 
 /// `ir.ui.view`: XML views and the extensions other modules apply to them.
 #[model(name = "ir.ui.view", description = "View", order = "priority, id")]

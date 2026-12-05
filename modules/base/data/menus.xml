@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<forja>
+<crisol>
     <record id="action_partners" model="ir.actions.act_window">
         <field name="name">Contacts</field>
         <field name="res_model">res.partner</field>
@@ -178,4 +178,4 @@
         <field name="action_id" ref="action_modules"/>
         <field name="sequence" type="int">70</field>
     </record>
-</forja>
+</crisol>

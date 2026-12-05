@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<forja>
+<crisol>
     <record id="view_country_state_list_ubigeo" model="ir.ui.view">
         <field name="name">res.country.state.list.ubigeo</field>
         <field name="model">res.country.state</field>
@@ -20,4 +20,4 @@
             </field>
         </field>
     </record>
-</forja>
+</crisol>

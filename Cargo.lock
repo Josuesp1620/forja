@@ -395,6 +395,160 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "217698eaf96b4a3f0bc4f3662aaa55bdf913cd54d7204591faa790070c6d0853"
 
 [[package]]
+name = "crisol-cli"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "crisol-core",
+ "crisol-loader",
+ "crisol-module-base",
+ "crisol-module-l10n-pe",
+ "crisol-orm",
+ "crisol-security",
+ "crisol-server",
+ "crisol-views",
+ "rust_decimal",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "crisol-core"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "chrono",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "crisol-loader"
+version = "0.1.0"
+dependencies = [
+ "crisol-core",
+ "crisol-module-base",
+ "crisol-module-l10n-pe",
+ "crisol-orm",
+ "crisol-views",
+ "csv",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "toml",
+]
+
+[[package]]
+name = "crisol-macros"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "crisol-core",
+ "crisol-orm",
+ "proc-macro2",
+ "quote",
+ "rust_decimal",
+ "serde_json",
+ "sqlx",
+ "syn 3.0.10",
+ "tokio",
+]
+
+[[package]]
+name = "crisol-module-base"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "crisol-core",
+ "crisol-macros",
+ "crisol-orm",
+ "rust_decimal",
+ "serde_json",
+ "sqlx",
+]
+
+[[package]]
+name = "crisol-module-l10n-pe"
+version = "0.1.0"
+dependencies = [
+ "crisol-core",
+ "crisol-macros",
+ "crisol-orm",
+]
+
+[[package]]
+name = "crisol-orm"
+version = "0.1.0"
+dependencies = [
+ "ammonia",
+ "base64",
+ "chrono",
+ "crisol-core",
+ "rust_decimal",
+ "serde_json",
+ "sha2",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "crisol-security"
+version = "0.1.0"
+dependencies = [
+ "argon2",
+ "chrono",
+ "crisol-core",
+ "crisol-orm",
+ "getrandom 0.4.3",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sqlx",
+ "thiserror",
+]
+
+[[package]]
+name = "crisol-server"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "crisol-core",
+ "crisol-loader",
+ "crisol-module-base",
+ "crisol-orm",
+ "crisol-security",
+ "crisol-views",
+ "http-body-util",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "tower",
+ "tower-http",
+ "tracing",
+]
+
+[[package]]
+name = "crisol-views"
+version = "0.1.0"
+dependencies = [
+ "quick-xml",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "crossbeam-queue"
 version = "0.3.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -576,160 +730,6 @@ name = "foldhash"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
-
-[[package]]
-name = "forja-cli"
-version = "0.1.0"
-dependencies = [
- "clap",
- "forja-core",
- "forja-loader",
- "forja-module-base",
- "forja-module-l10n-pe",
- "forja-orm",
- "forja-security",
- "forja-server",
- "forja-views",
- "rust_decimal",
- "serde_json",
- "sqlx",
- "tokio",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "forja-core"
-version = "0.1.0"
-dependencies = [
- "base64",
- "chrono",
- "rust_decimal",
- "serde",
- "serde_json",
- "thiserror",
-]
-
-[[package]]
-name = "forja-loader"
-version = "0.1.0"
-dependencies = [
- "csv",
- "forja-core",
- "forja-module-base",
- "forja-module-l10n-pe",
- "forja-orm",
- "forja-views",
- "serde",
- "serde_json",
- "sqlx",
- "thiserror",
- "tokio",
- "toml",
-]
-
-[[package]]
-name = "forja-macros"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "forja-core",
- "forja-orm",
- "proc-macro2",
- "quote",
- "rust_decimal",
- "serde_json",
- "sqlx",
- "syn 3.0.10",
- "tokio",
-]
-
-[[package]]
-name = "forja-module-base"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "forja-core",
- "forja-macros",
- "forja-orm",
- "rust_decimal",
- "serde_json",
- "sqlx",
-]
-
-[[package]]
-name = "forja-module-l10n-pe"
-version = "0.1.0"
-dependencies = [
- "forja-core",
- "forja-macros",
- "forja-orm",
-]
-
-[[package]]
-name = "forja-orm"
-version = "0.1.0"
-dependencies = [
- "ammonia",
- "base64",
- "chrono",
- "forja-core",
- "rust_decimal",
- "serde_json",
- "sha2",
- "sqlx",
- "thiserror",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "forja-security"
-version = "0.1.0"
-dependencies = [
- "argon2",
- "chrono",
- "forja-core",
- "forja-orm",
- "getrandom 0.4.3",
- "serde",
- "serde_json",
- "sha2",
- "sqlx",
- "thiserror",
-]
-
-[[package]]
-name = "forja-server"
-version = "0.1.0"
-dependencies = [
- "axum",
- "chrono",
- "forja-core",
- "forja-loader",
- "forja-module-base",
- "forja-orm",
- "forja-security",
- "forja-views",
- "http-body-util",
- "serde",
- "serde_json",
- "sqlx",
- "thiserror",
- "tokio",
- "tower",
- "tower-http",
- "tracing",
-]
-
-[[package]]
-name = "forja-views"
-version = "0.1.0"
-dependencies = [
- "quick-xml",
- "serde_json",
- "thiserror",
-]
 
 [[package]]
 name = "form_urlencoded"

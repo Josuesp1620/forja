@@ -1,14 +1,14 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/forja-core",
-    "crates/forja-orm",
-    "crates/forja-views",
-    "crates/forja-macros",
-    "crates/forja-loader",
-    "crates/forja-security",
-    "crates/forja-server",
-    "crates/forja-cli",
+    "crates/crisol-core",
+    "crates/crisol-orm",
+    "crates/crisol-views",
+    "crates/crisol-macros",
+    "crates/crisol-loader",
+    "crates/crisol-security",
+    "crates/crisol-server",
+    "crates/crisol-cli",
     "modules/base",
     "modules/l10n_pe",
 ]

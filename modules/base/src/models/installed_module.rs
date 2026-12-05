@@ -1,4 +1,4 @@
-use forja_macros::model;
+use crisol_macros::model;
 
 /// `ir.module.module`: modules installed in this database and their version.
 #[model(
