@@ -1,0 +1,114 @@
+# 02 · Phase 0: core (closed)
+
+Closed on December 5, 2026. Everything runs with `make test`, `make lint` and `make bench`.
+
+## What is built
+
+| Piece | Crate | What it does |
+|---|---|---|
+| Macros | `forja-macros` | `#[model]`, `#[extend]`, `#[methods]` with `#[api]` and `#[override_of]`; typed records with `read_as::<T>()` |
+| Metadata | `forja-core` | `Value`, `FieldValues`, 13 field types, `ModelDefinition`, `ModelExtension`, Odoo domains (`DomainParser`), `ModuleGraph` with deterministic order and `auto_install` modules |
+| Registry and inheritance | `forja-orm` | `RegistryBuilder` merges the fields of all modules in dependency order and builds method chains; `NextMethod` is `super()` |
+| Execution | `forja-orm` | `Environment` (one transaction), `RecordSet` with `read`, `write`, `unlink`, `call`; search with company rule |
+| SQL | `forja-orm` | Domain to SQL with Odoo's null semantics, `partner_id.city` paths, `any`; bulk INSERT and UPDATE with `unnest`; validated identifiers and values always as parameters |
+| Computed fields | `forja-orm` | Same record (with chained dependencies) and aggregates (`sum`, `count`, `min`, `max`) refreshed with one UPDATE per group |
+| Schema | `forja-orm` | `SchemaSynchronizer`: creates tables, columns, foreign keys, indexes and many2many tables; never deletes |
+| XML | `forja-views` | XPath (subset), view inheritance with `before`, `after`, `inside`, `replace`, `attributes`, `move`; resolution by priority; `<forja>`/`<odoo>` data files; `invisible="..."` expressions compiled to JSON |
+| Loader | `forja-loader` | XML-only modules (`manifest.toml` + `<model inherit>` + views), `ir.model.data` with `module.name`, idempotent installation (creates the first time, updates afterwards), final view with all extensions applied |
+| Permissions | `forja-orm` | Company rule in search and also in read, write and delete by id (`AccessDenied`); internal recomputations skip it, like `sudo` |
+| Indexes | `forja-orm` | `trigram_index()` creates `pg_trgm` GIN indexes for `ilike`; `unique(&[...])` creates unique indexes |
+| CLI | `forja-cli` | `forja module-install`, `forja view base.view_partner_form`, `forja db-sync`, `forja inspect`, `forja bench`, with `--addons-path` |
+| Modules | `modules/base`, `addons/partner_industry` | `res.company`, `res.partner`, `ir.module.module`, `ir.model.data`, `ir.ui.view`, contact views; an example XML-only addon |
+
+Tests: 99, including those of the ORM, the macros and the loader against a real PostgreSQL. Release binary of about 7 MB.
+
+## Benchmark against Odoo 19
+
+Same server, same development PostgreSQL 17, fresh database with only `base`, on Odoo 19.0-20261015 and on Forja. 100,000 contacts, run with `bench/odoo_partner_bench.py` in `odoo shell` and with `forja bench --records 100000`.
+
+| Step | Odoo 19 | Forja | Queries Odoo → Forja |
+|---|---:|---:|---:|
+| Create 100,000 contacts in one call | 43,882 ms | 1,065 ms | 2,009 → 10 |
+| ilike search + count (list view) | 113 ms | 100 ms | 2 → 2 |
+| Read a page of 80 | 0.8 ms | 0.9 ms | 1 → 1 |
+| Write one field on 10,000 contacts | 695 ms | 159 ms | 211 → 1 |
+
+Reads and search are tied: PostgreSQL dominates there. The difference is in writes, which is exactly what Forja changes. Odoo's `res.partner` has more fields and computations than Forja's, so creation is not a like-for-like comparison; writes of a simple field are.
+
+With 1,000,000 contacts, Forja creates 83,000 records per second while maintaining the trigram index on the name (107,000 without it); the `ilike` search + count drops from 347 ms to 76 ms with that index; it creates 10,000 orders with 100,000 lines, subtotals and totals in 1.27 s with 13 queries, and recomputes 1,000 lines and their totals in 57 ms with 5 queries.
+
+## How a module is written in Rust
+
+```rust
+#[model(name = "sale.order", description = "Sales order", order = "id desc")]
+pub struct SaleOrder {
+    pub id: i64,
+    #[field(required)]
+    pub partner_id: Many2one<Partner>,
+    #[field(selection = [("draft", "Quotation"), ("sale", "Sales order")], default = "draft")]
+    pub state: String,
+    #[field(inverse = "order_id")]
+    pub order_line: One2many<SaleOrderLine>,
+    #[field(aggregate = "sum(order_line.price_subtotal)")]
+    pub amount_untaxed: Decimal,
+}
+
+#[methods]
+impl SaleOrder {
+    /// Confirm the quotation
+    #[api(write)]
+    async fn action_confirm(environment: &mut Environment, records: RecordSet, arguments: Value) -> Result<Value, OrmError> {
+        records.write(environment, FieldValues::new().with("state", "sale")).await?;
+        Ok(Value::Null)
+    }
+}
+
+// Another module (sale_stock):
+#[extend(model = "sale.order")]
+pub struct SaleOrderDelivery {
+    pub warehouse_id: Many2one<Warehouse>,
+}
+
+#[methods]
+impl SaleOrderDelivery {
+    #[override_of("action_confirm")]
+    async fn action_confirm(environment: &mut Environment, records: RecordSet, arguments: Value, next: NextMethod) -> Result<Value, OrmError> {
+        let result = next.call(environment, records.clone(), arguments).await?; // super()
+        // create deliveries...
+        Ok(result)
+    }
+}
+```
+
+Calling `SaleOrder::action_confirm(...)` from Rust always walks the full override chain, as in Odoo. `records.read_as::<SaleOrder>()` returns typed structs.
+
+## Modules without compilation
+
+```
+addons/partner_industry/
+├── manifest.toml          # name, version, depends = ["base"], data = [...]
+└── data/partner_industry.xml
+```
+
+```xml
+<model inherit="res.partner">
+    <field name="x_industry" type="selection" string="Industry">...</field>
+</model>
+<record id="view_partner_form_industry" model="ir.ui.view">
+    <field name="inherit_id" ref="base.view_partner_form"/>
+    <field name="arch" type="xml">
+        <field name="vat" position="after">
+            <field name="x_industry" invisible="not is_company"/>
+        </field>
+    </field>
+</record>
+```
+
+```
+forja --addons-path addons module-install partner_industry
+forja --addons-path addons view base.view_partner_form --modules partner_industry
+```
+
+## Next: phase 1
+
+Users, groups and model permissions (`access.csv`), sessions, the generic JSON API with OpenAPI, and the React web client that renders the resolved views.

@@ -1,6 +1,6 @@
 # Forja — working rules
 
-Forja is an open source ERP in Rust: modular and inheritable like Odoo, with predictable SQL. The design lives in `docs/` (start with `docs/01-arquitectura.md` and `docs/02-fase-0.md`).
+Forja is an open source ERP in Rust: modular and inheritable like Odoo, with predictable SQL. The design lives in `docs/` (start with `docs/01-architecture.md` and `docs/02-phase-0.md`).
 
 ## Toolchain
 
