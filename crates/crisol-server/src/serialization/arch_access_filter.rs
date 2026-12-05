@@ -4,12 +4,14 @@ use crisol_orm::{FieldAccess, FieldAccessLevel};
 use crisol_views::{XmlElement, XmlNode};
 
 use crate::ApiError;
+use crate::interface_groups::InterfaceGroups;
 use crate::request_scope::RequestScope;
 
 /// Adapts a view to the user before it is sent: hidden fields disappear,
 /// read-only fields become read-only, buttons whose method the user may not
 /// run disappear, and so do elements reserved to groups they lack
-/// (`groups="base.group_system"`).
+/// (`groups="base.group_system"`; `InterfaceGroups`: Technical Features only
+/// in developer mode).
 pub struct ArchAccessFilter;
 
 impl ArchAccessFilter {
@@ -42,7 +44,7 @@ impl ArchAccessFilter {
         let filter = ArchAccess {
             field_access: field_access.as_deref(),
             denied_methods: &denied_methods,
-            group_xml_ids: &scope.user.group_xml_ids,
+            group_xml_ids: &InterfaceGroups::xml_ids(scope),
         };
         filter.filter(arch);
         Ok(())
@@ -65,7 +67,7 @@ impl ArchAccessFilter {
 struct ArchAccess<'a> {
     field_access: Option<&'a FieldAccess>,
     denied_methods: &'a BTreeSet<String>,
-    group_xml_ids: &'a [String],
+    group_xml_ids: &'a [&'a str],
 }
 
 impl ArchAccess<'_> {
@@ -91,7 +93,7 @@ impl ArchAccess<'_> {
             && !groups
                 .split(',')
                 .map(str::trim)
-                .any(|group| self.group_xml_ids.iter().any(|owned| owned == group))
+                .any(|group| self.group_xml_ids.contains(&group))
         {
             return false;
         }

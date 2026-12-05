@@ -7,12 +7,16 @@ use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::SearchOptions;
 use serde_json::{Value as JsonValue, json};
 
+use crate::interface_groups::InterfaceGroups;
 use crate::request_scope::RequestScope;
 use crate::serialization::WindowActionReader;
 use crate::{ApiError, ServerState};
 
 /// `GET /menus`: the menu tree the user may see, with the actions it opens;
-/// names are translatable fields read in the user's language.
+/// names are translatable fields read in the user's language. A menu shows
+/// when it has no groups or the user has one of them (`InterfaceGroups`:
+/// Technical Features only in developer mode), and, without an action, when
+/// one of its children shows.
 pub struct MenuEndpoints;
 
 impl MenuEndpoints {
@@ -44,7 +48,7 @@ impl MenuEndpoints {
         scope.environment.leave_sudo();
         let menus = menus?;
         let actions = WindowActionReader::readable(&mut scope).await?;
-        let group_ids = scope.policy.subject().group_ids.clone();
+        let group_ids = InterfaceGroups::ids(&mut scope).await?;
         let visible: Vec<&FieldValues> = menus
             .iter()
             .filter(|menu| match menu.get("group_ids") {

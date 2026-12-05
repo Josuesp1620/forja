@@ -13,16 +13,23 @@ use crate::{ApiError, ServerState, session_cookie::SessionCookie};
 /// A user who may read permissions can send `X-Crisol-Simulate-User` to see
 /// the application as another user: the request runs with that user's
 /// policy and its transaction is always rolled back.
+///
+/// `X-Crisol-Debug: 1` marks a request of the web client in developer mode,
+/// where Technical Features count among the user's groups
+/// (`InterfaceGroups`).
 pub struct RequestScope {
     pub environment: Environment,
     pub user: UserContext,
     pub policy: Arc<PermissionPolicy>,
     pub simulating: bool,
+    pub developer_mode: bool,
 }
 
 impl RequestScope {
     pub const SIMULATE_HEADER: &'static str = "x-crisol-simulate-user";
     pub const SIMULATION_MODEL: &'static str = "crisol.grant";
+    pub const DEVELOPER_MODE_HEADER: &'static str = "x-crisol-debug";
+    pub const DEVELOPER_MODE_ON: &'static str = "1";
 
     pub async fn open(state: &ServerState, headers: &HeaderMap) -> Result<Self, ApiError> {
         let token = SessionCookie::read(headers).ok_or_else(ApiError::not_authenticated)?;
@@ -63,6 +70,10 @@ impl RequestScope {
             user,
             policy,
             simulating: simulated.is_some(),
+            developer_mode: headers
+                .get(Self::DEVELOPER_MODE_HEADER)
+                .and_then(|value| value.to_str().ok())
+                .is_some_and(|value| value.trim() == Self::DEVELOPER_MODE_ON),
         })
     }
 

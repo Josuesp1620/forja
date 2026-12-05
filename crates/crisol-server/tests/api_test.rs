@@ -192,6 +192,37 @@ impl TestServer {
         (status, json, cookie)
     }
 
+    /// The menu names of a user, as the web client gets them in developer
+    /// mode (`X-Crisol-Debug: 1`) or not.
+    async fn menu_names(&self, cookie: &str, developer_mode: bool) -> Vec<String> {
+        let mut request = Request::builder()
+            .method("GET")
+            .uri("/api/v1/menus")
+            .header(header::COOKIE, cookie);
+        if developer_mode {
+            request = request.header("x-crisol-debug", "1");
+        }
+        let response = self
+            .router
+            .clone()
+            .oneshot(request.body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        let menus: Value = serde_json::from_slice(&bytes).unwrap();
+        let mut names = Vec::new();
+        Self::collect_names(&menus, &mut names);
+        names
+    }
+
+    fn collect_names(menus: &Value, names: &mut Vec<String>) {
+        for menu in menus.as_array().unwrap() {
+            names.push(menu["name"].as_str().unwrap().to_owned());
+            Self::collect_names(&menu["children"], names);
+        }
+    }
+
     async fn country(&self, cookie: &str, code: &str) -> i64 {
         let (_, found, _) = self
             .call(
@@ -934,4 +965,84 @@ async fn permissions_explain_simulate_and_hide_fields() {
         history["total"], 1,
         "permission changes are in the audit log"
     );
+}
+
+#[tokio::test]
+async fn technical_features_show_in_developer_mode_to_internal_users_only() {
+    let server = TestServer::start("api_developer_mode").await;
+    let admin = server.login("admin", "admin-password").await;
+    let technical_features = server.reference("base.group_no_one").await;
+    let internal_user = server.reference("base.group_user").await;
+    let portal = server.reference("base.group_portal").await;
+    let contacts = server.reference("base.action_partners").await;
+    let models = "/api/v1/models";
+    let create = |model: &str, values: Value| {
+        let server = &server;
+        let admin = admin.clone();
+        let path = format!("{models}/{model}/create");
+        async move {
+            let (status, created, _) = server
+                .call("POST", &path, Some(&admin), json!({ "values": values }))
+                .await;
+            assert_eq!(status, StatusCode::OK, "{created}");
+            created["id"].as_i64().unwrap()
+        }
+    };
+    let tools = create(
+        "ir.ui.menu",
+        json!({ "name": "Debug Tools", "sequence": 1 }),
+    )
+    .await;
+    create(
+        "ir.ui.menu",
+        json!({ "name": "Debug Contacts", "parent_id": tools, "action_id": contacts, "group_ids": [technical_features] }),
+    )
+    .await;
+    let shared = create(
+        "ir.ui.menu",
+        json!({ "name": "Shared Tools", "sequence": 2 }),
+    )
+    .await;
+    create(
+        "ir.ui.menu",
+        json!({ "name": "Shared Contacts", "parent_id": shared, "action_id": contacts }),
+    )
+    .await;
+    create(
+        "ir.ui.menu",
+        json!({ "name": "Shared Debug Contacts", "parent_id": shared, "action_id": contacts, "group_ids": [technical_features] }),
+    )
+    .await;
+    for (login, group) in [("ana", internal_user), ("pablo", portal)] {
+        create(
+            "res.users",
+            json!({ "name": login, "login": login, "company_id": 1, "company_ids": [1], "group_ids": [group] }),
+        )
+        .await;
+        server
+            .set_password(login, &format!("{login}-password"))
+            .await;
+    }
+    let ana = server.login("ana", "ana-password").await;
+    let pablo = server.login("pablo", "pablo-password").await;
+
+    for cookie in [&admin, &ana] {
+        let names = server.menu_names(cookie, false).await;
+        assert!(
+            !names.iter().any(|name| name.contains("Debug")),
+            "without developer mode a menu whose children are all hidden is hidden too: {names:?}"
+        );
+        assert!(names.contains(&"Shared Contacts".to_owned()), "{names:?}");
+        let names = server.menu_names(cookie, true).await;
+        for expected in ["Debug Tools", "Debug Contacts", "Shared Debug Contacts"] {
+            assert!(names.contains(&expected.to_owned()), "{names:?}");
+        }
+    }
+    for developer_mode in [false, true] {
+        let names = server.menu_names(&pablo, developer_mode).await;
+        assert!(
+            !names.iter().any(|name| name.contains("Debug")),
+            "portal users have no Technical Features: {names:?}"
+        );
+    }
 }

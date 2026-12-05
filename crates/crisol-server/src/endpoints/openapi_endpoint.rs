@@ -28,7 +28,8 @@ impl OpenApiEndpoint {
         paths.insert("/api/v1/session/login".into(), json!({ "post": { "summary": "Log in and receive the session cookie", "responses": { "200": { "description": "Session" }, "401": { "description": "Wrong credentials" } } } }));
         paths.insert("/api/v1/session/logout".into(), json!({ "post": { "summary": "Log out", "responses": { "204": { "description": "Logged out" } } } }));
         paths.insert("/api/v1/session".into(), json!({ "get": { "summary": "Current session", "responses": { "200": { "description": "Session" } } } }));
-        paths.insert("/api/v1/menus".into(), json!({ "get": { "summary": "Menu tree", "responses": { "200": { "description": "Menus" } } } }));
+        let developer_mode_parameter = json!({ "name": "X-Crisol-Debug", "in": "header", "required": false, "description": "1 in developer mode: menus and view elements of Technical Features (base.group_no_one) show to internal users", "schema": { "type": "string", "enum": ["1"] } });
+        paths.insert("/api/v1/menus".into(), json!({ "get": { "summary": "Menu tree", "parameters": [developer_mode_parameter.clone()], "responses": { "200": { "description": "Menus" } } } }));
         paths.insert("/api/v1/actions".into(), json!({ "get": { "summary": "Window actions the user may open", "responses": { "200": { "description": "Actions" } } } }));
         paths.insert("/api/v1/models/{model}/fields".into(), json!({ "get": { "summary": "Field metadata", "parameters": [model_parameter.clone()], "responses": { "200": { "description": "Fields" } } } }));
         paths.insert("/api/v1/models/{model}/views/{type}".into(), json!({ "get": { "summary": "Resolved view", "parameters": [model_parameter.clone(), { "name": "type", "in": "path", "required": true, "schema": { "type": "string", "enum": ["list", "form", "kanban", "search", "permission_matrix", "field_matrix", "access_explain"] } }], "responses": { "200": { "description": "View" } } } }));

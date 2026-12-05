@@ -53,6 +53,8 @@ Constraint messages that modules declare as code terms come in the user's langua
 ]
 ```
 
+A menu shows when it has no `group_ids` or the user has one of them, and its action's model is readable; a menu without action shows when one of its children does. Technical Features (`base.group_no_one`) only counts in developer mode, as in Odoo 19: every internal user has the group through Internal User, and a request carrying `X-Crisol-Debug: 1` (the web client sends it on every request while developer mode is on) lets it count. The same holds for `groups="..."` on view elements (`GET /views/{type}`). Portal and public users lack the group, so the header changes nothing for them.
+
 `GET /api/v1/actions` → every window action the user may open (its model is readable), in a menu or not, with the same fields as the menu's `action`, ordered by id. The web client resolves the paths of its URLs with it.
 
 - `path` is the readable segment of the web client URL (`/crisol/contacts`), Odoo's `ir.actions.act_window.path`. Every window action has one: it is required and unique, matches `[a-z][a-z0-9_-]*`, may not be `new` and may not start with `m-` or `action-` (Odoo's reserved prefixes). The shipped ones follow Odoo 19's names: `contacts`, `companies`, `users`, `groups`, `privileges`, `access-rights`, `restrictions`, `field-access`, `access-explain`, `permission-history`, `currencies`, `currency-rates`, `countries`, `country-states`, `country-groups`, `languages`, `sequences`, `audit-log`, `apps`.

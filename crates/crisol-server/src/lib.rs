@@ -6,6 +6,7 @@ mod audit_recorder;
 mod content;
 mod crisol_server;
 mod endpoints;
+mod interface_groups;
 mod language_activation;
 mod request_scope;
 mod requests;
