@@ -20,6 +20,11 @@ export class ApiError extends Error {
     return this.status === 422 || this.status === 400;
   }
 
+  /** The operation waits for an approver (`docs/08-permissions.md`). */
+  get isApprovalRequired(): boolean {
+    return this.code === 'approval_required';
+  }
+
   get isNetwork(): boolean {
     return this.code === 'network';
   }

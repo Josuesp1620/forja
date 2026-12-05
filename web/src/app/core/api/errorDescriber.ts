@@ -9,6 +9,9 @@ export class ErrorDescriber {
 
   describe(error: unknown): string {
     if (error instanceof ApiError) {
+      if (error.isApprovalRequired) {
+        return this.transloco.translate('errors.approvalRequired');
+      }
       if (error.isNetwork) {
         return this.transloco.translate('errors.network');
       }

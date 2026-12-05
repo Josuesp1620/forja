@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { MenuItem } from '../core/api/types/menuItem';
 import { Navbar } from './navbar';
+import { SimulationBanner } from './simulationBanner';
 
 /** Layout of everything inside an app: its navbar on top and the screen below. */
 @Component({
   selector: 'crisol-app-shell',
-  imports: [Navbar],
+  imports: [Navbar, SimulationBanner],
   template: `
+    <crisol-simulation-banner />
     <crisol-navbar [app]="app()" />
     <main class="flex min-h-0 flex-1 flex-col"><ng-content /></main>
   `,

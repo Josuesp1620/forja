@@ -1,11 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { SimulationStore } from '../session/simulationStore';
 import { ApiError } from './apiError';
 import { isRecordObject, trustServerJson } from './narrow';
 
 @Injectable({ providedIn: 'root' })
 export class ApiClient {
   private readonly router = inject(Router);
+  private readonly simulation = inject(SimulationStore);
 
   get<Result>(path: string): Promise<Result> {
     return this.request<Result>('GET', path);
@@ -17,11 +19,17 @@ export class ApiClient {
 
   private async request<Result>(method: string, path: string, body?: unknown): Promise<Result> {
     let response: Response;
+    const headers: Record<string, string> = body === undefined ? {} : { 'Content-Type': 'application/json' };
+    const simulated = this.simulation.user();
+    if (simulated) {
+      headers[SimulationStore.header] = String(simulated.id);
+    }
     try {
       response = await fetch(`/api/v1${path}`, {
         method,
         credentials: 'same-origin',
-        ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+        headers,
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
     } catch {
       throw new ApiError(0, 'network', 'network');
