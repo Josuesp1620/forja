@@ -4,9 +4,11 @@ use sqlx::Row;
 
 use crate::{GrantCompiler, GrantLoader, GrantRow, PermissionSubject, SecurityError};
 
-/// Checks the active permissions after they change, so a wrong model,
-/// field, operation or domain is refused when it is written instead of
-/// failing later: every domain is compiled against its model.
+/// Checks the active permissions a transaction creates or writes, so a
+/// wrong model, field, operation or domain is refused when it is written
+/// instead of failing later: every domain is compiled against its model.
+/// Permissions written before are left alone, so the grants of models a
+/// module no longer has do not block other changes.
 pub struct GrantValidator;
 
 impl GrantValidator {
@@ -14,7 +16,7 @@ impl GrantValidator {
         environment: &mut Environment,
         subject: &PermissionSubject,
     ) -> Result<(), SecurityError> {
-        for grant in GrantLoader::active(environment).await? {
+        for grant in GrantLoader::changed(environment).await? {
             Self::validate_grant(environment, &grant, subject).await?;
         }
         Self::validate_field_access(environment).await
@@ -73,7 +75,7 @@ impl GrantValidator {
     async fn validate_field_access(environment: &mut Environment) -> Result<(), SecurityError> {
         let rows = environment
             .fetch_all(SqlStatement::new(
-                "SELECT \"model\", \"field\", \"level\" FROM \"crisol_field_access\" WHERE \"active\"".to_owned(),
+                "SELECT \"model\", \"field\", \"level\" FROM \"crisol_field_access\" WHERE \"active\" AND \"write_date\" = now()".to_owned(),
                 SqlParameters::new(),
             ))
             .await?;

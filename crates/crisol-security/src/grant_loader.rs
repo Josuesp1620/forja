@@ -52,6 +52,14 @@ impl GrantLoader {
         Self::load(environment, "g.\"active\"", SqlParameters::new(), &language).await
     }
 
+    /// The active grants created or written by the current transaction:
+    /// their `write_date` is the transaction's `now()`.
+    pub async fn changed(environment: &mut Environment) -> Result<Vec<GrantRow>, SecurityError> {
+        let language = environment.language().to_owned();
+        let filter = "g.\"active\" AND g.\"write_date\" = now()";
+        Self::load(environment, filter, SqlParameters::new(), &language).await
+    }
+
     async fn load(
         environment: &mut Environment,
         filter: &str,

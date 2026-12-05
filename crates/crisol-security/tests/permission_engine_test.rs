@@ -394,6 +394,14 @@ async fn permission_changes_invalidate_the_cache_and_checks_keep_their_budget() 
                 .with("domain", "[[\"city\", \"=\", \"Lima\"]]"),
         )
         .await;
+    fixture
+        .grant(
+            &mut admin,
+            FieldValues::new()
+                .with("model", "removed.model")
+                .with("operations", "read"),
+        )
+        .await;
     admin.commit().await.unwrap();
 
     let mut environment = fixture.as_user(ana).await;
@@ -435,7 +443,11 @@ async fn permission_changes_invalidate_the_cache_and_checks_keep_their_budget() 
             FieldValues::new().with("domain", "[[\"no_such_field\", \"=\", 1]]"),
         )
         .await;
-    assert!(invalid.is_err(), "domains are validated when written");
+    assert!(
+        invalid.is_err(),
+        "domains are validated when written, and only the written permissions: \
+         a grant of a model that is gone does not block the first write"
+    );
     drop(manager_environment);
 
     let mut manager_environment = fixture.as_user(root).await;
