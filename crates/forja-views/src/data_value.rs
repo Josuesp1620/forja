@@ -6,6 +6,8 @@ pub enum DataValue {
     Text(String),
     /// `ref="module.xml_id"`, resolved by the loader.
     Reference(String),
+    /// `refs="module.a,module.b"`: the full list of a many2many.
+    References(Vec<String>),
     Xml(XmlElement),
     Integer(i64),
     Float(f64),

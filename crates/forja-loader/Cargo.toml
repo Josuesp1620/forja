@@ -8,6 +8,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+csv = "1.4.0"
 forja-core = { version = "0.1.0", path = "../forja-core" }
 forja-orm = { version = "0.1.0", path = "../forja-orm" }
 forja-views = { version = "0.1.0", path = "../forja-views" }

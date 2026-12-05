@@ -192,3 +192,20 @@ fn invalid_files_are_rejected() {
         );
     }
 }
+
+#[test]
+fn refs_lists_many2many_identifiers() {
+    let data_file = DataFileParser::parse(
+        r#"<forja><record id="user_admin" model="res.users">
+            <field name="group_ids" refs="base.group_user, base.group_system"/>
+        </record></forja>"#,
+    )
+    .unwrap();
+    assert_eq!(
+        data_file.records[0].field("group_ids"),
+        Some(&DataValue::References(vec![
+            "base.group_user".into(),
+            "base.group_system".into()
+        ]))
+    );
+}

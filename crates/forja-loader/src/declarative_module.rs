@@ -1,10 +1,10 @@
 use std::path::Path;
 
 use forja_core::ModuleManifest;
-use forja_orm::{Module, ModuleDataFile, RegistryBuilder};
+use forja_orm::{Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 use forja_views::{DataFileParser, DeclaredModel};
 
-use crate::{DeclaredModelConverter, LoaderError, ManifestFile};
+use crate::{CsvDataReader, DeclaredModelConverter, LoaderError, ManifestFile};
 
 /// A module made only of files: `manifest.toml` plus XML data files that may
 /// declare models and fields (`<model>`), views and records. No compilation.
@@ -13,9 +13,12 @@ pub struct DeclarativeModule {
     manifest: ModuleManifest,
     data_files: Vec<ModuleDataFile>,
     declared_models: Vec<DeclaredModel>,
+    translation_files: Vec<ModuleTranslationFile>,
 }
 
 impl DeclarativeModule {
+    pub const TRANSLATIONS_FOLDER: &'static str = "i18n";
+
     pub fn load(directory: &Path) -> Result<Self, LoaderError> {
         let manifest_path = directory.join(ManifestFile::FILE_NAME);
         let manifest_file = ManifestFile::parse(
@@ -27,14 +30,33 @@ impl DeclarativeModule {
         for relative in &manifest_file.data {
             let path = directory.join(relative);
             let content = Self::read(&path)?;
-            declared_models.extend(DataFileParser::parse(&content)?.models);
+            if !CsvDataReader::is_csv(relative) {
+                declared_models.extend(DataFileParser::parse(&content)?.models);
+            }
             data_files.push(ModuleDataFile::new(relative, &content));
         }
         Ok(Self {
             manifest: manifest_file.manifest(),
             data_files,
             declared_models,
+            translation_files: Self::translations(directory)?,
         })
+    }
+
+    /// Every `i18n/<language>.po` of the module.
+    fn translations(directory: &Path) -> Result<Vec<ModuleTranslationFile>, LoaderError> {
+        let Ok(entries) = std::fs::read_dir(directory.join(Self::TRANSLATIONS_FOLDER)) else {
+            return Ok(Vec::new());
+        };
+        let mut files = Vec::new();
+        for path in entries.filter_map(Result::ok).map(|entry| entry.path()) {
+            let is_po = path.extension().is_some_and(|extension| extension == "po");
+            if let (true, Some(language)) = (is_po, path.file_stem().and_then(|stem| stem.to_str()))
+            {
+                files.push(ModuleTranslationFile::new(language, &Self::read(&path)?));
+            }
+        }
+        Ok(files)
     }
 
     fn read(path: &Path) -> Result<String, LoaderError> {
@@ -70,5 +92,9 @@ impl Module for DeclarativeModule {
 
     fn data_files(&self) -> Vec<ModuleDataFile> {
         self.data_files.clone()
+    }
+
+    fn translation_files(&self) -> Vec<ModuleTranslationFile> {
+        self.translation_files.clone()
     }
 }

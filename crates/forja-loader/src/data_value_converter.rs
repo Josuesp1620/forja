@@ -24,6 +24,17 @@ impl DataValueConverter {
             (DataValue::Reference(_), _) => {
                 return Err(invalid("`ref` is only valid on many2one fields").into());
             }
+            (DataValue::References(references), FieldKind::Many2many { .. }) => {
+                let mut ids = Vec::with_capacity(references.len());
+                for reference in references {
+                    let identifier = ExternalIdentifier::parse(reference, current_module)?;
+                    ids.push(ExternalIdentifierStore::record_id(environment, &identifier).await?);
+                }
+                Value::Ids(ids)
+            }
+            (DataValue::References(_), _) => {
+                return Err(invalid("`refs` is only valid on many2many fields").into());
+            }
             (DataValue::Xml(element), FieldKind::Text | FieldKind::Char) => {
                 Value::Text(XmlDocumentWriter::write(element))
             }

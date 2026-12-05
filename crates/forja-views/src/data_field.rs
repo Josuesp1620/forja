@@ -8,7 +8,7 @@ pub struct DataField {
 }
 
 impl DataField {
-    const ALLOWED_ATTRIBUTES: [&'static str; 3] = ["name", "ref", "type"];
+    const ALLOWED_ATTRIBUTES: [&'static str; 4] = ["name", "ref", "refs", "type"];
     const WRAPPER_ELEMENT: &'static str = "data";
 
     pub fn from_element(element: &XmlElement) -> Result<Self, ViewError> {
@@ -24,6 +24,21 @@ impl DataField {
                 "unsupported attribute `{}`",
                 attribute.name
             )));
+        }
+        if let Some(references) = element.attribute("refs") {
+            if element.attribute("ref").is_some() || element.attribute("type").is_some() {
+                return Err(invalid("`refs` excludes `ref` and `type`".into()));
+            }
+            let references = references
+                .split(',')
+                .map(str::trim)
+                .filter(|reference| !reference.is_empty())
+                .map(str::to_string)
+                .collect();
+            return Ok(Self {
+                name,
+                value: DataValue::References(references),
+            });
         }
         let value = match (element.attribute("ref"), element.attribute("type")) {
             (Some(_), Some(_)) => return Err(invalid("`ref` and `type` are exclusive".into())),

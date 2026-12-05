@@ -1,0 +1,24 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+
+msgid "Industry"
+msgstr "Rubro"
+
+msgid "Main activity of the contact"
+msgstr "Actividad principal del contacto"
+
+msgid "Retail"
+msgstr "Comercio minorista"
+
+msgid "Manufacturing"
+msgstr "Manufactura"
+
+msgid "Services"
+msgstr "Servicios"
+
+msgid "Employees"
+msgstr "Empleados"
+
+msgid "Approximate headcount"
+msgstr "Cantidad aproximada de personas"

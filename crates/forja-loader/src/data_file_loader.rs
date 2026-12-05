@@ -2,7 +2,9 @@ use forja_core::FieldValues;
 use forja_orm::{Environment, ModuleDataFile};
 use forja_views::{DataFileParser, DataRecord};
 
-use crate::{DataValueConverter, ExternalIdentifier, ExternalIdentifierStore, LoaderError};
+use crate::{
+    CsvDataReader, DataValueConverter, ExternalIdentifier, ExternalIdentifierStore, LoaderError,
+};
 
 /// Loads the `<record>` elements of a data file: creates each record the
 /// first time and updates it afterwards, found by its external identifier.
@@ -15,9 +17,13 @@ impl DataFileLoader {
         module: &str,
         file: &ModuleDataFile,
     ) -> Result<(usize, usize), LoaderError> {
-        let data_file = DataFileParser::parse(&file.content)?;
+        let records = if CsvDataReader::is_csv(&file.path) {
+            CsvDataReader::read(&file.path, &file.content)?
+        } else {
+            DataFileParser::parse(&file.content)?.records
+        };
         let mut counts = (0, 0);
-        for record in &data_file.records {
+        for record in &records {
             let created = Self::load_record(environment, module, record)
                 .await
                 .map_err(|error| LoaderError::Data {
