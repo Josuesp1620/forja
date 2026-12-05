@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::PoEntry;
 
@@ -22,22 +22,31 @@ impl PoFile {
 
     /// Takes modules, comments and references from the module's template,
     /// like Odoo (the `.pot` is regenerated from the code, `.po` comments
-    /// get outdated). Entries the template no longer has are obsolete and dropped.
+    /// get outdated): an entry with the same context and source takes them,
+    /// an entry whose source the template no longer has is obsolete and
+    /// dropped, and an entry with its own context keeps its references.
     pub fn merge_template(&mut self, template: &PoFile) {
         let current: HashMap<(Option<String>, String), &PoEntry> = template
             .entries
             .iter()
             .map(|entry| ((entry.context.clone(), entry.source.clone()), entry))
             .collect();
+        let sources: HashSet<&str> = template
+            .entries
+            .iter()
+            .map(|entry| entry.source.as_str())
+            .collect();
         self.entries.retain_mut(|entry| {
-            let key = (entry.context.clone(), entry.source.clone());
-            let Some(reference) = current.get(&key) else {
+            if !sources.contains(entry.source.as_str()) {
                 return false;
-            };
-            entry.modules = reference.modules.clone();
-            entry.comments = reference.comments.clone();
-            entry.references = reference.references.clone();
-            entry.flags = reference.flags.clone();
+            }
+            let key = (entry.context.clone(), entry.source.clone());
+            if let Some(reference) = current.get(&key) {
+                entry.modules = reference.modules.clone();
+                entry.comments = reference.comments.clone();
+                entry.references = reference.references.clone();
+                entry.flags = reference.flags.clone();
+            }
             true
         });
     }

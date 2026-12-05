@@ -166,8 +166,17 @@ fn template_merge_takes_references_and_drops_obsolete_entries() {
         "#. module: base\n#: model:res.country,name:base.pe\nmsgid \"Peru\"\nmsgstr \"\"\n",
     )
     .unwrap();
+    translations.entries.push(PoEntry {
+        context: Some("base.pe_other".to_owned()),
+        references: vec![PoReference::model("res.country", "name", "base.pe_other")],
+        ..PoEntry::new("Peru", "Perú (otro)")
+    });
     translations.merge_template(&template);
-    assert_eq!(translations.entries.len(), 1);
+    assert_eq!(translations.entries.len(), 2, "the context entry stays");
+    assert_eq!(
+        translations.entries[1].references,
+        [PoReference::model("res.country", "name", "base.pe_other")]
+    );
     assert_eq!(translations.entries[0].modules, ["base"]);
     assert_eq!(
         translations.entries[0].references,
@@ -355,4 +364,68 @@ fn export_lists_labels_records_view_terms_and_code_messages() {
         "name",
         "base.action_partners"
     )));
+}
+
+#[test]
+fn homonyms_translated_differently_get_their_own_context() {
+    struct Places;
+    impl Module for Places {
+        fn manifest(&self) -> forja_core::ModuleManifest {
+            forja_core::ModuleManifest::new("places", "1.0.0", "Places").depends(&["base"])
+        }
+        fn register(&self, registry: &mut RegistryBuilder) {
+            registry.model(
+                forja_core::ModelDefinition::new("test.place", "Place")
+                    .field(forja_core::FieldDefinition::char("name").translate()),
+            );
+        }
+        fn data_files(&self) -> Vec<forja_orm::ModuleDataFile> {
+            vec![forja_orm::ModuleDataFile::new(
+                "data/places.xml",
+                r#"<forja>
+    <record id="west_a" model="test.place"><field name="name">Western</field></record>
+    <record id="west_b" model="test.place"><field name="name">Western</field></record>
+    <record id="west_c" model="test.place"><field name="name">Western</field></record>
+</forja>"#,
+            )]
+        }
+        fn translation_files(&self) -> Vec<ModuleTranslationFile> {
+            vec![ModuleTranslationFile::new(
+                "i18n/es.po",
+                "#: model:test.place,name:places.west_a\n#: model:test.place,name:places.west_b\nmsgid \"Western\"\nmsgstr \"Oeste\"\n\n#: model:test.place,name:places.west_c\nmsgctxt \"places.west_c\"\nmsgid \"Western\"\nmsgstr \"Región Occidental\"\n",
+            )]
+        }
+    }
+    let modules: Vec<&dyn Module> = vec![&BaseModule, &Places];
+    let registry = RegistryBuilder::build(&modules, &["places".to_owned()]).unwrap();
+    let template = TranslationExporter::export(&registry, &modules, "places", &[], None).unwrap();
+    let western = |file: &str| {
+        PoReader::read("places.po", file)
+            .unwrap()
+            .entries
+            .into_iter()
+            .filter(|entry| entry.source == "Western")
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(western(&template).len(), 1);
+    let spanish =
+        TranslationExporter::export(&registry, &modules, "places", &[], Some("es")).unwrap();
+    let entries = western(&spanish);
+    let summary: Vec<(Option<&str>, &str, usize)> = entries
+        .iter()
+        .map(|entry| {
+            (
+                entry.context.as_deref(),
+                entry.translation.as_str(),
+                entry.references.len(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        summary,
+        [
+            (None, "Oeste", 2),
+            (Some("places.west_c"), "Región Occidental", 1)
+        ]
+    );
 }

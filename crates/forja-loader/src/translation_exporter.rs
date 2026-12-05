@@ -7,6 +7,7 @@ use forja_views::{ArchTerms, DataFileParser, DataValue};
 use crate::{
     CodeTerm, CsvDataReader, DataFileLoader, ExportedRecord, ExternalIdentifier, LoaderError,
     ModelReflector, PoEntry, PoFile, PoReader, PoReference, TranslationFileChain,
+    TranslationLookup,
 };
 
 /// Builds the `.pot` template of a module, or its `.po` file for one
@@ -21,7 +22,12 @@ use crate::{
 /// - `code:` references: the server messages declared for the module.
 ///
 /// A `.po` takes its translations from the module's current files of that
-/// language (`i18n/<lang>.po`, then `i18n_extra/<lang>.po`), by source text.
+/// language (`i18n/<lang>.po`, then `i18n_extra/<lang>.po`), by reference or
+/// by source text; references of one source translated differently get an
+/// entry each, told apart by `msgctxt`.
+/// The file of a base language (`es`) lists every entry; a regional one
+/// (`es_419`, `es_PE`) only the entries it translates, what differs from
+/// the files before it in the chain.
 pub struct TranslationExporter;
 
 impl TranslationExporter {
@@ -46,10 +52,11 @@ impl TranslationExporter {
             entry.references.push(PoReference::code(term.path));
             entry.comments.push(PoEntry::SERVER_CODE_COMMENT.to_owned());
         }
-        let translations = match language {
-            Some(language) => Self::translations(modules, module_name, language)?,
-            None => BTreeMap::new(),
+        let lookup = match language {
+            Some(language) => Some(Self::translations(modules, module_name, language)?),
+            None => None,
         };
+        let regional = language.is_some_and(|language| language.contains('_'));
         let mut file = PoFile {
             header_comments: vec![
                 format!("Translation of {}.", Self::PROJECT),
@@ -69,10 +76,67 @@ impl TranslationExporter {
             entry.references.dedup();
             entry.comments.sort();
             entry.comments.dedup();
-            entry.translation = translations.get(&source).cloned().unwrap_or_default();
-            file.entries.push(entry);
+            let Some(lookup) = &lookup else {
+                file.entries.push(entry);
+                continue;
+            };
+            for split in Self::split_by_translation(entry, lookup) {
+                if !(regional && split.translation.is_empty()) {
+                    file.entries.push(split);
+                }
+            }
         }
         Ok(crate::PoWriter::write(&file))
+    }
+
+    /// One entry per translation of the source: the main one without
+    /// context, and one with `msgctxt` (its first record or file) for each
+    /// group of references translated differently, so homonyms keep their
+    /// own translations.
+    fn split_by_translation(entry: PoEntry, lookup: &TranslationLookup) -> Vec<PoEntry> {
+        let shared = lookup.of_source(&entry.source);
+        let mut groups: BTreeMap<String, Vec<PoReference>> = BTreeMap::new();
+        let mut unassigned = Vec::new();
+        for reference in &entry.references {
+            match lookup.of_reference(reference, &entry.source).or(shared) {
+                Some(translation) => groups
+                    .entry(translation.to_owned())
+                    .or_default()
+                    .push(reference.clone()),
+                None => unassigned.push(reference.clone()),
+            }
+        }
+        let main = shared.map(str::to_owned).or_else(|| {
+            groups
+                .iter()
+                .max_by_key(|(_, references)| references.len())
+                .map(|(translation, _)| translation.clone())
+        });
+        let mut main_references = groups
+            .remove(main.as_deref().unwrap_or_default())
+            .unwrap_or_default();
+        main_references.extend(unassigned);
+        main_references.sort();
+        let mut split = vec![PoEntry {
+            references: main_references,
+            translation: main.unwrap_or_default(),
+            ..entry.clone()
+        }];
+        for (translation, references) in groups {
+            let context = match &references[0] {
+                PoReference::Code { path } => path.clone(),
+                PoReference::Model { xml_id, .. } | PoReference::ModelTerms { xml_id, .. } => {
+                    xml_id.clone()
+                }
+            };
+            split.push(PoEntry {
+                context: Some(context),
+                references,
+                translation,
+                ..entry.clone()
+            });
+        }
+        split
     }
 
     fn metadata(language: Option<&str>) -> Vec<(String, String)> {
@@ -253,18 +317,18 @@ impl TranslationExporter {
         Ok(records)
     }
 
-    /// Source → translation from the module's files of exactly `language`.
+    /// The translations of the module's files of exactly `language`.
     fn translations(
         modules: &[&dyn Module],
         module_name: &str,
         language: &str,
-    ) -> Result<BTreeMap<String, String>, LoaderError> {
-        let mut translations = BTreeMap::new();
+    ) -> Result<TranslationLookup, LoaderError> {
+        let mut lookup = TranslationLookup::default();
         let Some(module) = modules
             .iter()
             .find(|module| module.manifest().name == module_name)
         else {
-            return Ok(translations);
+            return Ok(lookup);
         };
         let files = module.translation_files();
         for folder in TranslationFileChain::FOLDERS {
@@ -273,13 +337,9 @@ impl TranslationExporter {
                 .filter(|file| file.folder() == folder && file.language() == Some(language))
             {
                 let path = format!("{module_name}/{}", file.path);
-                for entry in PoReader::read(&path, &file.content)?.entries {
-                    if entry.is_translated() {
-                        translations.insert(entry.source, entry.translation);
-                    }
-                }
+                lookup.add(&PoReader::read(&path, &file.content)?);
             }
         }
-        Ok(translations)
+        Ok(lookup)
     }
 }
