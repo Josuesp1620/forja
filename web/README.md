@@ -64,6 +64,10 @@ The router works like Odoo 19's, under `/crisol` instead of `/odoo`. The menu is
 - No component stylesheets: Tailwind classes built only from the tokens. Every visible string goes through Transloco.
 - Type assertions live only in `core/api/narrow.ts`, where the server JSON is trusted to match the contract.
 
+## Menus and developer mode
+
+The navbar shows the menus of `GET /api/v1/menus` as the server sends them (`shell/menuStore.ts`): a leaf is a link, a submenu a dropdown with one section per nested submenu, and the Settings app starts with General Settings. The client hides nothing on its own: which menus a user sees is decided by their groups on the server. Developer mode (Settings ▸ Developer mode, kept in this browser by `core/preferences/developerModeStore.ts`) sends `X-Crisol-Debug: 1` with every request, so the menus and view elements of Technical Features (`base.group_no_one`) come back for internal users, as in Odoo 19's debug mode; the menu and view queries key on it, so switching it fetches them again. Without it the Settings navbar reads General Settings, Users & Companies and Currencies; with it, Translations and Technical are added, and Users & Companies lists Groups and Privileges.
+
 Actions whose view modes include `permission_matrix`, `field_matrix` or `access_explain` show those screens (`views/permissions/`), drawn by the client from the permission API (`docs/08-permissions.md`); the view switcher moves between them and the list. While "See as this user" is active, every request carries `X-Crisol-Simulate-User` (`core/session/simulationStore.ts`) and a banner offers the way back.
 
 Form views are metadata driven: the edited values are one signal map keyed by field name (`views/form/formState.ts`) and each field type has a widget in `views/form/widgets/widgetRegistry.ts`, checked against the API's field types at compile time; `widget="..."` picks one of `views/form/widgets/namedWidgets.ts` instead (`user_privileges`, `image`, `binary`, `attachment_preview`).

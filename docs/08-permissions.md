@@ -54,7 +54,7 @@ The ORM checks an `AccessPolicy` (`crisol-orm`), implemented by `PermissionPolic
 
 An environment without policy is the superuser (installation, command line, tests). `environment.enter_sudo()` / `leave_sudo()` run code as the superuser; the ORM uses it for its own work (delegated parents, one2many children, recomputations).
 
-The server builds the policy of every request; views lose hidden fields, mark read-only ones, and lose buttons whose method the user may not run and elements whose `groups="module.group"` they lack. Menus show the actions whose model the user may read.
+The server builds the policy of every request; views lose hidden fields, mark read-only ones, and lose buttons whose method the user may not run and elements whose `groups="module.group"` they lack. Menus show the actions whose model the user may read, and only when they have no groups or the user has one of them; Technical Features (`base.group_no_one`), which every internal user has through Internal User, only counts in developer mode (`X-Crisol-Debug: 1`, `docs/03-api.md`), as in Odoo 19. Settings ▸ Technical, Settings ▸ Translations and Users & Companies ▸ Groups and Privileges are reserved to it.
 
 ## Cache
 
@@ -87,9 +87,9 @@ Python domains are translated (`user.id`, `uid`, `company_ids`, `user.partner_id
 | Screen | URL | Menu |
 |---|---|---|
 | Users | `/crisol/users` | Settings ▸ Users & Companies ▸ Users |
-| Groups | `/crisol/groups` | Settings ▸ Users & Companies ▸ Groups |
-| Privileges | `/crisol/privileges` | Settings ▸ Users & Companies ▸ Privileges |
-| Permission matrix (groups × operations of a model, editable) | `/crisol/access-rights` | Settings ▸ Technical ▸ Security ▸ Access Rights |
+| Groups | `/crisol/groups` | Settings ▸ Users & Companies ▸ Groups (developer mode) |
+| Privileges | `/crisol/privileges` | Settings ▸ Users & Companies ▸ Privileges (developer mode) |
+| Permission matrix (groups × operations of a model, editable) | `/crisol/access-rights` | Settings ▸ Technical ▸ Security ▸ Access Rights (developer mode, like every Technical menu) |
 | Restrictions and prohibitions | `/crisol/restrictions` | Settings ▸ Technical ▸ Security ▸ Restrictions |
 | Field matrix (fields × groups) | `/crisol/field-access` | Settings ▸ Technical ▸ Security ▸ Field Access |
 | Explain and simulate | `/crisol/access-explain` | Settings ▸ Technical ▸ Security ▸ Explain Access |
