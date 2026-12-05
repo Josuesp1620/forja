@@ -191,7 +191,6 @@ async fn crud_with_audit_translations_and_hidden_secrets() {
     let server = TestServer::start("api_crud").await;
     let cookie = server.login("admin", "admin-password").await;
     let peru = server.country(&cookie, "PE").await;
-    let united_states = server.country(&cookie, "US").await;
     let models = "/api/v1/models";
     let (_, fields, _) = server
         .call(
