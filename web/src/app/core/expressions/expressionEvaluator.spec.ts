@@ -4,8 +4,8 @@ import { evaluateModifier, modifierFieldNames } from './expressionEvaluator';
 describe('evaluateModifier', () => {
   const record: RecordValues = {
     is_company: true,
-    x_industry: 'manufacturing',
-    x_employees: 120,
+    state: 'confirmed',
+    amount: 120,
     country_id: [1, 'Peru'],
     tags: [],
   };
@@ -18,7 +18,7 @@ describe('evaluateModifier', () => {
 
   it('negates and combines', () => {
     expect(evaluateModifier('{"op":"not","operand":{"field":"is_company"}}', record)).toBe(false);
-    const both = '{"op":"and","left":{"field":"is_company"},"right":{"field":"x_employees"}}';
+    const both = '{"op":"and","left":{"field":"is_company"},"right":{"field":"amount"}}';
     expect(evaluateModifier(both, record)).toBe(true);
   });
 
@@ -27,10 +27,10 @@ describe('evaluateModifier', () => {
   });
 
   it('checks membership and order', () => {
-    const membership = '{"op":"in","left":{"field":"x_industry"},"right":{"list":["retail","manufacturing"]}}';
+    const membership = '{"op":"in","left":{"field":"state"},"right":{"list":["draft","confirmed"]}}';
     expect(evaluateModifier(membership, record)).toBe(true);
-    expect(evaluateModifier('{"op":">","left":{"field":"x_employees"},"right":{"value":100}}', record)).toBe(true);
-    expect(evaluateModifier('{"op":">","left":{"field":"x_industry"},"right":{"value":1}}', record)).toBe(false);
+    expect(evaluateModifier('{"op":">","left":{"field":"amount"},"right":{"value":100}}', record)).toBe(true);
+    expect(evaluateModifier('{"op":">","left":{"field":"state"},"right":{"value":1}}', record)).toBe(false);
   });
 
   it('treats absent or unreadable sources as false', () => {

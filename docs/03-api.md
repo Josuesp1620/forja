@@ -111,17 +111,17 @@ Value encoding in requests: `false` clears a field; many2one takes an id; many2m
 `/api/v1/models/{model}/read_group`
 
 ```json
-{ "domain": [], "groupby": "x_industry", "aggregates": ["x_employees"] }
+{ "domain": [], "groupby": "country_id", "aggregates": ["amount_total"] }
 ```
 →
 ```json
 {
   "groups": [
-    { "value": "manufacturing", "label": "Manufacturing", "count": 4, "aggregates": { "x_employees": 697 },
-      "domain": [["x_industry", "=", "manufacturing"]] },
-    { "value": false, "label": "None", "count": 2, "aggregates": { "x_employees": 0 }, "domain": [["x_industry", "=", false]] }
+    { "value": [1, "Peru"], "label": "Peru", "count": 4, "aggregates": { "amount_total": 4250.0 },
+      "domain": [["country_id", "=", 1]] },
+    { "value": false, "label": "None", "count": 2, "aggregates": { "amount_total": 0 }, "domain": [["country_id", "=", false]] }
   ],
-  "totals": { "count": 23, "aggregates": { "x_employees": 954 } }
+  "totals": { "count": 6, "aggregates": { "amount_total": 4250.0 } }
 }
 ```
 

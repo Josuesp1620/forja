@@ -92,8 +92,6 @@ forja/
 │   └── forja-cli/             # `forja` binary: module-install, view, db-sync, inspect, bench
 ├── modules/
 │   └── base/                  # res.company, res.partner, ir.module.module, ir.model.data, ir.ui.view
-├── addons/
-│   └── partner_industry/      # example of an XML-only module
 ├── bench/                     # the same benchmark for Odoo (odoo shell)
 └── docs/
 ```

@@ -1,0 +1,5 @@
+name = "partner_note"
+version = "0.1.0"
+summary = "Test fixture: an XML-only module that extends contacts"
+depends = ["base"]
+data = ["data/partner_note.xml"]

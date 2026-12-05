@@ -35,7 +35,7 @@ async fn fresh_pool(name: &str) -> PgPool {
 }
 
 fn addons() -> Vec<forja_loader::DeclarativeModule> {
-    AddonsDirectory::scan(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../addons"))
+    AddonsDirectory::scan(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/addons"))
         .expect("addons load")
 }
 
@@ -46,19 +46,19 @@ async fn xml_module_extends_model_and_view_and_reinstall_updates() {
     let mut modules: Vec<&dyn Module> = vec![&BaseModule];
     modules.extend(addons.iter().map(|module| module as &dyn Module));
     let registry =
-        Arc::new(RegistryBuilder::build(&modules, &["partner_industry".to_owned()]).unwrap());
+        Arc::new(RegistryBuilder::build(&modules, &["partner_note".to_owned()]).unwrap());
     let partner = registry.model("res.partner").unwrap();
     assert!(matches!(
-        partner.field("x_industry").unwrap().kind,
-        FieldKind::Selection(_)
+        partner.field("x_note").unwrap().kind,
+        FieldKind::Char
     ));
-    assert_eq!(partner.modules, ["base", "partner_industry"]);
+    assert_eq!(partner.modules, ["base", "partner_note"]);
 
     let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
     let report = ModuleInstaller::install(&mut environment, &modules)
         .await
         .unwrap();
-    assert_eq!(report.modules, ["base", "partner_industry"]);
+    assert_eq!(report.modules, ["base", "partner_note"]);
     assert!(report.records_created > 0 && report.records_updated == 0);
     environment.commit().await.unwrap();
 
@@ -78,9 +78,9 @@ async fn xml_module_extends_model_and_view_and_reinstall_updates() {
             .unwrap(),
     );
     let vat = arch.find("name=\"vat\"").unwrap();
-    let industry = arch.find("name=\"x_industry\"").unwrap();
+    let note = arch.find("name=\"x_note\"").unwrap();
     let email = arch.find("name=\"email\"").unwrap();
-    assert!(vat < industry && industry < email, "{arch}");
+    assert!(vat < note && note < email, "{arch}");
     assert!(
         arch.contains("&quot;op&quot;:&quot;not&quot;"),
         "invisible must be compiled to JSON: {arch}"
@@ -88,13 +88,13 @@ async fn xml_module_extends_model_and_view_and_reinstall_updates() {
 }
 
 #[tokio::test]
-async fn base_alone_has_no_industry() {
+async fn base_alone_has_no_note() {
     let registry = RegistryBuilder::build(&[&BaseModule], &["base".to_owned()]).unwrap();
     assert!(
         !registry
             .model("res.partner")
             .unwrap()
-            .has_field("x_industry")
+            .has_field("x_note")
     );
     for model in ["ir.module.module", "ir.model.data", "ir.ui.view"] {
         assert!(registry.model(model).is_ok(), "{model}");

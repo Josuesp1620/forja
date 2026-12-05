@@ -18,7 +18,7 @@ Closed on December 5, 2026. Everything runs with `make test`, `make lint` and `m
 | Permissions | `forja-orm` | Company rule in search and also in read, write and delete by id (`AccessDenied`); internal recomputations skip it, like `sudo` |
 | Indexes | `forja-orm` | `trigram_index()` creates `pg_trgm` GIN indexes for `ilike`; `unique(&[...])` creates unique indexes |
 | CLI | `forja-cli` | `forja module-install`, `forja view base.view_partner_form`, `forja db-sync`, `forja inspect`, `forja bench`, with `--addons-path` |
-| Modules | `modules/base`, `addons/partner_industry` | `res.company`, `res.partner`, `ir.module.module`, `ir.model.data`, `ir.ui.view`, contact views; an example XML-only addon |
+| Modules | `modules/base` | `res.company`, `res.partner`, `ir.module.module`, `ir.model.data`, `ir.ui.view`, contact views |
 
 Tests: 99, including those of the ORM, the macros and the loader against a real PostgreSQL. Release binary of about 7 MB.
 
@@ -84,29 +84,31 @@ Calling `SaleOrder::action_confirm(...)` from Rust always walks the full overrid
 
 ## Modules without compilation
 
+A folder in the addons path with a manifest and XML data files. The loader test uses one as a fixture (`crates/forja-loader/tests/fixtures/addons/partner_note`).
+
 ```
-addons/partner_industry/
+my_module/
 ├── manifest.toml          # name, version, depends = ["base"], data = [...]
-└── data/partner_industry.xml
+└── data/my_module.xml
 ```
 
 ```xml
 <model inherit="res.partner">
-    <field name="x_industry" type="selection" string="Industry">...</field>
+    <field name="x_note" type="char" string="Internal note"/>
 </model>
-<record id="view_partner_form_industry" model="ir.ui.view">
+<record id="view_partner_form_note" model="ir.ui.view">
     <field name="inherit_id" ref="base.view_partner_form"/>
     <field name="arch" type="xml">
         <field name="vat" position="after">
-            <field name="x_industry" invisible="not is_company"/>
+            <field name="x_note" invisible="not is_company"/>
         </field>
     </field>
 </record>
 ```
 
 ```
-forja --addons-path addons module-install partner_industry
-forja --addons-path addons view base.view_partner_form --modules partner_industry
+forja --addons-path /srv/forja/addons module-install my_module
+forja --addons-path /srv/forja/addons view base.view_partner_form --modules my_module
 ```
 
 ## Next: phase 1

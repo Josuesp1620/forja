@@ -17,7 +17,7 @@
 
 ```
 make db-up
-make cargo ARGS="run -p forja-cli -- --database-url postgres://forja:forja@127.0.0.1:55432/forja_demo --addons-path addons module-install partner_industry"
+make cargo ARGS="run -p forja-cli -- --database-url postgres://forja:forja@127.0.0.1:55432/forja_demo module-install base"
 FORJA_PASSWORD='a-long-password' make cargo ARGS="run -p forja-cli -- --database-url postgres://forja:forja@127.0.0.1:55432/forja_demo user-password admin"
 make web-install && make web-build
 make serve ARGS="--database-url ..."   # or: forja serve --listen 127.0.0.1:8090 --web-dir web/dist
