@@ -471,7 +471,7 @@ async fn views_are_resolved_or_generated() {
     assert_eq!(form["xml_id"], "base.view_partner_form");
     assert_eq!(form["arch"]["tag"], "form");
     assert_eq!(
-        form["arch"]["attrs"]["string"], "Contacto",
+        form["arch"]["attrs"]["string"], "Contactos",
         "views are translated term by term in the user's language"
     );
     let (_, generated, _) = server

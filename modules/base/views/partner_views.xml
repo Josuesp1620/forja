@@ -3,29 +3,57 @@
     <record id="view_partner_form" model="ir.ui.view">
         <field name="name">res.partner.form</field>
         <field name="model">res.partner</field>
+        <field name="priority">1</field>
         <field name="arch" type="xml">
-            <form string="Contact">
+            <form string="Partners">
                 <sheet>
+                    <div class="oe_button_box" name="button_box"/>
                     <field name="image_1920" widget="image" class="oe_avatar"/>
-                    <h1><field name="name" placeholder="Name"/></h1>
-                    <group name="main">
-                        <group name="identity">
-                            <field name="is_company"/>
-                            <field name="parent_id" invisible="is_company"/>
-                            <field name="vat"/>
-                            <field name="company_id"/>
+                    <div class="oe_title">
+                        <field name="is_company" string="Company"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Lumber Inc" invisible="not is_company" required="type == 'contact'"/>
+                            <field name="name" placeholder="e.g. Brandon Freeman" invisible="is_company" required="type == 'contact'"/>
+                        </h1>
+                        <field name="email" widget="email" placeholder="Email"/>
+                        <field name="phone" widget="phone" placeholder="Phone"/>
+                    </div>
+                    <group>
+                        <group name="address">
+                            <field name="parent_id" string="Company" placeholder="Company Name..." domain='[["is_company", "=", true]]' invisible="is_company"/>
+                            <field name="company_name" invisible="not company_name or is_company"/>
+                            <field name="type" invisible="is_company or not parent_id"/>
+                            <field name="street" placeholder="Street..."/>
+                            <field name="street2" placeholder="Street 2..."/>
+                            <field name="city" placeholder="City"/>
+                            <field name="state_id" placeholder="State"/>
+                            <field name="zip" placeholder="ZIP"/>
+                            <field name="country_id" placeholder="Country"/>
                         </group>
-                        <group name="contact">
-                            <field name="email"/>
-                            <field name="phone"/>
-                            <field name="street"/>
-                            <field name="city"/>
-                            <field name="country_id"/>
+                        <group name="details">
+                            <field name="function" placeholder="e.g. Sales Director" invisible="is_company"/>
+                            <field name="vat" placeholder="e.g. BE0477472701"/>
+                            <field name="website" string="Website" widget="url" placeholder="e.g. https://www.example.com"/>
+                            <field name="lang"/>
+                            <field name="category_id" widget="many2many_tags" placeholder='e.g. "B2B", "VIP", "Consulting", ...'/>
                         </group>
                     </group>
                     <notebook>
-                        <page name="contacts" string="Contacts" invisible="not is_company">
-                            <field name="child_ids"/>
+                        <page string="Contacts" name="contact_addresses">
+                            <field name="child_ids" mode="kanban"/>
+                        </page>
+                        <page name="sales_purchases" string="Sales &amp; Purchase">
+                            <group name="container_row_2">
+                                <group name="misc" string="Misc">
+                                    <field name="company_registry" invisible="parent_id or not is_company"/>
+                                    <field name="ref" string="Reference"/>
+                                    <field name="company_id" readonly="parent_id" placeholder="Visible to all"/>
+                                    <field name="industry_id" invisible="not is_company"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page name="internal_notes" string="Notes">
+                            <field name="comment" placeholder="Internal notes..."/>
                         </page>
                     </notebook>
                 </sheet>
@@ -36,15 +64,20 @@
     <record id="view_partner_list" model="ir.ui.view">
         <field name="name">res.partner.list</field>
         <field name="model">res.partner</field>
+        <field name="priority">8</field>
         <field name="arch" type="xml">
-            <list string="Contacts">
+            <list string="Contacts" multi_edit="1">
                 <field name="image_128" widget="image"/>
-                <field name="name"/>
-                <field name="email"/>
-                <field name="phone"/>
-                <field name="city"/>
-                <field name="country_id"/>
-                <field name="vat" optional="hide"/>
+                <field name="complete_name" string="Name"/>
+                <field name="vat" optional="hide" readonly="1"/>
+                <field name="email" optional="show"/>
+                <field name="phone" optional="show"/>
+                <field name="street" optional="hide"/>
+                <field name="city" optional="hide"/>
+                <field name="state_id" optional="hide" readonly="1"/>
+                <field name="country_id" optional="show" readonly="1"/>
+                <field name="category_id" optional="hide" widget="many2many_tags"/>
+                <field name="company_id" readonly="1" optional="hide"/>
             </list>
         </field>
     </record>
@@ -52,36 +85,40 @@
     <record id="view_partner_kanban" model="ir.ui.view">
         <field name="name">res.partner.kanban</field>
         <field name="model">res.partner</field>
+        <field name="priority">1</field>
         <field name="arch" type="xml">
             <kanban>
                 <field name="image_128"/>
-                <field name="name"/>
+                <field name="complete_name"/>
                 <field name="email"/>
                 <field name="phone"/>
                 <field name="city"/>
+                <field name="country_id"/>
+                <field name="category_id" widget="many2many_tags"/>
             </kanban>
         </field>
     </record>
 
     <record id="view_partner_search" model="ir.ui.view">
-        <field name="name">res.partner.search</field>
+        <field name="name">res.partner.select</field>
         <field name="model">res.partner</field>
         <field name="arch" type="xml">
-            <search>
-                <field name="name"/>
+            <search string="Search Partner">
+                <field name="complete_name" string="Name"/>
+                <field name="parent_id" domain='[["is_company", "=", true]]' operator="child_of"/>
                 <field name="email"/>
+                <field name="phone"/>
+                <field name="category_id" string="Tag" operator="child_of"/>
                 <field name="vat"/>
-                <filter name="people" string="People" domain='[["is_company", "=", false]]'/>
-                <filter name="companies" string="Companies" domain='[["is_company", "=", true]]'/>
+                <field name="ref"/>
                 <separator/>
-                <filter name="with_email" string="With email" domain='[["email", "!=", false]]'/>
+                <filter string="Persons" name="type_person" domain='[["is_company", "=", false]]'/>
+                <filter string="Companies" name="type_company" domain='[["is_company", "=", true]]'/>
                 <separator/>
-                <filter name="archived" string="Archived" domain='[["active", "=", false]]'/>
-                <group>
-                    <filter name="group_city" string="City" group_by="city"/>
+                <filter string="Archived" name="inactive" domain='[["active", "=", false]]'/>
+                <group name="group_by">
+                    <filter name="group_company" string="Company" group_by="parent_id"/>
                     <filter name="group_country" string="Country" group_by="country_id"/>
-                    <filter name="group_company" string="Company" group_by="company_id"/>
-                    <filter name="group_created" string="Created on" group_by="create_date:month"/>
                 </group>
             </search>
         </field>

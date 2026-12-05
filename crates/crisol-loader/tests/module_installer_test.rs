@@ -97,8 +97,8 @@ async fn xml_module_extends_model_and_view_and_reinstall_updates() {
     );
     let vat = arch.find("name=\"vat\"").unwrap();
     let note = arch.find("name=\"x_note\"").unwrap();
-    let email = arch.find("name=\"email\"").unwrap();
-    assert!(vat < note && note < email, "{arch}");
+    let website = arch.find("name=\"website\"").unwrap();
+    assert!(vat < note && note < website, "{arch}");
     assert!(
         arch.contains("&quot;op&quot;:&quot;not&quot;"),
         "invisible must be compiled to JSON: {arch}"

@@ -70,6 +70,7 @@ msgstr "Industrias para usuarios"
 
 #. module: base
 #: model:ir.model,name:base.model_res_partner_industry
+#: model:ir.model.fields,field_description:base.field_res_partner__industry_id
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_form
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_tree
 msgid "Industry"
@@ -100,6 +101,11 @@ msgstr "Tasas"
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_search
 msgid "Search Partner Industry"
 msgstr "Buscar industria del contacto"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner__industry_id
+msgid "Sector the company works in"
+msgstr "Industria en la que trabaja la compañía"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner_industry__name

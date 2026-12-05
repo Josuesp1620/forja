@@ -507,11 +507,13 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "crisol-core",
+ "crisol-loader",
  "crisol-macros",
  "crisol-orm",
  "rust_decimal",
  "serde_json",
  "sqlx",
+ "tokio",
 ]
 
 [[package]]

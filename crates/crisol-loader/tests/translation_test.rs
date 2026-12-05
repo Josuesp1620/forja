@@ -352,7 +352,7 @@ fn export_lists_labels_records_view_terms_and_code_messages() {
         "field_description",
         "base.field_res_partner__city"
     )));
-    assert!(city.references.iter().any(|reference| matches!(reference, PoReference::ModelTerms { xml_id, .. } if xml_id == "base.view_partner_search")), "{:?}", city.references);
+    assert!(city.references.iter().any(|reference| matches!(reference, PoReference::ModelTerms { xml_id, .. } if xml_id == "base.view_partner_form")), "{:?}", city.references);
     let contacts = base
         .entries
         .iter()

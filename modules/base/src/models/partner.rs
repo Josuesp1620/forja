@@ -1,54 +1,216 @@
 use crisol_core::FieldValues;
-use crisol_core::typed::{Image, Many2one, One2many};
+use crisol_core::typed::{Html, Image, Many2many, Many2one, One2many};
 use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 
-use super::{Company, Country};
+use super::{
+    CommercialCompanyName, CommercialPartner, Company, Country, CountryState, PartnerBank,
+    PartnerCategory, PartnerCompleteName, PartnerIndustry, User,
+};
+use crate::services::PartnerAddress;
 
-/// `res.partner`: any person or organization we deal with.
-#[model(name = "res.partner", description = "Contact", order = "name")]
+/// `res.partner`: any person or organization we deal with, and their
+/// addresses. A person of a company shows as `Company, Person`.
+#[model(
+    name = "res.partner",
+    description = "Contact",
+    order = "complete_name, id desc",
+    rec_name = "complete_name",
+    check(
+        name = "check_name",
+        sql = "(type = 'contact' AND name IS NOT NULL) OR type <> 'contact'",
+        message = "Contacts require a name"
+    )
+)]
 pub struct Partner {
     pub id: i64,
+    #[field(help = "Name of the person or organization", index = "trigram")]
+    pub name: Option<String>,
     #[field(
-        help = "Name of the person or organization",
-        required,
+        string = "Complete Name",
+        help = "Name with its company, e.g. Acme, John Smith",
+        compute = PartnerCompleteName,
+        depends = [
+            "name",
+            "is_company",
+            "parent_id",
+            "parent_name",
+            "type",
+            "company_name",
+            "commercial_company_name"
+        ],
         index = "trigram"
     )]
-    pub name: String,
+    pub complete_name: Option<String>,
     #[field(
-        string = "Is a company",
-        help = "Organization rather than a person",
+        string = "Is a Company",
+        help = "Check if the contact is a company, otherwise it is a person",
         default = false
     )]
     pub is_company: bool,
     #[field(help = "Archived contacts are hidden", default = true)]
     pub active: bool,
     #[field(
-        string = "Related company",
+        string = "Related Company",
         help = "Organization this contact works for",
-        on_delete = "cascade"
+        index
     )]
     pub parent_id: Many2one<Partner>,
+    #[field(string = "Parent name", related = "parent_id.name", store)]
+    pub parent_name: Option<String>,
     #[field(
-        string = "Contacts",
-        help = "People of this organization",
+        string = "Contact",
+        help = "People and addresses of this organization",
         inverse = "parent_id"
     )]
     pub child_ids: One2many<Partner>,
-    #[field(string = "Tax ID", help = "Tax identification number", index)]
+    #[field(
+        string = "Reference",
+        help = "Internal reference of the contact",
+        index
+    )]
+    pub r#ref: Option<String>,
+    #[field(
+        string = "Language",
+        help = "All the emails and documents sent to this contact will be translated in this language."
+    )]
+    pub lang: Option<String>,
+    #[field(
+        string = "Timezone",
+        help = "When printing documents and exporting/importing data, time values are computed \
+                according to this timezone. If the timezone is not set, UTC (Coordinated \
+                Universal Time) is used."
+    )]
+    pub tz: Option<String>,
+    #[field(
+        string = "Tax ID",
+        help = "You can use '/' to indicate that the customer has no Tax ID.",
+        index
+    )]
     pub vat: Option<String>,
+    #[field(
+        string = "Company ID",
+        help = "The registry number of the company. Use it if it is different from the Tax ID. \
+                It must be unique across all partners of a same country",
+        index
+    )]
+    pub company_registry: Option<String>,
+    #[field(
+        string = "Banks",
+        help = "Bank accounts of the contact",
+        inverse = "partner_id"
+    )]
+    pub bank_ids: One2many<PartnerBank>,
+    #[field(string = "Website Link", help = "Website of the contact")]
+    pub website: Option<String>,
+    #[field(string = "Notes", help = "Internal notes about the contact")]
+    pub comment: Option<Html>,
+    #[field(
+        string = "Tags",
+        help = "Tags to classify the contact",
+        relation = "res_partner_res_partner_category_rel",
+        column = "partner_id",
+        comodel_column = "category_id"
+    )]
+    pub category_id: Many2many<PartnerCategory>,
+    #[field(
+        string = "Job Position",
+        help = "Position of the person in its company"
+    )]
+    pub function: Option<String>,
+    #[field(
+        string = "Address Type",
+        help = "Use of the address: the contact itself, invoicing, deliveries or other",
+        selection = [
+            ("contact", "Contact"),
+            ("invoice", "Invoice"),
+            ("delivery", "Delivery"),
+            ("other", "Other")
+        ],
+        default = "contact"
+    )]
+    pub r#type: String,
+    #[field(help = "Street of the address")]
+    pub street: Option<String>,
+    #[field(string = "Street2", help = "Second line of the address")]
+    pub street2: Option<String>,
+    #[field(help = "Postal code of the address")]
+    pub zip: Option<String>,
+    #[field(help = "City of the address")]
+    pub city: Option<String>,
+    #[field(
+        string = "State",
+        help = "State of the address",
+        on_delete = "restrict"
+    )]
+    pub state_id: Many2one<CountryState>,
+    #[field(
+        string = "Country",
+        help = "Country of the address",
+        on_delete = "restrict"
+    )]
+    pub country_id: Many2one<Country>,
     #[field(help = "Main email address")]
     pub email: Option<String>,
     #[field(help = "Main phone number")]
     pub phone: Option<String>,
-    #[field(help = "Street of the main address")]
-    pub street: Option<String>,
-    #[field(help = "City of the main address")]
-    pub city: Option<String>,
-    #[field(string = "Country", help = "Country of the main address")]
-    pub country_id: Many2one<Country>,
-    #[field(help = "Company that owns the contact; empty means shared by all companies")]
+    #[field(string = "Industry", help = "Sector the company works in")]
+    pub industry_id: Many2one<PartnerIndustry>,
+    #[field(
+        help = "Company that owns the contact; empty means shared by all companies",
+        index
+    )]
     pub company_id: Many2one<Company>,
+    #[field(
+        string = "Color Index",
+        help = "Color of the contact's card",
+        default = 0
+    )]
+    pub color: i64,
+    #[field(
+        string = "Users",
+        help = "Users linked to the contact",
+        inverse = "partner_id"
+    )]
+    pub user_ids: One2many<User>,
+    #[field(
+        string = "Commercial Entity",
+        help = "Company the contact belongs to, or the contact itself",
+        compute = CommercialPartner,
+        depends = ["id", "is_company", "parent_id", "parent_commercial_partner_id"],
+        index
+    )]
+    pub commercial_partner_id: Many2one<Partner>,
+    #[field(
+        string = "Parent's Commercial Entity",
+        related = "parent_id.commercial_partner_id",
+        store
+    )]
+    pub parent_commercial_partner_id: Many2one<Partner>,
+    #[field(
+        string = "Company Name Entity",
+        help = "Name of the company the contact belongs to",
+        compute = CommercialCompanyName,
+        depends = [
+            "name",
+            "is_company",
+            "parent_id",
+            "company_name",
+            "parent_commercial_company_name"
+        ]
+    )]
+    pub commercial_company_name: Option<String>,
+    #[field(
+        string = "Parent's Company Name Entity",
+        related = "parent_id.commercial_company_name",
+        store
+    )]
+    pub parent_commercial_company_name: Option<String>,
+    #[field(
+        string = "Company Name",
+        help = "Name of the company of a person not linked to a company contact"
+    )]
+    pub company_name: Option<String>,
     #[field(
         string = "Image",
         help = "Photo or logo, scaled to 1920 pixels at most",
@@ -104,5 +266,17 @@ impl Partner {
             .write(environment, FieldValues::new().with("active", false))
             .await?;
         Ok(serde_json::Value::from(records.len()))
+    }
+
+    /// The postal address of each contact, laid out as its country writes
+    /// addresses, keyed by contact id
+    #[api(read)]
+    async fn display_address(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: serde_json::Value,
+    ) -> Result<serde_json::Value, OrmError> {
+        let _ = arguments;
+        PartnerAddress::display(environment, &records).await
     }
 }

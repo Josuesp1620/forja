@@ -1,0 +1,235 @@
+mod support;
+
+use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_orm::{Environment, SearchOptions};
+use serde_json::json;
+use support::BaseDatabase;
+
+async fn country(environment: &mut Environment, code: &str) -> i64 {
+    let domain = Domain::condition("code", DomainOperator::Equal, json!(code));
+    environment
+        .search("res.country", &domain, &SearchOptions::new())
+        .await
+        .unwrap()
+        .ids()[0]
+}
+
+async fn create(environment: &mut Environment, values: FieldValues) -> i64 {
+    environment
+        .create("res.partner", vec![values])
+        .await
+        .unwrap()
+        .ids()[0]
+}
+
+async fn names(environment: &mut Environment, ids: &[i64]) -> Vec<(Value, Value, Value)> {
+    environment
+        .browse("res.partner", ids.to_vec())
+        .read(
+            environment,
+            &[
+                "complete_name",
+                "commercial_partner_id",
+                "commercial_company_name",
+            ],
+        )
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|row| {
+            (
+                row.get("complete_name").cloned().unwrap(),
+                row.get("commercial_partner_id").cloned().unwrap(),
+                row.get("commercial_company_name").cloned().unwrap(),
+            )
+        })
+        .collect()
+}
+
+#[tokio::test]
+async fn people_of_a_company_show_its_name_and_follow_it() {
+    let database = BaseDatabase::create("base_contacts").await;
+    let mut environment = database.environment().await;
+    let acme = create(
+        &mut environment,
+        FieldValues::new()
+            .with("name", "Acme")
+            .with("is_company", true),
+    )
+    .await;
+    let john = create(
+        &mut environment,
+        FieldValues::new()
+            .with("name", "John")
+            .with("parent_id", acme),
+    )
+    .await;
+    let invoicing = create(
+        &mut environment,
+        FieldValues::new()
+            .with("parent_id", john)
+            .with("type", "invoice"),
+    )
+    .await;
+    let freelancer = create(
+        &mut environment,
+        FieldValues::new()
+            .with("name", "Ana")
+            .with("company_name", "Ana Consulting"),
+    )
+    .await;
+    assert_eq!(
+        names(&mut environment, &[acme, john, invoicing, freelancer]).await,
+        [
+            (
+                Value::from("Acme"),
+                Value::Integer(acme),
+                Value::from("Acme")
+            ),
+            (
+                Value::from("Acme, John"),
+                Value::Integer(acme),
+                Value::from("Acme")
+            ),
+            (
+                Value::from("Acme, Invoice"),
+                Value::Integer(acme),
+                Value::from("Acme")
+            ),
+            (
+                Value::from("Ana Consulting, Ana"),
+                Value::Integer(freelancer),
+                Value::from("Ana Consulting")
+            ),
+        ]
+    );
+    let display = environment
+        .display_names("res.partner", &[john])
+        .await
+        .unwrap();
+    assert_eq!(display.get(&john).map(String::as_str), Some("Acme, John"));
+
+    environment
+        .browse("res.partner", vec![acme])
+        .write(
+            &mut environment,
+            FieldValues::new().with("name", "Acme Corp"),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        names(&mut environment, &[john, invoicing]).await,
+        [
+            (
+                Value::from("Acme Corp, John"),
+                Value::Integer(acme),
+                Value::from("Acme Corp")
+            ),
+            (
+                Value::from("Acme Corp, Invoice"),
+                Value::Integer(acme),
+                Value::from("Acme Corp")
+            ),
+        ],
+        "renaming the company renames its whole hierarchy"
+    );
+
+    environment
+        .browse("res.partner", vec![john])
+        .write(
+            &mut environment,
+            FieldValues::new().with("parent_id", Value::Null),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        names(&mut environment, &[john, invoicing]).await,
+        [
+            (Value::from("John"), Value::Integer(john), Value::Null),
+            (
+                Value::from("John, Invoice"),
+                Value::Integer(john),
+                Value::Null
+            ),
+        ],
+        "a person leaving the company becomes their own commercial entity"
+    );
+
+    let nameless = environment
+        .create(
+            "res.partner",
+            vec![FieldValues::new().with("email", "x@example.com")],
+        )
+        .await;
+    assert!(nameless.is_err(), "contacts require a name");
+}
+
+#[tokio::test]
+async fn addresses_follow_the_country_format_and_accounts_are_sanitized() {
+    let database = BaseDatabase::create("base_addresses").await;
+    let mut environment = database.environment().await;
+    let united_states = country(&mut environment, "US").await;
+    let state = environment
+        .search(
+            "res.country.state",
+            &Domain::condition("country_id", DomainOperator::Equal, json!(united_states)).and(
+                Domain::condition("code", DomainOperator::Equal, json!("NY")),
+            ),
+            &SearchOptions::new(),
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    let acme = create(
+        &mut environment,
+        FieldValues::new()
+            .with("name", "Acme")
+            .with("is_company", true)
+            .with("street", "5 Main Street")
+            .with("city", "Albany")
+            .with("zip", "12207")
+            .with("state_id", state)
+            .with("country_id", united_states),
+    )
+    .await;
+    let addresses = environment
+        .browse("res.partner", vec![acme])
+        .call(&mut environment, "display_address", json!({}))
+        .await
+        .unwrap();
+    assert_eq!(
+        addresses[acme.to_string()],
+        json!("Acme\n5 Main Street\nAlbany NY 12207\nUnited States")
+    );
+
+    let account = environment
+        .create(
+            "res.partner.bank",
+            vec![
+                FieldValues::new()
+                    .with("acc_number", "pe-123 456.789")
+                    .with("partner_id", acme),
+            ],
+        )
+        .await
+        .unwrap();
+    let rows = account
+        .read(&mut environment, &["sanitized_acc_number"])
+        .await
+        .unwrap();
+    assert_eq!(
+        rows[0].get("sanitized_acc_number"),
+        Some(&Value::from("PE123456789"))
+    );
+    let duplicate = environment
+        .create(
+            "res.partner.bank",
+            vec![
+                FieldValues::new()
+                    .with("acc_number", "PE 123456789")
+                    .with("partner_id", acme),
+            ],
+        )
+        .await;
+    assert!(duplicate.is_err(), "an account number is unique per holder");
+}
