@@ -21,6 +21,9 @@ pub struct FieldDefinition {
     pub sensitive: bool,
     /// One value per language, stored as `jsonb` (`{"en_US": .., "es_PE": ..}`).
     pub translate: bool,
+    /// Translated term by term (texts and labels of an XML value), like
+    /// Odoo's `xml_translate`; implies `translate`.
+    pub translate_terms: bool,
     pub default: Option<Value>,
     /// A default resolved from the request at create; excludes `default`.
     pub dynamic_default: Option<DynamicDefault>,
@@ -49,6 +52,7 @@ impl FieldDefinition {
             index,
             sensitive: false,
             translate: false,
+            translate_terms: false,
             default: None,
             dynamic_default: None,
             computation: None,
@@ -208,6 +212,14 @@ impl FieldDefinition {
     /// searches use the environment's language, writes set that language.
     pub fn translate(mut self) -> Self {
         self.translate = true;
+        self
+    }
+
+    /// Translated by terms: each text and label of the XML value has its own
+    /// translation, so every language keeps the same structure.
+    pub fn translate_terms(mut self) -> Self {
+        self.translate = true;
+        self.translate_terms = true;
         self
     }
 

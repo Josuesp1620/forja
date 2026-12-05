@@ -37,6 +37,12 @@ async fn names(environment: &mut Environment, domain: serde_json::Value) -> Vec<
         .collect()
 }
 
+async fn arch(environment: &mut Environment, view: &forja_orm::RecordSet) -> Option<Value> {
+    view.read(environment, &["arch_db"]).await.unwrap()[0]
+        .get("arch_db")
+        .cloned()
+}
+
 #[test]
 fn the_fallback_chain_goes_to_the_base_language_then_english() {
     assert_eq!(
@@ -187,6 +193,55 @@ async fn only_text_fields_can_be_translated() {
         .err()
         .unwrap();
     assert!(error.to_string().contains("can be translated"));
+}
+
+#[tokio::test]
+async fn term_translated_fields_drop_other_languages_when_the_source_changes() {
+    struct ViewModule;
+    impl Module for ViewModule {
+        fn manifest(&self) -> ModuleManifest {
+            ModuleManifest::new("views", "1.0.0", "Views")
+        }
+        fn register(&self, registry: &mut RegistryBuilder) {
+            registry.model(
+                ModelDefinition::new("test.view", "View")
+                    .field(FieldDefinition::text("arch_db").translate_terms()),
+            );
+        }
+    }
+    let database = TestDatabase::create("orm2_term_translations", &[&ViewModule], &["views"]).await;
+    let mut environment = database.environment().await;
+    let view = environment
+        .create(
+            "test.view",
+            vec![FieldValues::new().with("arch_db", "<form string=\"Contact\"/>")],
+        )
+        .await
+        .unwrap();
+    environment.set_language("es_PE");
+    view.write(
+        &mut environment,
+        FieldValues::new().with("arch_db", "<form string=\"Contacto\"/>"),
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        arch(&mut environment, &view).await,
+        Some(Value::from("<form string=\"Contacto\"/>"))
+    );
+    environment.set_language("en_US");
+    view.write(
+        &mut environment,
+        FieldValues::new().with("arch_db", "<form string=\"Partner\"/>"),
+    )
+    .await
+    .unwrap();
+    environment.set_language("es_PE");
+    assert_eq!(
+        arch(&mut environment, &view).await,
+        Some(Value::from("<form string=\"Partner\"/>")),
+        "a new source structure invalidates the old translations"
+    );
 }
 
 #[tokio::test]

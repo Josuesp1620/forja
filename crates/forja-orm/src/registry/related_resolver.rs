@@ -75,6 +75,7 @@ impl RelatedResolver {
         let mut resolved = field.clone();
         resolved.kind = target.kind.clone();
         resolved.translate = target.translate;
+        resolved.translate_terms = target.translate_terms;
         if let Some(resolved_related) = &mut resolved.related {
             resolved_related.path = path;
             if resolved_related.write_target(&field.name).is_none() {

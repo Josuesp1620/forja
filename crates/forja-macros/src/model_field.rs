@@ -73,7 +73,9 @@ impl ModelField {
             let takes_text = matches!(self.field_type, FieldType::Char | FieldType::Html);
             calls.push(default.builder_tokens(&self.field_type, takes_text)?);
         }
-        if options.translate.is_some() {
+        if options.translate_terms {
+            calls.push(quote!(.translate_terms()));
+        } else if options.translate.is_some() {
             calls.push(quote!(.translate()));
         }
         if let Some(path) = &options.related {

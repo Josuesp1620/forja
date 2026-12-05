@@ -31,11 +31,14 @@ pub struct FieldOptions {
     pub related: Option<LitStr>,
     pub store: Option<Span>,
     pub translate: Option<Span>,
+    /// `translate = "terms"`: translated term by term (XML values).
+    pub translate_terms: bool,
     pub max_bytes: Option<LitInt>,
 }
 
 impl FieldOptions {
     pub const ATTRIBUTE: &'static str = "field";
+    pub const TERMS_TRANSLATION: &'static str = "terms";
 
     const KNOWN_OPTIONS: &'static str = "string, help, required, readonly, index, sensitive, \
         text, selection, default, on_delete, inverse, relation, column, comodel_column, \
@@ -94,7 +97,19 @@ impl FieldOptions {
                     }
                     "related" => options.related = Some(meta.value()?.parse()?),
                     "store" => options.store = Some(span),
-                    "translate" => options.translate = Some(span),
+                    "translate" => {
+                        options.translate = Some(span);
+                        if meta.input.peek(syn::Token![=]) {
+                            let mode: LitStr = meta.value()?.parse()?;
+                            if mode.value() != Self::TERMS_TRANSLATION {
+                                return Err(syn::Error::new(
+                                    mode.span(),
+                                    "`translate` takes no value or `\"terms\"`",
+                                ));
+                            }
+                            options.translate_terms = true;
+                        }
+                    }
                     "max_bytes" => options.max_bytes = Some(meta.value()?.parse()?),
                     _ => {
                         return Err(meta.error(format!(

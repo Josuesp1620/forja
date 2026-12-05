@@ -34,6 +34,8 @@ pub struct Partner {
     pub country_id: Option<Many2one<Country>>,
     #[field(translate)]
     pub comment: Option<Html>,
+    #[field(translate = "terms", text)]
+    pub layout: Option<String>,
     pub lead_properties: Properties,
 }
 
@@ -179,7 +181,8 @@ fn field_options_become_definition_calls() {
             .unwrap()
             .clone()
     };
-    assert!(field("comment").translate);
+    assert!(field("comment").translate && !field("comment").translate_terms);
+    assert!(field("layout").translate && field("layout").translate_terms);
     assert_eq!(field("comment").kind, FieldKind::Html);
     assert_eq!(field("lead_properties").kind, FieldKind::Properties);
     let user = User::definition();

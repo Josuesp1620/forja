@@ -60,6 +60,22 @@ impl TranslatedText {
         format!("COALESCE({})", lookups.join(", "))
     }
 
+    /// The SQL assignment that replaces a term-translated value from its
+    /// source language: the other languages are dropped, the translation
+    /// import builds them again from the new terms.
+    pub fn source_assignment(
+        column: &str,
+        value: &Value,
+        parameters: &mut SqlParameters,
+    ) -> String {
+        let Value::Text(text) = value else {
+            return format!("{column} = NULL");
+        };
+        let text = parameters.push_text(text);
+        let source = parameters.push_text(Self::SOURCE_LANGUAGE);
+        format!("{column} = jsonb_build_object({source}::text, {text}::text)")
+    }
+
     /// The SQL assignment that sets one language of a translatable column:
     /// a new value fills `en_US` too, `NULL` clears every language.
     pub fn assignment(

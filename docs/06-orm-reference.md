@@ -69,6 +69,7 @@ Char, text and html fields only. The column is `jsonb`: `{"en_US": "Peru", "es":
 - Translatable fields get no index (the expression differs per language) and cannot be computed.
 - Making an existing field translatable turns its column into `jsonb` at schema sync, the old text becoming the `en_US` value.
 
+Fields holding XML (view architectures) are translated term by term, like Odoo's `xml_translate`: `FieldDefinition::text("arch_db").translate_terms()` (macro: `#[field(translate = "terms", text)]`). Every language keeps the same structure with its own texts and labels; writing the source (`en_US`) value drops the other languages, which the translation import rebuilds from the new terms (see `docs/07-translations.md`).
 
 Data files load translations with a `lang` attribute; the other values of the record load first, then each language is written with the environment switched to it:
 

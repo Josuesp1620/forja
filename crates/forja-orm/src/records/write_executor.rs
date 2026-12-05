@@ -122,6 +122,14 @@ impl WriteExecutor {
         for (field_name, value) in values.iter() {
             let field = schema.field(field_name)?;
             let column = SqlIdentifier::quote(field_name)?;
+            if field.translate_terms && language == TranslatedText::SOURCE_LANGUAGE {
+                assignments.push(TranslatedText::source_assignment(
+                    &column,
+                    value,
+                    &mut parameters,
+                ));
+                continue;
+            }
             if field.translate {
                 assignments.push(TranslatedText::assignment(
                     &column,
