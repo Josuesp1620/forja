@@ -374,13 +374,13 @@ async fn field_access_hides_and_protects_fields_by_specificity() {
 }
 
 #[tokio::test]
-async fn named_actions_and_conditions() {
+async fn named_actions_need_their_own_operation() {
     let fixture = PermissionFixture::create("permissions_named_actions").await;
     let mut admin = fixture.superuser().await;
     let seller = fixture.role(&mut admin, "Seller").await;
     let ana = fixture.user(&mut admin, "ana", vec![seller]).await;
     let partner = fixture.partners(&mut admin, &["Lima"]).await[0];
-    let grant = fixture
+    fixture
         .grant(
             &mut admin,
             FieldValues::new()
@@ -389,39 +389,10 @@ async fn named_actions_and_conditions() {
                 .with("operations", "read,write"),
         )
         .await;
-    admin
-        .create(
-            "crisol.condition",
-            vec![
-                FieldValues::new()
-                    .with("grant_id", grant)
-                    .with("name", "Only Lima and Cusco")
-                    .with("operation", "write")
-                    .with("rule", "[[\"city\", \"in\", [\"Lima\", \"Cusco\"]]]"),
-            ],
-        )
-        .await
-        .unwrap();
     admin.commit().await.unwrap();
 
     let mut environment = fixture.as_user(ana).await;
     let records = environment.browse("res.partner", vec![partner]);
-    records
-        .write(&mut environment, FieldValues::new().with("city", "Cusco"))
-        .await
-        .unwrap();
-    assert!(
-        matches!(
-            records
-                .write(
-                    &mut environment,
-                    FieldValues::new().with("city", "Arequipa"),
-                )
-                .await,
-            Err(OrmError::AccessDenied { ref ids, .. }) if ids == &vec![partner]
-        ),
-        "records that leave the condition are refused"
-    );
     assert!(
         matches!(
             records

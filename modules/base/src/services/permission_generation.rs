@@ -7,11 +7,10 @@ use crisol_orm::{ChangeFuture, ChangeObserver, Environment};
 pub struct PermissionGeneration;
 
 impl PermissionGeneration {
-    pub const WATCHED_MODELS: [&'static str; 7] = [
+    pub const WATCHED_MODELS: [&'static str; 6] = [
         "res.groups",
         "res.users",
         "crisol.grant",
-        "crisol.condition",
         "crisol.field.access",
         "crisol.delegation",
         "crisol.team",

@@ -12,8 +12,7 @@ pub struct AccessExplanation {
     pub record_id: Option<i64>,
     /// `allowed` or `denied`.
     pub decision: String,
-    /// `granted`, `no_grant`, `prohibited`, `outside_scope`, `company` or
-    /// `condition`.
+    /// `granted`, `no_grant`, `prohibited`, `outside_scope` or `company`.
     pub reason: String,
     /// The grants that decided: those giving access, or those refusing it.
     pub deciding_grant_ids: Vec<i64>,

@@ -6,13 +6,13 @@ use crisol_orm::{Environment, ModelSchema};
 use sqlx::Row;
 
 use crate::{
-    AccessExplanation, ConditionVerdict, GrantCompiler, GrantLoader, GrantRow, GrantVerdict,
-    PermissionEngine, PermissionPolicy, PermissionSubject, SecurityError, UserContextLoader,
+    AccessExplanation, GrantLoader, GrantRow, GrantVerdict, PermissionEngine, PermissionPolicy,
+    PermissionSubject, SecurityError, UserContextLoader,
 };
 
 /// Answers "why can or can't this user do this": compiles the user's
-/// rule, then evaluates every grant of the model, and each condition, on
-/// the record in one query. Runs as the superuser.
+/// rule, then evaluates every grant of the model on the record in one
+/// query. Runs as the superuser.
 pub struct PermissionExplainer;
 
 impl PermissionExplainer {
@@ -124,19 +124,10 @@ impl PermissionExplainer {
             applies,
             covers: grant.covers(operation),
             matches: None,
-            conditions: grant
-                .conditions_for(operation)
-                .map(|condition| ConditionVerdict {
-                    id: condition.id,
-                    operation: condition.operation.clone(),
-                    rule: condition.rule.clone(),
-                    met: None,
-                })
-                .collect(),
         }
     }
 
-    /// Fills `matches` and `met` on the record; returns whether the record
+    /// Fills `matches` on the record; returns whether the record
     /// passes the company rule.
     async fn evaluate(
         environment: &mut Environment,
@@ -161,32 +152,13 @@ impl PermissionExplainer {
                 continue;
             }
             let fragment = policy
-                .grant_records(
-                    environment,
-                    model,
-                    operation,
-                    &Self::without_conditions(grant),
-                )
+                .grant_records(environment, model, operation, grant)
                 .await;
             let Ok(fragment) = fragment else {
                 continue;
             };
             columns.push(Self::column(&fragment, &mut parameters));
-            slots.push((position, None));
-            for (index, condition) in grant.conditions_for(operation).enumerate() {
-                let Ok(rule) = GrantCompiler::domain(
-                    environment,
-                    schema,
-                    Some(&condition.rule),
-                    policy.subject(),
-                )
-                .await
-                else {
-                    continue;
-                };
-                columns.push(Self::column(&rule, &mut parameters));
-                slots.push((position, Some(index)));
-            }
+            slots.push(position);
         }
         let id = parameters.push_value(&FieldKind::Integer, &Value::Integer(record_id))?;
         let sql = format!(
@@ -204,22 +176,11 @@ impl PermissionExplainer {
                 ids: vec![record_id],
             })
         })?;
-        for (offset, (position, condition)) in slots.into_iter().enumerate() {
+        for (offset, position) in slots.into_iter().enumerate() {
             let value: Option<bool> = row.try_get(offset + 1)?;
-            let value = Some(value.unwrap_or(false));
-            match condition {
-                None => verdicts[position].matches = value,
-                Some(index) => verdicts[position].conditions[index].met = value,
-            }
+            verdicts[position].matches = Some(value.unwrap_or(false));
         }
         Ok(row.try_get::<Option<bool>, _>(0)?.unwrap_or(false))
-    }
-
-    fn without_conditions(grant: &GrantRow) -> GrantRow {
-        GrantRow {
-            conditions: Vec::new(),
-            ..grant.clone()
-        }
     }
 
     fn column(fragment: &SqlFragment, parameters: &mut SqlParameters) -> String {
@@ -269,30 +230,15 @@ impl PermissionExplainer {
         if !refusing.is_empty() {
             return (Self::DENIED, "prohibited", refusing);
         }
-        let in_scope: Vec<&&GrantVerdict> = active
+        let in_scope: Vec<i64> = active
             .iter()
             .filter(|verdict| verdict.effect == GrantRow::ALLOW && verdict.matches == Some(true))
-            .collect();
-        let passing: Vec<i64> = in_scope
-            .iter()
-            .filter(|verdict| {
-                verdict
-                    .conditions
-                    .iter()
-                    .all(|condition| condition.met != Some(false))
-            })
             .map(|verdict| verdict.id)
             .collect();
-        if !passing.is_empty() {
-            return (Self::ALLOWED, "granted", passing);
-        }
         if in_scope.is_empty() {
-            return (Self::DENIED, "outside_scope", Vec::new());
+            (Self::DENIED, "outside_scope", Vec::new())
+        } else {
+            (Self::ALLOWED, "granted", in_scope)
         }
-        (
-            Self::DENIED,
-            "condition",
-            in_scope.iter().map(|verdict| verdict.id).collect(),
-        )
     }
 }

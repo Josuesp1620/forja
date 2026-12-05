@@ -1,7 +1,5 @@
 use crisol_orm::Operation;
 
-use crate::GrantConditionRow;
-
 /// A `crisol.grant` as the engine reads it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GrantRow {
@@ -15,7 +13,6 @@ pub struct GrantRow {
     pub scope: String,
     pub related_field: Option<String>,
     pub domain: Option<String>,
-    pub conditions: Vec<GrantConditionRow>,
 }
 
 impl GrantRow {
@@ -50,11 +47,5 @@ impl GrantRow {
                 .domain
                 .as_deref()
                 .is_none_or(|domain| domain.trim().is_empty() || domain.trim() == "[]")
-    }
-
-    pub fn conditions_for(&self, operation: &str) -> impl Iterator<Item = &GrantConditionRow> {
-        self.conditions
-            .iter()
-            .filter(move |condition| condition.operation == operation)
     }
 }

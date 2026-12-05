@@ -4467,13 +4467,6 @@ msgid "Concepción"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_grant__condition_ids
-#: model_terms:ir.ui.view,arch_db:base.view_condition_list
-#: model_terms:ir.ui.view,arch_db:base.view_grant_form
-msgid "Conditions"
-msgstr "Condiciones"
-
-#. module: base
 #: model:ir.ui.menu,name:base.menu_contacts_configuration
 msgid "Configuration"
 msgstr "Configuración"
@@ -4761,7 +4754,6 @@ msgstr "Creado"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__create_uid
 #: model:ir.model.fields,field_description:base.field_auth_session__create_uid
-#: model:ir.model.fields,field_description:base.field_crisol_condition__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_delegation__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_uid
@@ -4796,7 +4788,6 @@ msgstr "Creado por"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__create_date
 #: model:ir.model.fields,field_description:base.field_auth_session__create_date
-#: model:ir.model.fields,field_description:base.field_crisol_condition__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_delegation__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_date
@@ -8311,7 +8302,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__id
 #: model:ir.model.fields,field_description:base.field_auth_session__id
-#: model:ir.model.fields,field_description:base.field_crisol_condition__id
 #: model:ir.model.fields,field_description:base.field_crisol_delegation__id
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__id
@@ -8946,11 +8936,6 @@ msgid ""
 msgstr ""
 "Dominio JSON que limita además los registros; se reemplazan ${user_id}, "
 "${company_id}, ${company_ids}, ${partner_id}, ${group_ids} y ${today}"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_condition__rule
-msgid "JSON domain the records must meet"
-msgstr "Dominio JSON que deben cumplir los registros"
 
 #. module: base
 #: model:res.country.state,name:base.state_ly_ja
@@ -10870,7 +10855,6 @@ msgstr "Último día en que se aplica el permiso"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__write_uid
 #: model:ir.model.fields,field_description:base.field_auth_session__write_uid
-#: model:ir.model.fields,field_description:base.field_crisol_condition__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_delegation__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_uid
@@ -10905,7 +10889,6 @@ msgstr "Actualizado por"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__write_date
 #: model:ir.model.fields,field_description:base.field_auth_session__write_date
-#: model:ir.model.fields,field_description:base.field_crisol_condition__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_delegation__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_date
@@ -11216,11 +11199,6 @@ msgstr "Municipalidad de Limbaži"
 #: model:res.country.state,name:base.state_nl_li
 msgid "Limburg"
 msgstr "Limburgo"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_grant__condition_ids
-msgid "Limits checked on the records"
-msgstr "Límites que se comprueban en los registros"
 
 #. module: base
 #: model:res.country.state,name:base.state_za_lp
@@ -13597,7 +13575,6 @@ msgid "Namangan"
 msgstr "Provincia de Namangán"
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_condition__name
 #: model:ir.model.fields,field_description:base.field_crisol_grant__name
 #: model:ir.model.fields,field_description:base.field_crisol_team__name
 #: model:ir.model.fields,field_description:base.field_ir_attachment__name
@@ -15023,14 +15000,8 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__operation
-#: model:ir.model.fields,field_description:base.field_crisol_condition__operation
 msgid "Operation"
 msgstr "Operación"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_condition__operation
-msgid "Operation the condition applies to"
-msgstr "Operación a la que se aplica la condición"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_grant__operations
@@ -15673,7 +15644,6 @@ msgstr "Perm"
 
 #. module: base
 #: model:ir.model,name:base.model_crisol_grant
-#: model:ir.model.fields,field_description:base.field_crisol_condition__grant_id
 #: model_terms:ir.ui.view,arch_db:base.view_grant_form
 msgid "Permission"
 msgstr "Permiso"
@@ -15685,17 +15655,6 @@ msgid "Permission History"
 msgstr "Historial de permisos"
 
 #. module: base
-#: model:ir.model,name:base.model_crisol_condition
-#: model_terms:ir.ui.view,arch_db:base.view_condition_form
-msgid "Permission condition"
-msgstr "Condición de permiso"
-
-#. module: base
-#: model:crisol.grant,name:base.grant_condition_access_rights
-msgid "Permission conditions for access right managers"
-msgstr "Condiciones de permisos para gestores de permisos"
-
-#. module: base
 #: model:crisol.grant,name:base.grant_audit_permissions
 msgid "Permission history for access right managers"
 msgstr "Historial de permisos para gestores de permisos"
@@ -15704,11 +15663,6 @@ msgstr "Historial de permisos para gestores de permisos"
 #: model:ir.model,name:base.model_crisol_permission_state
 msgid "Permission state"
 msgstr "Estado de permisos"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_condition__grant_id
-msgid "Permission the condition limits"
-msgstr "Permiso que limita la condición"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_grant_list
@@ -17322,11 +17276,6 @@ msgstr ""
 #: model:res.country.state,name:base.state_tz_20
 msgid "Rukwa"
 msgstr "Región de Rukwa"
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_condition__rule
-msgid "Rule"
-msgstr "Regla"
 
 #. module: base
 #: model:res.country.state,name:base.state_bs_rc
@@ -22713,11 +22662,6 @@ msgstr "Qué pasó"
 #: model:ir.model.fields,help:base.field_ir_module_category__description
 msgid "What the application covers"
 msgstr "Qué abarca la aplicación"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_condition__name
-msgid "What the condition checks"
-msgstr "Qué comprueba la condición"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_module_module__summary

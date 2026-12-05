@@ -1,8 +1,8 @@
 use chrono::NaiveDate;
-use crisol_core::typed::{Many2one, One2many};
+use crisol_core::typed::Many2one;
 use crisol_macros::model;
 
-use super::{GrantCondition, Group, User};
+use super::{Group, User};
 
 /// `crisol.grant`: what a role, a user or everyone may do on a model.
 /// Grants of a user are combined with OR; restrictions and prohibitions
@@ -94,10 +94,4 @@ pub struct Grant {
     pub date_to: Option<NaiveDate>,
     #[field(string = "Note", help = "Why the permission exists", text)]
     pub note: Option<String>,
-    #[field(
-        string = "Conditions",
-        help = "Limits checked on the records",
-        inverse = "grant_id"
-    )]
-    pub condition_ids: One2many<GrantCondition>,
 }

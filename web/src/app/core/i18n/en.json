@@ -247,7 +247,7 @@
     "restricted": "Restricted",
     "saved": "Permissions saved",
     "noSubjects": "No role has permissions on this model.",
-    "matrixHint": "Click a cell to give or take the operation. * marks an extra domain; open the permission for its conditions, validity and domain.",
+    "matrixHint": "Click a cell to give or take the operation. * marks an extra domain; open the permission for its validity and domain.",
     "fieldMatrixHint": "A user's own entry wins over their roles', and a role's over everyone's. “Default” changes nothing.",
     "addRole": "Add a role column",
     "chooseRole": "Choose a role",
@@ -264,7 +264,6 @@
     "applies": "Applies",
     "covers": "Gives the operation",
     "matches": "Covers the record",
-    "conditions": "Conditions",
     "decidedBy": "Decided by: {{names}}",
     "scope": {
       "all": "All",
@@ -294,8 +293,7 @@
       "no_grant": "None of their permissions gives this operation on the model.",
       "prohibited": "A prohibition or restriction prevents it.",
       "outside_scope": "The record is outside the scope of their permissions.",
-      "company": "The record belongs to a company they cannot access.",
-      "condition": "The record does not meet a condition of their permission."
+      "company": "The record belongs to a company they cannot access."
     },
     "operation": {
       "read": "Read",

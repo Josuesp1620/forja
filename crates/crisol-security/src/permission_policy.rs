@@ -30,18 +30,16 @@ type RuleFuture<'a> =
 impl PermissionPolicy {
     /// Models whose changes alter compiled permissions; base's change
     /// observer grows the permission generation when they change.
-    pub const WATCHED_MODELS: [&'static str; 7] = [
+    pub const WATCHED_MODELS: [&'static str; 6] = [
         "res.groups",
         "res.users",
         "crisol.grant",
-        "crisol.condition",
         "crisol.field.access",
         "crisol.delegation",
         "crisol.team",
     ];
     /// Models whose records are validated after every change.
-    pub const VALIDATED_MODELS: [&'static str; 3] =
-        ["crisol.grant", "crisol.condition", "crisol.field.access"];
+    pub const VALIDATED_MODELS: [&'static str; 2] = ["crisol.grant", "crisol.field.access"];
     /// How many related scopes a rule may follow.
     pub const MAX_DEPTH: usize = 4;
 
@@ -238,14 +236,7 @@ impl PermissionPolicy {
         let domain =
             GrantCompiler::domain(environment, schema, grant.domain.as_deref(), &self.subject)
                 .await?;
-        let mut conditions = Vec::new();
-        for condition in grant.conditions_for(operation) {
-            conditions.push(
-                GrantCompiler::domain(environment, schema, Some(&condition.rule), &self.subject)
-                    .await?,
-            );
-        }
-        Ok(GrantCompiler::grant_predicate(scope, domain, conditions))
+        Ok(PredicateAlgebra::all(&[scope, domain]))
     }
 
     /// The predicate of one grant alone, for explanations.

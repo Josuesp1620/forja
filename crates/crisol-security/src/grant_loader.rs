@@ -3,9 +3,9 @@ use crisol_orm::sql::{ColumnValues, SqlParameters, SqlStatement, TranslatedText}
 use crisol_orm::{Environment, Operation};
 use sqlx::Row;
 
-use crate::{GrantConditionRow, GrantRow, PermissionSubject, SecurityError};
+use crate::{GrantRow, PermissionSubject, SecurityError};
 
-/// Reads grants with their conditions in one query.
+/// Reads grants in one query.
 pub struct GrantLoader;
 
 impl GrantLoader {
@@ -64,10 +64,7 @@ impl GrantLoader {
         let name = TranslatedText::expression("g.\"name\"", language, &mut parameters);
         let sql = format!(
             "SELECT g.\"id\", {name}, g.\"model\", g.\"effect\", g.\"group_id\", g.\"user_id\", \
-                    g.\"operations\", g.\"scope\", g.\"related_field\", g.\"domain\", \
-                    COALESCE((SELECT json_agg(json_build_object('id', c.\"id\", 'operation', c.\"operation\", \
-                              'rule', c.\"rule\") ORDER BY c.\"id\") \
-                              FROM \"crisol_condition\" c WHERE c.\"grant_id\" = g.\"id\"), '[]')::text \
+                    g.\"operations\", g.\"scope\", g.\"related_field\", g.\"domain\" \
              FROM \"crisol_grant\" g WHERE {filter} ORDER BY g.\"id\""
         );
         let rows = environment
@@ -75,9 +72,6 @@ impl GrantLoader {
             .await?;
         let mut grants = Vec::with_capacity(rows.len());
         for row in &rows {
-            let conditions: String = row.try_get(10)?;
-            let conditions: Vec<GrantConditionRow> = serde_json::from_str(&conditions)
-                .map_err(|error| SecurityError::InvalidPermission(error.to_string()))?;
             let operations: String = row.try_get(6)?;
             grants.push(GrantRow {
                 id: row.try_get(0)?,
@@ -90,7 +84,6 @@ impl GrantLoader {
                 scope: row.try_get(7)?,
                 related_field: row.try_get(8)?,
                 domain: row.try_get(9)?,
-                conditions,
             });
         }
         Ok(grants)

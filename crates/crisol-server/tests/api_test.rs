@@ -719,16 +719,6 @@ async fn permissions_explain_simulate_and_hide_fields() {
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{grant}");
-    let (status, condition, _) = server
-        .call(
-            "POST",
-            &format!("{models}/crisol.condition/create"),
-            Some(&admin),
-            json!({ "values": { "grant_id": grant["id"], "name": "Not in Lima", "operation": "write",
-                                "rule": "[[\"city\", \"!=\", \"Lima\"]]" } }),
-        )
-        .await;
-    assert_eq!(status, StatusCode::OK, "{condition}");
     let (status, invalid, _) = server
         .call(
             "POST",
@@ -792,19 +782,6 @@ async fn permissions_explain_simulate_and_hide_fields() {
     assert!(
         !view.to_string().contains("\"vat\""),
         "hidden fields leave the views"
-    );
-    let (status, refused, _) = server
-        .call(
-            "POST",
-            &format!("{models}/res.partner/write"),
-            Some(&ana_cookie),
-            json!({ "ids": [partner_id], "values": { "city": "Lima" } }),
-        )
-        .await;
-    assert_eq!(
-        (status, refused["error"]["code"].as_str()),
-        (StatusCode::FORBIDDEN, Some("access_denied")),
-        "{refused}"
     );
 
     let (status, explained, _) = server

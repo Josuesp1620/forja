@@ -1,13 +1,6 @@
 export type AccessDecision = 'allowed' | 'denied';
 
-export type AccessReason = 'granted' | 'no_grant' | 'prohibited' | 'outside_scope' | 'company' | 'condition';
-
-export interface ConditionVerdict {
-  id: number;
-  operation: string;
-  rule: string;
-  met: boolean | null;
-}
+export type AccessReason = 'granted' | 'no_grant' | 'prohibited' | 'outside_scope' | 'company';
 
 export interface GrantVerdict {
   id: number;
@@ -21,7 +14,6 @@ export interface GrantVerdict {
   applies: boolean;
   covers: boolean;
   matches: boolean | null;
-  conditions: ConditionVerdict[];
 }
 
 /** `POST /permissions/explain`. */

@@ -106,9 +106,6 @@
                         </group>
                     </group>
                     <notebook>
-                        <page name="conditions" string="Conditions">
-                            <field name="condition_ids"/>
-                        </page>
                         <page name="note" string="Note">
                             <field name="note"/>
                         </page>
@@ -152,34 +149,6 @@
                     <filter name="group_role" string="Role" group_by="group_id"/>
                 </group>
             </search>
-        </field>
-    </record>
-
-    <record id="view_condition_form" model="ir.ui.view">
-        <field name="name">crisol.condition.form</field>
-        <field name="model">crisol.condition</field>
-        <field name="arch" type="xml">
-            <form string="Permission condition">
-                <sheet>
-                    <h1><field name="name"/></h1>
-                    <group>
-                        <field name="grant_id"/>
-                        <field name="operation"/>
-                        <field name="rule"/>
-                    </group>
-                </sheet>
-            </form>
-        </field>
-    </record>
-    <record id="view_condition_list" model="ir.ui.view">
-        <field name="name">crisol.condition.list</field>
-        <field name="model">crisol.condition</field>
-        <field name="arch" type="xml">
-            <list string="Conditions">
-                <field name="name"/>
-                <field name="operation"/>
-                <field name="rule"/>
-            </list>
         </field>
     </record>
 

@@ -50,11 +50,9 @@ impl GrantValidator {
                     .domain
                     .as_deref()
                     .is_some_and(|domain| !matches!(domain.trim(), "" | "[]"))
-                || !grant.conditions.is_empty()
             {
                 return Err(invalid(
-                    "a permission on every model takes no domain, condition nor related scope"
-                        .to_owned(),
+                    "a permission on every model takes no domain nor related scope".to_owned(),
                 ));
             }
             return Ok(());
@@ -69,17 +67,6 @@ impl GrantValidator {
         GrantCompiler::domain(environment, schema, grant.domain.as_deref(), subject)
             .await
             .map_err(|error| invalid(error.to_string()))?;
-        for condition in &grant.conditions {
-            if !grant.covers(&condition.operation) {
-                return Err(invalid(format!(
-                    "the condition on `{}` names an operation the permission does not give",
-                    condition.operation
-                )));
-            }
-            GrantCompiler::domain(environment, schema, Some(&condition.rule), subject)
-                .await
-                .map_err(|error| invalid(error.to_string()))?;
-        }
         Ok(())
     }
 

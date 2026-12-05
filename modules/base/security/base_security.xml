@@ -224,12 +224,6 @@
         <field name="group_id" ref="group_erp_manager"/>
         <field name="operations">read,write,archive,create,import,unlink</field>
     </record>
-    <record id="grant_condition_access_rights" model="crisol.grant">
-        <field name="name">Permission conditions for access right managers</field>
-        <field name="model">crisol.condition</field>
-        <field name="group_id" ref="group_erp_manager"/>
-        <field name="operations">read,write,archive,create,import,unlink</field>
-    </record>
     <record id="grant_field_access_access_rights" model="crisol.grant">
         <field name="name">Field access for access right managers</field>
         <field name="model">crisol.field.access</field>
@@ -335,7 +329,7 @@
         <field name="model">audit.log</field>
         <field name="group_id" ref="group_erp_manager"/>
         <field name="operations">read</field>
-        <field name="domain">[["model", "in", ["res.groups", "res.groups.privilege", "res.users", "crisol.grant", "crisol.condition", "crisol.field.access", "crisol.delegation", "crisol.team", "crisol.share"]]]</field>
+        <field name="domain">[["model", "in", ["res.groups", "res.groups.privilege", "res.users", "crisol.grant", "crisol.field.access", "crisol.delegation", "crisol.team", "crisol.share"]]]</field>
     </record>
     <record id="grant_export" model="crisol.grant">
         <field name="name">Export for allowed users</field>

@@ -1,7 +1,5 @@
 use serde::Serialize;
 
-use crate::ConditionVerdict;
-
 /// How one grant of the model weighs in an explanation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct GrantVerdict {
@@ -19,5 +17,4 @@ pub struct GrantVerdict {
     pub covers: bool,
     /// The record is in the grant's scope and domain; `None` without record.
     pub matches: Option<bool>,
-    pub conditions: Vec<ConditionVerdict>,
 }

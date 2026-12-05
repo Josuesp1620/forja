@@ -2,10 +2,10 @@ use crisol_core::{DomainParser, FieldKind, Value};
 use crisol_orm::sql::{DomainCompiler, SqlFragment, SqlIdentifier, SqlParameters};
 use crisol_orm::{AccessRule, Environment, ModelSchema};
 
-use crate::{DomainPlaceholders, GrantRow, PermissionSubject, PredicateAlgebra, SecurityError};
+use crate::{DomainPlaceholders, GrantRow, PermissionSubject, SecurityError};
 
-/// Turns the pieces of a grant into record predicates: its scope, its
-/// domain and its conditions.
+/// Turns the pieces of a grant into record predicates: its scope and its
+/// domain.
 pub struct GrantCompiler;
 
 impl GrantCompiler {
@@ -93,7 +93,7 @@ impl GrantCompiler {
         Ok(SqlFragment::new(sql, parameters))
     }
 
-    /// A JSON domain of a grant or a condition, with its placeholders replaced.
+    /// The JSON domain of a grant, with its placeholders replaced.
     pub async fn domain(
         environment: &mut Environment,
         schema: &ModelSchema,
@@ -145,16 +145,5 @@ impl GrantCompiler {
             "read" | "export" | "print" => "read",
             _ => "write",
         }
-    }
-
-    /// Scope, domain and conditions.
-    pub fn grant_predicate(
-        scope: SqlFragment,
-        domain: SqlFragment,
-        conditions: Vec<SqlFragment>,
-    ) -> SqlFragment {
-        let mut parts = vec![scope, domain];
-        parts.extend(conditions);
-        PredicateAlgebra::all(&parts)
     }
 }

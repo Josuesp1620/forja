@@ -30,8 +30,7 @@
         <th class="py-1.5 pr-3 font-semibold">{{ 'permissions.scopeLabel' | transloco }}</th>
         <th class="py-1.5 pr-3 text-center font-semibold">{{ 'permissions.applies' | transloco }}</th>
         <th class="py-1.5 pr-3 text-center font-semibold">{{ 'permissions.covers' | transloco }}</th>
-        <th class="py-1.5 pr-3 text-center font-semibold">{{ 'permissions.matches' | transloco }}</th>
-        <th class="py-1.5 font-semibold">{{ 'permissions.conditions' | transloco }}</th>
+        <th class="py-1.5 text-center font-semibold">{{ 'permissions.matches' | transloco }}</th>
       </tr>
     </thead>
     <tbody>
@@ -52,15 +51,7 @@
           </td>
           <td class="py-1.5 pr-3 text-center"><crisol-icon [name]="verdictIcon(grant.applies)" [size]="14" /></td>
           <td class="py-1.5 pr-3 text-center"><crisol-icon [name]="verdictIcon(grant.covers)" [size]="14" /></td>
-          <td class="py-1.5 pr-3 text-center"><crisol-icon [name]="verdictIcon(grant.matches)" [size]="14" /></td>
-          <td class="py-1.5">
-            @for (condition of grant.conditions; track condition.id) {
-              <span class="mr-1 inline-flex items-center gap-1 text-sm">
-                <crisol-icon [name]="verdictIcon(condition.met)" [size]="12" />
-                <code class="text-xs">{{ condition.rule }}</code>
-              </span>
-            }
-          </td>
+          <td class="py-1.5 text-center"><crisol-icon [name]="verdictIcon(grant.matches)" [size]="14" /></td>
         </tr>
       }
     </tbody>
