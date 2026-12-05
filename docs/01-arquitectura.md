@@ -87,14 +87,18 @@ forja/
 │   ├── forja-core/            # metadatos: valores, campos, modelos, dominios, grafo de módulos (sin base de datos)
 │   ├── forja-orm/             # registro, cadenas de herencia, Environment, SQL por conjuntos, sincronización de esquema
 │   ├── forja-views/           # XML: árbol, XPath, herencia de vistas, archivos de datos, expresiones
-│   └── forja-cli/             # binario `forja`: db-sync, inspect, bench
+│   ├── forja-macros/          # #[model], #[extend], #[methods], #[api], #[override_of]
+│   ├── forja-loader/          # módulos solo XML, ir.model.data, instalación, vistas resueltas
+│   └── forja-cli/             # binario `forja`: module-install, view, db-sync, inspect, bench
 ├── modules/
-│   └── base/                  # res.company, res.partner
+│   └── base/                  # res.company, res.partner, ir.module.module, ir.model.data, ir.ui.view
+├── addons/
+│   └── partner_industry/      # ejemplo de módulo solo XML
 ├── bench/                     # el mismo benchmark para Odoo (odoo shell)
 └── docs/
 ```
 
-Crates previstos para las fases siguientes: `forja-macros` (`#[model]`, `#[extend]`, `#[override_of]`), `forja-security` (usuarios, grupos, permisos), `forja-jobs` (cola, cron, outbox), `forja-report` (Typst) y `forja-server` (axum, API, SSE, MCP).
+Crates previstos para las fases siguientes: `forja-security` (usuarios, grupos, permisos), `forja-jobs` (cola, cron, outbox), `forja-report` (Typst) y `forja-server` (axum, API, SSE, MCP).
 
 ### Estructura de un módulo
 
