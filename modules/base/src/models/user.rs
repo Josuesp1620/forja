@@ -1,8 +1,8 @@
 use chrono::{DateTime, Utc};
-use crisol_core::typed::{Html, Many2many, Many2one};
+use crisol_core::typed::{Html, Many2many, Many2one, One2many};
 use crisol_macros::model;
 
-use super::{Company, Group, Partner};
+use super::{Company, Device, Group, Partner};
 
 /// `res.users`: people who log in. Like Odoo, a user is a contact
 /// (delegation to `res.partner`): name, email, language, timezone and
@@ -68,4 +68,10 @@ pub struct User {
         readonly
     )]
     pub login_date: Option<DateTime<Utc>>,
+    #[field(
+        string = "User devices",
+        help = "Browsers and apps the user is logged in with",
+        inverse = "user_id"
+    )]
+    pub device_ids: One2many<Device>,
 }

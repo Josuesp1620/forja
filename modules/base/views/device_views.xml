@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="res_device_view_form" model="ir.ui.view">
+        <field name="name">res.device.form</field>
+        <field name="model">res.device</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="revoke" type="object" string="Revoke"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group name="device">
+                            <field name="user_id"/>
+                            <field name="platform"/>
+                            <field name="browser"/>
+                            <field name="device_type"/>
+                            <field name="ip_address" string="Last IP Address"/>
+                        </group>
+                        <group name="activity">
+                            <field name="first_activity"/>
+                            <field name="last_activity"/>
+                            <field name="revoked"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="res_device_view_tree" model="ir.ui.view">
+        <field name="name">res.device.list</field>
+        <field name="model">res.device</field>
+        <field name="arch" type="xml">
+            <list create="0" default_order="last_activity desc">
+                <field name="user_id"/>
+                <field name="platform"/>
+                <field name="browser"/>
+                <field name="ip_address"/>
+                <field name="first_activity"/>
+                <field name="last_activity"/>
+                <field name="country" optional="hide"/>
+                <field name="city" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="res_device_view_kanban" model="ir.ui.view">
+        <field name="name">res.device.kanban</field>
+        <field name="model">res.device</field>
+        <field name="arch" type="xml">
+            <kanban create="0">
+                <field name="browser"/>
+                <field name="platform"/>
+                <field name="ip_address"/>
+                <field name="last_activity"/>
+                <field name="device_type"/>
+            </kanban>
+        </field>
+    </record>
+    <record id="res_device_view_search" model="ir.ui.view">
+        <field name="name">res.device.search</field>
+        <field name="model">res.device</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="ip_address"/>
+                <filter name="active_sessions" string="Logged in" domain='[["revoked", "=", false]]'/>
+                <filter name="revoked" string="Revoked" domain='[["revoked", "=", true]]'/>
+                <group>
+                    <filter name="group_user" string="User" group_by="user_id"/>
+                    <filter name="group_device_type" string="Device Type" group_by="device_type"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</crisol>

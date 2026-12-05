@@ -2,7 +2,7 @@ mod support;
 
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_orm::SearchOptions;
-use crisol_security::Authenticator;
+use crisol_security::{Authenticator, ClientDescription, DeviceTracker};
 use serde_json::json;
 use support::BaseDatabase;
 
@@ -89,4 +89,90 @@ async fn users_are_contacts_and_their_logins_are_logged() {
     assert_eq!(logs.len(), 1, "one log entry per login");
     let user = &users.read(&mut environment, &["login_date"]).await.unwrap()[0];
     assert_eq!(user.get("login_date"), logs[0].get("create_date"));
+}
+
+#[tokio::test]
+async fn devices_follow_sessions_and_revoking_logs_them_out() {
+    let database = BaseDatabase::create("base_devices").await;
+    let mut environment = database.environment().await;
+    Authenticator::set_password(&mut environment, "admin", "admin-password")
+        .await
+        .unwrap();
+    let (token, user) = Authenticator::login(&mut environment, "admin", "admin-password")
+        .await
+        .unwrap();
+    let browser = ClientDescription::new(
+        Some("203.0.113.7".to_owned()),
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+    );
+    DeviceTracker::register(&mut environment, user.user_id, &token, &browser)
+        .await
+        .unwrap();
+    DeviceTracker::touch(&mut environment, &token, &browser)
+        .await
+        .unwrap();
+    let devices = environment
+        .search_read(
+            "res.device",
+            &Domain::all(),
+            &[
+                "platform",
+                "browser",
+                "device_type",
+                "ip_address",
+                "user_id",
+            ],
+            &SearchOptions::new(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(devices.len(), 1);
+    assert_eq!(devices[0].get("platform"), Some(&Value::from("linux")));
+    assert_eq!(devices[0].get("browser"), Some(&Value::from("chrome")));
+    assert_eq!(
+        devices[0].get("device_type"),
+        Some(&Value::from("computer"))
+    );
+    assert_eq!(
+        environment
+            .search_count("res.device.log", &Domain::all())
+            .await
+            .unwrap(),
+        1,
+        "no entry within the hour"
+    );
+    let phone = ClientDescription::new(
+        Some("198.51.100.4".to_owned()),
+        "Mozilla/5.0 (Linux; Android 15) Chrome/140.0 Mobile Safari/537.36",
+    );
+    DeviceTracker::touch(&mut environment, &token, &phone)
+        .await
+        .unwrap();
+    assert_eq!(
+        environment
+            .search_count("res.device.log", &Domain::all())
+            .await
+            .unwrap(),
+        2,
+        "a new address is logged"
+    );
+
+    let device_id = devices[0].get("id").and_then(Value::as_integer).unwrap();
+    environment
+        .browse("res.device", vec![device_id])
+        .call(&mut environment, "revoke", json!({}))
+        .await
+        .unwrap();
+    assert!(
+        Authenticator::resolve(&mut environment, &token)
+            .await
+            .is_err(),
+        "the revoked session is logged out"
+    );
+    let revoked = environment
+        .browse("res.device", vec![device_id])
+        .read(&mut environment, &["revoked"])
+        .await
+        .unwrap();
+    assert_eq!(revoked[0].get("revoked"), Some(&Value::Boolean(true)));
 }

@@ -259,6 +259,12 @@ msgid "Address Type"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_device__ip_address
+#: model:ir.model.fields,help:base.field_res_device_log__ip_address
+msgid "Address the device connected from"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_country__state_required
 msgid "Addresses of this country need a state"
 msgstr ""
@@ -3090,6 +3096,23 @@ msgid "Brokopondo"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_device__browser
+#: model:ir.model.fields,field_description:base.field_res_device_log__browser
+msgid "Browser"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_device__browser
+#: model:ir.model.fields,help:base.field_res_device_log__browser
+msgid "Browser or application used"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_users__device_ids
+msgid "Browsers and apps the user is logged in with"
+msgstr ""
+
+#. module: base
 #: model:res.country,name:base.country_bn
 msgid "Brunei"
 msgstr ""
@@ -4459,6 +4482,8 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_bank__city
+#: model:ir.model.fields,field_description:base.field_res_device__city
+#: model:ir.model.fields,field_description:base.field_res_device_log__city
 #: model:ir.model.fields,field_description:base.field_res_partner__city
 #: model:ir.model.fields,field_description:base.field_res_users__city
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -4467,6 +4492,8 @@ msgid "City"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_device__city
+#: model:ir.model.fields,help:base.field_res_device_log__city
 #: model:ir.model.fields,help:base.field_res_partner__city
 #: model:ir.model.fields,help:base.field_res_users__city
 msgid "City of the address"
@@ -4797,6 +4824,18 @@ msgid "Complete Name"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_device__device_type__computer
+#: model:ir.model.fields.selection,name:base.selection__res_device_log__device_type__computer
+msgid "Computer"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_device__device_type
+#: model:ir.model.fields,help:base.field_res_device_log__device_type
+msgid "Computer or mobile device"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_gn_c
 msgid "Conakry"
 msgstr ""
@@ -5031,6 +5070,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_bank__country
 #: model:ir.model.fields,field_description:base.field_res_company__country_id
 #: model:ir.model.fields,field_description:base.field_res_country_state__country_id
+#: model:ir.model.fields,field_description:base.field_res_device__country
+#: model:ir.model.fields,field_description:base.field_res_device_log__country
 #: model:ir.model.fields,field_description:base.field_res_partner__country_id
 #: model:ir.model.fields,field_description:base.field_res_users__country_id
 #: model_terms:ir.ui.view,arch_db:base.view_country_state_search
@@ -5085,6 +5126,8 @@ msgid "Country name"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_device__country
+#: model:ir.model.fields,help:base.field_res_device_log__country
 #: model:ir.model.fields,help:base.field_res_partner__country_id
 #: model:ir.model.fields,help:base.field_res_users__country_id
 msgid "Country of the address"
@@ -5166,6 +5209,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_country_state__create_uid
 #: model:ir.model.fields,field_description:base.field_res_currency__create_uid
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__create_uid
+#: model:ir.model.fields,field_description:base.field_res_device__create_uid
+#: model:ir.model.fields,field_description:base.field_res_device_log__create_uid
 #: model:ir.model.fields,field_description:base.field_res_groups__create_uid
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__create_uid
 #: model:ir.model.fields,field_description:base.field_res_lang__create_uid
@@ -5204,6 +5249,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_country_state__create_date
 #: model:ir.model.fields,field_description:base.field_res_currency__create_date
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__create_date
+#: model:ir.model.fields,field_description:base.field_res_device__create_date
+#: model:ir.model.fields,field_description:base.field_res_device_log__create_date
 #: model:ir.model.fields,field_description:base.field_res_groups__create_date
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__create_date
 #: model:ir.model.fields,field_description:base.field_res_lang__create_date
@@ -5863,6 +5910,34 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_si_018
 msgid "Destrnik"
+msgstr ""
+
+#. module: base
+#: model:ir.model,name:base.model_res_device_log
+msgid "Device Log"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_device__device_type
+#: model:ir.model.fields,field_description:base.field_res_device_log__device_type
+#: model_terms:ir.ui.view,arch_db:base.res_device_view_search
+msgid "Device Type"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_device_log_system
+msgid "Device log for administrators"
+msgstr ""
+
+#. module: base
+#: model:ir.model,name:base.model_res_device
+#: model_terms:ir.ui.view,arch_db:base.view_users_form
+msgid "Devices"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_device_system
+msgid "Devices for administrators"
 msgstr ""
 
 #. module: base
@@ -7100,6 +7175,12 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_sm_05
 msgid "Fiorentino"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_device__first_activity
+#: model:ir.model.fields,field_description:base.field_res_device_log__first_activity
+msgid "First Activity"
 msgstr ""
 
 #. module: base
@@ -8982,6 +9063,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_country_state__id
 #: model:ir.model.fields,field_description:base.field_res_currency__id
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__id
+#: model:ir.model.fields,field_description:base.field_res_device__id
+#: model:ir.model.fields,field_description:base.field_res_device_log__id
 #: model:ir.model.fields,field_description:base.field_res_groups__id
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__id
 #: model:ir.model.fields,field_description:base.field_res_lang__id
@@ -8992,6 +9075,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_users__id
 #: model:ir.model.fields,field_description:base.field_res_users_log__id
 msgid "ID"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_device__ip_address
+#: model:ir.model.fields,field_description:base.field_res_device_log__ip_address
+msgid "IP Address"
 msgstr ""
 
 #. module: base
@@ -9110,6 +9199,12 @@ msgid "Identifier inside the module"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_device__session_identifier
+#: model:ir.model.fields,help:base.field_res_device_log__session_identifier
+msgid "Identifies the session without revealing its token"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_sy_id
 msgid "Idlib"
 msgstr ""
@@ -9122,6 +9217,14 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_audit_log__record_ids
 msgid "Ids of the changed records"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_device__revoked
+#: model:ir.model.fields,help:base.field_res_device_log__revoked
+msgid ""
+"If True, the session file corresponding to this device no longer exists on "
+"the filesystem."
 msgstr ""
 
 #. module: base
@@ -11641,6 +11744,17 @@ msgid "Las Tunas"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_device__last_activity
+#: model:ir.model.fields,field_description:base.field_res_device_log__last_activity
+msgid "Last Activity"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_device_view_form
+msgid "Last IP Address"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence_date_range__date_to
 msgid "Last day of the range"
 msgstr ""
@@ -11671,6 +11785,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_country_state__write_uid
 #: model:ir.model.fields,field_description:base.field_res_currency__write_uid
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__write_uid
+#: model:ir.model.fields,field_description:base.field_res_device__write_uid
+#: model:ir.model.fields,field_description:base.field_res_device_log__write_uid
 #: model:ir.model.fields,field_description:base.field_res_groups__write_uid
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__write_uid
 #: model:ir.model.fields,field_description:base.field_res_lang__write_uid
@@ -11709,6 +11825,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_country_state__write_date
 #: model:ir.model.fields,field_description:base.field_res_currency__write_date
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__write_date
+#: model:ir.model.fields,field_description:base.field_res_device__write_date
+#: model:ir.model.fields,field_description:base.field_res_device_log__write_date
 #: model:ir.model.fields,field_description:base.field_res_groups__write_date
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__write_date
 #: model:ir.model.fields,field_description:base.field_res_lang__write_date
@@ -12151,6 +12269,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_si_064
 msgid "Logatec"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_device_view_search
+msgid "Logged in"
 msgstr ""
 
 #. module: base
@@ -13680,6 +13803,12 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_in_mz
 msgid "Mizoram"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_device__device_type__mobile
+#: model:ir.model.fields.selection,name:base.selection__res_device_log__device_type__mobile
+msgid "Mobile"
 msgstr ""
 
 #. module: base
@@ -15987,6 +16116,12 @@ msgid "Open a Window"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_device__platform
+#: model:ir.model.fields,help:base.field_res_device_log__platform
+msgid "Operating system of the device"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__operation
 msgid "Operation"
 msgstr ""
@@ -16273,6 +16408,16 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_nl_ov
 msgid "Overijssel"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_device_log_own
+msgid "Own device log"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_device_own
+msgid "Own devices"
 msgstr ""
 
 #. module: base
@@ -16997,6 +17142,12 @@ msgstr ""
 #: model:res.country.state,name:base.state_cg_14
 #: model:res.country.state,name:base.state_tg_p
 msgid "Plateaux"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_device__platform
+#: model:ir.model.fields,field_description:base.field_res_device_log__platform
+msgid "Platform"
 msgstr ""
 
 #. module: base
@@ -18125,6 +18276,18 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_gt_11
 msgid "Retalhuleu"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_device_view_form
+msgid "Revoke"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_device__revoked
+#: model:ir.model.fields,field_description:base.field_res_device_log__revoked
+#: model_terms:ir.ui.view,arch_db:base.res_device_view_search
+msgid "Revoked"
 msgstr ""
 
 #. module: base
@@ -19518,6 +19681,12 @@ msgstr ""
 #. module: base
 #: model:ir.model,name:base.model_auth_session
 msgid "Session"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_device__session_identifier
+#: model:ir.model.fields,field_description:base.field_res_device_log__session_identifier
+msgid "Session Identifier"
 msgstr ""
 
 #. module: base
@@ -22903,13 +23072,33 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_auth_session__user_id
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__user_id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__user_id
+#: model:ir.model.fields,field_description:base.field_res_device__user_id
+#: model:ir.model.fields,field_description:base.field_res_device_log__user_id
+#: model_terms:ir.ui.view,arch_db:base.res_device_view_search
 #: model_terms:ir.ui.view,arch_db:base.view_users_search
 msgid "User"
 msgstr ""
 
 #. module: base
+#: model:ir.actions.act_window,name:base.action_user_device
+#: model:ir.ui.menu,name:base.menu_action_user_device
+msgid "User Devices"
+msgstr ""
+
+#. module: base
 #: model:ir.ui.menu,name:base.next_id_2
 msgid "User Interface"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_users__device_ids
+msgid "User devices"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_device__user_id
+#: model:ir.model.fields,help:base.field_res_device_log__user_id
+msgid "User of the session"
 msgstr ""
 
 #. module: base
@@ -24051,6 +24240,18 @@ msgid ""
 "When subsequences per date range are used, you can prefix variables with "
 "'range_' to use the beginning of the range instead of the current date, e.g."
 " %(range_year)s instead of %(year)s."
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_device__first_activity
+#: model:ir.model.fields,help:base.field_res_device_log__first_activity
+msgid "When the session was first seen"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_device__last_activity
+#: model:ir.model.fields,help:base.field_res_device_log__last_activity
+msgid "When the session was last seen"
 msgstr ""
 
 #. module: base

@@ -182,6 +182,13 @@
         <field name="res_model">ir.model.data</field>
     </record>
 
+    <record id="action_user_device" model="ir.actions.act_window">
+        <field name="name">User Devices</field>
+        <field name="path">user-device</field>
+        <field name="res_model">res.device</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+
     <record id="menu_contacts_root" model="ir.ui.menu">
         <field name="name">Contacts</field>
         <field name="web_icon">users</field>
@@ -450,5 +457,11 @@
         <field name="name">External Identifiers</field>
         <field name="parent_id" ref="next_id_5"/>
         <field name="action_id" ref="action_model_data"/>
+    </record>
+    <record id="menu_action_user_device" model="ir.ui.menu">
+        <field name="name">User Devices</field>
+        <field name="parent_id" ref="menu_security"/>
+        <field name="action_id" ref="action_user_device"/>
+        <field name="sequence" type="int">10</field>
     </record>
 </crisol>

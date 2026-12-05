@@ -368,6 +368,32 @@
         <field name="group_id" ref="group_erp_manager"/>
         <field name="operations">read,write,create,import,unlink</field>
     </record>
+    <record id="grant_device_own" model="crisol.grant">
+        <field name="name">Own devices</field>
+        <field name="model">res.device</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+        <field name="scope">own</field>
+    </record>
+    <record id="grant_device_system" model="crisol.grant">
+        <field name="name">Devices for administrators</field>
+        <field name="model">res.device</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_device_log_own" model="crisol.grant">
+        <field name="name">Own device log</field>
+        <field name="model">res.device.log</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+        <field name="scope">own</field>
+    </record>
+    <record id="grant_device_log_system" model="crisol.grant">
+        <field name="name">Device log for administrators</field>
+        <field name="model">res.device.log</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read</field>
+    </record>
     <record id="grant_audit_system" model="crisol.grant">
         <field name="name">Audit log for administrators</field>
         <field name="model">audit.log</field>

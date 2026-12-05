@@ -3,9 +3,10 @@ use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use crisol_orm::Environment;
-use crisol_security::{Authenticator, UserContext};
+use crisol_security::{Authenticator, DeviceTracker, UserContext};
 use serde_json::{Value as JsonValue, json};
 
+use crate::request_client::RequestClient;
 use crate::request_scope::RequestScope;
 use crate::requests::LoginRequest;
 use crate::serialization::DisplayNames;
@@ -20,11 +21,19 @@ impl SessionEndpoints {
 
     pub async fn login(
         State(state): State<ServerState>,
+        headers: HeaderMap,
         Json(request): Json<LoginRequest>,
     ) -> Result<Response, ApiError> {
         let mut environment = Environment::begin(state.registry.clone(), &state.pool).await?;
         let (token, user) =
             Authenticator::login(&mut environment, request.login.trim(), &request.password).await?;
+        DeviceTracker::register(
+            &mut environment,
+            user.user_id,
+            &token,
+            &RequestClient::describe(&headers),
+        )
+        .await?;
         let body = Self::describe(&mut environment, &user).await?;
         environment.commit().await?;
         let mut response = Json(body).into_response();

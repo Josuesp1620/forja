@@ -5,9 +5,9 @@ use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, 
 
 use crate::models::{
     Attachment, AuditEntry, Bank, Company, Country, CountryGroup, CountryState, Currency,
-    CurrencyRate, ExternalIdentifier, FieldPermission, Grant, Group, GroupPrivilege,
-    InstalledModule, Language, Menu, ModuleCategory, ModuleDependency, Partner, PartnerBank,
-    PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
+    CurrencyRate, Device, DeviceLog, ExternalIdentifier, FieldPermission, Grant, Group,
+    GroupPrivilege, InstalledModule, Language, Menu, ModuleCategory, ModuleDependency, Partner,
+    PartnerBank, PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
     ReflectedSelection, Sequence, SequenceDateRange, Session, User, UserLog, View, WindowAction,
 };
 
@@ -63,6 +63,8 @@ impl Module for BaseModule {
         registry.model(Group::definition());
         registry.model(User::definition());
         registry.model(UserLog::definition());
+        registry.model(Device::definition());
+        registry.model(DeviceLog::definition());
         registry.model(Grant::definition());
         registry.model(FieldPermission::definition());
         registry.model(PermissionState::definition());
@@ -73,6 +75,7 @@ impl Module for BaseModule {
         Partner::register_methods(registry);
         WindowAction::register_methods(registry);
         Sequence::register_methods(registry);
+        Device::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
     }
 
@@ -134,6 +137,10 @@ impl Module for BaseModule {
             ModuleDataFile::new(
                 "views/attachment_views.xml",
                 include_str!("../views/attachment_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/device_views.xml",
+                include_str!("../views/device_views.xml"),
             ),
             ModuleDataFile::new(
                 "views/technical_views.xml",

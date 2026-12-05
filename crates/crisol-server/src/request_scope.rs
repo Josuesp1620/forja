@@ -2,8 +2,11 @@ use std::sync::Arc;
 
 use axum::http::HeaderMap;
 use crisol_orm::{Environment, Operation, OrmError};
-use crisol_security::{Authenticator, PermissionPolicy, UserContext, UserContextLoader};
+use crisol_security::{
+    Authenticator, DeviceTracker, PermissionPolicy, UserContext, UserContextLoader,
+};
 
+use crate::request_client::RequestClient;
 use crate::{ApiError, ServerState, session_cookie::SessionCookie};
 
 /// One authenticated request: the logged-in user and an environment with
@@ -35,6 +38,7 @@ impl RequestScope {
         let token = SessionCookie::read(headers).ok_or_else(ApiError::not_authenticated)?;
         let mut environment = Environment::begin(state.registry.clone(), &state.pool).await?;
         let mut user = Authenticator::resolve(&mut environment, &token).await?;
+        DeviceTracker::touch(&mut environment, &token, &RequestClient::describe(headers)).await?;
         let mut policy = state.permissions.policy(&mut environment, &user).await?;
         let simulated = headers
             .get(Self::SIMULATE_HEADER)
