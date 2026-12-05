@@ -8,7 +8,7 @@
 | Data | `modules/base/data`, `security/ir.model.access.csv` | Main company, currencies (PEN, USD, EUR), countries, groups *Internal user* and *Administrator*, `admin` user, permissions per group, views, menus and actions |
 | Security | `crates/forja-security` | Argon2id passwords, random session tokens with only their SHA-256 stored in the database, groups with inheritance (`implied_ids`) in a recursive query, model permissions per group |
 | API | `crates/forja-server` | The contract in [03 API](03-api.md): session with HttpOnly cookie, menus filtered by group and permission, translated metadata, resolved or generated views, CRUD, `name_search`, calls to `#[api]` methods, audit of every change, OpenAPI |
-| Translations | `forja-loader` | `.po` per module (compiled and XML-only), `forja i18n-export <module>` generates the `.pot`, the user's language (`es_PE` → `es`) translates labels, options, menus and view texts |
+| Translations | `forja-loader` | `.po` per module (compiled and XML-only), `forja i18n-export <module>` generates the `.pot`, the user's language translates labels, options, menus and view texts (since phase 2, Odoo-format files stored as translated records: `docs/07-translations.md`) |
 | ORM | `forja-orm` | Searches hide archived records (`active = false`) unless the domain mentions `active`, like Odoo's `active_test` |
 | XML data | `forja-views`, `forja-loader` | Odoo-style CSV files (`model.csv`, `field:id` columns) and `refs="a,b"` for many2many |
 | Web client | `web/` | React + Vite + TypeScript + Tailwind + TanStack Query: login, menu, list, kanban, form with widgets by type, `invisible`/`readonly`/`required` expressions, search, pagination |

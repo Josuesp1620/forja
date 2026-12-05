@@ -14,7 +14,7 @@
 | Logs and traces | `tracing` + optional OpenTelemetry | Every SQL query is recorded in a span with its duration |
 | Passwords | `argon2` | |
 | PDF reports | Embedded Typst (`typst` as a library) | Fast, no browser or wkhtmltopdf, readable templates |
-| Translations | `.po` files (gettext) | Odoo translators already know them |
+| Translations | `.po` files (gettext) in Odoo's format | Odoo translators and their files work unchanged (`docs/07-translations.md`) |
 | Web client | React + Vite + TypeScript + TanStack Query + Tailwind + Radix | Stack proven in production; attracts more contributors than a Rust/WASM frontend |
 
 Every dependency is reviewed before it is added (age, usage, maintainers, security advisories) and pinned in `Cargo.lock` and `pnpm-lock.yaml`.
@@ -115,7 +115,7 @@ modules/sale/
 ├── security/access.csv
 ├── data/sequences.csv
 ├── reports/sale_order.typ
-├── i18n/es.po
+├── i18n/                    # sale.pot, es.po, es_419.po... (docs/07-translations.md)
 └── migrations/
     └── 1.1.0/pre.sql
 ```

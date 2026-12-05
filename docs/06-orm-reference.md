@@ -60,7 +60,7 @@ A JSON object (`jsonb`); anything else is a validation error. Reads as `Properti
 FieldDefinition::char("name").translate()           // #[field(translate)] pub name: String
 ```
 
-Char, text and html fields only. The column is `jsonb`: `{"en_US": "Peru", "es": "Perú"}`.
+Char, text and html fields only. The column is `jsonb` keyed by language code: `{"en_US": "Peru", "es_PE": "Perú"}`; module translations are stored under the full code of each active language (`docs/07-translations.md`).
 
 - The environment carries the language: `environment.with_language("es_PE")` (`en_US` by default; the server uses the user's language). `set_language` switches it inside a transaction.
 - Reads return the text for the language, falling back to its base language, then `en_US`, then any stored value: `es_PE` → `es` → `en_US` → first.

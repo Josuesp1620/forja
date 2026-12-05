@@ -38,7 +38,7 @@ Any failure answers with a status code and:
 
 ## Menus and actions
 
-`GET /api/v1/menus` → the menu tree the user may see, translated. Root menus are the apps of the home screen and carry `icon` (a Lucide icon name, e.g. `users`) and `color` (hex); children have both `null`:
+`GET /api/v1/menus` → the menu tree the user may see, with menu and action names in the user's language (translatable fields). Root menus are the apps of the home screen and carry `icon` (a Lucide icon name, e.g. `users`) and `color` (hex); children have both `null`:
 
 ```json
 [
@@ -51,7 +51,7 @@ Any failure answers with a status code and:
 
 ## Model metadata
 
-`GET /api/v1/models/{model}/fields` → every field the user may read (sensitive fields are never listed):
+`GET /api/v1/models/{model}/fields` → every field the user may read (sensitive fields are never listed), with `string`, `help` and option labels read from `ir.model.fields` and `ir.model.fields.selection` in the user's language:
 
 ```json
 {
@@ -62,7 +62,7 @@ Any failure answers with a status code and:
 }
 ```
 
-`GET /api/v1/models/{model}/views/{type}` with `type` in `list`, `form`, `kanban`, `search` → the primary view of that type (lowest priority, no `inherit_id`) with every extension applied, as a JSON tree:
+`GET /api/v1/models/{model}/views/{type}` with `type` in `list`, `form`, `kanban`, `search` → the primary view of that type (lowest priority, no `inherit_id`) with every extension applied, each view translated term by term into the user's language, as a JSON tree:
 
 ```json
 { "xml_id": "base.view_partner_form", "arch": { "tag": "form", "attrs": { "string": "Contact" }, "children": [ { "tag": "field", "attrs": { "name": "name" }, "children": [] } ] } }
