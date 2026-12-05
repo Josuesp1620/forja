@@ -80,7 +80,7 @@ impl Environment {
     }
 
     pub async fn search_count(&mut self, model: &str, domain: &Domain) -> Result<i64, OrmError> {
-        SearchExecutor::count(self, model, domain).await
+        SearchExecutor::count(self, model, domain, false).await
     }
 
     pub async fn search_read(
@@ -92,6 +92,16 @@ impl Environment {
     ) -> Result<Vec<FieldValues>, OrmError> {
         let records = self.search(model, domain, options).await?;
         records.read(self, field_names).await
+    }
+
+    /// Counts like a search with these options (archived records included or not).
+    pub async fn search_count_with(
+        &mut self,
+        model: &str,
+        domain: &Domain,
+        options: &SearchOptions,
+    ) -> Result<i64, OrmError> {
+        SearchExecutor::count(self, model, domain, options.include_archived).await
     }
 
     pub async fn create(

@@ -38,4 +38,19 @@ impl Domain {
             (left, right) => Domain::And(vec![left, right]),
         }
     }
+
+    /// Whether any condition starts with this field.
+    pub fn mentions(&self, field_name: &str) -> bool {
+        match self {
+            Domain::True | Domain::False => false,
+            Domain::And(terms) | Domain::Or(terms) => {
+                terms.iter().any(|term| term.mentions(field_name))
+            }
+            Domain::Not(term) => term.mentions(field_name),
+            Domain::Condition(condition) => condition
+                .path
+                .first()
+                .is_some_and(|first| first == field_name),
+        }
+    }
 }

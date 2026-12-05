@@ -4,6 +4,8 @@ pub struct SearchOptions {
     pub order: Option<String>,
     pub limit: Option<i64>,
     pub offset: Option<i64>,
+    /// Also return archived records (`active = false`), Odoo's `active_test=False`.
+    pub include_archived: bool,
 }
 
 impl SearchOptions {
@@ -23,6 +25,11 @@ impl SearchOptions {
 
     pub fn offset(mut self, offset: i64) -> Self {
         self.offset = Some(offset);
+        self
+    }
+
+    pub fn include_archived(mut self) -> Self {
+        self.include_archived = true;
         self
     }
 }

@@ -1,4 +1,4 @@
-use forja_core::Domain;
+use forja_core::{Domain, DomainOperator, FieldKind};
 use sqlx::Row;
 
 use super::CompanyRule;
@@ -10,6 +10,7 @@ pub struct SearchExecutor;
 
 impl SearchExecutor {
     pub const ALIAS: &'static str = "t0";
+    pub const ACTIVE_FIELD: &'static str = "active";
 
     pub async fn search(
         environment: &mut Environment,
@@ -20,7 +21,13 @@ impl SearchExecutor {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         let mut parameters = SqlParameters::new();
-        let condition = Self::condition(environment, model, domain, &mut parameters)?;
+        let condition = Self::condition(
+            environment,
+            model,
+            domain,
+            options.include_archived,
+            &mut parameters,
+        )?;
         let order = OrderClause::compile(
             schema,
             Self::ALIAS,
@@ -56,11 +63,18 @@ impl SearchExecutor {
         environment: &mut Environment,
         model: &str,
         domain: &Domain,
+        include_archived: bool,
     ) -> Result<i64, OrmError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         let mut parameters = SqlParameters::new();
-        let condition = Self::condition(environment, model, domain, &mut parameters)?;
+        let condition = Self::condition(
+            environment,
+            model,
+            domain,
+            include_archived,
+            &mut parameters,
+        )?;
         let sql = format!(
             "SELECT count(*) FROM {} {} WHERE {condition}",
             SqlIdentifier::quote(&schema.table)?,
@@ -76,10 +90,25 @@ impl SearchExecutor {
         environment: &Environment,
         model: &str,
         domain: &Domain,
+        include_archived: bool,
         parameters: &mut SqlParameters,
     ) -> Result<String, OrmError> {
         let registry = environment.registry();
         let schema = registry.model(model)?;
+        let hides_archived = !include_archived
+            && !domain.mentions(Self::ACTIVE_FIELD)
+            && schema
+                .field(Self::ACTIVE_FIELD)
+                .is_ok_and(|field| field.kind == FieldKind::Boolean);
+        let domain = &if hides_archived {
+            domain.clone().and(Domain::condition(
+                Self::ACTIVE_FIELD,
+                DomainOperator::Equal,
+                true.into(),
+            ))
+        } else {
+            domain.clone()
+        };
         let mut condition =
             DomainCompiler::new(registry, parameters).compile(schema, Self::ALIAS, domain)?;
         if let Some(rule) =
