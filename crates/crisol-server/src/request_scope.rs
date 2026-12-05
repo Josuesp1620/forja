@@ -1,9 +1,10 @@
 use std::sync::Arc;
 
-use axum::http::HeaderMap;
+use axum::http::{HeaderMap, header};
 use crisol_orm::{Environment, Operation, OrmError};
 use crisol_security::{
-    Authenticator, DeviceTracker, PermissionPolicy, UserContext, UserContextLoader,
+    ApiKeyAuthenticator, Authenticator, DeviceTracker, PermissionPolicy, UserContext,
+    UserContextLoader,
 };
 
 use crate::request_client::RequestClient;
@@ -33,12 +34,20 @@ impl RequestScope {
     pub const SIMULATION_MODEL: &'static str = "crisol.grant";
     pub const DEVELOPER_MODE_HEADER: &'static str = "x-crisol-debug";
     pub const DEVELOPER_MODE_ON: &'static str = "1";
+    pub const BEARER_PREFIX: &'static str = "Bearer ";
 
     pub async fn open(state: &ServerState, headers: &HeaderMap) -> Result<Self, ApiError> {
-        let token = SessionCookie::read(headers).ok_or_else(ApiError::not_authenticated)?;
         let mut environment = Environment::begin(state.registry.clone(), &state.pool).await?;
-        let mut user = Authenticator::resolve(&mut environment, &token).await?;
-        DeviceTracker::touch(&mut environment, &token, &RequestClient::describe(headers)).await?;
+        let mut user = match Self::bearer_key(headers) {
+            Some(key) => ApiKeyAuthenticator::resolve(&mut environment, key).await?,
+            None => {
+                let token = SessionCookie::read(headers).ok_or_else(ApiError::not_authenticated)?;
+                let user = Authenticator::resolve(&mut environment, &token).await?;
+                DeviceTracker::touch(&mut environment, &token, &RequestClient::describe(headers))
+                    .await?;
+                user
+            }
+        };
         let mut policy = state.permissions.policy(&mut environment, &user).await?;
         let simulated = headers
             .get(Self::SIMULATE_HEADER)
@@ -79,6 +88,17 @@ impl RequestScope {
                 .and_then(|value| value.to_str().ok())
                 .is_some_and(|value| value.trim() == Self::DEVELOPER_MODE_ON),
         })
+    }
+
+    /// The API key of `Authorization: Bearer <key>`, which programs send
+    /// instead of the session cookie.
+    fn bearer_key(headers: &HeaderMap) -> Option<&str> {
+        headers
+            .get(header::AUTHORIZATION)
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.strip_prefix(Self::BEARER_PREFIX))
+            .map(str::trim)
+            .filter(|key| !key.is_empty())
     }
 
     /// Whether the user may do an operation on a model at all.

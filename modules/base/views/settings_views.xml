@@ -47,6 +47,8 @@
                             <group name="security">
                                 <field name="login_date"/>
                             </group>
+                            <separator string="API Keys"/>
+                            <field name="api_key_ids" nolabel="1"/>
                             <separator string="Devices"/>
                             <field name="device_ids" nolabel="1"/>
                         </page>

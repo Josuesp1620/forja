@@ -1,6 +1,7 @@
 //! Authentication, sessions and the permission engine (`docs/08-permissions.md`).
 
 mod access_explanation;
+mod api_key_authenticator;
 mod attachment_rule;
 mod authenticator;
 mod client_description;
@@ -27,6 +28,7 @@ mod user_context;
 mod user_context_loader;
 
 pub use access_explanation::AccessExplanation;
+pub use api_key_authenticator::ApiKeyAuthenticator;
 pub use attachment_rule::AttachmentRule;
 pub use authenticator::Authenticator;
 pub use client_description::ClientDescription;

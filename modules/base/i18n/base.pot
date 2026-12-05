@@ -52,6 +52,17 @@ msgid "ABN"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_users__api_key_ids
+#: model_terms:ir.ui.view,arch_db:base.view_users_form
+msgid "API Keys"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_api_key_system
+msgid "API keys for administrators"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_ch_ag
 msgid "Aargau"
 msgstr ""
@@ -5219,6 +5230,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_partner_category__create_uid
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__create_uid
 #: model:ir.model.fields,field_description:base.field_res_users__create_uid
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys__create_uid
 #: model:ir.model.fields,field_description:base.field_res_users_log__create_uid
 msgid "Created by"
 msgstr ""
@@ -5259,6 +5271,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_partner_category__create_date
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__create_date
 #: model:ir.model.fields,field_description:base.field_res_users__create_date
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys__create_date
 #: model:ir.model.fields,field_description:base.field_res_users_log__create_date
 msgid "Created on"
 msgstr ""
@@ -5893,6 +5906,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_module_category__description
 #: model:ir.model.fields,field_description:base.field_ir_module_module__description
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__description
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys__name
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_form
 msgid "Description"
 msgstr ""
@@ -6799,6 +6813,11 @@ msgid "Exchange rates by date and company"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys__expiration_date
+msgid "Expiration Date"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_auth_session__expires_at
 msgid "Expires"
 msgstr ""
@@ -7186,6 +7205,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_lang__week_start
 msgid "First Day of Week"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_users_apikeys__index
+msgid "First characters of the key, to find it"
 msgstr ""
 
 #. module: base
@@ -9073,6 +9097,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_partner_category__id
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__id
 #: model:ir.model.fields,field_description:base.field_res_users__id
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys__id
 #: model:ir.model.fields,field_description:base.field_res_users_log__id
 msgid "ID"
 msgstr ""
@@ -9404,6 +9429,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_mr_12
 msgid "Inchiri"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys__index
+msgid "Index"
 msgstr ""
 
 #. module: base
@@ -10704,6 +10734,16 @@ msgid "Kerċem"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys__key
+msgid "Key"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_users__api_key_ids
+msgid "Keys the user's programs log in with"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_bw_kg
 msgid "Kgalagadi"
 msgstr ""
@@ -11795,6 +11835,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_partner_category__write_uid
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__write_uid
 #: model:ir.model.fields,field_description:base.field_res_users__write_uid
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys__write_uid
 #: model:ir.model.fields,field_description:base.field_res_users_log__write_uid
 msgid "Last updated by"
 msgstr ""
@@ -11835,6 +11876,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_partner_category__write_date
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__write_date
 #: model:ir.model.fields,field_description:base.field_res_users__write_date
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys__write_date
 #: model:ir.model.fields,field_description:base.field_res_users_log__write_date
 msgid "Last updated on"
 msgstr ""
@@ -16411,6 +16453,11 @@ msgid "Overijssel"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_api_key_own
+msgid "Own API keys"
+msgstr ""
+
+#. module: base
 #: model:crisol.grant,name:base.grant_device_log_own
 msgid "Own device log"
 msgstr ""
@@ -18637,6 +18684,11 @@ msgid "SHA-256 of the content: its address in the attachment store"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_users_apikeys__key
+msgid "SHA-256 of the key"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_auth_session__token_hash
 msgid "SHA-256 of the session token"
 msgstr ""
@@ -19423,6 +19475,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_grant__scope
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys__scope
 msgid "Scope"
 msgstr ""
 
@@ -21890,6 +21943,12 @@ msgid "Tharaka-Nithi"
 msgstr ""
 
 #. module: base
+#. odoo-python
+#: code:modules/base/src/models/api_key.rs:0
+msgid "The API key needs a description."
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_lang__grouping
 msgid ""
 "The International Grouping will represent 123456789 to be 123,456,789.00; "
@@ -21926,6 +21985,17 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_users__company_id
 msgid "The default company for this user."
+msgstr ""
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/models/api_key.rs:0
+msgid "The expiration date must be a future date and time."
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_users_apikeys__expiration_date
+msgid "The key stops working after this moment; empty means it never expires"
 msgstr ""
 
 #. module: base
@@ -23074,6 +23144,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_grant__user_id
 #: model:ir.model.fields,field_description:base.field_res_device__user_id
 #: model:ir.model.fields,field_description:base.field_res_device_log__user_id
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys__user_id
 #: model_terms:ir.ui.view,arch_db:base.res_device_view_search
 #: model_terms:ir.ui.view,arch_db:base.view_users_search
 msgid "User"
@@ -23105,6 +23176,11 @@ msgstr ""
 #: model:ir.model.fields,help:base.field_crisol_field_access__user_id
 msgid ""
 "User the entry applies to; without group nor user it applies to everyone"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_users_apikeys__user_id
+msgid "User the key logs in as"
 msgstr ""
 
 #. module: base
@@ -23140,6 +23216,11 @@ msgstr ""
 #. module: base
 #: model:ir.ui.menu,name:base.menu_users_companies
 msgid "Users & Companies"
+msgstr ""
+
+#. module: base
+#: model:ir.model,name:base.model_res_users_apikeys
+msgid "Users API Keys"
 msgstr ""
 
 #. module: base
@@ -24208,6 +24289,16 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_groups__comment
 msgid "What the group is for"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_users_apikeys__name
+msgid "What the key is used for"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_users_apikeys__scope
+msgid "What the key may be used for; empty means the whole API"
 msgstr ""
 
 #. module: base

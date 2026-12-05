@@ -4,7 +4,7 @@ use crisol_core::{CodeTerm, ModuleManifest};
 use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::models::{
-    Attachment, AuditEntry, Bank, Company, Country, CountryGroup, CountryState, Currency,
+    ApiKey, Attachment, AuditEntry, Bank, Company, Country, CountryGroup, CountryState, Currency,
     CurrencyRate, Device, DeviceLog, ExternalIdentifier, FieldPermission, Grant, Group,
     GroupPrivilege, InstalledModule, Language, Menu, ModuleCategory, ModuleDependency, Partner,
     PartnerBank, PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
@@ -65,6 +65,7 @@ impl Module for BaseModule {
         registry.model(UserLog::definition());
         registry.model(Device::definition());
         registry.model(DeviceLog::definition());
+        registry.model(ApiKey::definition());
         registry.model(Grant::definition());
         registry.model(FieldPermission::definition());
         registry.model(PermissionState::definition());
@@ -76,6 +77,7 @@ impl Module for BaseModule {
         WindowAction::register_methods(registry);
         Sequence::register_methods(registry);
         Device::register_methods(registry);
+        ApiKey::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
     }
 
@@ -162,6 +164,7 @@ impl Module for BaseModule {
         let mut terms = WindowAction::MESSAGES.to_vec();
         terms.extend(ImageProcessor::MESSAGES);
         terms.extend(Sequence::MESSAGES);
+        terms.extend(ApiKey::MESSAGES);
         terms
     }
 }

@@ -1,3 +1,4 @@
+mod api_key;
 mod attachment;
 mod audit_entry;
 mod bank;
@@ -42,6 +43,7 @@ mod view_mode;
 mod view_type;
 mod window_action;
 
+pub use api_key::ApiKey;
 pub use attachment::Attachment;
 pub use audit_entry::AuditEntry;
 pub use bank::Bank;

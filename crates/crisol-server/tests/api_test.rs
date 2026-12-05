@@ -1085,3 +1085,44 @@ async fn settings_menus_of_technical_features_need_developer_mode() {
         "{names:?}"
     );
 }
+
+#[tokio::test]
+async fn api_keys_authenticate_as_bearer_tokens() {
+    let server = TestServer::start("api_bearer").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let (status, generated, _) = server
+        .call(
+            "POST",
+            "/api/v1/models/res.users.apikeys/call/generate",
+            Some(&cookie),
+            json!({ "ids": [], "arguments": { "name": "Integration" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{generated}");
+    let key = generated["result"]["key"].as_str().unwrap().to_owned();
+    let session = |authorization: String| {
+        Request::builder()
+            .method("GET")
+            .uri("/api/v1/session")
+            .header(header::AUTHORIZATION, authorization)
+            .body(Body::empty())
+            .unwrap()
+    };
+    let response = server
+        .router
+        .clone()
+        .oneshot(session(format!("Bearer {key}")))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    let body: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(body["user"]["login"], "admin");
+    let refused = server
+        .router
+        .clone()
+        .oneshot(session("Bearer not-a-key".to_owned()))
+        .await
+        .unwrap();
+    assert_eq!(refused.status(), StatusCode::UNAUTHORIZED);
+}

@@ -2,7 +2,7 @@ use chrono::{DateTime, Utc};
 use crisol_core::typed::{Html, Many2many, Many2one, One2many};
 use crisol_macros::model;
 
-use super::{Company, Device, Group, Partner};
+use super::{ApiKey, Company, Device, Group, Partner};
 
 /// `res.users`: people who log in. Like Odoo, a user is a contact
 /// (delegation to `res.partner`): name, email, language, timezone and
@@ -74,4 +74,10 @@ pub struct User {
         inverse = "user_id"
     )]
     pub device_ids: One2many<Device>,
+    #[field(
+        string = "API Keys",
+        help = "Keys the user's programs log in with",
+        inverse = "user_id"
+    )]
+    pub api_key_ids: One2many<ApiKey>,
 }

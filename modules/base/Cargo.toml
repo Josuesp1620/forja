@@ -12,12 +12,12 @@ chrono = "0.4.45"
 crisol-core = { version = "0.1.0", path = "../../crates/crisol-core" }
 crisol-macros = { version = "0.1.0", path = "../../crates/crisol-macros" }
 crisol-orm = { version = "0.1.0", path = "../../crates/crisol-orm" }
+crisol-security = { version = "0.1.0", path = "../../crates/crisol-security" }
 rust_decimal = "1.43.0"
 serde_json = "1.0.154"
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
 
 [dev-dependencies]
 crisol-loader = { path = "../../crates/crisol-loader" }
-crisol-security = { path = "../../crates/crisol-security" }
 crisol-views = { path = "../../crates/crisol-views" }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
