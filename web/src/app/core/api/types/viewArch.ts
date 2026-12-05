@@ -1,3 +1,5 @@
+import type { ClientViewType } from './clientViewType';
+
 export interface ArchElement {
   tag: string;
   attrs: Record<string, string | undefined>;
@@ -10,7 +12,7 @@ export interface ArchText {
 
 export type ArchNode = ArchElement | ArchText;
 
-export type ViewType = 'list' | 'form' | 'kanban' | 'search';
+export type ViewType = 'list' | 'form' | 'kanban' | 'search' | ClientViewType;
 
 export interface ViewDescription {
   xml_id: string | null;

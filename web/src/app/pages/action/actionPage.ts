@@ -17,7 +17,11 @@ import { CrisolUrl } from '../../shell/router/crisolUrl';
 import type { ResolvedStackEntry } from '../../shell/router/resolvedStackEntry';
 import { Breadcrumbs } from '../../views/controlPanel/breadcrumbs';
 import { injectTrailBreadcrumbs } from '../../views/controlPanel/trailBreadcrumbs';
-import { CollectionState, type CollectionViewType } from '../../views/controlPanel/collectionState';
+import {
+  CollectionState,
+  isCollectionViewType,
+  type CollectionViewType,
+} from '../../views/controlPanel/collectionState';
 import { CollectionStateStore } from '../../views/controlPanel/collectionStateStore';
 import { ControlPanel } from '../../views/controlPanel/controlPanel';
 import { GearMenu } from '../../views/controlPanel/gearMenu';
@@ -95,7 +99,7 @@ export class ActionPage {
   private readonly model = computed(() => this.action().model);
   protected readonly viewTypes = computed<CollectionViewType[]>(() => {
     const modes = this.action().view_modes;
-    const collectionModes = modes.filter((mode): mode is CollectionViewType => mode === 'list' || mode === 'kanban');
+    const collectionModes = modes.filter(isCollectionViewType);
     return collectionModes.length > 0 ? collectionModes : ['list'];
   });
   protected readonly state = computed(() => this.stateStore.for(this.action().id));

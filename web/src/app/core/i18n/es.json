@@ -83,7 +83,10 @@
   },
   "views": {
     "list": "Lista",
-    "kanban": "Kanban"
+    "kanban": "Kanban",
+    "permission_matrix": "Matriz de permisos",
+    "field_matrix": "Matriz de campos",
+    "access_explain": "¿Por qué?"
   },
   "search": {
     "label": "Buscar",
@@ -221,6 +224,89 @@
     "unknown": "Ocurrió un error inesperado.",
     "viewTitle": "No se pudo cargar la vista",
     "recordsTitle": "No se pudieron cargar los registros",
-    "recordTitle": "No se pudo cargar el registro"
+    "recordTitle": "No se pudo cargar el registro",
+    "approvalRequired": "Esta operación necesita aprobación: se envió una solicitud a quien aprueba."
+  },
+  "simulation": {
+    "active": "Estás viendo la aplicación como {{name}}. Nada de lo que hagas se guarda.",
+    "stop": "Salir de la simulación"
+  },
+  "privileges": {
+    "none": "Sin acceso",
+    "otherRoles": "Otros roles"
+  },
+  "permissions": {
+    "model": "Modelo",
+    "filterRoles": "Buscar rol o usuario",
+    "onlyGranted": "Solo con permisos",
+    "subject": "Rol o usuario",
+    "scopeLabel": "Alcance",
+    "everyone": "Todos",
+    "denied": "Prohibido",
+    "restricted": "Restringido",
+    "saved": "Permisos guardados",
+    "noSubjects": "Ningún rol tiene permisos en este modelo.",
+    "matrixHint": "Haz clic en una celda para dar o quitar la operación. * indica un dominio adicional; abre el permiso para ver condiciones, vigencia y dominio.",
+    "fieldMatrixHint": "El permiso del usuario gana sobre el de sus roles, y el de un rol sobre el de todos. «Por defecto» no cambia nada.",
+    "addRole": "Agregar columna de rol",
+    "chooseRole": "Elige un rol",
+    "field": "Campo",
+    "user": "Usuario",
+    "chooseUser": "Elige un usuario",
+    "operationLabel": "Operación",
+    "recordId": "ID del registro (opcional)",
+    "why": "¿Por qué?",
+    "summary": "Qué puede hacer",
+    "seeAs": "Ver como este usuario",
+    "summaryTitle": "Lo que puede hacer en cada modelo",
+    "grant": "Permiso",
+    "applies": "Le aplica",
+    "covers": "Da la operación",
+    "matches": "Incluye el registro",
+    "conditions": "Condiciones",
+    "decidedBy": "Decidió: {{names}}",
+    "scope": {
+      "all": "Todos",
+      "company": "Compañía",
+      "own": "Propios",
+      "team": "Equipo",
+      "shared": "Compartidos",
+      "related": "Según documento"
+    },
+    "level": {
+      "hidden": "Oculto",
+      "readonly": "Solo lectura",
+      "editable": "Editable",
+      "default": "Por defecto"
+    },
+    "effect": {
+      "allow": "Permite",
+      "restrict": "Restringe",
+      "deny": "Prohíbe"
+    },
+    "decision": {
+      "allowed": "Permitido",
+      "denied": "Negado",
+      "approval": "Requiere aprobación"
+    },
+    "reason": {
+      "granted": "Un permiso le da la operación sobre lo pedido.",
+      "no_grant": "Ningún permiso suyo da esta operación en el modelo.",
+      "prohibited": "Una prohibición o restricción se lo impide.",
+      "outside_scope": "El registro está fuera del alcance de sus permisos.",
+      "company": "El registro es de una compañía a la que no tiene acceso.",
+      "condition": "El registro no cumple una condición de su permiso.",
+      "approval": "El registro no cumple una condición; puede hacerlo con aprobación."
+    },
+    "operation": {
+      "read": "Leer",
+      "create": "Crear",
+      "write": "Modificar",
+      "unlink": "Eliminar",
+      "archive": "Archivar",
+      "export": "Exportar",
+      "import": "Importar",
+      "print": "Imprimir"
+    }
   }
 }

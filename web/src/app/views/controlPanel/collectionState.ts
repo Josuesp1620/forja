@@ -4,7 +4,14 @@ import { domainAnd, domainOr } from '../shared/domainAlgebra';
 import type { GroupBySpec, SearchArch } from './searchArch';
 import type { FieldSearch, SearchFacet } from './searchFacet';
 
-export type CollectionViewType = 'list' | 'kanban';
+import { isClientViewType, type ClientViewType } from '../../core/api/types/clientViewType';
+
+/** How an action shows its records: from a list or kanban arch, or a screen the client draws. */
+export type CollectionViewType = 'list' | 'kanban' | ClientViewType;
+
+export function isCollectionViewType(mode: string): mode is CollectionViewType {
+  return mode === 'list' || mode === 'kanban' || isClientViewType(mode);
+}
 
 /**
  * What the user did on one action: view type, search facets, grouping, order, page and the ids last shown
@@ -15,6 +22,13 @@ export class CollectionState {
 
   /** null until the user switches views: the action's first view mode applies. */
   readonly viewType = signal<CollectionViewType | null>(null);
+
+  /** The view type shown for an action: the one chosen, else the action's first. */
+  activeViewType(viewModes: readonly string[]): CollectionViewType {
+    const available = viewModes.filter(isCollectionViewType);
+    const chosen = this.viewType();
+    return chosen && available.includes(chosen) ? chosen : (available[0] ?? 'list');
+  }
   readonly fieldSearches = signal<FieldSearch[]>([]);
   readonly activeFilters = signal<string[]>([]);
   readonly groupBy = signal<GroupBySpec | null>(null);

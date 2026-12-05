@@ -5,6 +5,9 @@ import { ListSkeleton } from '../../views/list/listSkeleton';
 import { FormView } from '../../views/form/formView';
 import type { LeaveConfirmation } from '../../views/form/unsavedChangesGuard';
 import { SettingsView } from '../../views/settings/settingsView';
+import { CollectionStateStore } from '../../views/controlPanel/collectionStateStore';
+import { PermissionScreen } from '../../views/permissions/permissionScreen';
+import { isClientViewType } from '../../core/api/types/clientViewType';
 import { AppShell } from '../../shell/appShell';
 import { MenuStore } from '../../shell/menuStore';
 import { ActionResolver } from '../../shell/router/actionResolver';
@@ -16,7 +19,7 @@ import { CrisolUrl } from '../../shell/router/crisolUrl';
  */
 @Component({
   selector: 'crisol-action-stack-page',
-  imports: [ActionPage, AppShell, FormView, ListSkeleton, NotFoundPage, SettingsView],
+  imports: [ActionPage, AppShell, FormView, ListSkeleton, NotFoundPage, PermissionScreen, SettingsView],
   template: `
     @if (isSettings()) {
       <crisol-app-shell [app]="menuStore.settingsApp()"><crisol-settings-view /></crisol-app-shell>
@@ -24,7 +27,11 @@ import { CrisolUrl } from '../../shell/router/crisolUrl';
       <crisol-app-shell [app]="app()">
         @for (screen of [screenKey()]; track screen) {
           @if (trail.at(-1)?.resId === null) {
-            <crisol-action-page [trail]="trail" />
+            @if (clientView(); as view) {
+              <crisol-permission-screen [trail]="trail" [viewType]="view" />
+            } @else {
+              <crisol-action-page [trail]="trail" />
+            }
           } @else {
             <crisol-form-view [trail]="trail" />
           }
@@ -42,6 +49,7 @@ import { CrisolUrl } from '../../shell/router/crisolUrl';
 export class ActionStackPage implements LeaveConfirmation {
   protected readonly menuStore = inject(MenuStore);
   protected readonly resolver = inject(ActionResolver);
+  private readonly stateStore = inject(CollectionStateStore);
   private readonly crisolUrl = inject(CrisolUrl);
 
   /** The URL after `/crisol/`, set by `actionStackMatcher`. */
@@ -72,6 +80,15 @@ export class ActionStackPage implements LeaveConfirmation {
       }
     }
     return null;
+  });
+  /** The screen the client draws for the top action, when its active view type is one. */
+  protected readonly clientView = computed(() => {
+    const action = this.trail()?.at(-1)?.action;
+    if (!action) {
+      return null;
+    }
+    const viewType = this.stateStore.for(action.id).activeViewType(action.view_modes);
+    return isClientViewType(viewType) ? viewType : null;
   });
   /** A new screen per breadcrumb level and action; the pager keeps the same form. */
   protected readonly screenKey = computed(() => {
