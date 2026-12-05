@@ -56,8 +56,10 @@ pub struct User {
     pub country_code: Option<String>,
     #[field(related = "partner_id.email", store)]
     pub stored_email: Option<String>,
-    #[field(max_bytes = 1024)]
+    #[field(max_bytes = 1024, max_width = 1920, max_height = 1920)]
     pub avatar: Option<Image>,
+    #[field(related = "avatar", store, max_width = 128, max_height = 128)]
+    pub avatar_128: Option<Image>,
     pub signature_file: Option<Binary>,
 }
 
@@ -205,7 +207,25 @@ fn field_options_become_definition_calls() {
     assert_eq!(related.path, ["partner_id", "country_id", "code"]);
     assert!(!related.stored);
     assert!(field("stored_email").related.unwrap().stored);
-    assert_eq!(field("avatar").kind, FieldKind::Image { max_bytes: 1024 });
+    assert_eq!(
+        field("avatar").kind,
+        FieldKind::Image {
+            max_bytes: 1024,
+            max_width: 1920,
+            max_height: 1920
+        }
+    );
+    let thumbnail = field("avatar_128");
+    assert_eq!(thumbnail.resized_from.as_deref(), Some("avatar"));
+    assert!(thumbnail.related.is_none() && thumbnail.readonly);
+    assert!(matches!(
+        thumbnail.kind,
+        FieldKind::Image {
+            max_width: 128,
+            max_height: 128,
+            ..
+        }
+    ));
     assert_eq!(field("signature_file").kind, FieldKind::Binary);
     let task = Task::definition();
     let field = |name: &str| {

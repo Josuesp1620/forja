@@ -62,7 +62,7 @@ impl ValuesNormalizer {
         size: usize,
     ) -> Result<(), CrisolError> {
         match field.kind {
-            FieldKind::Image { max_bytes } if size as u64 > max_bytes => {
+            FieldKind::Image { max_bytes, .. } if size as u64 > max_bytes => {
                 Err(CrisolError::Validation(format!(
                     "`{}.{}` accepts images up to {max_bytes} bytes, got {size}",
                     schema.name, field.name

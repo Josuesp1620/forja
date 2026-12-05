@@ -74,6 +74,15 @@ use model_expansion::ModelExpansion;
 /// #[crisol_macros::model(name = "doc.item")]
 /// pub struct Item { #[field(max_bytes = 10)] pub file: crisol_core::typed::Binary }
 /// ```
+/// `max_width` on a binary that is not an image, or a one-field `related` on anything but an image:
+/// ```compile_fail
+/// #[crisol_macros::model(name = "doc.item")]
+/// pub struct Item { #[field(max_width = 128)] pub file: crisol_core::typed::Binary }
+/// ```
+/// ```compile_fail
+/// #[crisol_macros::model(name = "doc.item")]
+/// pub struct Item { pub name: String, #[field(related = "name")] pub label: String }
+/// ```
 /// `today()` on a text field:
 /// ```compile_fail
 /// #[crisol_macros::model(name = "doc.item")]

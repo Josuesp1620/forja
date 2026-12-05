@@ -1,6 +1,6 @@
 use proc_macro2::{Span, TokenStream};
 use quote::quote;
-use syn::{Field, Ident, LitStr};
+use syn::{Field, Ident, LitInt, LitStr};
 
 use crate::field_label::FieldLabel;
 use crate::field_options::FieldOptions;
@@ -78,14 +78,26 @@ impl ModelField {
         } else if options.translate.is_some() {
             calls.push(quote!(.translate()));
         }
-        if let Some(path) = &options.related {
-            calls.push(quote!(.related(#path)));
-        }
-        if options.store.is_some() {
-            calls.push(quote!(.store()));
+        match &options.related {
+            Some(source) if self.is_resized_image() => {
+                calls.push(quote!(.resized_from(#source)));
+            }
+            Some(path) => {
+                calls.push(quote!(.related(#path)));
+                if options.store.is_some() {
+                    calls.push(quote!(.store()));
+                }
+            }
+            None => {}
         }
         if let Some(limit) = &options.max_bytes {
             calls.push(quote!(.max_bytes(#limit)));
+        }
+        if options.max_width.is_some() || options.max_height.is_some() {
+            let zero = || LitInt::new("0", self.ident.span());
+            let width = options.max_width.clone().unwrap_or_else(zero);
+            let height = options.max_height.clone().unwrap_or_else(zero);
+            calls.push(quote!(.max_size(#width, #height)));
         }
         if let Some((_, policy)) = &options.on_delete {
             calls.push(quote!(.on_delete(#policy)));
@@ -145,6 +157,17 @@ impl ModelField {
 
     fn is_textual(&self) -> bool {
         matches!(self.field_type, FieldType::Char)
+    }
+
+    /// An `Image` related to another image of the same record (one hop, as
+    /// Odoo's `related="image_1920"`): a scaled-down copy of it.
+    fn is_resized_image(&self) -> bool {
+        matches!(self.field_type, FieldType::Image)
+            && self
+                .options
+                .related
+                .as_ref()
+                .is_some_and(|path| !path.value().contains('.'))
     }
 
     fn validate(&self) -> syn::Result<()> {
@@ -216,7 +239,7 @@ impl ModelField {
         self.validate_storage_options()
     }
 
-    /// `related`, `store`, `translate` and `max_bytes`.
+    /// `related`, `store`, `translate`, `max_bytes`, `max_width` and `max_height`.
     fn validate_storage_options(&self) -> syn::Result<()> {
         let options = &self.options;
         let kind = self.field_type.type_name();
@@ -229,10 +252,13 @@ impl ModelField {
         }
         if let Some(path) = &options.related {
             let hops = path.value();
-            if hops.split('.').count() < 2 || hops.split('.').any(str::is_empty) {
+            let single_hop_allowed = matches!(self.field_type, FieldType::Image);
+            if (hops.split('.').count() < 2 && !single_hop_allowed)
+                || hops.split('.').any(str::is_empty)
+            {
                 return error(
                     path.span(),
-                    "`related` takes a path like \"partner_id.lang\"".to_owned(),
+                    "`related` takes a path like \"partner_id.lang\" (a single field only for a resized Image)".to_owned(),
                 );
             }
             let conflicting = [
@@ -272,6 +298,20 @@ impl ModelField {
                 );
             }
             limit.base10_parse::<u64>()?;
+        }
+        for (option, limit) in [
+            ("max_width", &options.max_width),
+            ("max_height", &options.max_height),
+        ] {
+            if let Some(limit) = limit {
+                if !matches!(self.field_type, FieldType::Image) {
+                    return error(
+                        limit.span(),
+                        format!("`{option}` is for Image fields, not {kind}"),
+                    );
+                }
+                limit.base10_parse::<u32>()?;
+            }
         }
         Ok(())
     }

@@ -30,6 +30,10 @@ pub struct FieldDefinition {
     pub computation: Option<FieldComputation>,
     /// Value taken through a path of many2one fields, see `RelatedField`.
     pub related: Option<RelatedField>,
+    /// An image kept as a smaller copy of another image field of the same
+    /// record, regenerated whenever that field is written (Odoo's
+    /// `image_128 = fields.Image(related="image_1920", max_width=128, ...)`).
+    pub resized_from: Option<String>,
 }
 
 impl FieldDefinition {
@@ -57,6 +61,7 @@ impl FieldDefinition {
             dynamic_default: None,
             computation: None,
             related: None,
+            resized_from: None,
         }
     }
 
@@ -78,12 +83,15 @@ impl FieldDefinition {
         Self::new(name, FieldKind::Binary)
     }
 
-    /// An image, at most `DEFAULT_IMAGE_MAX_BYTES` unless `max_bytes` changes it.
+    /// An image, at most `DEFAULT_IMAGE_MAX_BYTES` unless `max_bytes` changes
+    /// it, kept at its size unless `max_size` sets a bound.
     pub fn image(name: &str) -> Self {
         Self::new(
             name,
             FieldKind::Image {
                 max_bytes: Self::DEFAULT_IMAGE_MAX_BYTES,
+                max_width: 0,
+                max_height: 0,
             },
         )
     }
@@ -257,9 +265,32 @@ impl FieldDefinition {
 
     /// Largest accepted size of an `image` field, in bytes.
     pub fn max_bytes(mut self, limit: u64) -> Self {
-        if let FieldKind::Image { max_bytes } = &mut self.kind {
+        if let FieldKind::Image { max_bytes, .. } = &mut self.kind {
             *max_bytes = limit;
         }
+        self
+    }
+
+    /// Scales written images down (keeping their aspect ratio, never up) to
+    /// fit `width` × `height` pixels; 0 leaves that side unbounded.
+    pub fn max_size(mut self, width: u32, height: u32) -> Self {
+        if let FieldKind::Image {
+            max_width,
+            max_height,
+            ..
+        } = &mut self.kind
+        {
+            *max_width = width;
+            *max_height = height;
+        }
+        self
+    }
+
+    /// Keeps this image as a copy of the image field `source` of the same
+    /// record scaled down to `max_size`; it cannot be written directly.
+    pub fn resized_from(mut self, source: &str) -> Self {
+        self.resized_from = Some(source.to_owned());
+        self.readonly = true;
         self
     }
 

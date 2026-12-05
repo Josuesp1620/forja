@@ -33,9 +33,12 @@ pub enum FieldKind {
     /// File content kept in the attachment store; the column holds its
     /// SHA-256 reference.
     Binary,
-    /// A binary that must be an image no larger than `max_bytes`.
+    /// A binary that must be an image no larger than `max_bytes`, scaled down
+    /// to fit `max_width` × `max_height` pixels when written (0: no limit).
     Image {
         max_bytes: u64,
+        max_width: u32,
+        max_height: u32,
     },
     /// A JSON object of free-form properties (`jsonb`), e.g. Odoo's property fields.
     Properties,

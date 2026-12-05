@@ -34,6 +34,8 @@ pub struct FieldOptions {
     /// `translate = "terms"`: translated term by term (XML values).
     pub translate_terms: bool,
     pub max_bytes: Option<LitInt>,
+    pub max_width: Option<LitInt>,
+    pub max_height: Option<LitInt>,
 }
 
 impl FieldOptions {
@@ -42,7 +44,7 @@ impl FieldOptions {
 
     const KNOWN_OPTIONS: &'static str = "string, help, required, readonly, index, sensitive, \
         text, selection, default, on_delete, inverse, relation, column, comodel_column, \
-        compute, depends, aggregate, related, store, translate, max_bytes";
+        compute, depends, aggregate, related, store, translate, max_bytes, max_width, max_height";
 
     pub fn parse(attributes: &[Attribute]) -> syn::Result<Self> {
         let mut options = Self::default();
@@ -111,6 +113,8 @@ impl FieldOptions {
                         }
                     }
                     "max_bytes" => options.max_bytes = Some(meta.value()?.parse()?),
+                    "max_width" => options.max_width = Some(meta.value()?.parse()?),
+                    "max_height" => options.max_height = Some(meta.value()?.parse()?),
                     _ => {
                         return Err(meta.error(format!(
                             "unknown field option; expected one of: {}",
