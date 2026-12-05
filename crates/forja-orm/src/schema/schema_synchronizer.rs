@@ -4,6 +4,7 @@ use forja_core::{FieldDefinition, FieldIndex, FieldKind};
 use sqlx::Row;
 
 use super::SchemaReport;
+use crate::records::ParentPathMaintainer;
 use crate::sql::{ColumnType, ConstraintName, SqlIdentifier, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
@@ -53,6 +54,9 @@ impl SchemaSynchronizer {
                     )?))
                     .await?;
                 columns.insert((schema.table.clone(), field.name.clone()));
+                if !is_new && field.name == ModelSchema::PARENT_PATH {
+                    ParentPathMaintainer::rebuild(environment, schema).await?;
+                }
                 report
                     .columns_added
                     .push(format!("{}.{}", schema.table, field.name));
@@ -209,6 +213,18 @@ impl SchemaSynchronizer {
     }
 
     fn field_index_sql(table: &str, field: &FieldDefinition) -> Result<String, OrmError> {
+        if field.index == FieldIndex::Prefix {
+            return Ok(format!(
+                "CREATE INDEX IF NOT EXISTS {} ON {} ({} text_pattern_ops)",
+                SqlIdentifier::quote(&ConstraintName::of(
+                    table,
+                    &field.name,
+                    ConstraintName::PREFIX_SUFFIX
+                ))?,
+                SqlIdentifier::quote(table)?,
+                SqlIdentifier::quote(&field.name)?
+            ));
+        }
         if field.index != FieldIndex::Trigram {
             return Self::index_sql(table, &field.name);
         }

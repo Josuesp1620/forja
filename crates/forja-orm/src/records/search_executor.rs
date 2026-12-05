@@ -1,7 +1,7 @@
 use forja_core::{Domain, DomainOperator, FieldKind};
 use sqlx::Row;
 
-use super::CompanyRule;
+use super::{CompanyRule, HierarchyResolver};
 use crate::sql::{DomainCompiler, OrderClause, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, OrmError, SearchOptions};
 
@@ -18,6 +18,7 @@ impl SearchExecutor {
         domain: &Domain,
         options: &SearchOptions,
     ) -> Result<Vec<i64>, OrmError> {
+        let domain = &HierarchyResolver::resolve(environment, model, domain).await?;
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         let mut parameters = SqlParameters::new();
@@ -68,6 +69,7 @@ impl SearchExecutor {
         domain: &Domain,
         include_archived: bool,
     ) -> Result<i64, OrmError> {
+        let domain = &HierarchyResolver::resolve(environment, model, domain).await?;
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         let mut parameters = SqlParameters::new();

@@ -14,6 +14,10 @@ pub struct ModelDefinition {
     pub unique_constraints: Vec<Vec<String>>,
     /// Parents whose fields this model shows through a many2one (Odoo `_inherits`).
     pub inherits: Vec<Delegation>,
+    /// Maintain `parent_path` for `child_of` / `parent_of` (Odoo `_parent_store`).
+    pub parent_store: bool,
+    /// The many2one to the parent record (Odoo `_parent_name`).
+    pub parent_name: String,
     /// Field shown as the record's name (Odoo `_rec_name`); `name` when unset.
     pub rec_name: Option<String>,
     /// Rust validators run after create and write.
@@ -24,6 +28,7 @@ pub struct ModelDefinition {
 
 impl ModelDefinition {
     pub const DEFAULT_ORDER: &'static str = "id";
+    pub const DEFAULT_PARENT_NAME: &'static str = "parent_id";
 
     pub fn new(name: &str, description: &str) -> Self {
         Self {
@@ -33,6 +38,8 @@ impl ModelDefinition {
             fields: Vec::new(),
             unique_constraints: Vec::new(),
             inherits: Vec::new(),
+            parent_store: false,
+            parent_name: Self::DEFAULT_PARENT_NAME.to_owned(),
             rec_name: None,
             constraints: Vec::new(),
             checks: Vec::new(),
@@ -52,6 +59,19 @@ impl ModelDefinition {
     pub fn inherits(mut self, parent_model: &str, link_field: &str) -> Self {
         self.inherits
             .push(Delegation::new(parent_model, link_field));
+        self
+    }
+
+    /// Keeps a `parent_path` column (`"1/5/12/"`) up to date from the parent
+    /// many2one, so `child_of` and `parent_of` become indexed prefix searches.
+    pub fn parent_store(mut self) -> Self {
+        self.parent_store = true;
+        self
+    }
+
+    /// The many2one that points to the parent record; `parent_id` by default.
+    pub fn parent_name(mut self, field_name: &str) -> Self {
+        self.parent_name = field_name.to_owned();
         self
     }
 

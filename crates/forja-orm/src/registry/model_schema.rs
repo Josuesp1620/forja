@@ -16,6 +16,8 @@ pub struct ModelSchema {
     /// Module that declared the model, then every module that extended it.
     pub modules: Vec<String>,
     pub unique_constraints: Vec<Vec<String>>,
+    /// The many2one to the parent record when `parent_path` is maintained.
+    pub parent_store: Option<String>,
     /// Parents shown through a many2one (Odoo `_inherits`).
     pub delegations: Vec<Delegation>,
     /// The field naming records, resolved by the registry: the declared
@@ -36,6 +38,8 @@ impl ModelSchema {
     pub const CREATE_UID: &'static str = "create_uid";
     pub const WRITE_UID: &'static str = "write_uid";
     pub const COMPANY_ID: &'static str = "company_id";
+    /// The materialized path of hierarchical models: `"1/5/12/"`.
+    pub const PARENT_PATH: &'static str = "parent_path";
     /// The default `rec_name`.
     pub const NAME: &'static str = "name";
 
@@ -47,6 +51,9 @@ impl ModelSchema {
             order: definition.order,
             modules: vec![module.to_owned()],
             unique_constraints: definition.unique_constraints,
+            parent_store: definition
+                .parent_store
+                .then(|| definition.parent_name.clone()),
             delegations: definition.inherits,
             rec_name: definition.rec_name,
             constraints: definition.constraints,
@@ -59,6 +66,13 @@ impl ModelSchema {
         }
         for field in definition.fields {
             schema.put_field(field);
+        }
+        if schema.parent_store.is_some() {
+            let mut parent_path = FieldDefinition::char(Self::PARENT_PATH)
+                .string("Parent path")
+                .readonly();
+            parent_path.index = FieldIndex::Prefix;
+            schema.put_field(parent_path);
         }
         for delegation in schema.delegations.clone() {
             let link = schema

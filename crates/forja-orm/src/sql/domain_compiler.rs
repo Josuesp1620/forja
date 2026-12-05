@@ -255,6 +255,14 @@ impl<'a> DomainCompiler<'a> {
                 self.pattern(column, field, operator, operand)?
             }
             DomainOperator::Any | DomainOperator::NotAny => unreachable!("handled as relations"),
+            DomainOperator::ChildOf | DomainOperator::ParentOf => {
+                return Err(ForjaError::InvalidDomain(format!(
+                    "`{}` on `{}` must be resolved before compiling (searches do it)",
+                    operator.symbol(),
+                    field.name
+                ))
+                .into());
+            }
         })
     }
 

@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use forja_core::{Domain, FieldDefinition, FieldKind, ForjaError, Value};
 use sqlx::Row;
 
-use super::{DateGranularity, GroupRow, SearchExecutor};
+use super::{DateGranularity, GroupRow, HierarchyResolver, SearchExecutor};
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, OrmError};
 
@@ -51,6 +51,7 @@ impl GroupExecutor {
         for sum_field in &sums {
             selected.push(Self::sum_expression(sum_field)?);
         }
+        let domain = &HierarchyResolver::resolve(environment, model, domain).await?;
         let condition =
             SearchExecutor::condition(environment, model, domain, false, &mut parameters)?;
         let sql = format!(

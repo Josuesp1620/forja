@@ -106,6 +106,7 @@ impl RegistryBuilder {
         RelatedResolver::resolve(&mut self.models)?;
         self.resolve_record_names()?;
         Self::validate_constraints(&self.models)?;
+        Self::validate_hierarchies(&self.models)?;
         let check_messages = Self::check_messages(&self.models)?;
         let aggregate_triggers = Self::aggregate_triggers(&self.models)?;
         let related_triggers = Self::related_triggers(&self.models)?;
@@ -188,6 +189,24 @@ impl RegistryBuilder {
                         ))
                     })?;
                 }
+            }
+        }
+        Ok(())
+    }
+
+    /// `parent_store` needs a stored many2one to the model itself.
+    fn validate_hierarchies(models: &BTreeMap<String, ModelSchema>) -> Result<(), ForjaError> {
+        for schema in models.values() {
+            let Some(parent_name) = &schema.parent_store else {
+                continue;
+            };
+            let parent = schema.field(parent_name)?;
+            let points_to_itself = matches!(&parent.kind, FieldKind::Many2one { comodel, .. } if comodel == &schema.name);
+            if !points_to_itself || !parent.has_column() {
+                return Err(ForjaError::InvalidDefinition(format!(
+                    "{}: parent_store needs `{parent_name}` to be a stored many2one to `{}`",
+                    schema.name, schema.name
+                )));
             }
         }
         Ok(())

@@ -6,8 +6,8 @@ use forja_core::{FieldComputation, FieldDefinition, FieldKind, FieldValues, Forj
 use sqlx::Row;
 
 use super::{
-    ChangeOrigin, ChangePropagator, ConstraintChecker, DefaultResolver, RelatedValues,
-    ValuesNormalizer, ValuesValidator, WriteExecutor,
+    ChangeOrigin, ChangePropagator, ConstraintChecker, DefaultResolver, ParentPathMaintainer,
+    RelatedValues, ValuesNormalizer, ValuesValidator, WriteExecutor,
 };
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, ModelSchema, OrmError};
@@ -57,7 +57,9 @@ impl CreateExecutor {
             }
             let mut ids = Vec::with_capacity(prepared.len());
             for batch in prepared.chunks(Self::BATCH_SIZE) {
-                ids.extend(Self::insert(environment, schema, batch).await?);
+                let inserted = Self::insert(environment, schema, batch).await?;
+                ParentPathMaintainer::after_create(environment, schema, &inserted).await?;
+                ids.extend(inserted);
             }
             Self::write_linked(environment, schema, &prepared, forwarded).await?;
             Self::link_many2many(environment, schema, &ids, &relational).await?;

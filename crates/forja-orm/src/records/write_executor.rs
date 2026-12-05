@@ -5,8 +5,8 @@ use std::pin::Pin;
 use forja_core::{FieldKind, FieldValues, ForjaError, Value};
 
 use super::{
-    ChangeOrigin, ChangePropagator, CompanyRule, ConstraintChecker, CreateExecutor, RelatedValues,
-    ValuesNormalizer, ValuesValidator,
+    ChangeOrigin, ChangePropagator, CompanyRule, ConstraintChecker, CreateExecutor,
+    ParentPathMaintainer, RelatedValues, ValuesNormalizer, ValuesValidator,
 };
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, ModelSchema, OrmError};
@@ -63,7 +63,18 @@ impl WriteExecutor {
                 relations.push((field.name.clone(), value));
             }
         }
+        let moved_parent = schema
+            .parent_store
+            .as_ref()
+            .and_then(|parent_name| values.get(parent_name))
+            .cloned();
+        if let Some(parent) = &moved_parent {
+            ParentPathMaintainer::check_move(environment, schema, ids, parent).await?;
+        }
         Self::update_columns(environment, schema, ids, &values).await?;
+        if moved_parent.is_some() {
+            ParentPathMaintainer::after_move(environment, schema, ids).await?;
+        }
         for (field_name, value) in relations {
             Self::write_relation(environment, schema, ids, &field_name, value).await?;
         }

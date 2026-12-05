@@ -10,7 +10,9 @@ impl ValuesValidator {
     pub fn check_writable(schema: &ModelSchema, values: &FieldValues) -> Result<(), ForjaError> {
         for (field_name, value) in values.iter() {
             let field = schema.field(field_name)?;
-            if ModelSchema::is_magic(field_name) || field.is_computed() {
+            let is_maintained_path =
+                schema.parent_store.is_some() && field_name == ModelSchema::PARENT_PATH;
+            if ModelSchema::is_magic(field_name) || field.is_computed() || is_maintained_path {
                 return Err(ForjaError::Validation(format!(
                     "`{}.{field_name}` is computed and cannot be written",
                     schema.name

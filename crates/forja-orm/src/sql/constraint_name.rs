@@ -8,6 +8,7 @@ impl ConstraintName {
     pub const FOREIGN_KEY_SUFFIX: &'static str = "fkey";
     pub const INDEX_SUFFIX: &'static str = "index";
     pub const TRIGRAM_SUFFIX: &'static str = "trigram";
+    pub const PREFIX_SUFFIX: &'static str = "prefix";
     pub const UNIQUE_SUFFIX: &'static str = "unique";
     pub const CHECK_SUFFIX: &'static str = "check";
 
