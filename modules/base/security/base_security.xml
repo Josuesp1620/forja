@@ -407,6 +407,19 @@
         <field name="group_id" ref="group_system"/>
         <field name="operations">read,unlink,generate</field>
     </record>
+    <record id="grant_filters_user" model="crisol.grant">
+        <field name="name">Own and shared filters</field>
+        <field name="model">ir.filters</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read,write,archive,create,unlink</field>
+        <field name="domain">["|", ["user_ids", "=", false], ["user_ids", "in", ["${user_id}"]]]</field>
+    </record>
+    <record id="grant_filters_access_rights" model="crisol.grant">
+        <field name="name">Filters for access right managers</field>
+        <field name="model">ir.filters</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
     <record id="grant_audit_system" model="crisol.grant">
         <field name="name">Audit log for administrators</field>
         <field name="model">audit.log</field>

@@ -194,6 +194,7 @@ msgid "Acre"
 msgstr "Estado de Acre"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_filters__action_id
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__action_id
 #: model_terms:ir.ui.view,arch_db:base.view_window_action_search
 msgid "Action"
@@ -232,6 +233,7 @@ msgstr "Acciones para usuarios"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__active
 #: model:ir.model.fields,field_description:base.field_crisol_grant__active
+#: model:ir.model.fields,field_description:base.field_ir_filters__active
 #: model:ir.model.fields,field_description:base.field_ir_sequence__active
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__active
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__active
@@ -775,6 +777,11 @@ msgstr ""
 " idioma."
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.ir_filters_view_form
+msgid "All users"
+msgstr "Todos los usuarios"
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__crisol_grant__effect__allow
 msgid "Allow"
 msgstr "Permitir"
@@ -1180,6 +1187,11 @@ msgid "Applications for users"
 msgstr "Aplicaciones para usuarios"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_filters__is_default
+msgid "Applied when the action opens"
+msgstr "Se aplica al abrir la acción"
+
+#. module: base
 #: model:ir.ui.menu,name:base.menu_management
 #: model_terms:ir.ui.view,arch_db:base.module_tree
 #: model_terms:ir.ui.view,arch_db:base.view_module_filter
@@ -1273,6 +1285,7 @@ msgstr "Arquitectura"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.edit_menu_access_search
+#: model_terms:ir.ui.view,arch_db:base.ir_filters_view_search
 #: model_terms:ir.ui.view,arch_db:base.res_bank_view_search
 #: model_terms:ir.ui.view,arch_db:base.res_partner_category_view_search
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_search
@@ -1304,6 +1317,11 @@ msgstr "Las compañías archivadas se ocultan"
 #: model:ir.model.fields,help:base.field_res_partner__active
 msgid "Archived contacts are hidden"
 msgstr "Los contactos archivados se ocultan"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_filters__active
+msgid "Archived filters are hidden"
+msgstr "Los filtros archivados se ocultan"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner_industry__active
@@ -5146,6 +5164,7 @@ msgstr "Contactos con esta etiqueta"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__context
+#: model:ir.model.fields,field_description:base.field_ir_filters__context
 msgid "Context"
 msgstr "Contexto"
 
@@ -5376,6 +5395,7 @@ msgstr "Creado"
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_uid
+#: model:ir.model.fields,field_description:base.field_ir_filters__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_data__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__create_uid
@@ -5417,6 +5437,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_date
+#: model:ir.model.fields,field_description:base.field_ir_filters__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model_data__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__create_date
@@ -5966,6 +5987,11 @@ msgid "Default Company"
 msgstr "Compañía predeterminada"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_filters__is_default
+msgid "Default Filter"
+msgstr "Filtro predeterminado"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model__order
 msgid "Default order of its records"
 msgstr "Orden por defecto de sus registros"
@@ -6382,6 +6408,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_grant__domain
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__domain
+#: model:ir.model.fields,field_description:base.field_ir_filters__domain
 msgid "Domain"
 msgstr "Dominio"
 
@@ -7406,9 +7433,29 @@ msgid "File name of the attachment"
 msgstr "Nombre del archivo adjunto"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_filters__name
+#: model_terms:ir.ui.view,arch_db:base.ir_filters_view_search
+msgid "Filter Name"
+msgstr "Nombre del filtro"
+
+#. module: base
+#: model:ir.model,name:base.model_ir_filters
+#: model_terms:ir.ui.view,arch_db:base.ir_filters_view_form
+#: model_terms:ir.ui.view,arch_db:base.ir_filters_view_search
+#: model_terms:ir.ui.view,arch_db:base.ir_filters_view_tree
 #: model_terms:ir.ui.view,arch_db:base.view_window_action_form
 msgid "Filters"
 msgstr "Filtros"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_filters_access_rights
+msgid "Filters for access right managers"
+msgstr "Filtros para gestores de derechos de acceso"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.ir_filters_view_search
+msgid "Filters shared with all users"
+msgstr "Filtros compartidos con todos los usuarios"
 
 #. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_K
@@ -8091,6 +8138,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_ch_gl
 msgid "Glarus"
 msgstr "Cantón de Glaris"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.ir_filters_view_search
+msgid "Global"
+msgstr "Global"
 
 #. module: base
 #: model:res.country.state,name:base.state_md_gl
@@ -9336,6 +9388,7 @@ msgstr "I - HOSTELERÍA"
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__id
 #: model:ir.model.fields,field_description:base.field_ir_attachment__id
+#: model:ir.model.fields,field_description:base.field_ir_filters__id
 #: model:ir.model.fields,field_description:base.field_ir_model__id
 #: model:ir.model.fields,field_description:base.field_ir_model_data__id
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__id
@@ -10119,6 +10172,11 @@ msgid "J - INFORMATION AND COMMUNICATION"
 msgstr "J - INFORMACIÓN Y COMUNICACIONES"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_filters__context
+msgid "JSON context of the search, with its grouping"
+msgstr "Contexto JSON de la búsqueda, con su agrupación"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_act_window__context
 msgid "JSON context with defaults"
 msgstr "Contexto JSON con valores por defecto"
@@ -10136,6 +10194,16 @@ msgid ""
 msgstr ""
 "Dominio JSON que limita además los registros; se reemplazan ${user_id}, "
 "${company_id}, ${company_ids}, ${partner_id}, ${group_ids} y ${today}"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_filters__domain
+msgid "JSON domain of the search"
+msgstr "Dominio JSON de la búsqueda"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_filters__sort
+msgid "JSON list of the sort orders"
+msgstr "Lista JSON de los órdenes de clasificación"
 
 #. module: base
 #: model:res.country.state,name:base.state_ly_ja
@@ -12101,6 +12169,7 @@ msgstr "Último día del rango"
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_uid
+#: model:ir.model.fields,field_description:base.field_ir_filters__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_data__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__write_uid
@@ -12142,6 +12211,7 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_date
+#: model:ir.model.fields,field_description:base.field_ir_filters__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model_data__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__write_date
@@ -14181,10 +14251,12 @@ msgstr "Móvil"
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__model
 #: model:ir.model.fields,field_description:base.field_crisol_grant__model
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__res_model
+#: model:ir.model.fields,field_description:base.field_ir_filters__model_id
 #: model:ir.model.fields,field_description:base.field_ir_model__model
 #: model:ir.model.fields,field_description:base.field_ir_model_data__model
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__model_id
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__model
+#: model_terms:ir.ui.view,arch_db:base.ir_filters_view_search
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_model_data_search
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
@@ -15100,6 +15172,11 @@ msgstr "Nombre de la unidad, usado para escribir importes en letras"
 #: model:ir.model.fields,help:base.field_ir_module_module__shortdesc
 msgid "Name shown in the Apps screen"
 msgstr "Nombre que se muestra en la pantalla de aplicaciones"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_filters__name
+msgid "Name shown under Favorites"
+msgstr "Nombre que se muestra en Favoritos"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_company__complete_name
@@ -16869,6 +16946,11 @@ msgstr ""
 #: model:crisol.grant,name:base.grant_api_key_own
 msgid "Own API keys"
 msgstr "Claves API propias"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_filters_user
+msgid "Own and shared filters"
+msgstr "Filtros propios y compartidos"
 
 #. module: base
 #: model:crisol.grant,name:base.grant_device_log_own
@@ -20375,6 +20457,11 @@ msgid "Share Group"
 msgstr "Grupo compartido"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.ir_filters_view_form
+msgid "Shared with"
+msgstr "Compartido con"
+
+#. module: base
 #: model:res.country.state,name:base.state_ae_sh
 msgid "Sharjah"
 msgstr ""
@@ -20910,6 +20997,11 @@ msgstr "Departamento de Soriano"
 #: model:res.country.state,name:base.state_md_so
 msgid "Soroca"
 msgstr "Distrito de Soroca"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_filters__sort
+msgid "Sort"
+msgstr "Orden"
 
 #. module: base
 #: model:res.country.state,name:base.state_cv_s
@@ -22373,6 +22465,11 @@ msgid "Technical name of the model"
 msgstr "Nombre técnico del modelo"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_filters__model_id
+msgid "Technical name of the model searched"
+msgstr "Nombre técnico del modelo buscado"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_crisol_grant__model
 msgid "Technical name of the model, or * for every model"
 msgstr "Nombre técnico del modelo, o * para todos los modelos"
@@ -22570,6 +22667,15 @@ msgstr ""
 "nunca vence"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_filters__action_id
+msgid ""
+"The menu action this filter applies to. When left empty the filter applies "
+"to all menus for this model."
+msgstr ""
+"La acción de menú a la que se aplica este filtro. Si se deja vacía, el "
+"filtro se aplica a todos los menús de este modelo."
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_module_module_dependency__depend_id
 msgid "The module depended on, once known"
 msgstr "El módulo del que se depende, una vez conocido"
@@ -22615,6 +22721,15 @@ msgstr ""
 #: model:ir.model.fields,help:base.field_auth_session__expires_at
 msgid "The session stops working after this moment"
 msgstr "La sesión deja de funcionar después de este momento"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_filters__user_ids
+msgid ""
+"The users the filter is shared with. If empty, the filter is shared with all"
+" users."
+msgstr ""
+"Los usuarios con los que se comparte el filtro. Si está vacío, se comparte "
+"con todos los usuarios."
 
 #. module: base
 #: model:res.country.state,name:base.state_gr_e
@@ -23801,7 +23916,14 @@ msgid "User types"
 msgstr "Tipos de usuario"
 
 #. module: base
+#: model:ir.actions.act_window,name:base.actions_ir_filters_view
+#: model:ir.ui.menu,name:base.menu_ir_filters
+msgid "User-defined Filters"
+msgstr "Filtros definidos por el usuario"
+
+#. module: base
 #: model:ir.actions.act_window,name:base.action_users
+#: model:ir.model.fields,field_description:base.field_ir_filters__user_ids
 #: model:ir.model.fields,field_description:base.field_res_groups__user_ids
 #: model:ir.model.fields,field_description:base.field_res_partner__user_ids
 #: model:ir.model.fields,field_description:base.field_res_users__user_ids

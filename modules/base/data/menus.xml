@@ -190,6 +190,12 @@
         <field name="view_mode">list,kanban,form</field>
     </record>
 
+    <record id="actions_ir_filters_view" model="ir.actions.act_window">
+        <field name="name">User-defined Filters</field>
+        <field name="path">user-filters</field>
+        <field name="res_model">ir.filters</field>
+    </record>
+
     <record id="menu_contacts_root" model="ir.ui.menu">
         <field name="name">Contacts</field>
         <field name="web_icon">users</field>
@@ -428,6 +434,12 @@
         <field name="parent_id" ref="next_id_2"/>
         <field name="action_id" ref="action_ui_view"/>
         <field name="sequence" type="int">2</field>
+    </record>
+    <record id="menu_ir_filters" model="ir.ui.menu">
+        <field name="name">User-defined Filters</field>
+        <field name="parent_id" ref="next_id_2"/>
+        <field name="action_id" ref="actions_ir_filters_view"/>
+        <field name="sequence" type="int">5</field>
     </record>
     <record id="next_id_6" model="ir.ui.menu">
         <field name="name">Actions</field>

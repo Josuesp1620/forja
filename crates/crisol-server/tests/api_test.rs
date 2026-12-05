@@ -1126,3 +1126,71 @@ async fn api_keys_authenticate_as_bearer_tokens() {
         .unwrap();
     assert_eq!(refused.status(), StatusCode::UNAUTHORIZED);
 }
+
+#[tokio::test]
+async fn favorites_are_private_or_shared() {
+    let server = TestServer::start("api_favorites").await;
+    let admin = server.login("admin", "admin-password").await;
+    let internal_user = server.reference("base.group_user").await;
+    let models = "/api/v1/models";
+    for login in ["ana", "bob"] {
+        let (status, created, _) = server
+            .call(
+                "POST",
+                &format!("{models}/res.users/create"),
+                Some(&admin),
+                json!({ "values": { "name": login, "login": login, "company_id": 1, "company_ids": [1], "group_ids": [internal_user] } }),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{created}");
+        server.set_password(login, "user-password").await;
+    }
+    let ana = server.login("ana", "user-password").await;
+    let bob = server.login("bob", "user-password").await;
+    let (_, session, _) = server
+        .call("GET", "/api/v1/session", Some(&ana), json!(null))
+        .await;
+    let ana_id = session["user"]["id"].as_i64().unwrap();
+    for (name, users) in [("Mine", json!([ana_id])), ("Everyone's", json!([]))] {
+        let (status, created, _) = server
+            .call(
+                "POST",
+                &format!("{models}/ir.filters/create"),
+                Some(&ana),
+                json!({ "values": { "name": name, "model_id": "res.partner", "domain": "[[\"is_company\", \"=\", true]]", "user_ids": users } }),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK, "{created}");
+    }
+    let names = |found: &Value| -> Vec<String> {
+        found["records"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|record| record["name"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let request = json!({ "domain": [["model_id", "=", "res.partner"]], "fields": ["name"], "order": "name" });
+    let (_, mine, _) = server
+        .call(
+            "POST",
+            &format!("{models}/ir.filters/search_read"),
+            Some(&ana),
+            request.clone(),
+        )
+        .await;
+    assert_eq!(names(&mine), ["Everyone's", "Mine"]);
+    let (_, theirs, _) = server
+        .call(
+            "POST",
+            &format!("{models}/ir.filters/search_read"),
+            Some(&bob),
+            request,
+        )
+        .await;
+    assert_eq!(
+        names(&theirs),
+        ["Everyone's"],
+        "private favorites stay private"
+    );
+}
