@@ -114,6 +114,7 @@ impl RegistryBuilder {
         self.resolve_record_names()?;
         Self::validate_constraints(&self.models)?;
         Self::validate_hierarchies(&self.models)?;
+        Self::validate_resized_images(&self.models)?;
         FieldAttachments::validate(&self.models)?;
         let check_messages = Self::check_messages(&self.models)?;
         let aggregate_triggers = Self::aggregate_triggers(&self.models)?;
@@ -217,6 +218,30 @@ impl RegistryBuilder {
                     "{}: parent_store needs `{parent_name}` to be a stored many2one to `{}`",
                     schema.name, schema.name
                 )));
+            }
+        }
+        Ok(())
+    }
+
+    /// A resized image copies an image field of its own model that is not a
+    /// resized copy itself.
+    fn validate_resized_images(models: &BTreeMap<String, ModelSchema>) -> Result<(), CrisolError> {
+        for schema in models.values() {
+            for field in schema.fields() {
+                let Some(source_name) = &field.resized_from else {
+                    continue;
+                };
+                let source_is_image = schema.field(source_name).is_ok_and(|source| {
+                    matches!(source.kind, FieldKind::Image { .. })
+                        && source.resized_from.is_none()
+                        && source.related.is_none()
+                });
+                if !matches!(field.kind, FieldKind::Image { .. }) || !source_is_image {
+                    return Err(CrisolError::InvalidDefinition(format!(
+                        "{}.{}: a resized image needs `{source_name}` to be an image field of the same model",
+                        schema.name, field.name
+                    )));
+                }
             }
         }
         Ok(())

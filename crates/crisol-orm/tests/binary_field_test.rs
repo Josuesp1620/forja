@@ -14,6 +14,9 @@ use crisol_orm::{
 use serde_json::json;
 use support::TestDatabase;
 
+/// A 1×1 PNG.
+const PIXEL_PNG: &[u8] = b"\x89\x50\x4e\x47\x0d\x0a\x1a\x0a\x00\x00\x00\x0d\x49\x48\x44\x52\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\x0d\x49\x44\x41\x54\x78\xda\x63\xfc\xcf\xc0\x50\x0f\x00\x04\x85\x01\x80\x84\xa9\x8c\x21\x00\x00\x00\x00\x49\x45\x4e\x44\xae\x42\x60\x82";
+
 struct DocumentModule;
 
 impl Module for DocumentModule {
@@ -27,7 +30,7 @@ impl Module for DocumentModule {
             ModelDefinition::new("document.file", "Document")
                 .field(FieldDefinition::char("name"))
                 .field(FieldDefinition::binary("content"))
-                .field(FieldDefinition::image("logo").max_bytes(16)),
+                .field(FieldDefinition::image("logo").max_bytes(100)),
         );
     }
 }
@@ -96,7 +99,7 @@ async fn binary_fields_keep_a_reference_and_the_content_in_the_store() {
                 FieldValues::new()
                     .with("name", "Contract")
                     .with("content", b"%PDF-1.7 contract".to_vec())
-                    .with("logo", b"\x89PNG small".to_vec()),
+                    .with("logo", PIXEL_PNG.to_vec()),
                 FieldValues::new().with("name", "Empty"),
             ],
         )
@@ -299,13 +302,13 @@ async fn images_respect_their_size_limit() {
     let error = environment
         .create(
             "document.file",
-            vec![FieldValues::new().with("logo", vec![0u8; 17])],
+            vec![FieldValues::new().with("logo", vec![0u8; 101])],
         )
         .await
         .unwrap_err();
     assert!(matches!(
         error,
-        OrmError::Core(CrisolError::Validation(message)) if message.contains("up to 16 bytes")
+        OrmError::Core(CrisolError::Validation(message)) if message.contains("up to 100 bytes")
     ));
 }
 
