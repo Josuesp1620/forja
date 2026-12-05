@@ -42,7 +42,7 @@ import type { NavigationEntry } from './navigationEntry';
         ></button>
       </div>
       <a
-        routerLink="/"
+        routerLink="/crisol"
         class="flex h-11 items-center gap-2.5 rounded-lg px-2.5 font-medium hover:bg-sunken"
         (click)="closed.emit()"
       >

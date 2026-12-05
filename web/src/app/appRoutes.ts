@@ -3,31 +3,19 @@ import { sessionGuard } from './core/session/sessionGuard';
 import { HomePage } from './pages/home/homePage';
 import { LoginPage } from './pages/login/loginPage';
 import { NotFoundPage } from './pages/notFound/notFoundPage';
+import { actionStackMatcher } from './shell/router/actionStackMatcher';
 import { unsavedChangesGuard } from './views/form/unsavedChangesGuard';
 
 export const appRoutes: Routes = [
   { path: 'login', component: LoginPage, title: 'Crisol' },
-  { path: '', component: HomePage, canActivate: [sessionGuard], title: 'Crisol' },
+  { path: '', pathMatch: 'full', redirectTo: 'crisol' },
+  { path: 'crisol', pathMatch: 'full', component: HomePage, canActivate: [sessionGuard], title: 'Crisol' },
   {
-    path: 'app/:menuId',
-    loadComponent: () => import('./shell/appShell').then((module) => module.AppShell),
+    matcher: actionStackMatcher,
+    loadComponent: () => import('./pages/actionStack/actionStackPage').then((module) => module.ActionStackPage),
     canActivate: [sessionGuard],
+    canDeactivate: [unsavedChangesGuard],
     title: 'Crisol',
-    children: [
-      {
-        path: 'action/:actionId',
-        loadComponent: () => import('./pages/action/actionPage').then((module) => module.ActionPage),
-      },
-      {
-        path: 'action/:actionId/:recordId',
-        loadComponent: () => import('./pages/record/recordPage').then((module) => module.RecordPage),
-        canDeactivate: [unsavedChangesGuard],
-      },
-      {
-        path: 'settings',
-        loadComponent: () => import('./pages/settings/settingsPage').then((module) => module.SettingsPage),
-      },
-    ],
   },
   { path: '**', component: NotFoundPage },
 ];

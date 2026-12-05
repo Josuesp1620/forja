@@ -1,14 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  numberAttribute,
-  signal,
-} from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { ErrorDescriber } from '../../core/api/errorDescriber';
@@ -21,8 +12,11 @@ import { Button } from '../../design/button/button';
 import { EmptyState } from '../../design/emptyState/emptyState';
 import { IconButton } from '../../design/iconButton/iconButton';
 import { ToastStore } from '../../design/toast/toastStore';
-import { MenuStore } from '../../shell/menuStore';
+import { ActionStack } from '../../shell/router/actionStack';
+import { CrisolUrl } from '../../shell/router/crisolUrl';
+import type { ResolvedStackEntry } from '../../shell/router/resolvedStackEntry';
 import { Breadcrumbs } from '../../views/controlPanel/breadcrumbs';
+import { injectTrailBreadcrumbs } from '../../views/controlPanel/trailBreadcrumbs';
 import { CollectionState, type CollectionViewType } from '../../views/controlPanel/collectionState';
 import { CollectionStateStore } from '../../views/controlPanel/collectionStateStore';
 import { ControlPanel } from '../../views/controlPanel/controlPanel';
@@ -43,7 +37,7 @@ import { MobileListGroup } from '../../views/list/mobileListGroup';
 import { MobileRecordRow } from '../../views/list/mobileRecordRow';
 import { fieldElements } from '../../views/shared/archQueries';
 
-/** A window action shown as a list or kanban, with its control panel. */
+/** The window action on top of the stack shown as a list or kanban, with its control panel. */
 @Component({
   selector: 'crisol-action-page',
   imports: [
@@ -60,7 +54,6 @@ import { fieldElements } from '../../views/shared/archQueries';
     MobileListGroup,
     MobileRecordRow,
     Pager,
-    RouterLink,
     SearchBar,
     TranslocoPipe,
     ViewSwitcher,
@@ -70,9 +63,10 @@ import { fieldElements } from '../../views/shared/archQueries';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ActionPage {
-  protected readonly menuStore = inject(MenuStore);
   protected readonly viewport = inject(Viewport);
   private readonly stateStore = inject(CollectionStateStore);
+  private readonly crisolUrl = inject(CrisolUrl);
+  private readonly actionStack = inject(ActionStack);
   private readonly modelApi = inject(ModelApi);
   private readonly recordApi = inject(RecordApi);
   private readonly router = inject(Router);
@@ -80,21 +74,31 @@ export class ActionPage {
   private readonly toastStore = inject(ToastStore);
   private readonly errorDescriber = inject(ErrorDescriber);
 
-  readonly menuId = input.required({ transform: numberAttribute });
-  readonly actionId = input.required({ transform: numberAttribute });
+  /** The resolved breadcrumb stack; its last entry is this action without a record. */
+  readonly trail = input.required<ResolvedStackEntry[]>();
 
   protected readonly pageSize = CollectionState.pageSize;
   protected readonly selection = new ListSelection();
   protected readonly phoneSearchOpen = signal(false);
 
-  protected readonly resolved = computed(() => this.menuStore.resolveAction(this.menuId(), this.actionId()));
-  private readonly model = computed(() => this.resolved()?.action.model ?? '');
+  protected readonly action = computed(() => {
+    const top = this.trail().at(-1);
+    if (!top) {
+      throw new Error('An action page needs a stack');
+    }
+    return top.action;
+  });
+  protected readonly breadcrumbs = injectTrailBreadcrumbs(
+    this.trail,
+    computed(() => this.action().name),
+  );
+  private readonly model = computed(() => this.action().model);
   protected readonly viewTypes = computed<CollectionViewType[]>(() => {
-    const modes = this.resolved()?.action.view_modes ?? [];
+    const modes = this.action().view_modes;
     const collectionModes = modes.filter((mode): mode is CollectionViewType => mode === 'list' || mode === 'kanban');
     return collectionModes.length > 0 ? collectionModes : ['list'];
   });
-  protected readonly state = computed(() => this.stateStore.for(this.actionId()));
+  protected readonly state = computed(() => this.stateStore.for(this.action().id));
   protected readonly viewType = computed(() => {
     const chosen = this.state().viewType();
     return chosen && this.viewTypes().includes(chosen) ? chosen : (this.viewTypes()[0] ?? 'list');
@@ -156,9 +160,7 @@ export class ActionPage {
   );
   private readonly ready = computed(() => this.fieldNames().length > 0 && !this.searchViewQuery.isPending());
 
-  protected readonly domain = computed(() =>
-    this.state().domain(this.searchArch(), this.resolved()?.action.domain ?? []),
-  );
+  protected readonly domain = computed(() => this.state().domain(this.searchArch(), this.action().domain));
 
   private readonly groupsQuery = injectQuery(() => {
     const groupBy = this.state().groupBy();
@@ -268,10 +270,14 @@ export class ActionPage {
 
   protected openRecord(opening: RecordOpening): void {
     this.state().recordIds.set(opening.recordIds);
-    void this.router.navigate(['/app', this.menuId(), 'action', this.actionId(), opening.recordId]);
+    void this.router.navigateByUrl(
+      this.crisolUrl.serialize(this.actionStack.withRecord(this.trail(), opening.recordId)),
+    );
   }
 
   protected createRecord(): void {
-    void this.router.navigate(['/app', this.menuId(), 'action', this.actionId(), 'new']);
+    void this.router.navigateByUrl(
+      this.crisolUrl.serialize(this.actionStack.withRecord(this.trail(), CrisolUrl.newRecord)),
+    );
   }
 }

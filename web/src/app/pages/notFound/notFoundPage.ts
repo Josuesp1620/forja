@@ -9,7 +9,7 @@ import { EmptyState } from '../../design/emptyState/emptyState';
   imports: [Button, EmptyState, RouterLink, TranslocoPipe],
   template: `
     <crisol-empty-state icon="error" [title]="'notFound.title' | transloco" [description]="'notFound.hint' | transloco">
-      <a crisol-button variant="primary" routerLink="/">{{ 'notFound.home' | transloco }}</a>
+      <a crisol-button variant="primary" routerLink="/crisol">{{ 'notFound.home' | transloco }}</a>
     </crisol-empty-state>
   `,
   host: { class: 'grid min-h-dvh place-items-center' },

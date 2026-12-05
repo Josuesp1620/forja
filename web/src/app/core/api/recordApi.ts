@@ -70,6 +70,23 @@ export class RecordApi {
     });
   }
 
+  /** Names of records shown in breadcrumbs: their `name`, or `#id` when the model has none. */
+  recordNamesQuery(records: readonly { model: string; id: number }[]) {
+    return queryOptions({
+      queryKey: ['records', 'names', records] as const,
+      queryFn: () =>
+        Promise.all(
+          records.map(async ({ model, id }) => {
+            const result = await this.client
+              .post<{ records: ServerRecord[] }>(`/models/${model}/read`, { ids: [id], fields: ['name'] })
+              .catch(() => null);
+            const name = result?.records[0]?.['name'];
+            return typeof name === 'string' && name !== '' ? name : `#${id}`;
+          }),
+        ),
+    });
+  }
+
   nameSearchQuery(model: string, query: string) {
     return queryOptions({
       queryKey: [...RecordApi.modelKey(model), 'name_search', query] as const,

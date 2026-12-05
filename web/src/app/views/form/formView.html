@@ -1,8 +1,8 @@
-@if (resolved(); as current) {
+@if (action(); as current) {
   <crisol-control-panel centerWidth="auto">
     <div panelStart class="flex min-w-0 items-center gap-2.5">
       @if (viewport.isPhone()) {
-        <a crisol-icon-button icon="chevronLeft" [routerLink]="actionUrl()" [label]="current.action.name"></a>
+        <a crisol-icon-button icon="chevronLeft" [routerLink]="parentUrl()" [label]="current.name"></a>
       } @else {
         <button crisol-button type="button" [disabled]="busy()" (click)="createRecord()">
           {{ 'common.new' | transloco }}
@@ -99,7 +99,7 @@
             </crisol-empty-state>
           } @else if (notFound()) {
             <crisol-empty-state [title]="'form.notFound' | transloco" [description]="'form.notFoundHint' | transloco">
-              <a crisol-button [routerLink]="actionUrl()">{{ current.action.name }}</a>
+              <a crisol-button [routerLink]="parentUrl()">{{ current.name }}</a>
             </crisol-empty-state>
           } @else if (loading()) {
             <crisol-form-skeleton />
@@ -112,7 +112,7 @@
       </div>
       <crisol-chatter-panel
         class="border-t border-line bg-surface p-3 md:rounded-xl md:border md:p-4 xl:overflow-auto xl:border-0 xl:bg-transparent xl:p-0"
-        [model]="current.action.model"
+        [model]="current.model"
         [recordId]="recordId()"
       />
     </div>

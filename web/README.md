@@ -28,8 +28,29 @@ src/
     design/      presentational components without business logic (button, input, menu, tabs, toast…)
     shell/       app shell, navbar, systray, home launcher, command palette (Ctrl K), menu store
     views/       control panel and search, list, kanban, form (nodes, widgets, statusbar), chatter, settings
-    pages/       one component per route
+    pages/       one component per route; actionStack renders every /crisol/… URL
 ```
+
+## URLs
+
+The router works like Odoo 19's, under `/crisol` instead of `/odoo`. The menu is not in the URL: the URL is the breadcrumb stack, one `[active_id/]<path>[/<id>|/new]` group per entry, where `<path>` is the action's `path` (`docs/03-api.md`).
+
+| Screen                                                     | URL                              |
+| ---------------------------------------------------------- | -------------------------------- |
+| Login                                                      | `/login`                         |
+| Home (apps)                                                | `/crisol` (`/` redirects to it)  |
+| An action's list or kanban                                 | `/crisol/contacts`               |
+| A record                                                   | `/crisol/contacts/5`             |
+| A new record                                               | `/crisol/contacts/new`           |
+| General settings                                           | `/crisol/settings`               |
+| A record opened from another record (active id 5)          | `/crisol/contacts/5/companies/3` |
+| An action whose active id (6) is not the record before (5) | `/crisol/contacts/5/6/companies` |
+
+- `shell/router/crisolUrl.ts` serializes and parses the stack (`ActionStackEntry`: `path`, `activeId`, `resId`). As in Odoo, a number or `new` after a path is that entry's record and a number before a path is its active id; `/crisol/contacts/5` is the stack `contacts` (list) → `contacts` record 5, and the list entry folds into the record's when serialized. Any other segment (`action-…`, `m-…`, model names, ids not next to a path) makes the URL not found.
+- `shell/router/actionStack.ts` builds the moves: open a record from a list (`withRecord`), pager and "New" in a form (`withRecordReplaced`), back to the previous breadcrumb (`parent`).
+- `shell/router/actionResolver.ts` finds each path among `GET /api/v1/actions`; an unknown path shows the not found page. The app (navbar) is the one whose menus open the deepest action of the stack, as Odoo deduces it from the action.
+- `settings` is the general settings client screen, Odoo's path for it; it is checked before window actions.
+- Every state lives in the URL, so reload and the browser's back and forward buttons restore any screen.
 
 ## Conventions
 

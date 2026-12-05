@@ -28,6 +28,6 @@ export class Navbar {
   });
   protected readonly appUrl = computed(() => {
     const app = this.app();
-    return app ? this.menuStore.appUrl(app) : '/';
+    return app ? this.menuStore.appUrl(app) : '/crisol';
   });
 }

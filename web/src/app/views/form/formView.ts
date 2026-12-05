@@ -13,9 +13,13 @@ import { EmptyState } from '../../design/emptyState/emptyState';
 import { Icon } from '../../design/icon/icon';
 import { IconButton } from '../../design/iconButton/iconButton';
 import { ToastStore } from '../../design/toast/toastStore';
-import { MenuStore } from '../../shell/menuStore';
+import { ActionStack } from '../../shell/router/actionStack';
+import { CrisolUrl } from '../../shell/router/crisolUrl';
+import type { RecordReference } from '../../shell/router/actionStackEntry';
+import type { ResolvedStackEntry } from '../../shell/router/resolvedStackEntry';
 import { ChatterPanel } from '../chatter/chatterPanel';
 import { Breadcrumbs } from '../controlPanel/breadcrumbs';
+import { injectTrailBreadcrumbs } from '../controlPanel/trailBreadcrumbs';
 import { CollectionStateStore } from '../controlPanel/collectionStateStore';
 import { ControlPanel } from '../controlPanel/controlPanel';
 import { GearMenu, type GearAction } from '../controlPanel/gearMenu';
@@ -29,7 +33,7 @@ import { Statusbar } from './statusbar';
 import { RecordEditor } from './recordEditor';
 import type { LeaveConfirmation } from './unsavedChangesGuard';
 
-/** A record of a window action in its form view, with control panel, header, sheet and history. */
+/** The record on top of the stack in its form view, with control panel, header, sheet and history. */
 @Component({
   selector: 'crisol-form-view',
   imports: [
@@ -62,8 +66,9 @@ export class FormView implements LeaveConfirmation {
   protected readonly form = inject(FormContext);
   private readonly editor = inject(RecordEditor);
   protected readonly viewport = inject(Viewport);
-  private readonly menuStore = inject(MenuStore);
   private readonly stateStore = inject(CollectionStateStore);
+  private readonly crisolUrl = inject(CrisolUrl);
+  private readonly actionStack = inject(ActionStack);
   private readonly modelApi = inject(ModelApi);
   private readonly recordApi = inject(RecordApi);
   private readonly router = inject(Router);
@@ -72,14 +77,25 @@ export class FormView implements LeaveConfirmation {
   private readonly confirmation = inject(Confirmation);
   private readonly errorDescriber = inject(ErrorDescriber);
 
-  readonly menuId = input.required<number>();
-  readonly actionId = input.required<number>();
-  readonly recordId = input.required<number | null>();
+  /** The resolved breadcrumb stack; its last entry is the record shown (`resId` an id or `new`). */
+  readonly trail = input.required<ResolvedStackEntry[]>();
 
-  protected readonly resolved = computed(() => this.menuStore.resolveAction(this.menuId(), this.actionId()));
-  private readonly model = computed(() => this.resolved()?.action.model ?? '');
+  private readonly top = computed(() => {
+    const top = this.trail().at(-1);
+    if (!top) {
+      throw new Error('A form view needs a stack');
+    }
+    return top;
+  });
+  protected readonly action = computed(() => this.top().action);
+  protected readonly recordId = computed(() => {
+    const resId = this.top().resId;
+    return typeof resId === 'number' ? resId : null;
+  });
+  private readonly model = computed(() => this.action().model);
   protected readonly isNew = computed(() => this.recordId() === null);
-  protected readonly actionUrl = computed(() => this.menuStore.actionUrl(this.menuId(), this.actionId()));
+  /** The previous breadcrumb: the list or kanban the record was opened from. */
+  protected readonly parentUrl = computed(() => this.crisolUrl.serialize(this.actionStack.parent(this.trail())));
 
   private readonly fieldsQuery = injectQuery(() => ({
     ...this.modelApi.fieldsQuery(this.model()),
@@ -121,12 +137,9 @@ export class FormView implements LeaveConfirmation {
     }
     return typeof name === 'string' && name !== '' ? name : `#${this.recordId() ?? ''}`;
   });
-  protected readonly breadcrumbs = computed(() => [
-    { label: this.resolved()?.action.name ?? '', url: this.actionUrl() },
-    { label: this.recordName(), url: null },
-  ]);
+  protected readonly breadcrumbs = injectTrailBreadcrumbs(this.trail, this.recordName);
 
-  protected readonly recordIds = computed(() => this.stateStore.peek(this.actionId())?.recordIds() ?? []);
+  protected readonly recordIds = computed(() => this.stateStore.peek(this.action().id)?.recordIds() ?? []);
   protected readonly position = computed(() => {
     const recordId = this.recordId();
     return recordId === null ? -1 : this.recordIds().indexOf(recordId);
@@ -235,7 +248,7 @@ export class FormView implements LeaveConfirmation {
   protected discard(): void {
     if (this.isNew()) {
       this.form.state.discard();
-      void this.router.navigateByUrl(this.actionUrl());
+      void this.router.navigateByUrl(this.parentUrl());
     } else {
       this.form.state.discard();
       this.form.invalidFieldNames.set(new Set());
@@ -243,7 +256,7 @@ export class FormView implements LeaveConfirmation {
   }
 
   protected createRecord(): void {
-    void this.router.navigate(['/app', this.menuId(), 'action', this.actionId(), 'new']);
+    void this.showRecord(CrisolUrl.newRecord);
   }
 
   protected async moveRecord(step: number): Promise<void> {
@@ -251,7 +264,7 @@ export class FormView implements LeaveConfirmation {
     if (targetId === undefined || (this.form.state.dirty() && (await this.editor.persist()) === null)) {
       return;
     }
-    void this.router.navigate(['/app', this.menuId(), 'action', this.actionId(), targetId]);
+    void this.showRecord(targetId);
   }
 
   protected async runGearAction(value: string): Promise<void> {
@@ -262,8 +275,8 @@ export class FormView implements LeaveConfirmation {
     if (value === 'archive' || value === 'unarchive') {
       await this.editor.setActive(recordId, value === 'unarchive');
     } else if (value === 'delete' && (await this.editor.delete(recordId, this.recordName()))) {
-      this.stateStore.peek(this.actionId())?.recordIds.update((ids) => ids.filter((id) => id !== recordId));
-      await this.router.navigateByUrl(this.actionUrl(), { replaceUrl: true });
+      this.stateStore.peek(this.action().id)?.recordIds.update((ids) => ids.filter((id) => id !== recordId));
+      await this.router.navigateByUrl(this.parentUrl(), { replaceUrl: true });
     }
   }
 
@@ -292,7 +305,19 @@ export class FormView implements LeaveConfirmation {
     if (!this.isNew()) {
       return;
     }
-    this.stateStore.peek(this.actionId())?.recordIds.update((ids) => (ids.includes(savedId) ? ids : [...ids, savedId]));
-    await this.router.navigate(['/app', this.menuId(), 'action', this.actionId(), savedId], { replaceUrl: true });
+    this.stateStore
+      .peek(this.action().id)
+      ?.recordIds.update((ids) => (ids.includes(savedId) ? ids : [...ids, savedId]));
+    await this.showRecord(savedId, true);
+  }
+
+  /** Another record of the same action in this form: pager, "New", a record just created. */
+  private showRecord(resId: RecordReference, replaceUrl = false): Promise<boolean> {
+    return this.router.navigateByUrl(
+      this.crisolUrl.serialize(this.actionStack.withRecordReplaced(this.trail(), resId)),
+      {
+        replaceUrl,
+      },
+    );
   }
 }

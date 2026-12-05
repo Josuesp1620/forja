@@ -40,7 +40,7 @@ export class LoginPage {
     try {
       await this.sessionStore.login(this.login(), this.password());
       const target = this.redirect();
-      await this.router.navigateByUrl(target?.startsWith('/') && !target.startsWith('/login') ? target : '/');
+      await this.router.navigateByUrl(target?.startsWith('/') && !target.startsWith('/login') ? target : '/crisol');
     } catch (error) {
       this.errorMessage.set(
         error instanceof ApiError && error.isUnauthorized

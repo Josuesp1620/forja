@@ -5,19 +5,19 @@ import { MenuApi } from '../core/api/menuApi';
 import type { MenuItem, WindowAction } from '../core/api/types/menuItem';
 import { DeveloperModeStore } from '../core/preferences/developerModeStore';
 import type { MenuDestination, NavigationEntry, NavigationLink, NavigationSection } from './navigationEntry';
-
-export interface ResolvedAction {
-  app: MenuItem;
-  menu: MenuItem;
-  action: WindowAction;
-}
+import { ActionStack } from './router/actionStack';
+import { CrisolUrl } from './router/crisolUrl';
 
 /** The menu tree of the session and everything derived from it: apps, navbar entries and URLs. */
 @Injectable({ providedIn: 'root' })
 export class MenuStore {
+  static readonly settingsPath = 'settings';
+
   private readonly developerMode = inject(DeveloperModeStore);
   private readonly transloco = inject(TranslocoService);
   private readonly menuApi = inject(MenuApi);
+  private readonly crisolUrl = inject(CrisolUrl);
+  private readonly actionStack = inject(ActionStack);
   private readonly menus = injectQuery(() => this.menuApi.menusQuery());
 
   readonly isPending = computed(() => this.menus.isPending());
@@ -32,21 +32,20 @@ export class MenuStore {
         .map((leaf) => ({
           label: leaf.menu.name,
           path: [app.name, ...leaf.parents].join(' / '),
-          url: this.actionUrl(app.id, leaf.action.id),
+          url: this.actionUrl(leaf.action),
           icon: app.icon ?? null,
           color: app.color ?? null,
         })),
     ]),
   );
 
-  app(menuId: number): MenuItem | null {
-    return this.apps().find((app) => app.id === menuId) ?? null;
+  /** The app a window action belongs to: the root menu above a menu that opens it. */
+  appOfAction(actionId: number): MenuItem | null {
+    return this.apps().find((app) => this.leaves(app).some((leaf) => leaf.action.id === actionId)) ?? null;
   }
 
-  resolveAction(menuId: number, actionId: number): ResolvedAction | null {
-    const app = this.app(menuId);
-    const leaf = app ? this.leaves(app).find((candidate) => candidate.action.id === actionId) : undefined;
-    return app && leaf ? { app, menu: leaf.menu, action: leaf.action } : null;
+  settingsApp(): MenuItem | null {
+    return this.apps().find((app) => this.isSettingsApp(app)) ?? null;
   }
 
   /** URL of the first action on a model, for links such as "Manage users" in Settings. */
@@ -54,7 +53,7 @@ export class MenuStore {
     for (const app of this.apps()) {
       const leaf = this.leaves(app).find((candidate) => candidate.action.model === model);
       if (leaf) {
-        return this.actionUrl(app.id, leaf.action.id);
+        return this.actionUrl(leaf.action);
       }
     }
     return null;
@@ -70,18 +69,19 @@ export class MenuStore {
 
   appUrl(app: MenuItem): string {
     if (this.isSettingsApp(app)) {
-      return this.settingsUrl(app.id);
+      return this.settingsUrl();
     }
     const first = this.leaves(app).find((leaf) => this.isVisible(leaf.menu));
-    return first ? this.actionUrl(app.id, first.action.id) : `/app/${app.id}`;
+    return first ? this.actionUrl(first.action) : CrisolUrl.root;
   }
 
-  actionUrl(menuId: number, actionId: number): string {
-    return `/app/${menuId}/action/${actionId}`;
+  actionUrl(action: WindowAction): string {
+    return this.crisolUrl.serialize(this.actionStack.of(action.path));
   }
 
-  settingsUrl(menuId: number): string {
-    return `/app/${menuId}/settings`;
+  /** The general settings screen, a client screen with Odoo's `settings` path. */
+  settingsUrl(): string {
+    return this.crisolUrl.serialize(this.actionStack.of(MenuStore.settingsPath));
   }
 
   /** Navbar entries of an app: leaves are links, submenus are dropdowns with one section per nested submenu. */
@@ -91,24 +91,24 @@ export class MenuStore {
       entries.push({
         kind: 'link',
         label: this.transloco.translate('settings.general'),
-        url: this.settingsUrl(app.id),
+        url: this.settingsUrl(),
       });
     }
     for (const child of app.children) {
       if (child.children.length === 0) {
         if (child.action && !this.isTechnical(child)) {
-          entries.push({ kind: 'link', label: child.name, url: this.actionUrl(app.id, child.action.id) });
+          entries.push({ kind: 'link', label: child.name, url: this.actionUrl(child.action) });
         }
         continue;
       }
-      const sections = this.sections(app.id, child);
+      const sections = this.sections(child);
       if (sections.length > 0) {
         entries.push({ kind: 'dropdown', label: child.name, sections });
       }
     }
     const technical = this.leaves(app).filter((leaf) => this.isTechnical(leaf.menu));
     if (this.developerMode.enabled() && technical.length > 0) {
-      const links = technical.map((leaf) => ({ label: leaf.menu.name, url: this.actionUrl(app.id, leaf.action.id) }));
+      const links = technical.map((leaf) => ({ label: leaf.menu.name, url: this.actionUrl(leaf.action) }));
       entries.push({
         kind: 'dropdown',
         label: this.transloco.translate('shell.technical'),
@@ -118,19 +118,19 @@ export class MenuStore {
     return entries;
   }
 
-  private sections(menuId: number, submenu: MenuItem): NavigationSection[] {
+  private sections(submenu: MenuItem): NavigationSection[] {
     const directLinks: NavigationLink[] = [];
     const nested: NavigationSection[] = [];
     for (const child of submenu.children) {
       if (child.children.length > 0) {
         const links = this.leaves(child)
           .filter((leaf) => !this.isTechnical(leaf.menu))
-          .map((leaf) => ({ label: leaf.menu.name, url: this.actionUrl(menuId, leaf.action.id) }));
+          .map((leaf) => ({ label: leaf.menu.name, url: this.actionUrl(leaf.action) }));
         if (links.length > 0) {
           nested.push({ heading: child.name, links });
         }
       } else if (child.action && !this.isTechnical(child)) {
-        directLinks.push({ label: child.name, url: this.actionUrl(menuId, child.action.id) });
+        directLinks.push({ label: child.name, url: this.actionUrl(child.action) });
       }
     }
     return directLinks.length > 0 ? [{ heading: null, links: directLinks }, ...nested] : nested;

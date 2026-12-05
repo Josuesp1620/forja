@@ -76,7 +76,7 @@ export class SettingsView {
       id: this.generalKey,
       label: this.generalLabel(),
       icon: 'sliders-horizontal',
-      color: this.menuStore.apps().find((app) => this.menuStore.isSettingsApp(app))?.color ?? null,
+      color: this.menuStore.settingsApp()?.color ?? null,
     },
     ...this.menuStore
       .apps()

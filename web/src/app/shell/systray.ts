@@ -54,10 +54,7 @@ export class Systray {
   private readonly menuStore = inject(MenuStore);
   private readonly router = inject(Router);
 
-  protected readonly settingsUrl = computed(() => {
-    const settingsApp = this.menuStore.apps().find((app) => this.menuStore.isSettingsApp(app));
-    return settingsApp ? this.menuStore.settingsUrl(settingsApp.id) : null;
-  });
+  protected readonly settingsUrl = computed(() => (this.menuStore.settingsApp() ? this.menuStore.settingsUrl() : null));
 
   protected async choose(value: string | undefined): Promise<void> {
     if (value === 'logout') {
