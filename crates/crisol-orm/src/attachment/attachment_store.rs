@@ -1,5 +1,6 @@
 use std::future::Future;
 use std::pin::Pin;
+use std::time::SystemTime;
 
 use crate::OrmError;
 
@@ -15,4 +16,11 @@ pub trait AttachmentStore: Send + Sync {
 
     /// Loads the content of a reference returned by `store`.
     fn load<'a>(&'a self, reference: &'a str) -> AttachmentFuture<'a, Vec<u8>>;
+
+    /// Every stored reference with the time it was last written, for the
+    /// garbage collector.
+    fn references(&self) -> AttachmentFuture<'_, Vec<(String, SystemTime)>>;
+
+    /// Deletes a content; nothing happens when it is not there.
+    fn remove<'a>(&'a self, reference: &'a str) -> AttachmentFuture<'a, ()>;
 }

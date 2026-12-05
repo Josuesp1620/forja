@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 use crisol_core::CrisolError;
 
@@ -75,6 +76,61 @@ impl AttachmentStore for DiskAttachmentStore {
             tokio::fs::read(&path)
                 .await
                 .map_err(|error| Self::io_error("read", &path, error))
+        })
+    }
+
+    /// Files named like a reference in the fan-out folders; temporary files
+    /// and anything else are left alone.
+    fn references(&self) -> AttachmentFuture<'_, Vec<(String, SystemTime)>> {
+        Box::pin(async move {
+            let mut found = Vec::new();
+            let mut folders = match tokio::fs::read_dir(&self.directory).await {
+                Ok(folders) => folders,
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(found),
+                Err(error) => return Err(Self::io_error("list", &self.directory, error)),
+            };
+            while let Some(folder) = folders
+                .next_entry()
+                .await
+                .map_err(|error| Self::io_error("list", &self.directory, error))?
+            {
+                let folder_path = folder.path();
+                if !folder_path.is_dir() {
+                    continue;
+                }
+                let mut files = tokio::fs::read_dir(&folder_path)
+                    .await
+                    .map_err(|error| Self::io_error("list", &folder_path, error))?;
+                while let Some(file) = files
+                    .next_entry()
+                    .await
+                    .map_err(|error| Self::io_error("list", &folder_path, error))?
+                {
+                    let name = file.file_name().to_string_lossy().into_owned();
+                    if !ContentHash::is_valid(&name) {
+                        continue;
+                    }
+                    let modified = file
+                        .metadata()
+                        .await
+                        .and_then(|metadata| metadata.modified())
+                        .map_err(|error| Self::io_error("inspect", &file.path(), error))?;
+                    found.push((name, modified));
+                }
+            }
+            Ok(found)
+        })
+    }
+
+    fn remove<'a>(&'a self, reference: &'a str) -> AttachmentFuture<'a, ()> {
+        Box::pin(async move {
+            let path = self.path_of(reference)?;
+            match tokio::fs::remove_file(&path).await {
+                Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+                    Err(Self::io_error("delete", &path, error))
+                }
+                _ => Ok(()),
+            }
         })
     }
 }

@@ -1,6 +1,7 @@
 mod support;
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use crisol_core::{
     CrisolError, Domain, DomainParser, FieldDefinition, FieldValues, ModelDefinition,
@@ -8,8 +9,8 @@ use crisol_core::{
 };
 use crisol_orm::sql::JsonValueReader;
 use crisol_orm::{
-    AttachmentStore, ContentHash, DiskAttachmentStore, Module, OrmError, RegistryBuilder,
-    SearchOptions,
+    AttachmentGarbageCollector, AttachmentStore, ContentHash, DiskAttachmentStore, Module,
+    OrmError, RegistryBuilder, SearchOptions,
 };
 use serde_json::json;
 use support::TestDatabase;
@@ -340,4 +341,51 @@ fn api_json_takes_base64_or_a_reference() {
         Value::Text(reference)
     );
     assert_eq!(Value::Bytes(b"hello".to_vec()).to_json(), json!("aGVsbG8="));
+}
+
+#[tokio::test]
+async fn garbage_collection_deletes_unreferenced_contents_only() {
+    let database = TestDatabase::create("orm2_binary_gc", &[&DocumentModule], &["document"]).await;
+    let store = store("orm2_binary_gc");
+    let mut environment = database
+        .environment()
+        .await
+        .with_attachment_store(store.clone());
+    let files = environment
+        .create(
+            "document.file",
+            vec![FieldValues::new().with("content", b"first".to_vec())],
+        )
+        .await
+        .unwrap();
+    files
+        .write(
+            &mut environment,
+            FieldValues::new().with("content", b"second".to_vec()),
+        )
+        .await
+        .unwrap();
+    let orphan = store.store(b"never linked").await.unwrap();
+    std::fs::write(store.directory().join("notes.txt"), b"not a content").unwrap();
+
+    let kept = AttachmentGarbageCollector::collect(
+        &mut environment,
+        store.as_ref(),
+        AttachmentGarbageCollector::DEFAULT_GRACE,
+    )
+    .await
+    .unwrap();
+    assert_eq!(kept, 0);
+    let removed =
+        AttachmentGarbageCollector::collect(&mut environment, store.as_ref(), Duration::ZERO)
+            .await
+            .unwrap();
+    assert_eq!(removed, 2);
+    assert!(store.load(&orphan).await.is_err());
+    assert!(store.load(&ContentHash::of(b"first")).await.is_err());
+    assert_eq!(
+        store.load(&ContentHash::of(b"second")).await.unwrap(),
+        b"second"
+    );
+    assert!(store.directory().join("notes.txt").is_file());
 }
