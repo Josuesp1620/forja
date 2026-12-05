@@ -3,9 +3,10 @@ use std::sync::Arc;
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
+use forja_core::{Domain, DomainOperator, FieldValues};
 use forja_loader::{ModuleInstaller, Translator};
 use forja_module_base::BaseModule;
-use forja_orm::{Environment, Module, RegistryBuilder};
+use forja_orm::{Environment, Module, RegistryBuilder, SearchOptions};
 use forja_security::Authenticator;
 use forja_server::{ForjaServer, ServerState};
 use http_body_util::BodyExt;
@@ -53,6 +54,15 @@ impl TestServer {
             .await
             .unwrap();
         Authenticator::set_password(&mut environment, "admin", "admin-password")
+            .await
+            .unwrap();
+        let admin_domain = Domain::condition("login", DomainOperator::Equal, json!("admin"));
+        let admin = environment
+            .search("res.users", &admin_domain, &SearchOptions::new())
+            .await
+            .unwrap();
+        admin
+            .write(&mut environment, FieldValues::new().with("lang", "es_PE"))
             .await
             .unwrap();
         environment.commit().await.unwrap();
@@ -103,6 +113,20 @@ impl TestServer {
         let bytes = response.into_body().collect().await.unwrap().to_bytes();
         let json = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
         (status, json, cookie)
+    }
+
+    async fn country(&self, cookie: &str, code: &str) -> i64 {
+        let (_, found, _) = self
+            .call(
+                "POST",
+                "/api/v1/models/res.country/search_read",
+                Some(cookie),
+                json!({ "domain": [["code", "=", code]], "fields": ["name"] }),
+            )
+            .await;
+        found["records"][0]["id"]
+            .as_i64()
+            .expect("country by ISO code")
     }
 
     async fn login(&self, login: &str, password: &str) -> String {
@@ -166,6 +190,8 @@ async fn login_session_and_logout() {
 async fn crud_with_audit_translations_and_hidden_secrets() {
     let server = TestServer::start("api_crud").await;
     let cookie = server.login("admin", "admin-password").await;
+    let peru = server.country(&cookie, "PE").await;
+    let united_states = server.country(&cookie, "US").await;
     let models = "/api/v1/models";
     let (_, fields, _) = server
         .call(
@@ -194,7 +220,7 @@ async fn crud_with_audit_translations_and_hidden_secrets() {
             "POST",
             &format!("{models}/res.partner/create"),
             Some(&cookie),
-            json!({ "values": { "name": "Acme", "country_id": 1 } }),
+            json!({ "values": { "name": "Acme", "country_id": peru } }),
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{created}");
@@ -208,7 +234,7 @@ async fn crud_with_audit_translations_and_hidden_secrets() {
         )
         .await;
     assert_eq!(found["total"], 1);
-    assert_eq!(found["records"][0]["country_id"], json!([1, "Peru"]));
+    assert_eq!(found["records"][0]["country_id"], json!([peru, "Peru"]));
 
     let (status, _, _) = server
         .call(
@@ -259,7 +285,7 @@ async fn internal_users_get_no_settings_and_no_writes_on_admin_models() {
             "POST",
             &format!("{models}/res.users/create"),
             Some(&admin),
-            json!({ "values": { "name": "Ana", "login": "ana", "company_id": 1, "company_ids": [1], "group_ids": [1] } }),
+            json!({ "values": { "name": "Ana", "login": "ana", "lang": "es_PE", "company_id": 1, "company_ids": [1], "group_ids": [1] } }),
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{created}");
@@ -356,6 +382,8 @@ async fn views_are_resolved_or_generated() {
 async fn read_group_and_history_with_old_and_new_values() {
     let server = TestServer::start("api_group_history").await;
     let cookie = server.login("admin", "admin-password").await;
+    let peru = server.country(&cookie, "PE").await;
+    let united_states = server.country(&cookie, "US").await;
     let models = "/api/v1/models";
     for (name, city) in [
         ("Acme", "Lima"),
@@ -363,7 +391,7 @@ async fn read_group_and_history_with_old_and_new_values() {
         ("Gamma", "Cusco"),
         ("Delta", ""),
     ] {
-        let mut values = json!({ "name": name, "country_id": 1 });
+        let mut values = json!({ "name": name, "country_id": peru });
         if !city.is_empty() {
             values["city"] = json!(city);
         }
@@ -405,7 +433,7 @@ async fn read_group_and_history_with_old_and_new_values() {
             json!({ "domain": [["name", "=", "Acme"]], "groupby": "country_id" }),
         )
         .await;
-    assert_eq!(by_country["groups"][0]["value"], json!([1, "Peru"]));
+    assert_eq!(by_country["groups"][0]["value"], json!([peru, "Peru"]));
 
     let (_, found, _) = server
         .call(
@@ -416,7 +444,7 @@ async fn read_group_and_history_with_old_and_new_values() {
         )
         .await;
     let id = found["records"][0]["id"].as_i64().unwrap();
-    server.call("POST", &format!("{models}/res.partner/write"), Some(&cookie), json!({ "ids": [id], "values": { "city": "Arequipa", "country_id": 2, "is_company": true } })).await;
+    server.call("POST", &format!("{models}/res.partner/write"), Some(&cookie), json!({ "ids": [id], "values": { "city": "Arequipa", "country_id": united_states, "is_company": true } })).await;
     server
         .call(
             "POST",
