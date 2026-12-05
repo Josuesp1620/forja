@@ -339,3 +339,18 @@ async fn an_existing_parent_can_be_linked_and_chains_create_every_level() {
         1
     );
 }
+
+#[test]
+fn delegated_fields_belong_to_the_modules_of_the_parent_field() {
+    let registry =
+        RegistryBuilder::build(&[&BaseModule, &LocalizationModule], &["l10n_pe".to_owned()])
+            .unwrap();
+    let users = registry.model("res.users").unwrap();
+    assert_eq!(users.field_modules("login"), ["base"]);
+    assert_eq!(users.field_modules("email"), ["base"]);
+    assert_eq!(users.field_modules("l10n_pe_ubigeo"), ["l10n_pe"]);
+    let badge = registry.model("res.users.badge").unwrap();
+    assert_eq!(badge.field_modules("l10n_pe_ubigeo"), ["l10n_pe"]);
+    let partner = registry.model("res.partner").unwrap();
+    assert_eq!(partner.field_modules("l10n_pe_ubigeo"), ["l10n_pe"]);
+}

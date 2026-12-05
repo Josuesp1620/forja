@@ -68,7 +68,9 @@ impl DelegationResolver {
                 let taken = schema.has_field(&field.name)
                     || added
                         .iter()
-                        .any(|known: &FieldDefinition| known.name == field.name);
+                        .any(|(known, _): &(FieldDefinition, Vec<String>)| {
+                            known.name == field.name
+                        });
                 if ModelSchema::is_magic(&field.name) || taken {
                     continue;
                 }
@@ -80,11 +82,14 @@ impl DelegationResolver {
                 delegated.default = None;
                 delegated.dynamic_default = None;
                 delegated.index = FieldIndex::None;
-                added.push(delegated);
+                added.push((delegated, parent.field_modules(&field.name).to_vec()));
             }
         }
         if let Some(schema) = models.get_mut(name) {
-            for field in added {
+            for (field, modules) in added {
+                for module in &modules {
+                    schema.add_field_module(&field.name, module);
+                }
                 schema.put_field(field);
             }
         }

@@ -129,9 +129,10 @@ impl RegistryBuilder {
                 .get_mut(&extension.model)
                 .ok_or_else(|| ForjaError::UnknownModel(extension.model.clone()))?;
             if !schema.modules.contains(&module) {
-                schema.modules.push(module);
+                schema.modules.push(module.clone());
             }
             for field in extension.fields {
+                schema.add_field_module(&field.name, &module);
                 schema.put_field(field);
             }
             schema.constraints.extend(extension.constraints);

@@ -29,6 +29,9 @@ pub struct ModelSchema {
     pub checks: Vec<CheckConstraint>,
     fields: Vec<FieldDefinition>,
     positions: HashMap<String, usize>,
+    /// Modules that declared or redefined each field (for delegated
+    /// fields, the parent's), in load order.
+    field_modules: HashMap<String, Vec<String>>,
 }
 
 impl ModelSchema {
@@ -60,6 +63,7 @@ impl ModelSchema {
             checks: definition.checks,
             fields: Vec::new(),
             positions: HashMap::new(),
+            field_modules: HashMap::new(),
         };
         for field in Self::magic_fields() {
             schema.put_field(field);
@@ -85,7 +89,30 @@ impl ModelSchema {
             link.index = FieldIndex::Btree;
             schema.put_field(link);
         }
+        let names: Vec<String> = schema
+            .fields
+            .iter()
+            .map(|field| field.name.clone())
+            .collect();
+        for name in names {
+            schema.add_field_module(&name, module);
+        }
         schema
+    }
+
+    /// Records that a module declared or redefined a field.
+    pub fn add_field_module(&mut self, field_name: &str, module: &str) {
+        let modules = self.field_modules.entry(field_name.to_owned()).or_default();
+        if !modules.iter().any(|known| known == module) {
+            modules.push(module.to_owned());
+        }
+    }
+
+    /// Modules that declared or redefined the field, the declaring one first.
+    pub fn field_modules(&self, field_name: &str) -> &[String] {
+        self.field_modules
+            .get(field_name)
+            .map_or(&[], Vec::as_slice)
     }
 
     /// Fields shown from a delegation parent, read and written through its link.
