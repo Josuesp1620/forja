@@ -4,11 +4,13 @@ use syn::{ImplItem, ItemImpl};
 
 use crate::api_arguments::ApiArguments;
 use crate::api_method::ApiMethod;
+use crate::constraint_arguments::ConstraintArguments;
+use crate::constraint_method::ConstraintMethod;
 use crate::override_arguments::OverrideArguments;
 use crate::override_method::OverrideMethod;
 
 /// Expands `#[methods]` on an `impl` block: dispatching functions, hidden
-/// handler structs and `register_methods`.
+/// handler structs (methods, overrides and constraints) and `register_methods`.
 pub struct MethodsExpansion;
 
 impl MethodsExpansion {
@@ -54,15 +56,32 @@ impl MethodsExpansion {
                 .attrs
                 .iter()
                 .find(|attribute| attribute.path().is_ident(OverrideArguments::ATTRIBUTE));
-            match (api, override_of) {
-                (Some(_), Some(attribute)) => Self::collect(
+            let constraint = function
+                .attrs
+                .iter()
+                .find(|attribute| attribute.path().is_ident(ConstraintArguments::ATTRIBUTE));
+            match (api, override_of, constraint) {
+                (Some(_), Some(attribute), _)
+                | (Some(_), _, Some(attribute))
+                | (_, Some(_), Some(attribute)) => Self::collect(
                     &mut errors,
                     syn::Error::new_spanned(
                         attribute,
-                        "a function is either `#[api]` or `#[override_of]`, not both",
+                        "a function is one of `#[api]`, `#[override_of]` or `#[constraint]`",
                     ),
                 ),
-                (Some(attribute), None) => {
+                (None, None, Some(attribute)) => {
+                    match ConstraintMethod::parse(function.clone(), attribute, self_type) {
+                        Ok(method) => {
+                            let function = &method.function;
+                            items.push(quote!(#function));
+                            handlers.push(method.handler_tokens());
+                            registrations.push(method.registration_tokens());
+                        }
+                        Err(error) => Self::collect(&mut errors, error),
+                    }
+                }
+                (Some(attribute), None, None) => {
                     match ApiMethod::parse(function.clone(), attribute, self_type) {
                         Ok(method) => {
                             items.push(method.impl_items());
@@ -72,7 +91,7 @@ impl MethodsExpansion {
                         Err(error) => Self::collect(&mut errors, error),
                     }
                 }
-                (None, Some(attribute)) => {
+                (None, Some(attribute), None) => {
                     match OverrideMethod::parse(function.clone(), attribute, self_type) {
                         Ok(method) => {
                             let function = &method.function;
@@ -83,7 +102,7 @@ impl MethodsExpansion {
                         Err(error) => Self::collect(&mut errors, error),
                     }
                 }
-                (None, None) => items.push(quote!(#item)),
+                (None, None, None) => items.push(quote!(#item)),
             }
         }
         if let Some(error) = errors {

@@ -2,21 +2,39 @@ use proc_macro2::{Span, TokenStream};
 use syn::LitStr;
 use syn::parse::Parser;
 
-/// The arguments of `#[model(name = "..", description = "..", order = "..", unique = "a, b")]`.
-/// `unique` may repeat; each one is a group of fields unique together.
+use crate::model_check::ModelCheck;
+use crate::model_delegation::ModelDelegation;
+
+/// The arguments of `#[model(name = "..", description = "..", order = "..",
+/// unique = "a, b", inherits = "res.partner:partner_id", parent_store,
+/// parent_name = "parent_id", rec_name = "code", check(..))]`.
+/// `unique`, `inherits` and `check` may repeat.
 pub struct ModelArguments {
     pub name: LitStr,
     pub description: LitStr,
     pub order: Option<LitStr>,
     pub unique: Vec<LitStr>,
+    pub inherits: Vec<ModelDelegation>,
+    pub parent_store: Option<Span>,
+    pub parent_name: Option<LitStr>,
+    pub rec_name: Option<LitStr>,
+    pub checks: Vec<ModelCheck>,
 }
 
 impl ModelArguments {
+    const KNOWN_OPTIONS: &'static str = "`name`, `description`, `order`, `unique`, `inherits`, \
+        `parent_store`, `parent_name`, `rec_name` or `check`";
+
     pub fn parse(arguments: TokenStream) -> syn::Result<Self> {
         let mut name: Option<LitStr> = None;
         let mut description: Option<LitStr> = None;
         let mut order: Option<LitStr> = None;
         let mut unique: Vec<LitStr> = Vec::new();
+        let mut inherits: Vec<ModelDelegation> = Vec::new();
+        let mut parent_store: Option<Span> = None;
+        let mut parent_name: Option<LitStr> = None;
+        let mut rec_name: Option<LitStr> = None;
+        let mut checks: Vec<ModelCheck> = Vec::new();
         let parser = syn::meta::parser(|meta| {
             if meta.path.is_ident("name") {
                 name = Some(meta.value()?.parse()?);
@@ -26,10 +44,21 @@ impl ModelArguments {
                 order = Some(meta.value()?.parse()?);
             } else if meta.path.is_ident("unique") {
                 unique.push(meta.value()?.parse()?);
+            } else if meta.path.is_ident("inherits") {
+                inherits.push(ModelDelegation::parse(meta.value()?.parse()?)?);
+            } else if meta.path.is_ident("parent_store") {
+                parent_store = meta.path.get_ident().map(syn::Ident::span);
+            } else if meta.path.is_ident("parent_name") {
+                parent_name = Some(meta.value()?.parse()?);
+            } else if meta.path.is_ident("rec_name") {
+                rec_name = Some(meta.value()?.parse()?);
+            } else if meta.path.is_ident("check") {
+                checks.push(ModelCheck::parse(&meta)?);
             } else {
-                return Err(meta.error(
-                    "unknown model option; expected `name`, `description`, `order` or `unique`",
-                ));
+                return Err(meta.error(format!(
+                    "unknown model option; expected {}",
+                    Self::KNOWN_OPTIONS
+                )));
             }
             Ok(())
         });
@@ -40,12 +69,23 @@ impl ModelArguments {
                 "missing model name: `#[model(name = \"sale.order\")]`",
             )
         })?;
+        if let (Some(parent_name), None) = (&parent_name, parent_store) {
+            return Err(syn::Error::new_spanned(
+                parent_name,
+                "`parent_name` names the parent of `parent_store`: add `parent_store`",
+            ));
+        }
         let description = description.unwrap_or_else(|| name.clone());
         Ok(Self {
             name,
             description,
             order,
             unique,
+            inherits,
+            parent_store,
+            parent_name,
+            rec_name,
+            checks,
         })
     }
 }

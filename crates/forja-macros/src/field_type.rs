@@ -11,6 +11,10 @@ pub enum FieldType {
     Date,
     DateTime,
     Json,
+    Html,
+    Binary,
+    Image,
+    Properties,
     Many2one(Type),
     One2many(Type),
     Many2many(Type),
@@ -18,7 +22,8 @@ pub enum FieldType {
 
 impl FieldType {
     const SUPPORTED: &'static str = "String, bool, i64, f64, Decimal, NaiveDate, DateTime<Utc>, \
-        serde_json::Value, Many2one<T>, One2many<T>, Many2many<T>, or an Option of one of them";
+        serde_json::Value, Html, Binary, Image, Properties, Many2one<T>, One2many<T>, \
+        Many2many<T>, or an Option of one of them";
 
     pub fn from_type(field_type: &Type) -> syn::Result<Self> {
         let unknown = || {
@@ -46,6 +51,10 @@ impl FieldType {
             ("NaiveDate", None) => Ok(Self::Date),
             ("DateTime", _) => Ok(Self::DateTime),
             ("Value", None) => Ok(Self::Json),
+            ("Html", None) => Ok(Self::Html),
+            ("Binary", None) => Ok(Self::Binary),
+            ("Image", None) => Ok(Self::Image),
+            ("Properties", None) => Ok(Self::Properties),
             ("Many2one", Some(comodel)) => Ok(Self::Many2one(comodel.clone())),
             ("One2many", Some(comodel)) => Ok(Self::One2many(comodel.clone())),
             ("Many2many", Some(comodel)) => Ok(Self::Many2many(comodel.clone())),
@@ -63,10 +72,26 @@ impl FieldType {
             Self::Date => "date",
             Self::DateTime => "datetime",
             Self::Json => "json",
+            Self::Html => "html",
+            Self::Binary => "binary",
+            Self::Image => "image",
+            Self::Properties => "properties",
             Self::Many2one(_) => "many2one",
             Self::One2many(_) => "one2many",
             Self::Many2many(_) => "many2many",
         }
+    }
+
+    /// The model of a `Many2one<M>` field, by the last segment of `M`.
+    pub fn many2one_target(&self) -> Option<String> {
+        let Self::Many2one(Type::Path(target)) = self else {
+            return None;
+        };
+        target
+            .path
+            .segments
+            .last()
+            .map(|segment| segment.ident.to_string())
     }
 
     fn single_generic(arguments: &PathArguments) -> Option<&Type> {

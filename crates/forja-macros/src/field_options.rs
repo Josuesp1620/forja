@@ -1,6 +1,6 @@
 use proc_macro2::{Span, TokenStream};
 use quote::quote;
-use syn::{Attribute, Expr, LitStr, Path};
+use syn::{Attribute, Expr, LitInt, LitStr, Path};
 
 use crate::aggregate_expression::AggregateExpression;
 use crate::field_default::FieldDefault;
@@ -28,6 +28,10 @@ pub struct FieldOptions {
     pub compute: Option<Path>,
     pub depends: Option<(Span, Vec<LitStr>)>,
     pub aggregate: Option<(Span, AggregateExpression)>,
+    pub related: Option<LitStr>,
+    pub store: Option<Span>,
+    pub translate: Option<Span>,
+    pub max_bytes: Option<LitInt>,
 }
 
 impl FieldOptions {
@@ -35,7 +39,7 @@ impl FieldOptions {
 
     const KNOWN_OPTIONS: &'static str = "string, help, required, readonly, index, sensitive, \
         text, selection, default, on_delete, inverse, relation, column, comodel_column, \
-        compute, depends, aggregate";
+        compute, depends, aggregate, related, store, translate, max_bytes";
 
     pub fn parse(attributes: &[Attribute]) -> syn::Result<Self> {
         let mut options = Self::default();
@@ -88,6 +92,10 @@ impl FieldOptions {
                         let expression: LitStr = meta.value()?.parse()?;
                         options.aggregate = Some((span, AggregateExpression::parse(&expression)?));
                     }
+                    "related" => options.related = Some(meta.value()?.parse()?),
+                    "store" => options.store = Some(span),
+                    "translate" => options.translate = Some(span),
+                    "max_bytes" => options.max_bytes = Some(meta.value()?.parse()?),
                     _ => {
                         return Err(meta.error(format!(
                             "unknown field option; expected one of: {}",

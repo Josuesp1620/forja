@@ -70,8 +70,20 @@ impl ModelField {
             calls.push(quote!(.sensitive()));
         }
         if let Some(default) = &options.default {
-            let value = default.value_tokens(&self.field_type, self.is_textual())?;
-            calls.push(quote!(.default(#value)));
+            let takes_text = matches!(self.field_type, FieldType::Char | FieldType::Html);
+            calls.push(default.builder_tokens(&self.field_type, takes_text)?);
+        }
+        if options.translate.is_some() {
+            calls.push(quote!(.translate()));
+        }
+        if let Some(path) = &options.related {
+            calls.push(quote!(.related(#path)));
+        }
+        if options.store.is_some() {
+            calls.push(quote!(.store()));
+        }
+        if let Some(limit) = &options.max_bytes {
+            calls.push(quote!(.max_bytes(#limit)));
         }
         if let Some((_, policy)) = &options.on_delete {
             calls.push(quote!(.on_delete(#policy)));
@@ -107,6 +119,10 @@ impl ModelField {
             FieldType::Date => quote!(#definition::date(#name)),
             FieldType::DateTime => quote!(#definition::datetime(#name)),
             FieldType::Json => quote!(#definition::json(#name)),
+            FieldType::Html => quote!(#definition::html(#name)),
+            FieldType::Binary => quote!(#definition::binary(#name)),
+            FieldType::Image => quote!(#definition::image(#name)),
+            FieldType::Properties => quote!(#definition::properties(#name)),
             FieldType::Many2one(model) => {
                 let comodel = comodel(model);
                 quote!(#definition::many2one(#name, #comodel))
@@ -194,7 +210,73 @@ impl ModelField {
             _ => {}
         }
         self.validate_many2many(field_span)?;
-        self.validate_computation()
+        self.validate_computation()?;
+        self.validate_storage_options()
+    }
+
+    /// `related`, `store`, `translate` and `max_bytes`.
+    fn validate_storage_options(&self) -> syn::Result<()> {
+        let options = &self.options;
+        let kind = self.field_type.type_name();
+        let error = |span: Span, message: String| Err(syn::Error::new(span, message));
+        if let (Some(span), None) = (options.store, &options.related) {
+            return error(
+                span,
+                "`store` is for related fields: add `related = \"..\"`".to_owned(),
+            );
+        }
+        if let Some(path) = &options.related {
+            let hops = path.value();
+            if hops.split('.').count() < 2 || hops.split('.').any(str::is_empty) {
+                return error(
+                    path.span(),
+                    "`related` takes a path like \"partner_id.lang\"".to_owned(),
+                );
+            }
+            let conflicting = [
+                options.compute.as_ref().map(|_| "compute"),
+                options.aggregate.as_ref().map(|_| "aggregate"),
+                options.default.as_ref().map(|_| "default"),
+                options.translate.map(|_| "translate"),
+            ];
+            if let Some(option) = conflicting.into_iter().flatten().next() {
+                return error(
+                    path.span(),
+                    format!(
+                        "a related field takes its value from the path, it cannot have `{option}`"
+                    ),
+                );
+            }
+        }
+        if let Some(span) = options.translate {
+            if !matches!(self.field_type, FieldType::Char | FieldType::Html) {
+                return error(
+                    span,
+                    format!("`translate` needs a String or Html field, not {kind}"),
+                );
+            }
+            if options.selection.is_some() || options.compute.is_some() {
+                return error(
+                    span,
+                    "selection and computed fields cannot be translated".to_owned(),
+                );
+            }
+        }
+        if let Some(limit) = &options.max_bytes {
+            if !matches!(self.field_type, FieldType::Image) {
+                return error(
+                    limit.span(),
+                    format!("`max_bytes` is for Image fields, not {kind}"),
+                );
+            }
+            limit.base10_parse::<u64>()?;
+        }
+        Ok(())
+    }
+
+    /// The many2one target model's struct name, for `parent_store` checks.
+    pub fn many2one_target(&self) -> Option<String> {
+        self.field_type.many2one_target()
     }
 
     fn validate_many2many(&self, field_span: Span) -> syn::Result<()> {

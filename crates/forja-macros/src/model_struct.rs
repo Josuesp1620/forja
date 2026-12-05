@@ -61,6 +61,11 @@ impl ModelStruct {
         quote!(#item)
     }
 
+    /// The declared field with this name, if any.
+    pub fn field(&self, name: &str) -> Option<&ModelField> {
+        self.fields.iter().find(|field| field.name() == name)
+    }
+
     /// `FieldDefinition` expressions for every declared field except `id`.
     pub fn field_definitions(&self) -> syn::Result<Vec<TokenStream>> {
         self.fields
