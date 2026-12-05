@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use forja_core::{Domain, FieldValues};
+use forja_core::{Domain, FieldValues, ForjaError};
 use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
@@ -20,6 +20,9 @@ pub struct Environment {
 }
 
 impl Environment {
+    /// PostgreSQL's SQLSTATE for a violated `CHECK` constraint.
+    pub const CHECK_VIOLATION: &'static str = "23514";
+
     pub async fn begin(registry: Arc<Registry>, pool: &PgPool) -> Result<Self, OrmError> {
         Ok(Self {
             registry,
@@ -129,18 +132,40 @@ impl Environment {
         self.query_count += 1;
         tracing::debug!(sql = %statement.sql, "fetch");
         let arguments = statement.parameters.into_arguments()?;
-        Ok(sqlx::query_with(AssertSqlSafe(statement.sql), arguments)
+        sqlx::query_with(AssertSqlSafe(statement.sql), arguments)
             .fetch_all(&mut *self.transaction)
-            .await?)
+            .await
+            .map_err(|error| self.database_error(error))
     }
 
     pub async fn execute(&mut self, statement: SqlStatement) -> Result<u64, OrmError> {
         self.query_count += 1;
         tracing::debug!(sql = %statement.sql, "execute");
         let arguments = statement.parameters.into_arguments()?;
-        Ok(sqlx::query_with(AssertSqlSafe(statement.sql), arguments)
+        sqlx::query_with(AssertSqlSafe(statement.sql), arguments)
             .execute(&mut *self.transaction)
-            .await?
-            .rows_affected())
+            .await
+            .map(|result| result.rows_affected())
+            .map_err(|error| self.database_error(error))
+    }
+
+    /// Violations of a model's SQL checks become validation errors with the
+    /// message the module declared; anything else stays a database error.
+    fn database_error(&self, error: sqlx::Error) -> OrmError {
+        let message = match &error {
+            sqlx::Error::Database(database_error)
+                if database_error.code().as_deref() == Some(Self::CHECK_VIOLATION) =>
+            {
+                database_error
+                    .constraint()
+                    .and_then(|constraint| self.registry.check_message(constraint))
+                    .map(str::to_owned)
+            }
+            _ => None,
+        };
+        match message {
+            Some(message) => ForjaError::Validation(message).into(),
+            None => OrmError::Database(error),
+        }
     }
 }

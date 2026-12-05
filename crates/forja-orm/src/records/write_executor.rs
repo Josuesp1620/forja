@@ -2,7 +2,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use forja_core::{FieldKind, FieldValues, ForjaError, Value};
 
-use super::{ChangePropagator, CompanyRule, CreateExecutor, ValuesValidator};
+use super::{ChangePropagator, CompanyRule, ConstraintChecker, CreateExecutor, ValuesValidator};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
@@ -48,7 +48,16 @@ impl WriteExecutor {
         for (field_name, value) in relations {
             Self::write_relation(environment, schema, ids, &field_name, value).await?;
         }
-        ChangePropagator::propagate(environment, model, ids, changed, previous_parents, true).await
+        ChangePropagator::propagate(
+            environment,
+            model,
+            ids,
+            changed.clone(),
+            previous_parents,
+            true,
+        )
+        .await?;
+        ConstraintChecker::check(environment, model, ids, Some(&changed)).await
     }
 
     async fn update_columns(

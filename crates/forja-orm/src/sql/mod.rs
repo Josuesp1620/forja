@@ -1,5 +1,6 @@
 mod column_type;
 mod column_values;
+mod constraint_name;
 mod domain_compiler;
 mod json_value_reader;
 mod order_clause;
@@ -10,6 +11,7 @@ mod sql_statement;
 
 pub use column_type::ColumnType;
 pub use column_values::ColumnValues;
+pub use constraint_name::ConstraintName;
 pub use domain_compiler::DomainCompiler;
 pub use json_value_reader::JsonValueReader;
 pub use order_clause::OrderClause;

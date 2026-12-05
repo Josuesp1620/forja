@@ -11,6 +11,8 @@ pub struct Registry {
     pub(crate) models: BTreeMap<String, ModelSchema>,
     pub(crate) methods: HashMap<(String, String), MethodChain>,
     pub(crate) aggregate_triggers: HashMap<String, Vec<AggregateTrigger>>,
+    /// Message of each SQL check, by its constraint name in the database.
+    pub(crate) check_messages: HashMap<String, String>,
     pub(crate) module_order: Vec<String>,
 }
 
@@ -46,6 +48,11 @@ impl Registry {
             .get(child_model)
             .map(Vec::as_slice)
             .unwrap_or(&[])
+    }
+
+    /// The validation message of a SQL check, from the violated constraint's name.
+    pub fn check_message(&self, constraint_name: &str) -> Option<&str> {
+        self.check_messages.get(constraint_name).map(String::as_str)
     }
 
     pub fn module_order(&self) -> &[String] {

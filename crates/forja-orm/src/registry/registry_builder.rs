@@ -2,10 +2,12 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use forja_core::{
-    FieldComputation, FieldKind, ForjaError, ModelDefinition, ModelExtension, ModuleGraph,
+    ConstraintDefinition, FieldComputation, FieldKind, ForjaError, ModelDefinition, ModelExtension,
+    ModuleGraph,
 };
 
 use super::{AggregateTrigger, ModelSchema, Registry};
+use crate::sql::{ConstraintName, SqlIdentifier};
 use crate::{MethodChain, MethodDefinition, MethodHandler, MethodLink, Module};
 
 /// Collects what each module registers, in dependency order, and merges it
@@ -17,6 +19,7 @@ pub struct RegistryBuilder {
     extensions: Vec<(String, ModelExtension)>,
     definitions: Vec<(String, String, String, MethodDefinition)>,
     overrides: Vec<(String, String, String, Arc<dyn MethodHandler>)>,
+    constraints: Vec<(String, ConstraintDefinition)>,
     errors: Vec<ForjaError>,
 }
 
@@ -77,18 +80,28 @@ impl RegistryBuilder {
         ));
     }
 
+    /// Registers a Rust validator on a model declared by this or another module
+    /// (what `#[constraint]` in a `#[methods]` block generates).
+    pub fn constraint(&mut self, model: &str, constraint: ConstraintDefinition) {
+        self.constraints.push((model.to_owned(), constraint));
+    }
+
     fn finish(mut self, order: Vec<String>) -> Result<Registry, ForjaError> {
         if let Some(error) = self.errors.pop() {
             return Err(error);
         }
         self.apply_extensions()?;
+        self.apply_constraints()?;
         Self::validate_relations(&self.models)?;
+        Self::validate_constraints(&self.models)?;
+        let check_messages = Self::check_messages(&self.models)?;
         let aggregate_triggers = Self::aggregate_triggers(&self.models)?;
         let methods = self.method_chains()?;
         Ok(Registry {
             models: self.models,
             methods,
             aggregate_triggers,
+            check_messages,
             module_order: order,
         })
     }
@@ -105,8 +118,60 @@ impl RegistryBuilder {
             for field in extension.fields {
                 schema.put_field(field);
             }
+            schema.constraints.extend(extension.constraints);
+            schema.checks.extend(extension.checks);
         }
         Ok(())
+    }
+
+    fn apply_constraints(&mut self) -> Result<(), ForjaError> {
+        for (model, constraint) in std::mem::take(&mut self.constraints) {
+            self.models
+                .get_mut(&model)
+                .ok_or(ForjaError::UnknownModel(model))?
+                .constraints
+                .push(constraint);
+        }
+        Ok(())
+    }
+
+    fn validate_constraints(models: &BTreeMap<String, ModelSchema>) -> Result<(), ForjaError> {
+        for schema in models.values() {
+            for constraint in &schema.constraints {
+                if constraint.fields.is_empty() {
+                    return Err(ForjaError::InvalidDefinition(format!(
+                        "{}: constraint `{}` needs at least one field",
+                        schema.name, constraint.name
+                    )));
+                }
+                for field_name in &constraint.fields {
+                    schema.field(field_name).map_err(|error| {
+                        ForjaError::InvalidDefinition(format!(
+                            "{}: constraint `{}`: {error}",
+                            schema.name, constraint.name
+                        ))
+                    })?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Messages of the SQL checks, by the constraint name used in the database.
+    fn check_messages(
+        models: &BTreeMap<String, ModelSchema>,
+    ) -> Result<HashMap<String, String>, ForjaError> {
+        let mut messages = HashMap::new();
+        for schema in models.values() {
+            for check in &schema.checks {
+                SqlIdentifier::quote(&check.name)?;
+                messages.insert(
+                    ConstraintName::of(&schema.table, &check.name, ConstraintName::CHECK_SUFFIX),
+                    check.message.clone(),
+                );
+            }
+        }
+        Ok(messages)
     }
 
     fn validate_relations(models: &BTreeMap<String, ModelSchema>) -> Result<(), ForjaError> {

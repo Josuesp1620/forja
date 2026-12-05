@@ -4,7 +4,7 @@ use forja_core::{FieldDefinition, FieldIndex, FieldKind};
 use sqlx::Row;
 
 use super::SchemaReport;
-use crate::sql::{ColumnType, SqlIdentifier, SqlStatement};
+use crate::sql::{ColumnType, ConstraintName, SqlIdentifier, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
 /// Brings the database in line with the registry. It only adds tables,
@@ -19,7 +19,7 @@ impl SchemaSynchronizer {
     pub async fn synchronize(environment: &mut Environment) -> Result<SchemaReport, OrmError> {
         let registry = environment.registry().clone();
         let mut columns = Self::existing_columns(environment).await?;
-        let constraints = Self::existing_foreign_keys(environment).await?;
+        let constraints = Self::existing_constraints(environment).await?;
         let mut report = SchemaReport::default();
         for schema in registry.models() {
             let table = SqlIdentifier::quote(&schema.table)?;
@@ -63,7 +63,11 @@ impl SchemaSynchronizer {
             for field in schema.fields() {
                 match &field.kind {
                     FieldKind::Many2one { comodel, on_delete } => {
-                        let name = Self::constraint_name(&schema.table, &field.name, "fkey");
+                        let name = ConstraintName::of(
+                            &schema.table,
+                            &field.name,
+                            ConstraintName::FOREIGN_KEY_SUFFIX,
+                        );
                         if !constraints.contains(&name) {
                             let target = registry.model(comodel)?;
                             let sql = format!(
@@ -130,6 +134,23 @@ impl SchemaSynchronizer {
                     .await?;
                 report.indexes_ensured += 1;
             }
+            for check in &schema.checks {
+                let name =
+                    ConstraintName::of(&schema.table, &check.name, ConstraintName::CHECK_SUFFIX);
+                if constraints.contains(&name) {
+                    continue;
+                }
+                let sql = format!(
+                    "ALTER TABLE {} ADD CONSTRAINT {} CHECK ({})",
+                    SqlIdentifier::quote(&schema.table)?,
+                    SqlIdentifier::quote(&name)?,
+                    check.expression
+                );
+                environment
+                    .execute(SqlStatement::without_parameters(sql))
+                    .await?;
+                report.checks_added += 1;
+            }
         }
         Ok(report)
     }
@@ -189,7 +210,11 @@ impl SchemaSynchronizer {
         }
         Ok(format!(
             "CREATE INDEX IF NOT EXISTS {} ON {} USING gin ({} gin_trgm_ops)",
-            SqlIdentifier::quote(&Self::constraint_name(table, &field.name, "trigram"))?,
+            SqlIdentifier::quote(&ConstraintName::of(
+                table,
+                &field.name,
+                ConstraintName::TRIGRAM_SUFFIX
+            ))?,
             SqlIdentifier::quote(table)?,
             SqlIdentifier::quote(&field.name)?
         ))
@@ -202,7 +227,11 @@ impl SchemaSynchronizer {
             .collect::<Result<Vec<_>, _>>()?;
         Ok(format!(
             "CREATE UNIQUE INDEX IF NOT EXISTS {} ON {} ({})",
-            SqlIdentifier::quote(&Self::constraint_name(table, &columns.join("_"), "unique"))?,
+            SqlIdentifier::quote(&ConstraintName::of(
+                table,
+                &columns.join("_"),
+                ConstraintName::UNIQUE_SUFFIX
+            ))?,
             SqlIdentifier::quote(table)?,
             quoted.join(", ")
         ))
@@ -211,22 +240,14 @@ impl SchemaSynchronizer {
     fn index_sql(table: &str, column: &str) -> Result<String, OrmError> {
         Ok(format!(
             "CREATE INDEX IF NOT EXISTS {} ON {} ({})",
-            SqlIdentifier::quote(&Self::constraint_name(table, column, "index"))?,
+            SqlIdentifier::quote(&ConstraintName::of(
+                table,
+                column,
+                ConstraintName::INDEX_SUFFIX
+            ))?,
             SqlIdentifier::quote(table)?,
             SqlIdentifier::quote(column)?
         ))
-    }
-
-    /// Deterministic name within PostgreSQL's 63 byte limit.
-    fn constraint_name(table: &str, column: &str, suffix: &str) -> String {
-        let name = format!("{table}__{column}_{suffix}");
-        if name.len() <= SqlIdentifier::MAX_LENGTH {
-            return name;
-        }
-        let checksum = name.bytes().fold(0u32, |hash, byte| {
-            hash.wrapping_mul(31).wrapping_add(u32::from(byte))
-        });
-        format!("{}_{checksum:08x}", &name[..SqlIdentifier::MAX_LENGTH - 9])
     }
 
     async fn existing_columns(
@@ -242,12 +263,13 @@ impl SchemaSynchronizer {
             .collect()
     }
 
-    async fn existing_foreign_keys(
+    /// Names of the foreign keys and checks already in the schema.
+    async fn existing_constraints(
         environment: &mut Environment,
     ) -> Result<HashSet<String>, OrmError> {
         let rows = environment
             .fetch_all(SqlStatement::without_parameters(
-                "SELECT conname::text FROM pg_constraint WHERE contype = 'f' AND connamespace = current_schema()::regnamespace".to_owned(),
+                "SELECT conname::text FROM pg_constraint WHERE contype IN ('f', 'c') AND connamespace = current_schema()::regnamespace".to_owned(),
             ))
             .await?;
         rows.iter()

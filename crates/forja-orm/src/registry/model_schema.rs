@@ -1,6 +1,9 @@
 use std::collections::HashMap;
 
-use forja_core::{FieldComputation, FieldDefinition, ForjaError, ModelDefinition};
+use forja_core::{
+    CheckConstraint, ConstraintDefinition, FieldComputation, FieldDefinition, ForjaError,
+    ModelDefinition,
+};
 
 /// A model after every module's extensions have been merged: the final
 /// field list and the table that stores it.
@@ -13,6 +16,10 @@ pub struct ModelSchema {
     /// Module that declared the model, then every module that extended it.
     pub modules: Vec<String>,
     pub unique_constraints: Vec<Vec<String>>,
+    /// Rust validators of every module, run after create and write.
+    pub constraints: Vec<ConstraintDefinition>,
+    /// SQL `CHECK` constraints of every module.
+    pub checks: Vec<CheckConstraint>,
     fields: Vec<FieldDefinition>,
     positions: HashMap<String, usize>,
 }
@@ -33,6 +40,8 @@ impl ModelSchema {
             order: definition.order,
             modules: vec![module.to_owned()],
             unique_constraints: definition.unique_constraints,
+            constraints: definition.constraints,
+            checks: definition.checks,
             fields: Vec::new(),
             positions: HashMap::new(),
         };

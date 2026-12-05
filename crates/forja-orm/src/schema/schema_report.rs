@@ -5,6 +5,7 @@ pub struct SchemaReport {
     pub columns_added: Vec<String>,
     pub foreign_keys_added: usize,
     pub indexes_ensured: usize,
+    pub checks_added: usize,
 }
 
 impl SchemaReport {
@@ -12,5 +13,6 @@ impl SchemaReport {
         self.tables_created.is_empty()
             && self.columns_added.is_empty()
             && self.foreign_keys_added == 0
+            && self.checks_added == 0
     }
 }

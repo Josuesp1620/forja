@@ -1,6 +1,7 @@
 mod aggregate_refresher;
 mod change_propagator;
 mod company_rule;
+mod constraint_checker;
 mod create_executor;
 mod date_granularity;
 mod group_executor;
@@ -16,6 +17,7 @@ mod write_executor;
 pub(crate) use aggregate_refresher::AggregateRefresher;
 pub(crate) use change_propagator::ChangePropagator;
 pub(crate) use company_rule::CompanyRule;
+pub(crate) use constraint_checker::ConstraintChecker;
 pub(crate) use create_executor::CreateExecutor;
 pub use date_granularity::DateGranularity;
 pub(crate) use group_executor::GroupExecutor;

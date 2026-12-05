@@ -5,7 +5,7 @@ use std::pin::Pin;
 use forja_core::{FieldComputation, FieldDefinition, FieldKind, FieldValues, ForjaError, Value};
 use sqlx::Row;
 
-use super::{ChangePropagator, ValuesValidator};
+use super::{ChangePropagator, ConstraintChecker, ValuesValidator};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
@@ -54,6 +54,7 @@ impl CreateExecutor {
                 .collect();
             ChangePropagator::propagate(environment, model, &ids, changed, HashMap::new(), false)
                 .await?;
+            ConstraintChecker::check(environment, model, &ids, None).await?;
             Ok(ids)
         })
     }

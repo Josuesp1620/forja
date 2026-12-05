@@ -1,4 +1,6 @@
-use crate::FieldDefinition;
+use std::sync::Arc;
+
+use crate::{CheckConstraint, ConstraintDefinition, FieldDefinition, ModelConstraint};
 
 /// A new model declared by a module (Odoo `_name`).
 #[derive(Debug, Clone, PartialEq)]
@@ -10,6 +12,10 @@ pub struct ModelDefinition {
     pub fields: Vec<FieldDefinition>,
     /// Column groups that must be unique together, enforced by a unique index.
     pub unique_constraints: Vec<Vec<String>>,
+    /// Rust validators run after create and write.
+    pub constraints: Vec<ConstraintDefinition>,
+    /// SQL `CHECK` constraints of the table.
+    pub checks: Vec<CheckConstraint>,
 }
 
 impl ModelDefinition {
@@ -22,6 +28,8 @@ impl ModelDefinition {
             order: Self::DEFAULT_ORDER.to_owned(),
             fields: Vec::new(),
             unique_constraints: Vec::new(),
+            constraints: Vec::new(),
+            checks: Vec::new(),
         }
     }
 
@@ -38,6 +46,25 @@ impl ModelDefinition {
     pub fn unique(mut self, field_names: &[&str]) -> Self {
         self.unique_constraints
             .push(field_names.iter().map(|name| (*name).to_owned()).collect());
+        self
+    }
+
+    /// Adds a Rust validator run after create and write, see `ModelConstraint`.
+    pub fn constraint(
+        mut self,
+        name: &str,
+        fields: &[&str],
+        checker: Arc<dyn ModelConstraint>,
+    ) -> Self {
+        self.constraints
+            .push(ConstraintDefinition::new(name, fields, checker));
+        self
+    }
+
+    /// Adds a SQL `CHECK (expression)` constraint to the model's table.
+    pub fn check(mut self, name: &str, expression: &str, message: &str) -> Self {
+        self.checks
+            .push(CheckConstraint::new(name, expression, message));
         self
     }
 }

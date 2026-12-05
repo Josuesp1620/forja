@@ -15,7 +15,9 @@ pub use field::{
     AggregateDefinition, AggregateFunction, FieldComputation, FieldComputer, FieldDefinition,
     FieldIndex, FieldKind, OnDelete, SelectionOption,
 };
-pub use model::{ModelDefinition, ModelExtension};
+pub use model::{
+    CheckConstraint, ConstraintDefinition, ModelConstraint, ModelDefinition, ModelExtension,
+};
 pub use module::{ModuleGraph, ModuleManifest};
 pub use typed::{FromFieldValue, Many2many, Many2one, ModelName, One2many, TypedModel};
 pub use value::{FieldValues, Value};
