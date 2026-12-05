@@ -1,0 +1,226 @@
+{
+  "common": {
+    "cancel": "Cancelar",
+    "comingSoon": "Próximamente",
+    "dismiss": "Cerrar aviso",
+    "new": "Nuevo",
+    "no": "No",
+    "retry": "Reintentar",
+    "yes": "Sí"
+  },
+  "login": {
+    "claim": "Tu empresa, ordenada en un solo lugar.",
+    "tagline": "ERP open source",
+    "title": "Ingresar",
+    "subtitle": "Usa tu usuario y contraseña de Forja.",
+    "login": "Usuario",
+    "password": "Contraseña",
+    "submit": "Ingresar",
+    "submitting": "Ingresando…",
+    "wrongCredentials": "Usuario o contraseña incorrectos."
+  },
+  "shell": {
+    "home": "Inicio",
+    "mainMenu": "Menú principal",
+    "openMenu": "Abrir el menú",
+    "closeMenu": "Cerrar el menú",
+    "userMenu": "Menú del usuario",
+    "settings": "Ajustes",
+    "logout": "Cerrar sesión",
+    "breadcrumbs": "Ruta de navegación",
+    "technical": "Técnico"
+  },
+  "home": {
+    "search": "Buscar apps y menús…",
+    "apps": "Apps",
+    "menus": "Menús",
+    "noMatches": "Ningún menú coincide.",
+    "emptyTitle": "Aún no hay nada que mostrar",
+    "emptyHint": "Tu usuario no tiene acceso a ninguna app. Pide a un administrador que te asigne grupos."
+  },
+  "palette": {
+    "title": "Ir a",
+    "placeholder": "Buscar apps y menús…",
+    "results": "Resultados",
+    "noResults": "Nada coincide con la búsqueda."
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "hint": "La dirección no corresponde a ninguna pantalla.",
+    "home": "Ir al inicio"
+  },
+  "action": {
+    "notFound": "Acción no encontrada",
+    "notFoundHint": "El menú no existe o no tienes acceso a él."
+  },
+  "controlPanel": {
+    "actions": "Acciones"
+  },
+  "actions": {
+    "archive": "Archivar",
+    "unarchive": "Desarchivar",
+    "delete": "Eliminar",
+    "export": "Exportar",
+    "deleteTitle": "¿Eliminar los registros?",
+    "deleteMessage": {
+      "one": "Se eliminará el registro seleccionado. Esta acción no se puede deshacer.",
+      "other": "Se eliminarán {{count}} registros. Esta acción no se puede deshacer."
+    },
+    "done": {
+      "archive": {
+        "one": "Registro archivado.",
+        "other": "{{count}} registros archivados."
+      },
+      "unarchive": {
+        "one": "Registro desarchivado.",
+        "other": "{{count}} registros desarchivados."
+      },
+      "delete": {
+        "one": "Registro eliminado.",
+        "other": "{{count}} registros eliminados."
+      }
+    }
+  },
+  "views": {
+    "list": "Lista",
+    "kanban": "Kanban"
+  },
+  "search": {
+    "label": "Buscar",
+    "placeholder": "Buscar…",
+    "toggleMenu": "Filtros, agrupación y favoritos",
+    "searchFieldFor": "Buscar {{field}} por:",
+    "removeFacet": "Quitar",
+    "or": "o",
+    "filters": "Filtros",
+    "noFilters": "Esta vista no tiene filtros.",
+    "groupBy": "Agrupar por",
+    "customGroup": "Agrupación personalizada",
+    "favorites": "Favoritos",
+    "saveCurrent": "Guardar búsqueda actual",
+    "groupingFailed": "No se pudo agrupar; se muestra la lista sin agrupar."
+  },
+  "pager": {
+    "previous": "Anterior",
+    "next": "Siguiente"
+  },
+  "collection": {
+    "empty": "Todavía no hay registros",
+    "emptyHint": "Crea el primero para empezar.",
+    "noResults": "Ningún registro coincide",
+    "noResultsHint": "Prueba con otros filtros o quítalos.",
+    "clearSearch": "Quitar filtros"
+  },
+  "list": {
+    "selectAll": "Seleccionar todo",
+    "selected": {
+      "one": "1 seleccionado",
+      "other": "{{count}} seleccionados"
+    },
+    "clearSelection": "Quitar selección",
+    "optionalColumns": "Columnas opcionales",
+    "total": "Total"
+  },
+  "values": {
+    "recordCount": {
+      "one": "1 registro",
+      "other": "{{count}} registros"
+    },
+    "none": "Sin registros"
+  },
+  "autocomplete": {
+    "placeholder": "Buscar…",
+    "clear": "Quitar valor",
+    "error": "No se pudo buscar.",
+    "noResults": "Sin coincidencias"
+  },
+  "many2many": {
+    "add": "Agregar…",
+    "remove": "Quitar {{name}}"
+  },
+  "form": {
+    "save": "Guardar",
+    "saveShortcut": "Guardar (Ctrl+S)",
+    "discard": "Descartar cambios",
+    "saved": "Cambios guardados.",
+    "deleted": "Registro eliminado.",
+    "deleteTitle": "¿Eliminar el registro?",
+    "deleteMessage": "Se eliminará «{{name}}». Esta acción no se puede deshacer.",
+    "newRecord": "Nuevo",
+    "missingRequired": "Completa los campos obligatorios: {{fields}}.",
+    "notFound": "Registro no encontrado",
+    "notFoundHint": "Puede haber sido eliminado o archivado.",
+    "unsavedTitle": "Hay cambios sin guardar",
+    "unsavedMessage": "Si sales ahora, perderás los cambios de este registro.",
+    "stay": "Seguir editando",
+    "leaveWithoutSaving": "Salir sin guardar",
+    "archived": "Registro archivado.",
+    "unarchived": "Registro desarchivado."
+  },
+  "chatter": {
+    "sendMessage": "Enviar mensaje",
+    "logNote": "Registrar una nota",
+    "activity": "Actividad",
+    "history": "Historial",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "empty": "Todavía no hay cambios registrados.",
+    "newRecord": "El historial empieza cuando guardes el registro.",
+    "created": "Registro creado",
+    "updated": "Registro actualizado",
+    "deleted": "Registro eliminado",
+    "called": "Ejecutó «{{method}}»"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "general": "Ajustes generales",
+    "search": "Buscar un ajuste…",
+    "apps": "Apps",
+    "noMatches": "Ningún ajuste coincide.",
+    "noAppSettings": "Esta app aún no tiene ajustes",
+    "noAppSettingsHint": "Cada módulo agregará aquí su propia sección.",
+    "sections": {
+      "users": "Usuarios",
+      "languages": "Idiomas",
+      "companies": "Compañías",
+      "developers": "Desarrolladores"
+    },
+    "inviteTitle": "Invitar usuarios",
+    "inviteDescription": "Envía una invitación por correo.",
+    "invitePlaceholder": "correo@empresa.pe",
+    "invite": "Invitar",
+    "activeUsers": {
+      "one": "1 usuario activo",
+      "other": "{{count}} usuarios activos"
+    },
+    "usersDescription": "Altas, grupos de acceso y compañías permitidas.",
+    "manageUsers": "Administrar usuarios",
+    "languagesTitle": "Idioma de la interfaz",
+    "languagesDescription": "Español e inglés. Se guarda en este navegador.",
+    "uiLanguage": "Idioma de la interfaz",
+    "formatsTitle": "Formatos",
+    "formatsDescription": "Configuración regional {{locale}}: fecha {{date}}, número {{number}}.",
+    "companyDescription": "Compañía actual",
+    "vat": "RUC {{vat}}",
+    "updateCompany": "Actualizar información",
+    "companyCount": {
+      "one": "1 compañía",
+      "other": "{{count}} compañías"
+    },
+    "companiesDescription": "Multiempresa con reglas de acceso por compañía.",
+    "manageCompanies": "Administrar compañías",
+    "developerTitle": "Modo desarrollador",
+    "developerDescription": "Muestra los menús técnicos y los nombres técnicos de los campos. Se guarda en este navegador.",
+    "auditTitle": "Auditoría de cambios",
+    "auditDescription": "Cada cambio queda registrado con su autor en el historial.",
+    "openAudit": "Ver auditoría"
+  },
+  "errors": {
+    "network": "No hay conexión con el servidor.",
+    "server": "El servidor tuvo un problema. Inténtalo de nuevo.",
+    "unknown": "Ocurrió un error inesperado.",
+    "viewTitle": "No se pudo cargar la vista",
+    "recordsTitle": "No se pudieron cargar los registros",
+    "recordTitle": "No se pudo cargar el registro"
+  }
+}

@@ -1,0 +1,57 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import type { ArchElement } from '../../core/api/types/viewArch';
+import { evaluateModifier } from '../../core/expressions/expressionEvaluator';
+import { FieldFormatter } from '../../core/format/fieldFormatter';
+import { childElements, fieldElements } from '../shared/archQueries';
+import { FormContext } from '../form/formContext';
+
+/** Smart buttons of `<div name="button_box">`: a figure (the button's field) over its label. */
+@Component({
+  selector: 'fj-stat-buttons',
+  template: `
+    @for (button of buttons(); track $index) {
+      <button
+        type="button"
+        class="flex items-center gap-2 border-r border-line px-3 py-1 text-left text-sm leading-tight last:border-r-0 hover:bg-sunken"
+        [disabled]="form.busy()"
+        (click)="run(button.methodName)"
+      >
+        <span>
+          @if (button.figure) {
+            <b class="block text-md text-ink">{{ button.figure }}</b>
+          }
+          {{ button.label }}
+        </span>
+      </button>
+    }
+  `,
+  host: { class: 'flex overflow-hidden rounded-lg border border-line bg-surface empty:hidden' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class StatButtons {
+  protected readonly form = inject(FormContext);
+  private readonly formatter = inject(FieldFormatter);
+  readonly box = input.required<ArchElement>();
+
+  protected readonly buttons = computed(() =>
+    childElements(this.box())
+      .filter(
+        (button) => button.tag === 'button' && !evaluateModifier(button.attrs['invisible'], this.form.state.values()),
+      )
+      .map((button) => {
+        const figureField = fieldElements(button)[0]?.attrs['name'] ?? '';
+        const field = this.form.fields()[figureField];
+        return {
+          methodName: button.attrs['name'] ?? '',
+          label: button.attrs['string'] ?? '',
+          figure: field ? this.formatter.format(this.form.state.values()[figureField], field) : '',
+        };
+      }),
+  );
+
+  protected run(methodName: string): void {
+    if (methodName) {
+      void this.form.runObjectButton(methodName);
+    }
+  }
+}

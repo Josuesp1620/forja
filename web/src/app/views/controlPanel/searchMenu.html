@@ -1,0 +1,70 @@
+<section
+  class="border-b border-line px-2 pb-3 md:border-r md:border-b-0"
+  [attr.aria-label]="'search.filters' | transloco"
+>
+  <h3 class="flex items-center gap-2 px-2.5 pt-1 pb-2 font-semibold">
+    <fj-icon name="filter" />{{ 'search.filters' | transloco }}
+  </h3>
+  @for (group of arch().filterGroups; track $index) {
+    @if (!$first) {
+      <div class="mx-2.5 my-1.5 h-px bg-line"></div>
+    }
+    @for (filter of group; track filter.name) {
+      <button
+        type="button"
+        [class]="itemClasses(isFilterActive(filter.name))"
+        [attr.aria-pressed]="isFilterActive(filter.name)"
+        (click)="state().toggleFilter(filter.name)"
+      >
+        @if (isFilterActive(filter.name)) {
+          <fj-icon name="check" [size]="14" />
+        }
+        {{ filter.label }}
+      </button>
+    }
+  } @empty {
+    <p class="px-2.5 py-1.5 text-muted">{{ 'search.noFilters' | transloco }}</p>
+  }
+</section>
+<section
+  class="border-b border-line px-2 pb-3 md:border-r md:border-b-0"
+  [attr.aria-label]="'search.groupBy' | transloco"
+>
+  <h3 class="flex items-center gap-2 px-2.5 pt-1 pb-2 font-semibold">
+    <fj-icon name="groupBy" />{{ 'search.groupBy' | transloco }}
+  </h3>
+  @for (spec of arch().groupBys; track spec.groupBy) {
+    <button
+      type="button"
+      [class]="itemClasses(isGroupActive(spec.groupBy))"
+      [attr.aria-pressed]="isGroupActive(spec.groupBy)"
+      (click)="state().toggleGroupBy(spec)"
+    >
+      @if (isGroupActive(spec.groupBy)) {
+        <fj-icon name="check" [size]="14" />
+      }
+      {{ spec.label }}
+    </button>
+  }
+  @if (arch().groupBys.length > 0) {
+    <div class="mx-2.5 my-1.5 h-px bg-line"></div>
+  }
+  <div class="px-2.5 pt-1">
+    <fj-select
+      [options]="groupableFields()"
+      [placeholder]="'search.customGroup' | transloco"
+      [ariaLabel]="'search.customGroup' | transloco"
+      [value]="customGroupValue()"
+      (valueChange)="chooseCustomGroup($event)"
+    />
+  </div>
+</section>
+<section class="px-2 pb-3" [attr.aria-label]="'search.favorites' | transloco">
+  <h3 class="flex items-center gap-2 px-2.5 pt-1 pb-2 font-semibold">
+    <fj-icon name="star" />{{ 'search.favorites' | transloco }}
+  </h3>
+  <button type="button" disabled [class]="itemClasses(false)" [fjTooltip]="'common.comingSoon' | transloco">
+    {{ 'search.saveCurrent' | transloco }}
+  </button>
+  <p class="px-2.5 text-xs text-subtle">{{ 'common.comingSoon' | transloco }}</p>
+</section>

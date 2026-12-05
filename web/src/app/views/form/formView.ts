@@ -1,0 +1,298 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { injectQuery } from '@tanstack/angular-query';
+import { ApiError } from '../../core/api/apiError';
+import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { ModelApi } from '../../core/api/modelApi';
+import { RecordApi } from '../../core/api/recordApi';
+import { Viewport } from '../../core/layout/viewport';
+import { Button } from '../../design/button/button';
+import { Confirmation } from '../../design/confirmDialog/confirmation';
+import { EmptyState } from '../../design/emptyState/emptyState';
+import { Icon } from '../../design/icon/icon';
+import { IconButton } from '../../design/iconButton/iconButton';
+import { ToastStore } from '../../design/toast/toastStore';
+import { MenuStore } from '../../shell/menuStore';
+import { ChatterPanel } from '../chatter/chatterPanel';
+import { Breadcrumbs } from '../controlPanel/breadcrumbs';
+import { CollectionStateStore } from '../controlPanel/collectionStateStore';
+import { ControlPanel } from '../controlPanel/controlPanel';
+import { GearMenu, type GearAction } from '../controlPanel/gearMenu';
+import { Pager } from '../controlPanel/pager';
+import { StatButtons } from '../controlPanel/statButtons';
+import { FormContext } from './formContext';
+import { describeFormLayout, formFieldNames } from './formLayout';
+import { FormSkeleton } from './formSkeleton';
+import { FormNode } from './nodes/formNode';
+import { Statusbar } from './statusbar';
+import { RecordEditor } from './recordEditor';
+import type { LeaveConfirmation } from './unsavedChangesGuard';
+
+/** A record of a window action in its form view, with control panel, header, sheet and history. */
+@Component({
+  selector: 'fj-form-view',
+  imports: [
+    Breadcrumbs,
+    Button,
+    ChatterPanel,
+    ControlPanel,
+    EmptyState,
+    FormNode,
+    FormSkeleton,
+    GearMenu,
+    Icon,
+    IconButton,
+    Pager,
+    RouterLink,
+    StatButtons,
+    Statusbar,
+    TranslocoPipe,
+  ],
+  providers: [FormContext, RecordEditor],
+  templateUrl: './formView.html',
+  host: {
+    class: 'flex min-h-0 flex-1 flex-col',
+    '(document:keydown)': 'saveOnShortcut($event)',
+    '(window:beforeunload)': 'warnBeforeUnload($event)',
+  },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class FormView implements LeaveConfirmation {
+  protected readonly form = inject(FormContext);
+  private readonly editor = inject(RecordEditor);
+  protected readonly viewport = inject(Viewport);
+  private readonly menuStore = inject(MenuStore);
+  private readonly stateStore = inject(CollectionStateStore);
+  private readonly modelApi = inject(ModelApi);
+  private readonly recordApi = inject(RecordApi);
+  private readonly router = inject(Router);
+  private readonly transloco = inject(TranslocoService);
+  private readonly toastStore = inject(ToastStore);
+  private readonly confirmation = inject(Confirmation);
+  private readonly errorDescriber = inject(ErrorDescriber);
+
+  readonly menuId = input.required<number>();
+  readonly actionId = input.required<number>();
+  readonly recordId = input.required<number | null>();
+
+  protected readonly resolved = computed(() => this.menuStore.resolveAction(this.menuId(), this.actionId()));
+  private readonly model = computed(() => this.resolved()?.action.model ?? '');
+  protected readonly isNew = computed(() => this.recordId() === null);
+  protected readonly actionUrl = computed(() => this.menuStore.actionUrl(this.menuId(), this.actionId()));
+
+  private readonly fieldsQuery = injectQuery(() => ({
+    ...this.modelApi.fieldsQuery(this.model()),
+    enabled: this.model() !== '',
+  }));
+  private readonly viewQuery = injectQuery(() => ({
+    ...this.modelApi.viewQuery(this.model(), 'form'),
+    enabled: this.model() !== '',
+  }));
+  private readonly arch = computed(() => this.viewQuery.data()?.arch ?? null);
+  private readonly fields = computed(() => this.fieldsQuery.data() ?? {});
+
+  private readonly fieldNames = computed(() => formFieldNames(this.arch(), this.fields()));
+
+  private readonly recordQuery = injectQuery(() => ({
+    ...this.recordApi.readQuery(this.model(), [this.recordId() ?? 0], this.fieldNames()),
+    enabled: this.recordId() !== null && this.fieldNames().length > 0,
+  }));
+
+  protected readonly layout = computed(() => describeFormLayout(this.arch()));
+
+  protected readonly busy = computed(() => this.form.busy());
+  protected readonly setupError = computed(() => {
+    const recordError = this.recordQuery.error();
+    const missingRecord = recordError instanceof ApiError && recordError.isNotFound;
+    return this.fieldsQuery.error() ?? this.viewQuery.error() ?? (missingRecord ? null : recordError);
+  });
+  protected readonly notFound = computed(
+    () => !this.isNew() && this.recordQuery.isSuccess() && this.recordQuery.data().length === 0,
+  );
+  protected readonly loading = computed(
+    () => this.fieldsQuery.isPending() || this.viewQuery.isPending() || (!this.isNew() && this.recordQuery.isPending()),
+  );
+
+  protected readonly recordName = computed(() => {
+    const name = this.form.state.values()['name'];
+    if (this.isNew()) {
+      return typeof name === 'string' && name !== '' ? name : this.transloco.translate('form.newRecord');
+    }
+    return typeof name === 'string' && name !== '' ? name : `#${this.recordId() ?? ''}`;
+  });
+  protected readonly breadcrumbs = computed(() => [
+    { label: this.resolved()?.action.name ?? '', url: this.actionUrl() },
+    { label: this.recordName(), url: null },
+  ]);
+
+  protected readonly recordIds = computed(() => this.stateStore.peek(this.actionId())?.recordIds() ?? []);
+  protected readonly position = computed(() => {
+    const recordId = this.recordId();
+    return recordId === null ? -1 : this.recordIds().indexOf(recordId);
+  });
+
+  protected readonly missingLabels = computed(() =>
+    this.form.state.validationRequested()
+      ? [...this.form.invalidFieldNames()].map((name) => this.fields()[name]?.string ?? name)
+      : [],
+  );
+
+  protected readonly gearActions = computed<GearAction[]>(() => {
+    const actions: GearAction[] = [];
+    const active = this.form.state.values()['active'];
+    if (this.fields()['active'] && !this.isNew()) {
+      actions.push(
+        active === false
+          ? {
+              value: 'unarchive',
+              label: this.transloco.translate('actions.unarchive'),
+              icon: 'unarchive',
+              disabled: false,
+            }
+          : { value: 'archive', label: this.transloco.translate('actions.archive'), icon: 'archive', disabled: false },
+      );
+    }
+    actions.push({
+      value: 'delete',
+      label: this.transloco.translate('actions.delete'),
+      icon: 'trash',
+      disabled: this.isNew(),
+    });
+    return actions;
+  });
+
+  constructor() {
+    effect(() => {
+      this.form.model.set(this.model());
+      this.form.fields.set(this.fields());
+      this.form.arch.set(this.arch());
+      this.form.recordId.set(this.recordId());
+    });
+    effect(() => {
+      const record = this.recordQuery.data()?.[0] ?? null;
+      untracked(() => {
+        this.form.state.record.set(record);
+      });
+    });
+    effect(() => {
+      this.recordId();
+      untracked(() => {
+        this.form.state.discard();
+        this.form.invalidFieldNames.set(new Set());
+      });
+    });
+    effect(() => {
+      const arch = this.arch();
+      if (arch && this.form.state.validationRequested()) {
+        const missing = this.form.state.missingRequiredFields(arch, this.fields());
+        untracked(() => {
+          this.form.invalidFieldNames.set(new Set(missing));
+        });
+      }
+    });
+    this.form.runObjectButton = (methodName) => this.runObjectButton(methodName);
+  }
+
+  async canLeave(): Promise<boolean> {
+    if (!this.form.state.dirty()) {
+      return true;
+    }
+    const leave = await this.confirmation.ask({
+      title: this.transloco.translate('form.unsavedTitle'),
+      message: this.transloco.translate('form.unsavedMessage'),
+      confirmLabel: this.transloco.translate('form.leaveWithoutSaving'),
+      cancelLabel: this.transloco.translate('form.stay'),
+      danger: true,
+    });
+    if (leave) {
+      this.form.state.discard();
+    }
+    return leave;
+  }
+
+  protected describe(error: unknown): string {
+    return this.errorDescriber.describe(error);
+  }
+
+  protected retry(): void {
+    void this.fieldsQuery.refetch();
+    void this.viewQuery.refetch();
+    void this.recordQuery.refetch();
+  }
+
+  protected async save(): Promise<void> {
+    if (this.busy() || (!this.isNew() && !this.form.state.dirty())) {
+      return;
+    }
+    const savedId = await this.editor.persist();
+    if (savedId !== null) {
+      this.toastStore.show('success', this.transloco.translate('form.saved'));
+      await this.openSaved(savedId);
+    }
+  }
+
+  protected discard(): void {
+    if (this.isNew()) {
+      this.form.state.discard();
+      void this.router.navigateByUrl(this.actionUrl());
+    } else {
+      this.form.state.discard();
+      this.form.invalidFieldNames.set(new Set());
+    }
+  }
+
+  protected createRecord(): void {
+    void this.router.navigate(['/app', this.menuId(), 'action', this.actionId(), 'new']);
+  }
+
+  protected async moveRecord(step: number): Promise<void> {
+    const targetId = this.recordIds()[this.position() + step];
+    if (targetId === undefined || (this.form.state.dirty() && (await this.editor.persist()) === null)) {
+      return;
+    }
+    void this.router.navigate(['/app', this.menuId(), 'action', this.actionId(), targetId]);
+  }
+
+  protected async runGearAction(value: string): Promise<void> {
+    const recordId = this.recordId();
+    if (recordId === null) {
+      return;
+    }
+    if (value === 'archive' || value === 'unarchive') {
+      await this.editor.setActive(recordId, value === 'unarchive');
+    } else if (value === 'delete' && (await this.editor.delete(recordId, this.recordName()))) {
+      this.stateStore.peek(this.actionId())?.recordIds.update((ids) => ids.filter((id) => id !== recordId));
+      await this.router.navigateByUrl(this.actionUrl(), { replaceUrl: true });
+    }
+  }
+
+  protected saveOnShortcut(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+      event.preventDefault();
+      void this.save();
+    }
+  }
+
+  protected warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.form.state.dirty()) {
+      event.preventDefault();
+    }
+  }
+
+  private async runObjectButton(methodName: string): Promise<void> {
+    const savedId = await this.editor.callMethod(methodName);
+    if (savedId !== null) {
+      await this.openSaved(savedId);
+    }
+  }
+
+  /** A record created by this form gets its own URL (and a place in the pager). */
+  private async openSaved(savedId: number): Promise<void> {
+    if (!this.isNew()) {
+      return;
+    }
+    this.stateStore.peek(this.actionId())?.recordIds.update((ids) => (ids.includes(savedId) ? ids : [...ids, savedId]));
+    await this.router.navigate(['/app', this.menuId(), 'action', this.actionId(), savedId], { replaceUrl: true });
+  }
+}

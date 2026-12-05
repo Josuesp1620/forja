@@ -1,0 +1,75 @@
+<div class="overflow-x-auto rounded-xl border border-line bg-surface" [class.opacity-60]="stale()">
+  <table class="w-full border-collapse">
+    <thead>
+      <tr>
+        <th class="h-9.5 w-11 border-b border-line pl-3.5 text-left">
+          <fj-checkbox
+            [checked]="selection().allSelected(visibleIds())"
+            [indeterminate]="!selection().allSelected(visibleIds()) && selection().someSelected(visibleIds())"
+            [disabled]="visibleIds().length === 0"
+            [label]="'list.selectAll' | transloco"
+            (checkedChange)="selection().setMany(visibleIds(), $event)"
+          />
+        </th>
+        @for (column of columns(); track column.name) {
+          <th
+            fj-sort-header
+            [label]="column.label"
+            [numeric]="column.numeric"
+            [direction]="sortDirection(column.name)"
+            (sort)="sortBy(column.name)"
+          ></th>
+        }
+        <th class="w-9 border-b border-line pr-2 text-right">
+          @if (optionalColumns().length > 0) {
+            <fj-optional-columns
+              [columns]="optionalColumns()"
+              [shown]="shownOptional()"
+              (toggled)="optionalToggled.emit($event)"
+            />
+          }
+        </th>
+      </tr>
+    </thead>
+    @if (groups(); as groupList) {
+      @for (group of groupList; track group.label) {
+        <tbody
+          fj-list-group
+          [model]="model()"
+          [baseDomain]="domain()"
+          [group]="group"
+          [columns]="columns()"
+          [order]="order()"
+          [selection]="selection()"
+          (opened)="opened.emit($event)"
+        ></tbody>
+      }
+    } @else {
+      <tbody>
+        @for (record of records(); track record.id) {
+          <tr
+            fj-list-row
+            [record]="record"
+            [columns]="columns()"
+            [selected]="selection().has(record.id)"
+            (toggled)="selection().toggle(record.id, $event)"
+            (opened)="opened.emit({ recordId: record.id, recordIds: visibleIds() })"
+          ></tr>
+        }
+      </tbody>
+    }
+    @if (hasTotals()) {
+      <tfoot>
+        <tr class="font-semibold">
+          <td class="h-10"></td>
+          @for (column of columns(); track column.name; let first = $first) {
+            <td class="h-10 px-3" [class.text-right]="column.numeric">
+              {{ first ? ('list.total' | transloco) : column.numeric ? totalOf(column) : '' }}
+            </td>
+          }
+          <td></td>
+        </tr>
+      </tfoot>
+    }
+  </table>
+</div>

@@ -1,0 +1,64 @@
+<div
+  class="flex h-9 items-center gap-1.5 overflow-hidden rounded-lg border border-line-strong bg-surface pl-2.5 focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft"
+>
+  <fj-icon name="search" class="text-subtle" />
+  <div class="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
+    @for (facet of facets(); track facet.key) {
+      <fj-facet-chip [facet]="facet" (removed)="state().removeFacet(facet.key, arch())" />
+    }
+    <input
+      class="h-full min-w-24 flex-1 bg-transparent outline-none placeholder:text-subtle"
+      type="text"
+      role="combobox"
+      autocomplete="off"
+      aria-autocomplete="list"
+      aria-controls="search-suggestions"
+      [attr.aria-expanded]="suggestions().length > 0"
+      [attr.aria-activedescendant]="suggestions().length > 0 ? 'search-suggestion-' + activeIndex() : null"
+      [attr.aria-label]="'search.label' | transloco"
+      [placeholder]="'search.placeholder' | transloco"
+      [value]="text()"
+      (input)="updateText($event)"
+      (keydown)="onKeydown($event)"
+    />
+  </div>
+  <button
+    type="button"
+    class="grid h-full w-9 shrink-0 place-items-center border-l border-line text-muted hover:text-ink"
+    [class.bg-accent-soft]="menuOpen()"
+    [class.text-accent]="menuOpen()"
+    [attr.aria-expanded]="menuOpen()"
+    [attr.aria-label]="'search.toggleMenu' | transloco"
+    (click)="menuOpen.set(!menuOpen())"
+  >
+    <fj-icon [name]="menuOpen() ? 'chevronUp' : 'chevronDown'" />
+  </button>
+</div>
+
+@if (suggestions().length > 0) {
+  <ul
+    id="search-suggestions"
+    role="listbox"
+    class="absolute top-full right-0 left-0 z-30 mt-1 rounded-xl border border-line bg-surface p-2 shadow-overlay"
+  >
+    @for (field of suggestions(); track field.name; let index = $index) {
+      <li
+        role="option"
+        class="cursor-pointer rounded-sm px-2.5 py-1.75"
+        [id]="'search-suggestion-' + index"
+        [attr.aria-selected]="index === activeIndex()"
+        [class.bg-sunken]="index === activeIndex()"
+        (mousedown)="$event.preventDefault()"
+        tabindex="-1"
+        (click)="addSearch(field.name, field.label)"
+        (keydown.enter)="addSearch(field.name, field.label)"
+      >
+        {{ 'search.searchFieldFor' | transloco: { field: field.label } }} <b>{{ text() }}</b>
+      </li>
+    }
+  </ul>
+}
+
+@if (menuOpen()) {
+  <fj-search-menu [state]="state()" [arch]="arch()" [groupableFields]="groupableFields()" />
+}

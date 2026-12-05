@@ -1,0 +1,57 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  type TemplateRef,
+} from '@angular/core';
+import { TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
+import type { ArchElement } from '../../../core/api/types/viewArch';
+import { evaluateModifier } from '../../../core/expressions/expressionEvaluator';
+import { Tab } from '../../../design/tabs/tab';
+import { childElements } from '../../shared/archQueries';
+import { FormContext } from '../formContext';
+
+@Component({
+  selector: 'fj-notebook-node',
+  imports: [NgTemplateOutlet, Tab, TabContent, TabList, TabPanel, Tabs],
+  template: `
+    <div ngTabs>
+      <div ngTabList class="mt-5.5 flex gap-0.5 overflow-x-auto border-b border-line" [(selectedTab)]="selectedPage">
+        @for (page of pages(); track page.key) {
+          <fj-tab [value]="page.key">{{ page.label }}</fj-tab>
+        }
+      </div>
+      @for (page of pages(); track page.key) {
+        <div ngTabPanel [value]="page.key">
+          <ng-template ngTabContent>
+            @for (child of page.children; track $index) {
+              <ng-container *ngTemplateOutlet="childTemplate(); context: { $implicit: child, display: 'block' }" />
+            }
+          </ng-template>
+        </div>
+      }
+    </div>
+  `,
+  host: { class: 'block' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class NotebookNode {
+  private readonly form = inject(FormContext);
+  readonly node = input.required<ArchElement>();
+  readonly childTemplate = input.required<TemplateRef<unknown>>();
+
+  protected readonly pages = computed(() =>
+    childElements(this.node())
+      .filter((page) => page.tag === 'page' && !evaluateModifier(page.attrs['invisible'], this.form.state.values()))
+      .map((page, index) => ({
+        key: page.attrs['name'] ?? String(index),
+        label: page.attrs['string'] ?? '',
+        children: childElements(page),
+      })),
+  );
+  protected readonly selectedPage = linkedSignal<string | undefined>(() => this.pages()[0]?.key);
+}

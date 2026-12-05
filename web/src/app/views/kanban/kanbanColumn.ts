@@ -1,0 +1,51 @@
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import type { Domain } from '../../core/api/types/domain';
+import type { RecordGroup } from '../../core/api/types/readGroup';
+import { Skeleton } from '../../design/skeleton/skeleton';
+import { injectGroupRecords } from '../list/groupedRecords';
+import type { RecordOpening } from '../list/listView';
+import { KanbanCard, type CardField } from './kanbanCard';
+
+/** A column of a grouped kanban: one group of read_group and its cards. */
+@Component({
+  selector: 'fj-kanban-column',
+  imports: [KanbanCard, Skeleton],
+  template: `
+    <h3 class="flex items-center justify-between px-1 pb-2 font-semibold">
+      <span class="truncate">{{ group().label }}</span>
+      <span class="text-sm font-medium text-muted">{{ group().count }}</span>
+    </h3>
+    <div class="flex flex-col gap-2.5">
+      @if (groupRecords.query.isPending()) {
+        <fj-skeleton class="h-28 rounded-xl" />
+      }
+      @for (record of groupRecords.records(); track record.id) {
+        <fj-kanban-card
+          [record]="record"
+          [fields]="fields()"
+          (opened)="opened.emit({ recordId: record.id, recordIds: recordIds() })"
+        />
+      }
+    </div>
+  `,
+  host: { class: 'flex w-80 shrink-0 flex-col rounded-xl bg-sunken p-2' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class KanbanColumn {
+  readonly model = input.required<string>();
+  readonly baseDomain = input.required<Domain>();
+  readonly group = input.required<RecordGroup>();
+  readonly fields = input.required<CardField[]>();
+  readonly order = input.required<string>();
+  readonly opened = output<RecordOpening>();
+
+  protected readonly groupRecords = injectGroupRecords({
+    model: this.model,
+    baseDomain: this.baseDomain,
+    group: this.group,
+    fieldNames: computed(() => this.fields().map((cardField) => cardField.name)),
+    order: this.order,
+    expanded: computed(() => true),
+  });
+  protected readonly recordIds = computed(() => this.groupRecords.records().map((record) => record.id));
+}

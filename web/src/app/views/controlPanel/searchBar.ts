@@ -1,0 +1,75 @@
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, signal } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { Icon } from '../../design/icon/icon';
+import type { SelectOption } from '../../design/select/select';
+import type { CollectionState } from './collectionState';
+import { FacetChip } from './facetChip';
+import type { SearchArch } from './searchArch';
+import { SearchMenu } from './searchMenu';
+
+/** Facet chips, free text that becomes a field search, and the toggle of the search menu. */
+@Component({
+  selector: 'fj-search-bar',
+  imports: [FacetChip, Icon, SearchMenu, TranslocoPipe],
+  templateUrl: './searchBar.html',
+  host: {
+    class: 'relative block',
+    '(document:pointerdown)': 'closeOnOutsideClick($event)',
+    '(keydown.escape)': 'closeAll()',
+  },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SearchBar {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly state = input.required<CollectionState>();
+  readonly arch = input.required<SearchArch>();
+  readonly groupableFields = input.required<SelectOption[]>();
+
+  protected readonly menuOpen = signal(false);
+  protected readonly text = signal('');
+  protected readonly activeIndex = signal(0);
+  protected readonly facets = computed(() => this.state().facets(this.arch()));
+  protected readonly suggestions = computed(() => (this.text().trim() === '' ? [] : this.arch().fields));
+
+  protected updateText(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.text.set(event.target.value);
+      this.activeIndex.set(0);
+      this.menuOpen.set(false);
+    }
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    const count = this.suggestions().length;
+    if (event.key === 'ArrowDown' && count > 0) {
+      event.preventDefault();
+      this.activeIndex.update((index) => (index + 1) % count);
+    } else if (event.key === 'ArrowUp' && count > 0) {
+      event.preventDefault();
+      this.activeIndex.update((index) => (index - 1 + count) % count);
+    } else if (event.key === 'Enter') {
+      const field = this.suggestions()[this.activeIndex()];
+      if (field) {
+        this.addSearch(field.name, field.label);
+      }
+    } else if (event.key === 'Backspace' && this.text() === '') {
+      this.state().removeLastFacet(this.arch());
+    }
+  }
+
+  protected addSearch(fieldName: string, label: string): void {
+    this.state().addFieldSearch({ fieldName, label, text: this.text().trim() });
+    this.text.set('');
+  }
+
+  protected closeAll(): void {
+    this.menuOpen.set(false);
+    this.text.set('');
+  }
+
+  protected closeOnOutsideClick(event: PointerEvent): void {
+    if (event.target instanceof Node && !this.host.nativeElement.contains(event.target)) {
+      this.menuOpen.set(false);
+    }
+  }
+}

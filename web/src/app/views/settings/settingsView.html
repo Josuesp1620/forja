@@ -1,0 +1,154 @@
+<fj-control-panel>
+  <div panelStart class="flex min-w-0 items-center gap-2.5">
+    <fj-breadcrumbs [crumbs]="[{ label: 'settings.title' | transloco, url: null }]" />
+  </div>
+  <div panelCenter>
+    <label
+      class="flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-2.5 focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft"
+    >
+      <fj-icon name="search" class="text-subtle" />
+      <input
+        class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-subtle"
+        type="search"
+        [placeholder]="'settings.search' | transloco"
+        [value]="query()"
+        (input)="updateQuery($event)"
+      />
+    </label>
+  </div>
+  <div panelEnd></div>
+</fj-control-panel>
+
+@if (viewport.isPhone()) {
+  <nav
+    class="flex gap-1.5 overflow-x-auto border-b border-line bg-surface px-3 py-2.5"
+    [attr.aria-label]="'settings.apps' | transloco"
+  >
+    @for (app of apps(); track app.id) {
+      <button
+        type="button"
+        class="rounded-full px-3 py-1.5 font-medium whitespace-nowrap"
+        [class]="app.id === selectedAppId() ? 'bg-accent-soft text-accent' : 'bg-sunken'"
+        [attr.aria-pressed]="app.id === selectedAppId()"
+        (click)="selectedAppId.set(app.id)"
+      >
+        {{ app.label }}
+      </button>
+    }
+  </nav>
+}
+
+<div class="grid min-h-0 flex-1 md:grid-cols-[232px_minmax(0,1fr)]">
+  @if (!viewport.isPhone()) {
+    <nav class="overflow-y-auto border-r border-line bg-surface p-2" [attr.aria-label]="'settings.apps' | transloco">
+      @for (app of apps(); track app.id) {
+        <button
+          type="button"
+          class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left font-medium"
+          [class]="app.id === selectedAppId() ? 'bg-accent-soft text-accent' : 'hover:bg-sunken'"
+          [attr.aria-current]="app.id === selectedAppId() ? 'page' : null"
+          (click)="selectedAppId.set(app.id)"
+        >
+          <fj-app-tile size="xs" [icon]="app.icon" [color]="app.color" />
+          {{ app.label }}
+        </button>
+      }
+    </nav>
+  }
+  <main class="overflow-y-auto bg-surface md:bg-canvas">
+    @if (selectedAppId() !== generalKey) {
+      <fj-empty-state
+        icon="gear"
+        [title]="'settings.noAppSettings' | transloco"
+        [description]="'settings.noAppSettingsHint' | transloco"
+      />
+    } @else {
+      @for (section of visibleSections(); track section.key) {
+        <h2 class="border-b border-line bg-sunken px-4 py-2.25 text-lg font-semibold md:px-8">{{ section.title }}</h2>
+        <div class="grid gap-x-12 gap-y-1 px-4 pt-3.5 pb-4 md:grid-cols-2 md:px-8 md:pt-5 md:pb-6.5">
+          @for (block of section.blocks; track block.key) {
+            <fj-settings-block [title]="block.title" [description]="block.description">
+              @switch (block.key) {
+                @case ('invite') {
+                  <div class="flex items-center gap-2">
+                    <input fjInput type="email" disabled [placeholder]="'settings.invitePlaceholder' | transloco" />
+                    <button
+                      fj-button
+                      type="button"
+                      variant="primary"
+                      disabled
+                      [fjTooltip]="'common.comingSoon' | transloco"
+                    >
+                      {{ 'settings.invite' | transloco }}
+                    </button>
+                  </div>
+                  <p class="mt-1 text-xs text-subtle">{{ 'common.comingSoon' | transloco }}</p>
+                }
+                @case ('users') {
+                  @if (usersUrl(); as url) {
+                    <a
+                      class="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
+                      [routerLink]="url"
+                    >
+                      <fj-icon name="arrowRight" [size]="15" />{{ 'settings.manageUsers' | transloco }}
+                    </a>
+                  }
+                }
+                @case ('languages') {
+                  <fj-select
+                    class="max-w-60"
+                    [ariaLabel]="'settings.uiLanguage' | transloco"
+                    [options]="languageOptions"
+                    [value]="localeStore.uiLanguage()"
+                    (valueChange)="chooseLanguage($event)"
+                  />
+                }
+                @case ('company') {
+                  @if (companyUrl(); as url) {
+                    <a
+                      class="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
+                      [routerLink]="url"
+                    >
+                      <fj-icon name="arrowRight" [size]="15" />{{ 'settings.updateCompany' | transloco }}
+                    </a>
+                  }
+                }
+                @case ('companies') {
+                  @if (companiesUrl(); as url) {
+                    <a
+                      class="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
+                      [routerLink]="url"
+                    >
+                      <fj-icon name="arrowRight" [size]="15" />{{ 'settings.manageCompanies' | transloco }}
+                    </a>
+                  }
+                }
+                @case ('developer') {
+                  <button
+                    blockToggle
+                    fj-toggle
+                    [checked]="developerMode.enabled()"
+                    [attr.aria-label]="block.title"
+                    (checkedChange)="developerMode.set($event)"
+                  ></button>
+                }
+                @case ('audit') {
+                  @if (auditUrl(); as url) {
+                    <a
+                      class="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
+                      [routerLink]="url"
+                    >
+                      <fj-icon name="arrowRight" [size]="15" />{{ 'settings.openAudit' | transloco }}
+                    </a>
+                  }
+                }
+              }
+            </fj-settings-block>
+          }
+        </div>
+      } @empty {
+        <fj-empty-state icon="search" [title]="'settings.noMatches' | transloco" />
+      }
+    }
+  </main>
+</div>

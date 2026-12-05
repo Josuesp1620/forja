@@ -1,0 +1,131 @@
+@if (resolved(); as current) {
+  <fj-control-panel centerWidth="auto">
+    <div panelStart class="flex min-w-0 items-center gap-2.5">
+      @if (viewport.isPhone()) {
+        <a fj-icon-button icon="chevronLeft" [routerLink]="actionUrl()" [label]="current.action.name"></a>
+      } @else {
+        <button fj-button type="button" [disabled]="busy()" (click)="createRecord()">
+          {{ 'common.new' | transloco }}
+        </button>
+      }
+      <fj-breadcrumbs [crumbs]="breadcrumbs()">
+        @if (!viewport.isPhone()) {
+          <fj-gear-menu [actions]="gearActions()" (selected)="runGearAction($event)" />
+        }
+        @if (form.state.dirty() || isNew()) {
+          <button
+            fj-icon-button
+            type="button"
+            icon="save"
+            variant="accent"
+            [label]="'form.saveShortcut' | transloco"
+            [disabled]="busy()"
+            (click)="save()"
+          ></button>
+          <button
+            fj-icon-button
+            type="button"
+            icon="undo"
+            variant="ghost"
+            [label]="'form.discard' | transloco"
+            [disabled]="busy()"
+            (click)="discard()"
+          ></button>
+        }
+      </fj-breadcrumbs>
+    </div>
+    <div panelCenter>
+      @if (layout().buttonBox; as box) {
+        <fj-stat-buttons [box]="box" />
+      }
+    </div>
+    <div panelEnd class="flex items-center gap-2">
+      @if (viewport.isPhone()) {
+        <fj-gear-menu [actions]="gearActions()" [boxed]="true" (selected)="runGearAction($event)" />
+      } @else if (position() >= 0) {
+        <fj-pager
+          [label]="position() + 1 + ' / ' + recordIds().length"
+          [hasPrevious]="position() > 0"
+          [hasNext]="position() < recordIds().length - 1"
+          (previous)="moveRecord(-1)"
+          (next)="moveRecord(1)"
+        />
+      }
+    </div>
+  </fj-control-panel>
+
+  <div class="min-h-0 flex-1 overflow-auto bg-surface md:bg-canvas md:p-4 xl:overflow-hidden">
+    <div class="grid gap-4 xl:h-full xl:grid-cols-[minmax(0,1fr)_440px]">
+      <div class="flex min-h-0 flex-col">
+        @if (layout().headerButtons.length > 0 || layout().statusbarFields.length > 0) {
+          <div class="flex flex-wrap items-center gap-1.5 px-3 pt-3 md:mb-2.5 md:px-0 md:pt-0">
+            @for (element of layout().headerButtons; track $index) {
+              <fj-form-node [node]="element" />
+            }
+            @for (element of layout().statusbarFields; track $index) {
+              <fj-statusbar class="ml-auto max-md:overflow-x-auto" [node]="element" />
+            }
+          </div>
+        }
+        @if (form.state.serverError(); as message) {
+          <p
+            class="mx-3 mt-3 flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-danger md:mx-0 md:mt-0 md:mb-2.5"
+            role="alert"
+          >
+            <fj-icon name="error" [size]="16" class="mt-0.5" />{{ message }}
+          </p>
+        }
+        @if (missingLabels().length > 0) {
+          <p
+            class="mx-3 mt-3 flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-danger md:mx-0 md:mt-0 md:mb-2.5"
+            role="alert"
+          >
+            <fj-icon name="error" [size]="16" class="mt-0.5" />{{
+              'form.missingRequired' | transloco: { fields: missingLabels().join(', ') }
+            }}
+          </p>
+        }
+        <div
+          class="relative flex-1 bg-surface p-3 md:rounded-xl md:border md:border-line md:px-7 md:py-6 xl:overflow-auto"
+        >
+          @if (setupError(); as error) {
+            <fj-empty-state
+              icon="error"
+              tone="danger"
+              [title]="'errors.recordTitle' | transloco"
+              [description]="describe(error)"
+            >
+              <button fj-button type="button" (click)="retry()">{{ 'common.retry' | transloco }}</button>
+            </fj-empty-state>
+          } @else if (notFound()) {
+            <fj-empty-state [title]="'form.notFound' | transloco" [description]="'form.notFoundHint' | transloco">
+              <a fj-button [routerLink]="actionUrl()">{{ current.action.name }}</a>
+            </fj-empty-state>
+          } @else if (loading()) {
+            <fj-form-skeleton />
+          } @else {
+            @for (element of layout().sheetNodes; track $index) {
+              <fj-form-node [node]="element" />
+            }
+          }
+        </div>
+      </div>
+      <fj-chatter-panel
+        class="border-t border-line bg-surface p-3 md:rounded-xl md:border md:p-4 xl:overflow-auto xl:border-0 xl:bg-transparent xl:p-0"
+        [model]="current.action.model"
+        [recordId]="recordId()"
+      />
+    </div>
+  </div>
+
+  @if (viewport.isPhone() && form.state.dirty()) {
+    <div class="sticky bottom-0 z-20 flex gap-2 border-t border-line bg-surface p-3">
+      <button fj-button type="button" variant="primary" size="lg" class="flex-1" [disabled]="busy()" (click)="save()">
+        {{ 'form.save' | transloco }}
+      </button>
+      <button fj-button type="button" size="lg" class="flex-1" [disabled]="busy()" (click)="discard()">
+        {{ 'form.discard' | transloco }}
+      </button>
+    </div>
+  }
+}

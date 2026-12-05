@@ -1,0 +1,27 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+
+export type BadgeTone = 'neutral' | 'accent' | 'warning' | 'success' | 'danger';
+
+@Component({
+  selector: 'fj-badge',
+  template: `<ng-content />`,
+  host: { '[class]': 'classes()' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Badge {
+  private static readonly toneClasses: Record<BadgeTone, string> = {
+    neutral: 'bg-sunken text-muted',
+    accent: 'bg-accent-soft text-accent',
+    warning: 'bg-warning-soft text-warning',
+    success: 'bg-success-soft text-success',
+    danger: 'bg-danger-soft text-danger',
+  };
+
+  readonly tone = input<BadgeTone>('neutral');
+
+  protected readonly classes = computed(
+    () =>
+      `inline-flex h-5.5 max-w-full items-center truncate rounded-full px-2 text-xs font-semibold whitespace-nowrap ` +
+      Badge.toneClasses[this.tone()],
+  );
+}

@@ -15,7 +15,7 @@ DOCKER_RUN = docker run --rm --network host \
 	-v $(CURDIR):/workspace -w /workspace \
 	$(RUST_IMAGE)
 
-.PHONY: build test lint fmt bench cargo db-up db-down serve web-install web-dev web-build web-check
+.PHONY: build test lint fmt bench cargo db-up db-down serve web-install web-dev web-build web-test web-format web-check
 
 build:
 	$(DOCKER_RUN) cargo build --workspace
@@ -59,12 +59,19 @@ NODE_RUN = docker run --rm --network host \
 web-install:
 	$(NODE_RUN) sh -c "corepack pnpm install"
 
-# Vite dev server on WEB_DEV_PORT, proxying /api to the server.
+# Angular dev server on WEB_DEV_PORT, proxying /api to FORJA_SERVER (web/proxy.conf.mjs).
 web-dev:
 	$(NODE_RUN) sh -c "corepack pnpm dev --host 0.0.0.0 --port $(WEB_DEV_PORT)"
 
 web-build:
 	$(NODE_RUN) sh -c "corepack pnpm build"
 
+web-test:
+	$(NODE_RUN) sh -c "corepack pnpm test"
+
+web-format:
+	$(NODE_RUN) sh -c "corepack pnpm format"
+
+# Formatting, lint, type check, unit tests and production build, with zero warnings.
 web-check:
 	$(NODE_RUN) sh -c "corepack pnpm check"

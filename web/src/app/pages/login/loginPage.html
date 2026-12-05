@@ -1,0 +1,62 @@
+<section
+  class="relative flex min-h-57.5 flex-col justify-between gap-6 overflow-hidden bg-brand px-5.5 py-7 text-on-accent md:min-h-dvh md:p-14"
+>
+  <div class="flex items-center gap-2">
+    <span class="grid size-10 place-items-center rounded-xl bg-accent text-lg font-bold">F</span>
+    <b class="text-lg">Forja</b>
+  </div>
+  <p class="max-w-[12ch] text-4xl leading-[1.08] font-semibold tracking-tight md:text-5xl">
+    {{ 'login.claim' | transloco }}
+  </p>
+  <p class="hidden text-brand-muted md:block">{{ 'login.tagline' | transloco }}</p>
+  <div
+    class="absolute -right-15 -bottom-15 hidden grid-cols-[repeat(4,72px)] gap-4 opacity-15 md:grid"
+    aria-hidden="true"
+  >
+    @for (tile of decorativeTiles; track tile) {
+      <span class="size-18 rounded-4xl bg-surface"></span>
+    }
+  </div>
+</section>
+
+<section class="flex justify-center bg-surface px-5.5 py-6.5 md:items-center md:p-6">
+  <form class="w-full md:w-90" (submit)="submit($event)">
+    <h1 class="mb-4.5 text-2xl font-semibold md:mb-1 md:text-3xl">{{ 'login.title' | transloco }}</h1>
+    <p class="mb-6 hidden text-muted md:block">{{ 'login.subtitle' | transloco }}</p>
+
+    @if (errorMessage(); as message) {
+      <p class="mb-4 flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-danger" role="alert">
+        <fj-icon name="error" [size]="16" class="mt-0.5" />{{ message }}
+      </p>
+    }
+
+    <label class="mb-1.5 block text-md font-medium" for="login">{{ 'login.login' | transloco }}</label>
+    <input
+      fjInput
+      id="login"
+      name="login"
+      autocomplete="username"
+      class="mb-4 h-11.5! md:h-10!"
+      required
+      [value]="login()"
+      [invalid]="errorMessage() !== null"
+      (input)="login.set(inputValue($event))"
+    />
+    <label class="mb-1.5 block text-md font-medium" for="password">{{ 'login.password' | transloco }}</label>
+    <input
+      fjInput
+      id="password"
+      name="password"
+      type="password"
+      autocomplete="current-password"
+      class="mb-4 h-11.5! md:h-10!"
+      required
+      [value]="password()"
+      [invalid]="errorMessage() !== null"
+      (input)="password.set(inputValue($event))"
+    />
+    <button fj-button type="submit" variant="primary" size="lg" class="w-full" [disabled]="submitting()">
+      {{ (submitting() ? 'login.submitting' : 'login.submit') | transloco }}
+    </button>
+  </form>
+</section>

@@ -1,0 +1,53 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import type { ServerRecord } from '../../core/api/types/recordValues';
+import { FieldFormatter } from '../../core/format/fieldFormatter';
+import { Avatar } from '../../design/avatar/avatar';
+import { Badge } from '../../design/badge/badge';
+import type { ListColumn } from './listColumn';
+
+/** Phone row of a list: portrait, name, the first selection as a badge and up to two lines of the other columns. */
+@Component({
+  selector: 'fj-mobile-record-row',
+  imports: [Avatar, Badge],
+  template: `
+    <button
+      type="button"
+      class="grid w-full grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 p-3 text-left"
+      (click)="opened.emit()"
+    >
+      <fj-avatar class="row-span-3" size="portraitSmall" [name]="title()" />
+      <b class="truncate font-semibold">{{ title() }}</b>
+      <span>
+        @if (badge(); as badgeText) {
+          <fj-badge>{{ badgeText }}</fj-badge>
+        }
+      </span>
+      @for (line of lines(); track $index) {
+        <span class="col-span-2 truncate text-md text-muted">{{ line }}</span>
+      }
+    </button>
+  `,
+  host: { class: 'block border-b border-line bg-surface' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class MobileRecordRow {
+  private readonly formatter = inject(FieldFormatter);
+  readonly record = input.required<ServerRecord>();
+  readonly columns = input.required<ListColumn[]>();
+  readonly opened = output();
+
+  private readonly texts = computed(() =>
+    this.columns().map((column) => ({ column, text: this.formatter.format(this.record()[column.name], column.field) })),
+  );
+  protected readonly title = computed(() => this.texts()[0]?.text || `#${this.record().id}`);
+  protected readonly badge = computed(
+    () => this.texts().find((entry) => entry.column.field.type === 'selection' && entry.text)?.text ?? null,
+  );
+  protected readonly lines = computed(() => {
+    const rest = this.texts()
+      .slice(1)
+      .filter((entry) => entry.column.field.type !== 'selection' && entry.text !== '')
+      .map((entry) => entry.text);
+    return [rest[0], rest.slice(1, 3).join(' · ')].filter((line): line is string => Boolean(line));
+  });
+}

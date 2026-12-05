@@ -1,16 +1,54 @@
-import javascript from '@eslint/js'
-import reactHooks from 'eslint-plugin-react-hooks'
-import globals from 'globals'
-import typescript from 'typescript-eslint'
+import javascript from '@eslint/js';
+import angular from 'angular-eslint';
+import { defineConfig } from 'eslint/config';
+import typescript from 'typescript-eslint';
 
-export default typescript.config(
-  { ignores: ['dist', 'node_modules', '.home'] },
+export default defineConfig(
+  { ignores: ['dist', 'node_modules', '.home', '.angular', 'out-tsc', '*.js', '*.mjs'] },
   {
-    files: ['**/*.{ts,tsx}'],
-    extends: [javascript.configs.recommended, ...typescript.configs.strict, reactHooks.configs.flat.recommended],
+    files: ['src/**/*.ts'],
+    extends: [
+      javascript.configs.recommended,
+      ...typescript.configs.strictTypeChecked,
+      ...typescript.configs.stylisticTypeChecked,
+      ...angular.configs.tsRecommended,
+    ],
     languageOptions: {
-      ecmaVersion: 2023,
-      globals: globals.browser,
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    processor: angular.processInlineTemplates,
+    rules: {
+      '@angular-eslint/component-selector': [
+        'error',
+        { type: ['element', 'attribute'], prefix: 'fj', style: 'kebab-case' },
+      ],
+      '@angular-eslint/directive-selector': ['error', { type: 'attribute', prefix: 'fj', style: 'camelCase' }],
+      '@angular-eslint/prefer-on-push-component-change-detection': 'error',
+      '@angular-eslint/prefer-signals': 'error',
+      '@angular-eslint/no-host-metadata-property': 'off',
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+      '@typescript-eslint/prefer-nullish-coalescing': ['error', { ignorePrimitives: { string: true } }],
+      // Angular and CDK take configuration classes (DialogConfig, ...) that are meant to be passed as literals.
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
     },
   },
-)
+  {
+    files: ['src/app/core/api/narrow.ts'],
+    rules: {
+      '@typescript-eslint/consistent-type-assertions': 'off',
+      '@typescript-eslint/no-unnecessary-type-parameters': 'off',
+    },
+  },
+  {
+    files: ['src/**/*.html'],
+    extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
+    rules: {
+      '@angular-eslint/template/prefer-control-flow': 'error',
+      '@angular-eslint/template/prefer-self-closing-tags': 'error',
+      // Icon buttons get their accessible name from the `label` input (aria-label on the host).
+      '@angular-eslint/template/elements-content': ['error', { allowList: ['label'] }],
+    },
+  },
+);

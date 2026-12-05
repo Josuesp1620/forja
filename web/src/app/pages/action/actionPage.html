@@ -1,0 +1,183 @@
+@if (resolved(); as current) {
+  <fj-control-panel>
+    <div panelStart class="flex min-w-0 items-center gap-2.5">
+      <button fj-button type="button" variant="primary" (click)="createRecord()">{{ 'common.new' | transloco }}</button>
+      @if (viewport.isPhone()) {
+        <fj-gear-menu [actions]="bulkActions.actions()" [boxed]="true" (selected)="bulkActions.run($event)" />
+      } @else {
+        <fj-breadcrumbs [crumbs]="[{ label: current.action.name, url: null }]">
+          <fj-gear-menu [actions]="bulkActions.actions()" (selected)="bulkActions.run($event)" />
+        </fj-breadcrumbs>
+      }
+      @if (selection.count() > 0) {
+        <span
+          class="inline-flex h-7 items-center gap-1 rounded-full bg-accent-soft pr-1 pl-3 text-sm font-semibold whitespace-nowrap text-accent"
+        >
+          {{ selectionLabel() }}
+          <button
+            fj-icon-button
+            type="button"
+            icon="close"
+            variant="accent"
+            size="sm"
+            [iconSize]="14"
+            [label]="'list.clearSelection' | transloco"
+            (click)="selection.clear()"
+          ></button>
+        </span>
+      }
+    </div>
+    <div panelCenter>
+      @if (!viewport.isPhone()) {
+        <fj-search-bar [state]="state()" [arch]="searchArch()" [groupableFields]="groupableFields()" />
+      }
+    </div>
+    <div panelEnd class="flex items-center gap-2">
+      <fj-pager
+        [label]="pagerLabel()"
+        [hasPrevious]="state().offset() > 0"
+        [hasNext]="!grouping() && state().offset() + pageSize < total()"
+        (previous)="movePage(-1)"
+        (next)="movePage(1)"
+      />
+      @if (viewTypes().length > 1) {
+        @if (viewport.isPhone()) {
+          <button
+            fj-icon-button
+            type="button"
+            [icon]="otherViewType()"
+            [label]="'views.' + otherViewType() | transloco"
+            (click)="state().viewType.set(otherViewType())"
+          ></button>
+        } @else {
+          <fj-view-switcher [viewTypes]="viewTypes()" [active]="viewType()" (selected)="state().viewType.set($event)" />
+        }
+      }
+      @if (viewport.isPhone()) {
+        <button
+          fj-icon-button
+          type="button"
+          icon="search"
+          [label]="'search.label' | transloco"
+          [attr.aria-expanded]="phoneSearchOpen()"
+          (click)="phoneSearchOpen.set(!phoneSearchOpen())"
+        ></button>
+      }
+    </div>
+  </fj-control-panel>
+
+  @if (
+    viewport.isPhone() &&
+    (phoneSearchOpen() || state().fieldSearches().length + state().activeFilters().length > 0 || state().groupBy())
+  ) {
+    <div class="border-b border-line bg-surface px-3 py-2.5">
+      <fj-search-bar [state]="state()" [arch]="searchArch()" [groupableFields]="groupableFields()" />
+    </div>
+  }
+
+  <div class="min-h-0 flex-1 overflow-auto md:p-4" [class.p-2.5]="viewType() === 'kanban'">
+    @if (setupError(); as error) {
+      <fj-empty-state
+        icon="error"
+        tone="danger"
+        [title]="'errors.viewTitle' | transloco"
+        [description]="describe(error)"
+      >
+        <button fj-button type="button" (click)="retrySetup()">{{ 'common.retry' | transloco }}</button>
+      </fj-empty-state>
+    } @else if (loading()) {
+      @if (viewType() === 'kanban') {
+        <fj-kanban-skeleton />
+      } @else {
+        <fj-list-skeleton [columnCount]="skeletonColumnCount()" />
+      }
+    } @else if (recordsQuery.isError() && !grouping()) {
+      <fj-empty-state
+        icon="error"
+        tone="danger"
+        [title]="'errors.recordsTitle' | transloco"
+        [description]="describe(recordsQuery.error())"
+      >
+        <button fj-button type="button" (click)="recordsQuery.refetch()">{{ 'common.retry' | transloco }}</button>
+      </fj-empty-state>
+    } @else if (isEmpty()) {
+      @if (hasFacets()) {
+        <fj-empty-state
+          icon="search"
+          [title]="'collection.noResults' | transloco"
+          [description]="'collection.noResultsHint' | transloco"
+        >
+          <button fj-button type="button" (click)="state().clearSearch()">
+            {{ 'collection.clearSearch' | transloco }}
+          </button>
+        </fj-empty-state>
+      } @else {
+        <fj-empty-state [title]="'collection.empty' | transloco" [description]="'collection.emptyHint' | transloco">
+          <button fj-button type="button" variant="primary" icon="plus" (click)="createRecord()">
+            {{ 'common.new' | transloco }}
+          </button>
+        </fj-empty-state>
+      }
+    } @else if (viewType() === 'kanban') {
+      <fj-kanban-view
+        [model]="current.action.model"
+        [domain]="domain()"
+        [fields]="cardFields()"
+        [records]="records()"
+        [grouped]="grouping()"
+        [order]="state().order()"
+        [stale]="recordsQuery.isPlaceholderData()"
+        (opened)="openRecord($event)"
+      />
+    } @else if (viewport.isPhone()) {
+      <div>
+        @if (grouping(); as groupResult) {
+          @for (group of groupResult.groups; track group.label) {
+            <fj-mobile-list-group
+              [model]="current.action.model"
+              [baseDomain]="domain()"
+              [group]="group"
+              [columns]="columns()"
+              [order]="state().order()"
+              (opened)="openRecord($event)"
+            />
+          }
+        } @else {
+          @for (record of records(); track record.id) {
+            <fj-mobile-record-row
+              [record]="record"
+              [columns]="columns()"
+              (opened)="openRecord({ recordId: record.id, recordIds: recordIds() })"
+            />
+          }
+        }
+      </div>
+    } @else {
+      <fj-list-view
+        [model]="current.action.model"
+        [domain]="domain()"
+        [columns]="columns()"
+        [optionalColumns]="optionalColumns()"
+        [shownOptional]="shownOptional()"
+        [records]="records()"
+        [grouped]="grouping()"
+        [order]="state().order()"
+        [selection]="selection"
+        [stale]="recordsQuery.isPlaceholderData()"
+        (opened)="openRecord($event)"
+        (orderChange)="changeOrder($event)"
+        (optionalToggled)="toggleOptionalColumn($event)"
+      />
+    }
+  </div>
+} @else if (menuStore.isPending()) {
+  <fj-list-skeleton class="m-4" />
+} @else {
+  <fj-empty-state
+    icon="error"
+    [title]="'action.notFound' | transloco"
+    [description]="'action.notFoundHint' | transloco"
+  >
+    <a fj-button routerLink="/">{{ 'notFound.home' | transloco }}</a>
+  </fj-empty-state>
+}

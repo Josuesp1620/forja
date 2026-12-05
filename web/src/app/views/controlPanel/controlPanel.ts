@@ -1,0 +1,28 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+
+/**
+ * The bar under the navbar, in three zones like the mockups: actions and breadcrumbs, search (or stat buttons),
+ * pager and view switcher. On phones the zones wrap into rows.
+ */
+@Component({
+  selector: 'fj-control-panel',
+  template: `
+    <div class="flex min-w-0 items-center gap-2"><ng-content select="[panelStart]" /></div>
+    <div class="hidden min-w-0 md:block md:empty:hidden"><ng-content select="[panelCenter]" /></div>
+    <div class="ml-auto flex items-center justify-end gap-2"><ng-content select="[panelEnd]" /></div>
+  `,
+  host: { '[class]': 'classes()' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ControlPanel {
+  readonly centerWidth = input<'search' | 'auto'>('search');
+
+  protected readonly classes = computed(
+    () =>
+      'relative flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-2.5 md:grid md:gap-4 ' +
+      'md:px-4 ' +
+      (this.centerWidth() === 'search'
+        ? 'md:grid-cols-[minmax(0,1fr)_minmax(0,480px)_minmax(0,1fr)]'
+        : 'md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'),
+  );
+}

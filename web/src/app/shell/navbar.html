@@ -1,0 +1,49 @@
+<nav
+  class="flex h-13 items-center gap-1 border-b border-line bg-surface pr-3 pl-2 md:h-12"
+  [attr.aria-label]="'shell.mainMenu' | transloco"
+>
+  @if (viewport.isPhone()) {
+    <button
+      fj-icon-button
+      type="button"
+      icon="menu"
+      variant="ghost"
+      size="lg"
+      [label]="'shell.openMenu' | transloco"
+      (click)="mobileMenuOpen.set(true)"
+    ></button>
+  } @else {
+    <a fj-icon-button routerLink="/" icon="apps" variant="ghost" size="lg" [label]="'shell.home' | transloco"></a>
+  }
+  @if (app(); as currentApp) {
+    <a class="flex items-center gap-2 pr-2.5 pl-1 text-xl font-semibold md:text-xl" [routerLink]="appUrl()">
+      @if (!viewport.isPhone()) {
+        <fj-app-tile size="sm" [icon]="currentApp.icon" [color]="currentApp.color" />
+      }
+      {{ currentApp.name }}
+    </a>
+    <div class="flex min-w-0 items-center gap-0.5 max-md:hidden">
+      @for (entry of entries(); track entry.label) {
+        @switch (entry.kind) {
+          @case ('link') {
+            <a
+              class="flex h-8.5 items-center rounded-md px-2.5 font-medium whitespace-nowrap hover:bg-sunken"
+              routerLinkActive="text-accent"
+              ariaCurrentWhenActive="page"
+              [routerLink]="entry.url"
+              >{{ entry.label }}</a
+            >
+          }
+          @case ('dropdown') {
+            <fj-navbar-dropdown [label]="entry.label" [sections]="entry.sections" />
+          }
+        }
+      }
+    </div>
+  }
+  <fj-systray />
+</nav>
+
+@if (mobileMenuOpen()) {
+  <fj-mobile-menu [app]="app()" [entries]="entries()" (closed)="mobileMenuOpen.set(false)" />
+}

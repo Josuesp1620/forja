@@ -1,0 +1,38 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { initials, stableColor } from '../../core/format/stableColor';
+
+export type AvatarSize = 'initial' | 'user' | 'entry' | 'portraitSmall' | 'portraitMedium' | 'portraitLarge';
+
+/** Initials on a color that is stable per name: people, companies and record portraits. */
+@Component({
+  selector: 'fj-avatar',
+  template: `{{ text() }}`,
+  host: {
+    '[class]': 'classes()',
+    '[style.background-color]': 'color()',
+    'aria-hidden': 'true',
+  },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Avatar {
+  private static readonly sizeClasses: Record<AvatarSize, string> = {
+    initial: 'size-6 rounded-sm text-2xs',
+    user: 'size-7.5 rounded-lg text-xs',
+    entry: 'size-8 rounded-lg text-xs',
+    portraitSmall: 'size-13 rounded-2xl text-2xl',
+    portraitMedium: 'size-14 rounded-3xl text-2xl',
+    portraitLarge: 'size-22 rounded-3xl text-4xl',
+  };
+
+  readonly name = input.required<string>();
+  readonly size = input<AvatarSize>('user');
+
+  protected readonly color = computed(() => stableColor(this.name()));
+  protected readonly text = computed(() => {
+    const size = this.size();
+    return initials(this.name(), size === 'user' || size === 'entry' ? 2 : 1);
+  });
+  protected readonly classes = computed(
+    () => `grid shrink-0 place-items-center font-semibold text-on-accent ${Avatar.sizeClasses[this.size()]}`,
+  );
+}

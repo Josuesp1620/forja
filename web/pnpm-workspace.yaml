@@ -1,0 +1,11 @@
+# Native build scripts stay off: esbuild ships prebuilt binaries and the rest are optional caches or watchers.
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
+
+minimumReleaseAgeExclude:
+  - '@lucide/angular@1.88.0'
+  - '@tanstack/angular-query@5.108.5'
+  - '@tanstack/query-core@5.108.5'

@@ -1,0 +1,52 @@
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import type { Domain } from '../../core/api/types/domain';
+import type { ReadGroupResult } from '../../core/api/types/readGroup';
+import type { ServerRecord } from '../../core/api/types/recordValues';
+import type { RecordOpening } from '../list/listView';
+import { KanbanCard, type CardField } from './kanbanCard';
+import { KanbanColumn } from './kanbanColumn';
+
+@Component({
+  selector: 'fj-kanban-view',
+  imports: [KanbanCard, KanbanColumn],
+  template: `
+    @if (grouped(); as groupResult) {
+      <div class="flex items-start gap-3 overflow-x-auto pb-2">
+        @for (group of groupResult.groups; track group.label) {
+          <fj-kanban-column
+            [model]="model()"
+            [baseDomain]="domain()"
+            [group]="group"
+            [fields]="fields()"
+            [order]="order()"
+            (opened)="opened.emit($event)"
+          />
+        }
+      </div>
+    } @else {
+      <div class="grid gap-2.5 sm:grid-cols-2 md:gap-3 lg:grid-cols-3 xl:grid-cols-4" [class.opacity-60]="stale()">
+        @for (record of records(); track record.id) {
+          <fj-kanban-card
+            [record]="record"
+            [fields]="fields()"
+            (opened)="opened.emit({ recordId: record.id, recordIds: recordIds() })"
+          />
+        }
+      </div>
+    }
+  `,
+  host: { class: 'block' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class KanbanView {
+  readonly model = input.required<string>();
+  readonly domain = input.required<Domain>();
+  readonly fields = input.required<CardField[]>();
+  readonly records = input<ServerRecord[]>([]);
+  readonly grouped = input<ReadGroupResult | null>(null);
+  readonly order = input.required<string>();
+  readonly stale = input(false);
+  readonly opened = output<RecordOpening>();
+
+  protected readonly recordIds = computed(() => this.records().map((record) => record.id));
+}

@@ -1,0 +1,111 @@
+import { NgComponentOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import type { ArchElement } from '../../../core/api/types/viewArch';
+import { evaluateModifier } from '../../../core/expressions/expressionEvaluator';
+import { FieldFormatter } from '../../../core/format/fieldFormatter';
+import { DeveloperModeStore } from '../../../core/preferences/developerModeStore';
+import { FormContext } from '../formContext';
+import type { WidgetDisplay } from '../widgets/fieldWidget';
+import { widgetRegistry } from '../widgets/widgetRegistry';
+
+/** A field with its label (in groups) and the widget of its type; read-only simple values render as text. */
+@Component({
+  selector: 'fj-field-node',
+  imports: [NgComponentOutlet],
+  template: `
+    @if (field(); as currentField) {
+      <div [class]="containerClasses()">
+        @if (display() === 'row') {
+          <label
+            class="text-ui text-muted max-md:text-xs"
+            [class.text-danger]="invalid()"
+            [for]="inputId()"
+            [attr.title]="labelHint()"
+          >
+            {{ label() }}
+            @if (required()) {
+              <span class="text-danger" aria-hidden="true"> *</span>
+            }
+          </label>
+        }
+        @if (showsText()) {
+          <div
+            class="flex min-h-7.5 items-center rounded-sm px-2 md:-ml-2"
+            [class.text-subtle]="readonlyText() === ''"
+            [id]="inputId()"
+          >
+            {{ readonlyText() || '—' }}
+          </div>
+        } @else {
+          <ng-container *ngComponentOutlet="widget(); inputs: widgetInputs()" />
+        }
+      </div>
+    }
+  `,
+  host: { class: 'contents' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class FieldNode {
+  private static readonly textWhenReadonly = new Set([
+    'char',
+    'text',
+    'html',
+    'integer',
+    'float',
+    'monetary',
+    'date',
+    'datetime',
+    'selection',
+    'many2one',
+  ]);
+  private readonly form = inject(FormContext);
+  private readonly formatter = inject(FieldFormatter);
+  private readonly developerMode = inject(DeveloperModeStore);
+
+  readonly node = input.required<ArchElement>();
+  readonly display = input<WidgetDisplay>('block');
+
+  protected readonly fieldName = computed(() => this.node().attrs['name'] ?? '');
+  protected readonly field = computed(() => this.form.fields()[this.fieldName()]);
+  protected readonly inputId = computed(() => `field-${this.fieldName()}`);
+  protected readonly label = computed(() => this.node().attrs['string'] ?? this.field()?.string ?? this.fieldName());
+  protected readonly readonly = computed(
+    () => Boolean(this.field()?.readonly) || evaluateModifier(this.node().attrs['readonly'], this.form.state.values()),
+  );
+  protected readonly required = computed(
+    () => Boolean(this.field()?.required) || evaluateModifier(this.node().attrs['required'], this.form.state.values()),
+  );
+  protected readonly invalid = computed(() => this.form.invalidFieldNames().has(this.fieldName()));
+  protected readonly labelHint = computed(() => {
+    const help = this.field()?.help ?? '';
+    return this.developerMode.enabled() ? `${this.fieldName()}${help ? ` · ${help}` : ''}` : help || null;
+  });
+  protected readonly showsText = computed(() => {
+    const field = this.field();
+    return this.readonly() && field !== undefined && FieldNode.textWhenReadonly.has(field.type);
+  });
+  protected readonly readonlyText = computed(() => {
+    const field = this.field();
+    return field ? this.formatter.format(this.form.state.values()[this.fieldName()], field) : '';
+  });
+  protected readonly widget = computed(() => widgetRegistry[this.field()?.type ?? 'char']);
+  protected readonly widgetInputs = computed(() => ({
+    fieldName: this.fieldName(),
+    field: this.field(),
+    node: this.node(),
+    readonly: this.readonly(),
+    invalid: this.invalid(),
+    inputId: this.inputId(),
+    display: this.display(),
+  }));
+  protected readonly containerClasses = computed(() => {
+    switch (this.display()) {
+      case 'row':
+        return 'flex flex-col border-b border-line py-2 md:grid md:min-h-9 md:grid-cols-[150px_minmax(0,1fr)] md:items-center md:border-b-0 md:py-0';
+      case 'title':
+        return 'block';
+      default:
+        return 'block py-1';
+    }
+  });
+}

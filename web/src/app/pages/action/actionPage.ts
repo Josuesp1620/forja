@@ -1,0 +1,277 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  numberAttribute,
+  signal,
+} from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { injectQuery } from '@tanstack/angular-query';
+import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { pluralKey } from '../../core/i18n/pluralKey';
+import { ModelApi } from '../../core/api/modelApi';
+import { RecordApi } from '../../core/api/recordApi';
+import { isGroupableFieldType } from '../../core/format/fieldTypes';
+import { Viewport } from '../../core/layout/viewport';
+import { Button } from '../../design/button/button';
+import { EmptyState } from '../../design/emptyState/emptyState';
+import { IconButton } from '../../design/iconButton/iconButton';
+import { ToastStore } from '../../design/toast/toastStore';
+import { MenuStore } from '../../shell/menuStore';
+import { Breadcrumbs } from '../../views/controlPanel/breadcrumbs';
+import { CollectionState, type CollectionViewType } from '../../views/controlPanel/collectionState';
+import { CollectionStateStore } from '../../views/controlPanel/collectionStateStore';
+import { ControlPanel } from '../../views/controlPanel/controlPanel';
+import { GearMenu } from '../../views/controlPanel/gearMenu';
+import { Pager } from '../../views/controlPanel/pager';
+import { SearchBar } from '../../views/controlPanel/searchBar';
+import { parseSearchArch } from '../../views/controlPanel/searchArch';
+import { ViewSwitcher } from '../../views/controlPanel/viewSwitcher';
+import type { CardField } from '../../views/kanban/kanbanCard';
+import { KanbanSkeleton } from '../../views/kanban/kanbanSkeleton';
+import { KanbanView } from '../../views/kanban/kanbanView';
+import { injectBulkActions } from '../../views/list/bulkActions';
+import { buildListColumns } from '../../views/list/listColumn';
+import { ListSelection } from '../../views/list/listSelection';
+import { ListSkeleton } from '../../views/list/listSkeleton';
+import { ListView, type RecordOpening } from '../../views/list/listView';
+import { MobileListGroup } from '../../views/list/mobileListGroup';
+import { MobileRecordRow } from '../../views/list/mobileRecordRow';
+import { fieldElements } from '../../views/shared/archQueries';
+
+/** A window action shown as a list or kanban, with its control panel. */
+@Component({
+  selector: 'fj-action-page',
+  imports: [
+    Breadcrumbs,
+    Button,
+    ControlPanel,
+    EmptyState,
+    GearMenu,
+    IconButton,
+    KanbanSkeleton,
+    KanbanView,
+    ListSkeleton,
+    ListView,
+    MobileListGroup,
+    MobileRecordRow,
+    Pager,
+    RouterLink,
+    SearchBar,
+    TranslocoPipe,
+    ViewSwitcher,
+  ],
+  templateUrl: './actionPage.html',
+  host: { class: 'flex min-h-0 flex-1 flex-col' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ActionPage {
+  protected readonly menuStore = inject(MenuStore);
+  protected readonly viewport = inject(Viewport);
+  private readonly stateStore = inject(CollectionStateStore);
+  private readonly modelApi = inject(ModelApi);
+  private readonly recordApi = inject(RecordApi);
+  private readonly router = inject(Router);
+  private readonly transloco = inject(TranslocoService);
+  private readonly toastStore = inject(ToastStore);
+  private readonly errorDescriber = inject(ErrorDescriber);
+
+  readonly menuId = input.required({ transform: numberAttribute });
+  readonly actionId = input.required({ transform: numberAttribute });
+
+  protected readonly pageSize = CollectionState.pageSize;
+  protected readonly selection = new ListSelection();
+  protected readonly phoneSearchOpen = signal(false);
+
+  protected readonly resolved = computed(() => this.menuStore.resolveAction(this.menuId(), this.actionId()));
+  private readonly model = computed(() => this.resolved()?.action.model ?? '');
+  protected readonly viewTypes = computed<CollectionViewType[]>(() => {
+    const modes = this.resolved()?.action.view_modes ?? [];
+    const collectionModes = modes.filter((mode): mode is CollectionViewType => mode === 'list' || mode === 'kanban');
+    return collectionModes.length > 0 ? collectionModes : ['list'];
+  });
+  protected readonly state = computed(() => this.stateStore.for(this.actionId()));
+  protected readonly viewType = computed(() => {
+    const chosen = this.state().viewType();
+    return chosen && this.viewTypes().includes(chosen) ? chosen : (this.viewTypes()[0] ?? 'list');
+  });
+  protected readonly otherViewType = computed<CollectionViewType>(() =>
+    this.viewType() === 'list' ? 'kanban' : 'list',
+  );
+
+  private readonly fieldsQuery = injectQuery(() => ({
+    ...this.modelApi.fieldsQuery(this.model()),
+    enabled: this.model() !== '',
+  }));
+  private readonly viewQuery = injectQuery(() => ({
+    ...this.modelApi.viewQuery(this.model(), this.viewType()),
+    enabled: this.model() !== '',
+  }));
+  private readonly searchViewQuery = injectQuery(() => ({
+    ...this.modelApi.viewQuery(this.model(), 'search'),
+    enabled: this.model() !== '',
+  }));
+
+  private readonly fields = computed(() => this.fieldsQuery.data() ?? {});
+  protected readonly searchArch = computed(() => parseSearchArch(this.searchViewQuery.data()?.arch, this.fields()));
+  protected readonly groupableFields = computed(() =>
+    Object.entries(this.fields())
+      .flatMap(([name, field]) =>
+        field && isGroupableFieldType(field.type) ? [{ value: name, label: field.string }] : [],
+      )
+      .sort((left, right) => left.label.localeCompare(right.label)),
+  );
+
+  private readonly allColumns = computed(() => {
+    const arch = this.viewQuery.data()?.arch;
+    return arch && this.viewType() === 'list' && this.fieldsQuery.data() ? buildListColumns(arch, this.fields()) : [];
+  });
+  protected readonly optionalColumns = computed(() => this.allColumns().filter((column) => column.optional !== null));
+  protected readonly shownOptional = computed(() =>
+    this.optionalColumns()
+      .filter((column) => (column.optional === 'show') !== this.state().shownOptionalColumns().includes(column.name))
+      .map((column) => column.name),
+  );
+  protected readonly columns = computed(() =>
+    this.allColumns().filter((column) => column.optional === null || this.shownOptional().includes(column.name)),
+  );
+  protected readonly skeletonColumnCount = computed(() => Math.max(this.columns().length, 3));
+  protected readonly cardFields = computed<CardField[]>(() => {
+    const arch = this.viewQuery.data()?.arch;
+    if (!arch || this.viewType() !== 'kanban') {
+      return [];
+    }
+    return fieldElements(arch).flatMap((element) => {
+      const name = element.attrs['name'] ?? '';
+      const field = this.fields()[name];
+      return field ? [{ name, field }] : [];
+    });
+  });
+  private readonly fieldNames = computed(() =>
+    (this.viewType() === 'list' ? this.columns() : this.cardFields()).map((entry) => entry.name),
+  );
+  private readonly ready = computed(() => this.fieldNames().length > 0 && !this.searchViewQuery.isPending());
+
+  protected readonly domain = computed(() =>
+    this.state().domain(this.searchArch(), this.resolved()?.action.domain ?? []),
+  );
+
+  private readonly groupsQuery = injectQuery(() => {
+    const groupBy = this.state().groupBy();
+    return {
+      ...this.recordApi.readGroupQuery(this.model(), {
+        domain: this.domain(),
+        groupby: groupBy?.groupBy ?? '',
+        aggregates: this.columns()
+          .filter((column) => column.numeric)
+          .map((column) => column.name),
+      }),
+      enabled: groupBy !== null && this.ready(),
+    };
+  });
+  protected readonly grouping = computed(() =>
+    this.state().groupBy() && !this.groupsQuery.isError() ? (this.groupsQuery.data() ?? null) : null,
+  );
+  private readonly ungrouped = computed(() => this.state().groupBy() === null || this.groupsQuery.isError());
+
+  protected readonly recordsQuery = injectQuery(() => {
+    const order = this.state().order();
+    return {
+      ...this.recordApi.searchReadQuery(this.model(), {
+        domain: this.domain(),
+        fields: this.fieldNames(),
+        ...(order ? { order } : {}),
+        limit: CollectionState.pageSize,
+        offset: this.state().offset(),
+      }),
+      enabled: this.ready() && this.ungrouped(),
+    };
+  });
+
+  protected readonly records = computed(() => (this.ungrouped() ? (this.recordsQuery.data()?.records ?? []) : []));
+  protected readonly recordIds = computed(() => this.records().map((record) => record.id));
+  protected readonly total = computed(() => this.recordsQuery.data()?.total ?? 0);
+  protected readonly setupError = computed(() => this.fieldsQuery.error() ?? this.viewQuery.error());
+  protected readonly loading = computed(
+    () =>
+      this.fieldsQuery.isPending() ||
+      this.viewQuery.isPending() ||
+      (this.ungrouped() ? this.recordsQuery.isPending() : this.groupsQuery.isPending()),
+  );
+  protected readonly hasFacets = computed(() => this.state().facets(this.searchArch()).length > 0);
+  protected readonly isEmpty = computed(() => {
+    const grouping = this.grouping();
+    return grouping ? grouping.groups.length === 0 : this.records().length === 0;
+  });
+
+  protected readonly selectionLabel = computed(() => {
+    const count = this.selection.count();
+    return this.transloco.translate(pluralKey('list.selected', count), { count });
+  });
+
+  protected readonly pagerLabel = computed(() => {
+    const grouping = this.grouping();
+    if (grouping) {
+      return `1-${grouping.groups.length} / ${grouping.groups.length}`;
+    }
+    const total = this.total();
+    const first = total === 0 ? 0 : this.state().offset() + 1;
+    return `${first}-${Math.min(this.state().offset() + CollectionState.pageSize, total)} / ${total}`;
+  });
+
+  protected readonly bulkActions = injectBulkActions({
+    model: this.model,
+    archivable: computed(() => this.fields()['active'] !== undefined),
+    selection: this.selection,
+  });
+
+  constructor() {
+    effect(() => {
+      this.domain();
+      this.selection.clear();
+    });
+    effect(() => {
+      if (this.groupsQuery.isError()) {
+        this.toastStore.show('danger', this.transloco.translate('search.groupingFailed'));
+      }
+    });
+  }
+
+  protected describe(error: unknown): string {
+    return this.errorDescriber.describe(error);
+  }
+
+  protected retrySetup(): void {
+    void this.fieldsQuery.refetch();
+    void this.viewQuery.refetch();
+  }
+
+  protected movePage(step: number): void {
+    const offset = this.state().offset() + step * CollectionState.pageSize;
+    this.state().offset.set(Math.max(0, offset));
+  }
+
+  protected changeOrder(order: string): void {
+    this.state().order.set(order);
+    this.state().offset.set(0);
+  }
+
+  protected toggleOptionalColumn(columnName: string): void {
+    this.state().shownOptionalColumns.update((names) =>
+      names.includes(columnName) ? names.filter((name) => name !== columnName) : [...names, columnName],
+    );
+  }
+
+  protected openRecord(opening: RecordOpening): void {
+    this.state().recordIds.set(opening.recordIds);
+    void this.router.navigate(['/app', this.menuId(), 'action', this.actionId(), opening.recordId]);
+  }
+
+  protected createRecord(): void {
+    void this.router.navigate(['/app', this.menuId(), 'action', this.actionId(), 'new']);
+  }
+}

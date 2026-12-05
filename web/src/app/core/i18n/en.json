@@ -1,0 +1,226 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "comingSoon": "Coming soon",
+    "dismiss": "Dismiss",
+    "new": "New",
+    "no": "No",
+    "retry": "Retry",
+    "yes": "Yes"
+  },
+  "login": {
+    "claim": "Your business, in order, in one place.",
+    "tagline": "Open source ERP",
+    "title": "Sign in",
+    "subtitle": "Use your Forja login and password.",
+    "login": "Login",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "wrongCredentials": "Wrong login or password."
+  },
+  "shell": {
+    "home": "Home",
+    "mainMenu": "Main menu",
+    "openMenu": "Open the menu",
+    "closeMenu": "Close the menu",
+    "userMenu": "User menu",
+    "settings": "Settings",
+    "logout": "Log out",
+    "breadcrumbs": "Breadcrumbs",
+    "technical": "Technical"
+  },
+  "home": {
+    "search": "Search apps and menus…",
+    "apps": "Apps",
+    "menus": "Menus",
+    "noMatches": "No menu matches.",
+    "emptyTitle": "Nothing to show yet",
+    "emptyHint": "Your user has no access to any app. Ask an administrator to assign you groups."
+  },
+  "palette": {
+    "title": "Go to",
+    "placeholder": "Search apps and menus…",
+    "results": "Results",
+    "noResults": "Nothing matches the search."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "hint": "The address does not match any screen.",
+    "home": "Go home"
+  },
+  "action": {
+    "notFound": "Action not found",
+    "notFoundHint": "The menu does not exist or you have no access to it."
+  },
+  "controlPanel": {
+    "actions": "Actions"
+  },
+  "actions": {
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "delete": "Delete",
+    "export": "Export",
+    "deleteTitle": "Delete the records?",
+    "deleteMessage": {
+      "one": "The selected record will be deleted. This cannot be undone.",
+      "other": "{{count}} records will be deleted. This cannot be undone."
+    },
+    "done": {
+      "archive": {
+        "one": "Record archived.",
+        "other": "{{count}} records archived."
+      },
+      "unarchive": {
+        "one": "Record unarchived.",
+        "other": "{{count}} records unarchived."
+      },
+      "delete": {
+        "one": "Record deleted.",
+        "other": "{{count}} records deleted."
+      }
+    }
+  },
+  "views": {
+    "list": "List",
+    "kanban": "Kanban"
+  },
+  "search": {
+    "label": "Search",
+    "placeholder": "Search…",
+    "toggleMenu": "Filters, grouping and favorites",
+    "searchFieldFor": "Search {{field}} for:",
+    "removeFacet": "Remove",
+    "or": "or",
+    "filters": "Filters",
+    "noFilters": "This view has no filters.",
+    "groupBy": "Group by",
+    "customGroup": "Custom group",
+    "favorites": "Favorites",
+    "saveCurrent": "Save current search",
+    "groupingFailed": "Grouping failed; the list is shown ungrouped."
+  },
+  "pager": {
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "collection": {
+    "empty": "No records yet",
+    "emptyHint": "Create the first one to get started.",
+    "noResults": "No record matches",
+    "noResultsHint": "Try other filters or remove them.",
+    "clearSearch": "Remove filters"
+  },
+  "list": {
+    "selectAll": "Select all",
+    "selected": {
+      "one": "1 selected",
+      "other": "{{count}} selected"
+    },
+    "clearSelection": "Clear selection",
+    "optionalColumns": "Optional columns",
+    "total": "Total"
+  },
+  "values": {
+    "recordCount": {
+      "one": "1 record",
+      "other": "{{count}} records"
+    },
+    "none": "No records"
+  },
+  "autocomplete": {
+    "placeholder": "Search…",
+    "clear": "Clear value",
+    "error": "Search failed.",
+    "noResults": "No matches"
+  },
+  "many2many": {
+    "add": "Add…",
+    "remove": "Remove {{name}}"
+  },
+  "form": {
+    "save": "Save",
+    "saveShortcut": "Save (Ctrl+S)",
+    "discard": "Discard changes",
+    "saved": "Changes saved.",
+    "deleted": "Record deleted.",
+    "deleteTitle": "Delete the record?",
+    "deleteMessage": "“{{name}}” will be deleted. This cannot be undone.",
+    "newRecord": "New",
+    "missingRequired": "Fill in the required fields: {{fields}}.",
+    "notFound": "Record not found",
+    "notFoundHint": "It may have been deleted or archived.",
+    "unsavedTitle": "Unsaved changes",
+    "unsavedMessage": "If you leave now, the changes to this record are lost.",
+    "stay": "Keep editing",
+    "leaveWithoutSaving": "Leave without saving",
+    "archived": "Record archived.",
+    "unarchived": "Record unarchived."
+  },
+  "chatter": {
+    "sendMessage": "Send message",
+    "logNote": "Log note",
+    "activity": "Activity",
+    "history": "History",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "empty": "No changes recorded yet.",
+    "newRecord": "History starts once the record is saved.",
+    "created": "Record created",
+    "updated": "Record updated",
+    "deleted": "Record deleted",
+    "called": "Ran “{{method}}”"
+  },
+  "settings": {
+    "title": "Settings",
+    "general": "General settings",
+    "search": "Search a setting…",
+    "apps": "Apps",
+    "noMatches": "No setting matches.",
+    "noAppSettings": "This app has no settings yet",
+    "noAppSettingsHint": "Each module will add its own section here.",
+    "sections": {
+      "users": "Users",
+      "languages": "Languages",
+      "companies": "Companies",
+      "developers": "Developers"
+    },
+    "inviteTitle": "Invite users",
+    "inviteDescription": "Send an invitation by email.",
+    "invitePlaceholder": "email@company.com",
+    "invite": "Invite",
+    "activeUsers": {
+      "one": "1 active user",
+      "other": "{{count}} active users"
+    },
+    "usersDescription": "New users, access groups and allowed companies.",
+    "manageUsers": "Manage users",
+    "languagesTitle": "Interface language",
+    "languagesDescription": "Spanish and English. Stored in this browser.",
+    "uiLanguage": "Interface language",
+    "formatsTitle": "Formats",
+    "formatsDescription": "Locale {{locale}}: date {{date}}, number {{number}}.",
+    "companyDescription": "Current company",
+    "vat": "Tax ID {{vat}}",
+    "updateCompany": "Update information",
+    "companyCount": {
+      "one": "1 company",
+      "other": "{{count}} companies"
+    },
+    "companiesDescription": "Multi-company with access rules per company.",
+    "manageCompanies": "Manage companies",
+    "developerTitle": "Developer mode",
+    "developerDescription": "Shows the technical menus and the technical names of fields. Stored in this browser.",
+    "auditTitle": "Change audit",
+    "auditDescription": "Every change is recorded with its author in the history.",
+    "openAudit": "Open the audit log"
+  },
+  "errors": {
+    "network": "No connection to the server.",
+    "server": "The server had a problem. Try again.",
+    "unknown": "An unexpected error occurred.",
+    "viewTitle": "The view could not be loaded",
+    "recordsTitle": "The records could not be loaded",
+    "recordTitle": "The record could not be loaded"
+  }
+}

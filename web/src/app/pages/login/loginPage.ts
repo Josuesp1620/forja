@@ -1,0 +1,54 @@
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { ApiError } from '../../core/api/apiError';
+import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { SessionStore } from '../../core/session/sessionStore';
+import { Button } from '../../design/button/button';
+import { Icon } from '../../design/icon/icon';
+import { Input } from '../../design/input/input';
+
+@Component({
+  selector: 'fj-login-page',
+  imports: [Button, Icon, Input, TranslocoPipe],
+  templateUrl: './loginPage.html',
+  host: { class: 'grid min-h-dvh bg-surface md:grid-cols-2' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class LoginPage {
+  private readonly sessionStore = inject(SessionStore);
+  private readonly router = inject(Router);
+  private readonly transloco = inject(TranslocoService);
+  private readonly errorDescriber = inject(ErrorDescriber);
+
+  readonly redirect = input<string>();
+
+  protected readonly decorativeTiles = Array.from({ length: 16 }, (_, index) => index);
+  protected readonly login = signal('');
+  protected readonly password = signal('');
+  protected readonly submitting = signal(false);
+  protected readonly errorMessage = signal<string | null>(null);
+
+  protected inputValue(event: Event): string {
+    return event.target instanceof HTMLInputElement ? event.target.value : '';
+  }
+
+  protected async submit(event: Event): Promise<void> {
+    event.preventDefault();
+    this.submitting.set(true);
+    this.errorMessage.set(null);
+    try {
+      await this.sessionStore.login(this.login(), this.password());
+      const target = this.redirect();
+      await this.router.navigateByUrl(target?.startsWith('/') && !target.startsWith('/login') ? target : '/');
+    } catch (error) {
+      this.errorMessage.set(
+        error instanceof ApiError && error.isUnauthorized
+          ? this.transloco.translate('login.wrongCredentials')
+          : this.errorDescriber.describe(error),
+      );
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+}

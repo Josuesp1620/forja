@@ -1,0 +1,35 @@
+import { computed, inject, type Signal } from '@angular/core';
+import { injectQuery } from '@tanstack/angular-query';
+import { RecordApi } from '../../core/api/recordApi';
+import type { Domain } from '../../core/api/types/domain';
+import type { RecordGroup } from '../../core/api/types/readGroup';
+import { domainAnd } from '../shared/domainAlgebra';
+import { CollectionState } from '../controlPanel/collectionState';
+
+export interface GroupRecordsSource {
+  model: Signal<string>;
+  baseDomain: Signal<Domain>;
+  group: Signal<RecordGroup>;
+  fieldNames: Signal<string[]>;
+  order: Signal<string>;
+  expanded: Signal<boolean>;
+}
+
+/** The records of one expanded group (the search domain AND the group's own domain), loaded on demand. */
+export function injectGroupRecords(source: GroupRecordsSource) {
+  const recordApi = inject(RecordApi);
+  const query = injectQuery(() => ({
+    ...recordApi.searchReadQuery(source.model(), {
+      domain: domainAnd([source.baseDomain(), source.group().domain]),
+      fields: source.fieldNames(),
+      ...(source.order() ? { order: source.order() } : {}),
+      limit: CollectionState.pageSize,
+      offset: 0,
+    }),
+    enabled: source.expanded(),
+  }));
+  return {
+    query,
+    records: computed(() => query.data()?.records ?? []),
+  };
+}

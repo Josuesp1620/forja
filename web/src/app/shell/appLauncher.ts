@@ -1,0 +1,69 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild,
+  type ElementRef,
+} from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { matchesSearch } from '../core/format/searchText';
+import { Viewport } from '../core/layout/viewport';
+import { AppTile } from '../design/appTile/appTile';
+import { EmptyState } from '../design/emptyState/emptyState';
+import { Icon } from '../design/icon/icon';
+import { Skeleton } from '../design/skeleton/skeleton';
+import { MenuStore } from './menuStore';
+
+/** Home grid of apps. Typing anywhere on the page starts a search over apps and their menus. */
+@Component({
+  selector: 'fj-app-launcher',
+  imports: [AppTile, EmptyState, Icon, RouterLink, Skeleton, TranslocoPipe],
+  templateUrl: './appLauncher.html',
+  host: { class: 'block', '(document:keydown)': 'focusSearchOnTyping($event)' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AppLauncher {
+  protected readonly menuStore = inject(MenuStore);
+  protected readonly viewport = inject(Viewport);
+  private readonly router = inject(Router);
+  private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
+
+  protected readonly query = signal('');
+  protected readonly apps = computed(() =>
+    this.menuStore.apps().filter((app) => matchesSearch(app.name, this.query())),
+  );
+  protected readonly menuMatches = computed(() =>
+    this.menuStore
+      .destinations()
+      .filter(
+        (destination) =>
+          destination.path !== '' && matchesSearch(`${destination.path} ${destination.label}`, this.query()),
+      )
+      .slice(0, 8),
+  );
+
+  protected updateQuery(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.query.set(event.target.value);
+    }
+  }
+
+  protected openFirst(): void {
+    const firstApp = this.apps()[0];
+    const url = firstApp ? this.menuStore.appUrl(firstApp) : this.menuMatches()[0]?.url;
+    if (url) {
+      void this.router.navigateByUrl(url);
+    }
+  }
+
+  protected focusSearchOnTyping(event: KeyboardEvent): void {
+    const input = this.searchInput().nativeElement;
+    const typing = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (typing && document.activeElement !== input && !(document.activeElement instanceof HTMLInputElement)) {
+      input.focus();
+    }
+  }
+}

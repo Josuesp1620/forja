@@ -1,0 +1,26 @@
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+
+  get isUnauthorized(): boolean {
+    return this.status === 401;
+  }
+
+  get isNotFound(): boolean {
+    return this.status === 404;
+  }
+
+  get isValidation(): boolean {
+    return this.status === 422 || this.status === 400;
+  }
+
+  get isNetwork(): boolean {
+    return this.code === 'network';
+  }
+}

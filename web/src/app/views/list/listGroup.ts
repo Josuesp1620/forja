@@ -1,0 +1,94 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import type { Domain } from '../../core/api/types/domain';
+import type { RecordGroup } from '../../core/api/types/readGroup';
+import { FieldFormatter } from '../../core/format/fieldFormatter';
+import { Checkbox } from '../../design/checkbox/checkbox';
+import { Icon } from '../../design/icon/icon';
+import { Skeleton } from '../../design/skeleton/skeleton';
+import { injectGroupRecords } from './groupedRecords';
+import type { ListColumn } from './listColumn';
+import { ListRow } from './listRow';
+import type { ListSelection } from './listSelection';
+
+/** A group of a grouped list: a collapsible header with count and totals, then its rows. */
+@Component({
+  selector: 'tbody[fj-list-group]',
+  imports: [Checkbox, Icon, ListRow, Skeleton],
+  template: `
+    <tr
+      class="cursor-pointer bg-sunken font-semibold"
+      [attr.aria-expanded]="expanded()"
+      (click)="expanded.set(!expanded())"
+    >
+      <td class="h-9 w-11 border-b border-line pl-3.5" (click)="$event.stopPropagation()">
+        <fj-checkbox
+          [checked]="selection().allSelected(recordIds())"
+          [indeterminate]="!selection().allSelected(recordIds()) && selection().someSelected(recordIds())"
+          [disabled]="recordIds().length === 0"
+          [label]="group().label"
+          (checkedChange)="selection().setMany(recordIds(), $event)"
+        />
+      </td>
+      <td class="h-9 border-b border-line px-3" [attr.colspan]="labelSpan()">
+        <span class="inline-flex items-center gap-1">
+          <fj-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="14" />
+          {{ group().label }} ({{ group().count }})
+        </span>
+      </td>
+      @for (column of trailingColumns(); track column.name) {
+        <td class="h-9 border-b border-line px-3" [class.text-right]="column.numeric">
+          {{ column.numeric ? formatter.formatAggregate(group().aggregates[column.name], column.field) : '' }}
+        </td>
+      }
+      <td class="border-b border-line"></td>
+    </tr>
+    @if (expanded()) {
+      @if (groupRecords.query.isPending()) {
+        <tr>
+          <td class="border-b border-line px-3 py-3" [attr.colspan]="columns().length + 2">
+            <fj-skeleton class="h-4 w-1/3" />
+          </td>
+        </tr>
+      }
+      @for (record of groupRecords.records(); track record.id) {
+        <tr
+          fj-list-row
+          [record]="record"
+          [columns]="columns()"
+          [selected]="selection().has(record.id)"
+          (toggled)="selection().toggle(record.id, $event)"
+          (opened)="opened.emit({ recordId: record.id, recordIds: recordIds() })"
+        ></tr>
+      }
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ListGroup {
+  protected readonly formatter = inject(FieldFormatter);
+  readonly model = input.required<string>();
+  readonly baseDomain = input.required<Domain>();
+  readonly group = input.required<RecordGroup>();
+  readonly columns = input.required<ListColumn[]>();
+  readonly order = input.required<string>();
+  readonly selection = input.required<ListSelection>();
+  readonly opened = output<{ recordId: number; recordIds: number[] }>();
+
+  protected readonly expanded = signal(true);
+  protected readonly groupRecords = injectGroupRecords({
+    model: this.model,
+    baseDomain: this.baseDomain,
+    group: this.group,
+    fieldNames: computed(() => this.columns().map((column) => column.name)),
+    order: this.order,
+    expanded: this.expanded,
+  });
+  protected readonly recordIds = computed(() => this.groupRecords.records().map((record) => record.id));
+
+  /** The group label spans the leading text columns; numeric columns show the group totals. */
+  protected readonly labelSpan = computed(() => {
+    const firstNumeric = this.columns().findIndex((column) => column.numeric);
+    return firstNumeric === -1 ? this.columns().length : Math.max(firstNumeric, 1);
+  });
+  protected readonly trailingColumns = computed(() => this.columns().slice(this.labelSpan()));
+}

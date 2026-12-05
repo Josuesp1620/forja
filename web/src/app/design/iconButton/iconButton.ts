@@ -1,0 +1,41 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Icon } from '../icon/icon';
+import type { IconName } from '../icon/iconSet';
+
+export type IconButtonVariant = 'soft' | 'ghost' | 'secondary' | 'accent';
+export type IconButtonSize = 'sm' | 'md' | 'lg';
+
+/** Square icon-only button; `label` is its accessible name and tooltip. */
+@Component({
+  selector: 'button[fj-icon-button], a[fj-icon-button]',
+  imports: [Icon],
+  template: `<fj-icon [name]="icon()" [size]="iconSize()" />`,
+  host: {
+    '[class]': 'classes()',
+    '[attr.aria-label]': 'label()',
+    '[attr.title]': 'label()',
+  },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class IconButton {
+  private static readonly variantClasses: Record<IconButtonVariant, string> = {
+    soft: 'border-transparent bg-sunken text-ink hover:bg-line',
+    ghost: 'border-transparent bg-transparent text-muted hover:bg-sunken hover:text-ink',
+    secondary: 'border-line-strong bg-surface text-ink hover:bg-sunken',
+    accent: 'border-transparent bg-transparent text-accent hover:bg-accent-soft',
+  };
+
+  private static readonly sizeClasses: Record<IconButtonSize, string> = { sm: 'size-6', md: 'size-8', lg: 'size-10' };
+
+  readonly icon = input.required<IconName>();
+  readonly label = input.required<string>();
+  readonly variant = input<IconButtonVariant>('soft');
+  readonly size = input<IconButtonSize>('md');
+  readonly iconSize = input(18);
+
+  protected readonly classes = computed(
+    () =>
+      `inline-grid shrink-0 place-items-center rounded-md border transition-colors disabled:cursor-not-allowed ` +
+      `disabled:opacity-50 ${IconButton.sizeClasses[this.size()]} ${IconButton.variantClasses[this.variant()]}`,
+  );
+}
