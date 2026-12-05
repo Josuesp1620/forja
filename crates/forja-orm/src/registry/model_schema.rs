@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use forja_core::{
-    CheckConstraint, ConstraintDefinition, FieldComputation, FieldDefinition, ForjaError,
-    ModelDefinition,
+    CheckConstraint, ConstraintDefinition, Delegation, FieldComputation, FieldDefinition,
+    FieldIndex, ForjaError, ModelDefinition, OnDelete,
 };
 
 /// A model after every module's extensions have been merged: the final
@@ -16,6 +16,8 @@ pub struct ModelSchema {
     /// Module that declared the model, then every module that extended it.
     pub modules: Vec<String>,
     pub unique_constraints: Vec<Vec<String>>,
+    /// Parents shown through a many2one (Odoo `_inherits`).
+    pub delegations: Vec<Delegation>,
     /// The field naming records, resolved by the registry: the declared
     /// `rec_name`, else `name` when the model has it.
     pub rec_name: Option<String>,
@@ -45,6 +47,7 @@ impl ModelSchema {
             order: definition.order,
             modules: vec![module.to_owned()],
             unique_constraints: definition.unique_constraints,
+            delegations: definition.inherits,
             rec_name: definition.rec_name,
             constraints: definition.constraints,
             checks: definition.checks,
@@ -57,7 +60,23 @@ impl ModelSchema {
         for field in definition.fields {
             schema.put_field(field);
         }
+        for delegation in schema.delegations.clone() {
+            let link = schema
+                .field(&delegation.link_field)
+                .cloned()
+                .unwrap_or_else(|_| {
+                    FieldDefinition::many2one(&delegation.link_field, &delegation.parent_model)
+                });
+            let mut link = link.required().on_delete(OnDelete::Cascade);
+            link.index = FieldIndex::Btree;
+            schema.put_field(link);
+        }
         schema
+    }
+
+    /// Fields shown from a delegation parent, read and written through its link.
+    pub fn delegated_fields(&self) -> impl Iterator<Item = &FieldDefinition> {
+        self.fields.iter().filter(|field| field.is_delegated())
     }
 
     /// Adds a field, or replaces it when an extension redefines it.

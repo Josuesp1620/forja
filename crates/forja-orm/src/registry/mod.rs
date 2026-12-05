@@ -1,5 +1,6 @@
 mod aggregate_trigger;
 mod defaults_provider;
+mod delegation_resolver;
 mod model_schema;
 #[allow(clippy::module_inception)]
 mod registry;
@@ -9,6 +10,7 @@ mod related_trigger;
 
 pub use aggregate_trigger::AggregateTrigger;
 pub use defaults_provider::{DefaultsFuture, DefaultsProvider};
+pub(crate) use delegation_resolver::DelegationResolver;
 pub use model_schema::ModelSchema;
 pub use registry::Registry;
 pub use registry_builder::RegistryBuilder;

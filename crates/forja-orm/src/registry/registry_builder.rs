@@ -7,7 +7,8 @@ use forja_core::{
 };
 
 use super::{
-    AggregateTrigger, DefaultsProvider, ModelSchema, Registry, RelatedResolver, RelatedTrigger,
+    AggregateTrigger, DefaultsProvider, DelegationResolver, ModelSchema, Registry, RelatedResolver,
+    RelatedTrigger,
 };
 use crate::sql::{ConstraintName, SqlIdentifier};
 use crate::{MethodChain, MethodDefinition, MethodHandler, MethodLink, Module};
@@ -100,6 +101,7 @@ impl RegistryBuilder {
         }
         self.apply_extensions()?;
         self.apply_constraints()?;
+        DelegationResolver::resolve(&mut self.models)?;
         Self::validate_relations(&self.models)?;
         RelatedResolver::resolve(&mut self.models)?;
         self.resolve_record_names()?;
@@ -210,7 +212,11 @@ impl RegistryBuilder {
 
     fn validate_relations(models: &BTreeMap<String, ModelSchema>) -> Result<(), ForjaError> {
         for schema in models.values() {
-            for field in schema.fields() {
+            for field in schema
+                .fields()
+                .iter()
+                .filter(|field| field.related.is_none())
+            {
                 let invalid = |reason: String| {
                     ForjaError::InvalidDefinition(format!(
                         "{}.{}: {reason}",

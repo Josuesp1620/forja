@@ -16,7 +16,8 @@ pub use field::{
     FieldDefinition, FieldIndex, FieldKind, OnDelete, RelatedField, SelectionOption,
 };
 pub use model::{
-    CheckConstraint, ConstraintDefinition, ModelConstraint, ModelDefinition, ModelExtension,
+    CheckConstraint, ConstraintDefinition, Delegation, ModelConstraint, ModelDefinition,
+    ModelExtension,
 };
 pub use module::{ModuleGraph, ModuleManifest};
 pub use typed::{

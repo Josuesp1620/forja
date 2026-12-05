@@ -12,7 +12,8 @@ use super::{
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, ModelSchema, OrmError};
 
-/// Creates records in bulk: defaults, same-record computes, then one
+/// Creates records in bulk: delegation parents first (one create per parent
+/// model), defaults, same-record computes, then one
 /// `INSERT ... SELECT * FROM unnest(...)` per batch, whatever the row count.
 /// One2many children are created together, batched across all parents.
 pub struct CreateExecutor;
@@ -46,6 +47,7 @@ impl CreateExecutor {
                 forwarded.push(RelatedValues::split(schema, &mut row)?);
                 normalized.push(row);
             }
+            Self::create_parents(environment, schema, &mut normalized, &mut forwarded).await?;
             let mut prepared = Vec::with_capacity(normalized.len());
             let mut relational = Vec::with_capacity(normalized.len());
             for row in normalized {
@@ -170,6 +172,37 @@ impl CreateExecutor {
             .iter()
             .map(|row| row.try_get::<i64, _>(0).map_err(OrmError::from))
             .collect()
+    }
+
+    /// Delegation inheritance: creates the parent record of every row that
+    /// does not link one yet, with its delegated values, in one create call
+    /// per parent model, and links it.
+    async fn create_parents(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        rows: &mut [FieldValues],
+        forwarded: &mut [BTreeMap<String, FieldValues>],
+    ) -> Result<(), OrmError> {
+        for delegation in &schema.delegations {
+            let link = &delegation.link_field;
+            let mut positions = Vec::new();
+            let mut parent_rows = Vec::new();
+            for (position, (row, linked)) in rows.iter().zip(forwarded.iter_mut()).enumerate() {
+                if row.get(link).is_none_or(Value::is_null) {
+                    positions.push(position);
+                    parent_rows.push(linked.remove(link).unwrap_or_default());
+                }
+            }
+            if parent_rows.is_empty() {
+                continue;
+            }
+            let parent_ids =
+                Self::create(environment, &delegation.parent_model, parent_rows).await?;
+            for (position, parent_id) in positions.into_iter().zip(parent_ids) {
+                rows[position].insert(link, Value::Integer(parent_id));
+            }
+        }
+        Ok(())
     }
 
     /// Writes the related values of the new rows on the records their links
