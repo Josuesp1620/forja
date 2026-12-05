@@ -1,0 +1,189 @@
+use std::sync::Arc;
+
+use super::{
+    AggregateDefinition, FieldComputation, FieldComputer, FieldKind, OnDelete, SelectionOption,
+};
+use crate::Value;
+
+/// A field as declared by a module. Built fluently:
+/// `FieldDefinition::many2one("partner_id", "res.partner").string("Customer").required()`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FieldDefinition {
+    pub name: String,
+    pub kind: FieldKind,
+    pub string: String,
+    pub help: String,
+    pub required: bool,
+    pub readonly: bool,
+    pub index: bool,
+    /// Never sent to AI agents nor exported.
+    pub sensitive: bool,
+    pub default: Option<Value>,
+    pub computation: Option<FieldComputation>,
+}
+
+impl FieldDefinition {
+    pub fn new(name: &str, kind: FieldKind) -> Self {
+        let index = matches!(kind, FieldKind::Many2one { .. });
+        Self {
+            name: name.to_owned(),
+            kind,
+            string: name.to_owned(),
+            help: String::new(),
+            required: false,
+            readonly: false,
+            index,
+            sensitive: false,
+            default: None,
+            computation: None,
+        }
+    }
+
+    pub fn char(name: &str) -> Self {
+        Self::new(name, FieldKind::Char)
+    }
+
+    pub fn text(name: &str) -> Self {
+        Self::new(name, FieldKind::Text)
+    }
+
+    pub fn boolean(name: &str) -> Self {
+        Self::new(name, FieldKind::Boolean)
+    }
+
+    pub fn integer(name: &str) -> Self {
+        Self::new(name, FieldKind::Integer)
+    }
+
+    pub fn float(name: &str) -> Self {
+        Self::new(name, FieldKind::Float)
+    }
+
+    pub fn monetary(name: &str) -> Self {
+        Self::new(name, FieldKind::Monetary)
+    }
+
+    pub fn date(name: &str) -> Self {
+        Self::new(name, FieldKind::Date)
+    }
+
+    pub fn datetime(name: &str) -> Self {
+        Self::new(name, FieldKind::DateTime)
+    }
+
+    pub fn json(name: &str) -> Self {
+        Self::new(name, FieldKind::Json)
+    }
+
+    pub fn selection(name: &str, options: &[(&str, &str)]) -> Self {
+        let options = options
+            .iter()
+            .map(|(value, label)| SelectionOption::new(value, label))
+            .collect();
+        Self::new(name, FieldKind::Selection(options))
+    }
+
+    pub fn many2one(name: &str, comodel: &str) -> Self {
+        Self::new(
+            name,
+            FieldKind::Many2one {
+                comodel: comodel.to_owned(),
+                on_delete: OnDelete::SetNull,
+            },
+        )
+    }
+
+    pub fn one2many(name: &str, comodel: &str, inverse: &str) -> Self {
+        Self::new(
+            name,
+            FieldKind::One2many {
+                comodel: comodel.to_owned(),
+                inverse: inverse.to_owned(),
+            },
+        )
+    }
+
+    /// Many2many with explicit relation table and columns, as in Odoo.
+    pub fn many2many(
+        name: &str,
+        comodel: &str,
+        relation: &str,
+        column: &str,
+        comodel_column: &str,
+    ) -> Self {
+        Self::new(
+            name,
+            FieldKind::Many2many {
+                comodel: comodel.to_owned(),
+                relation: relation.to_owned(),
+                column: column.to_owned(),
+                comodel_column: comodel_column.to_owned(),
+            },
+        )
+    }
+
+    pub fn string(mut self, label: &str) -> Self {
+        self.string = label.to_owned();
+        self
+    }
+
+    pub fn help(mut self, help: &str) -> Self {
+        self.help = help.to_owned();
+        self
+    }
+
+    pub fn required(mut self) -> Self {
+        self.required = true;
+        self
+    }
+
+    pub fn readonly(mut self) -> Self {
+        self.readonly = true;
+        self
+    }
+
+    pub fn index(mut self, index: bool) -> Self {
+        self.index = index;
+        self
+    }
+
+    pub fn sensitive(mut self) -> Self {
+        self.sensitive = true;
+        self
+    }
+
+    pub fn default(mut self, value: impl Into<Value>) -> Self {
+        self.default = Some(value.into());
+        self
+    }
+
+    pub fn on_delete(mut self, policy: OnDelete) -> Self {
+        if let FieldKind::Many2one { on_delete, .. } = &mut self.kind {
+            *on_delete = policy;
+        }
+        self
+    }
+
+    pub fn computed(mut self, depends: &[&str], computer: Arc<dyn FieldComputer>) -> Self {
+        self.computation = Some(FieldComputation::SameRecord {
+            depends: depends.iter().map(|name| (*name).to_owned()).collect(),
+            computer,
+        });
+        self.readonly = true;
+        self
+    }
+
+    pub fn aggregate(mut self, aggregate: AggregateDefinition) -> Self {
+        self.computation = Some(FieldComputation::Aggregate(aggregate));
+        self.readonly = true;
+        self
+    }
+
+    pub fn has_column(&self) -> bool {
+        self.kind.has_column()
+    }
+
+    pub fn is_computed(&self) -> bool {
+        self.computation.is_some()
+    }
+}
