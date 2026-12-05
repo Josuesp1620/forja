@@ -4,11 +4,11 @@ use crisol_core::{CodeTerm, ModuleManifest};
 use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::models::{
-    Attachment, AuditEntry, Company, Country, CountryGroup, CountryState, Currency, CurrencyRate,
-    ExternalIdentifier, FieldPermission, Grant, Group, GroupPrivilege, InstalledModule, Language,
-    Menu, ModuleCategory, Partner, PartnerCategory, PartnerIndustry, PermissionState,
-    ReflectedField, ReflectedModel, ReflectedSelection, Sequence, Session, User, View,
-    WindowAction,
+    Attachment, AuditEntry, Bank, Company, Country, CountryGroup, CountryState, Currency,
+    CurrencyRate, ExternalIdentifier, FieldPermission, Grant, Group, GroupPrivilege,
+    InstalledModule, Language, Menu, ModuleCategory, Partner, PartnerBank, PartnerCategory,
+    PartnerIndustry, PermissionState, ReflectedField, ReflectedModel, ReflectedSelection, Sequence,
+    Session, User, View, WindowAction,
 };
 
 use crate::services::PermissionGeneration;
@@ -49,6 +49,8 @@ impl Module for BaseModule {
         registry.model(Partner::definition());
         registry.model(PartnerCategory::definition());
         registry.model(PartnerIndustry::definition());
+        registry.model(Bank::definition());
+        registry.model(PartnerBank::definition());
         registry.model(ModuleCategory::definition());
         registry.model(GroupPrivilege::definition());
         registry.model(Group::definition());
@@ -102,6 +104,10 @@ impl Module for BaseModule {
             ModuleDataFile::new(
                 "views/partner_views.xml",
                 include_str!("../views/partner_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/bank_views.xml",
+                include_str!("../views/bank_views.xml"),
             ),
             ModuleDataFile::new(
                 "views/localization_views.xml",

@@ -36,6 +36,36 @@
         <field name="group_id" ref="group_system"/>
         <field name="operations">read,write,archive,create,import,unlink</field>
     </record>
+    <record id="grant_bank_user" model="crisol.grant">
+        <field name="name">Banks for users</field>
+        <field name="model">res.bank</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_bank_manager" model="crisol.grant">
+        <field name="name">Banks for contact creators</field>
+        <field name="model">res.bank</field>
+        <field name="group_id" ref="group_partner_manager"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_bank_system" model="crisol.grant">
+        <field name="name">Banks for administrators</field>
+        <field name="model">res.bank</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_partner_bank_user" model="crisol.grant">
+        <field name="name">Bank accounts for users</field>
+        <field name="model">res.partner.bank</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_partner_bank_manager" model="crisol.grant">
+        <field name="name">Bank accounts for contact creators</field>
+        <field name="model">res.partner.bank</field>
+        <field name="group_id" ref="group_partner_manager"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
     <record id="grant_attachment_user" model="crisol.grant">
         <field name="name">Attachments for users</field>
         <field name="model">ir.attachment</field>

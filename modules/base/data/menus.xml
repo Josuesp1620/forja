@@ -20,6 +20,20 @@
         <field name="view_mode">list,form</field>
         <field name="help">Specify industries to classify your contacts and draw up reports.</field>
     </record>
+    <record id="action_res_bank_form" model="ir.actions.act_window">
+        <field name="name">Banks</field>
+        <field name="path">banks</field>
+        <field name="res_model">res.bank</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Banks are the financial institutions at which you and your contacts have their accounts.</field>
+    </record>
+    <record id="action_res_partner_bank_account_form" model="ir.actions.act_window">
+        <field name="name">Bank Accounts</field>
+        <field name="path">bank-accounts</field>
+        <field name="res_model">res.partner.bank</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">From here you can manage all bank accounts linked to you and your contacts.</field>
+    </record>
     <record id="action_companies" model="ir.actions.act_window">
         <field name="name">Companies</field>
         <field name="path">companies</field>
@@ -193,6 +207,23 @@
         <field name="parent_id" ref="menu_management"/>
         <field name="action_id" ref="action_modules"/>
         <field name="sequence" type="int">5</field>
+    </record>
+    <record id="menu_config_bank_accounts" model="ir.ui.menu">
+        <field name="name">Bank Accounts</field>
+        <field name="parent_id" ref="menu_contacts_configuration"/>
+        <field name="sequence" type="int">6</field>
+    </record>
+    <record id="menu_action_res_bank_form" model="ir.ui.menu">
+        <field name="name">Banks</field>
+        <field name="parent_id" ref="menu_config_bank_accounts"/>
+        <field name="action_id" ref="action_res_bank_form"/>
+        <field name="sequence" type="int">1</field>
+    </record>
+    <record id="menu_action_res_partner_bank_form" model="ir.ui.menu">
+        <field name="name">Bank Accounts</field>
+        <field name="parent_id" ref="menu_config_bank_accounts"/>
+        <field name="action_id" ref="action_res_partner_bank_account_form"/>
+        <field name="sequence" type="int">2</field>
     </record>
 
     <record id="menu_settings_root" model="ir.ui.menu">

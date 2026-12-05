@@ -131,6 +131,38 @@ msgid "Access to the settings to configure the apps"
 msgstr "Acceso a los ajustes para configurar las aplicaciones"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__partner_id
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_search
+msgid "Account Holder"
+msgstr "Titular de la cuenta"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__acc_holder_name
+msgid "Account Holder Name"
+msgstr "Nombre del titular de la cuenta"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__acc_number
+msgid "Account Number"
+msgstr "Número de cuenta"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_bank__acc_holder_name
+msgid ""
+"Account holder name, in case it is different than the name of the Account "
+"Holder"
+msgstr ""
+"Nombre del titular de la cuenta, en caso de que sea distinto del nombre del "
+"titular"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_bank__sanitized_acc_number
+msgid "Account number without spaces nor punctuation, used to find duplicates"
+msgstr ""
+"Número de cuenta sin espacios ni signos de puntuación, usado para encontrar "
+"duplicados"
+
+#. module: base
 #: model:res.country.state,name:base.state_bs_ak
 msgid "Acklins"
 msgstr ""
@@ -178,9 +210,11 @@ msgstr "Acciones para usuarios"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__active
 #: model:ir.model.fields,field_description:base.field_crisol_grant__active
+#: model:ir.model.fields,field_description:base.field_res_bank__active
 #: model:ir.model.fields,field_description:base.field_res_currency__active
 #: model:ir.model.fields,field_description:base.field_res_lang__active
 #: model:ir.model.fields,field_description:base.field_res_partner__active
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__active
 #: model:ir.model.fields,field_description:base.field_res_partner_category__active
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__active
 #: model:ir.model.fields,field_description:base.field_res_users__active
@@ -1163,13 +1197,25 @@ msgid "Arch Blob"
 msgstr "Arquitectura"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_bank_view_search
 #: model_terms:ir.ui.view,arch_db:base.res_partner_category_view_search
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_search
 #: model_terms:ir.ui.view,arch_db:base.view_currency_search
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_search
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
 msgid "Archived"
 msgstr "Archivados"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_bank__active
+msgid "Archived accounts are hidden"
+msgstr "Las cuentas archivadas se ocultan"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_bank__active
+msgid "Archived banks are hidden"
+msgstr "Los bancos archivados se ocultan"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner__active
@@ -1909,6 +1955,93 @@ msgstr ""
 #: model:res.country.state,name:base.state_gm_b
 msgid "Banjul"
 msgstr ""
+
+#. module: base
+#: model:ir.model,name:base.model_res_bank
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__bank_id
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_search
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_tree
+#: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
+msgid "Bank"
+msgstr "Banco"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_res_partner_bank_account_form
+#: model:ir.model,name:base.model_res_partner_bank
+#: model:ir.ui.menu,name:base.menu_action_res_partner_bank_form
+#: model:ir.ui.menu,name:base.menu_config_bank_accounts
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_search
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_tree
+msgid "Bank Accounts"
+msgstr "Cuentas bancarias"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
+msgid "Bank Address"
+msgstr "Dirección del banco"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_bank__bic
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__bank_bic
+msgid "Bank Identifier Code"
+msgstr "Código de identificación bancaria"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__bank_name
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_search
+msgid "Bank Name"
+msgstr "Nombre del banco"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
+msgid "Bank account"
+msgstr "Cuenta bancaria"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_partner_bank_manager
+msgid "Bank accounts for contact creators"
+msgstr "Cuentas bancarias para creadores de contactos"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_partner_bank_user
+msgid "Bank accounts for users"
+msgstr "Cuentas bancarias para usuarios"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_bank__bank_id
+msgid "Bank holding the account"
+msgstr "Banco donde está la cuenta"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_res_bank_form
+#: model:ir.ui.menu,name:base.menu_action_res_bank_form
+#: model_terms:ir.ui.view,arch_db:base.view_res_bank_tree
+msgid "Banks"
+msgstr "Bancos"
+
+#. module: base
+#: model:ir.actions.act_window,help:base.action_res_bank_form
+msgid ""
+"Banks are the financial institutions at which you and your contacts have "
+"their accounts."
+msgstr ""
+"Los bancos son las instituciones financieras en las que usted y sus "
+"contactos tienen sus cuentas."
+
+#. module: base
+#: model:crisol.grant,name:base.grant_bank_system
+msgid "Banks for administrators"
+msgstr "Bancos para administradores"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_bank_manager
+msgid "Banks for contact creators"
+msgstr "Bancos para creadores de contactos"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_bank_user
+msgid "Banks for users"
+msgstr "Bancos para usuarios"
 
 #. module: base
 #: model:res.country.state,name:base.state_sk_bc
@@ -4259,10 +4392,17 @@ msgid "Cirkulane"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_bank__city
 #: model:ir.model.fields,field_description:base.field_res_partner__city
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
+#: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
 msgid "City"
 msgstr "Ciudad"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_bank__city
+msgid "City of the bank's address"
+msgstr "Ciudad de la dirección del banco"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner__city
@@ -4278,6 +4418,16 @@ msgstr "Ciudad de México"
 #: model:res.country.state,name:base.state_jm_13
 msgid "Clarendon"
 msgstr "Parroquia de Clarendon"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__clearing_number
+msgid "Clearing Number"
+msgstr "Número de compensación"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_bank__clearing_number
+msgid "Clearing number of the bank branch"
+msgstr "Número de compensación de la sucursal bancaria"
 
 #. module: base
 #: model:res.country.state,name:base.state_lu_cl
@@ -4476,6 +4626,7 @@ msgstr "Compañías cuyos registros puede ver el usuario"
 #: model:ir.model.fields,field_description:base.field_ir_sequence__company_id
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__company_id
 #: model:ir.model.fields,field_description:base.field_res_partner__company_id
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__company_id
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_search
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
@@ -4596,6 +4747,11 @@ msgstr "Etiquetas de contacto"
 #: model:ir.model.fields,help:base.field_res_users__partner_id
 msgid "Contact holding the user's address and email"
 msgstr "Contacto con la dirección y el correo del usuario"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_bank__partner_id
+msgid "Contact or company owning the account"
+msgstr "Contacto o compañía dueña de la cuenta"
 
 #. module: base
 #: model:crisol.grant,name:base.grant_partner_category_manager
@@ -4743,11 +4899,13 @@ msgstr "Países del grupo"
 
 #. module: base
 #: model:ir.model,name:base.model_res_country
+#: model:ir.model.fields,field_description:base.field_res_bank__country
 #: model:ir.model.fields,field_description:base.field_res_company__country_id
 #: model:ir.model.fields,field_description:base.field_res_country_state__country_id
 #: model:ir.model.fields,field_description:base.field_res_partner__country_id
 #: model_terms:ir.ui.view,arch_db:base.view_country_state_search
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
+#: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
 msgid "Country"
 msgstr "País"
 
@@ -4794,6 +4952,11 @@ msgstr "Grupos de países para usuarios"
 #: model:ir.model.fields,help:base.field_res_country__name
 msgid "Country name"
 msgstr "Nombre del país"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_bank__country
+msgid "Country of the bank's address"
+msgstr "País de la dirección del banco"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_company__country_id
@@ -4857,6 +5020,7 @@ msgstr "Creado"
 #: model:ir.model.fields,field_description:base.field_ir_sequence__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__create_uid
+#: model:ir.model.fields,field_description:base.field_res_bank__create_uid
 #: model:ir.model.fields,field_description:base.field_res_company__create_uid
 #: model:ir.model.fields,field_description:base.field_res_country__create_uid
 #: model:ir.model.fields,field_description:base.field_res_country_group__create_uid
@@ -4867,6 +5031,7 @@ msgstr "Creado"
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__create_uid
 #: model:ir.model.fields,field_description:base.field_res_lang__create_uid
 #: model:ir.model.fields,field_description:base.field_res_partner__create_uid
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__create_uid
 #: model:ir.model.fields,field_description:base.field_res_partner_category__create_uid
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__create_uid
 #: model:ir.model.fields,field_description:base.field_res_users__create_uid
@@ -4890,6 +5055,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_ir_sequence__create_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__create_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__create_date
+#: model:ir.model.fields,field_description:base.field_res_bank__create_date
 #: model:ir.model.fields,field_description:base.field_res_company__create_date
 #: model:ir.model.fields,field_description:base.field_res_country__create_date
 #: model:ir.model.fields,field_description:base.field_res_country_group__create_date
@@ -4900,6 +5066,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__create_date
 #: model:ir.model.fields,field_description:base.field_res_lang__create_date
 #: model:ir.model.fields,field_description:base.field_res_partner__create_date
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__create_date
 #: model:ir.model.fields,field_description:base.field_res_partner_category__create_date
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__create_date
 #: model:ir.model.fields,field_description:base.field_res_users__create_date
@@ -5021,6 +5188,7 @@ msgstr "Monedas para usuarios"
 #: model:ir.model.fields,field_description:base.field_res_company__currency_id
 #: model:ir.model.fields,field_description:base.field_res_country__currency_id
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__currency_id
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__currency_id
 #: model_terms:ir.ui.view,arch_db:base.view_country_search
 #: model_terms:ir.ui.view,arch_db:base.view_currency_form
 #: model_terms:ir.ui.view,arch_db:base.view_currency_rate_search
@@ -5054,6 +5222,11 @@ msgstr "Unidad de la moneda"
 #: model:ir.model.fields,field_description:base.field_res_currency__iso_numeric
 msgid "Currency numeric code"
 msgstr "Código numérico de la moneda"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_bank__currency_id
+msgid "Currency of the account"
+msgstr "Moneda de la cuenta"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_company__currency_id
@@ -6119,9 +6292,15 @@ msgid "Elgeyo-Marakwet"
 msgstr "Condado de Elgeyo-Marakwet"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_bank__email
 #: model:ir.model.fields,field_description:base.field_res_partner__email
 msgid "Email"
 msgstr "Correo electrónico"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_bank__email
+msgid "Email address of the bank"
+msgstr "Correo electrónico del banco"
 
 #. module: base
 #: model:res.country.state,name:base.state_pa_em
@@ -6490,6 +6669,11 @@ msgid "Fa’asaleleaga"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_bank__state
+msgid "Fed. State"
+msgstr "Estado federal"
+
+#. module: base
 #: model:ir.actions.act_window,name:base.action_country_states
 #: model:ir.ui.menu,name:base.menu_country_states
 msgid "Fed. States"
@@ -6804,6 +6988,14 @@ msgstr "Frisia"
 #: model:res.country.state,name:base.state_it_36
 msgid "Friuli–Venezia Giulia"
 msgstr "Friuli-Venecia Julia"
+
+#. module: base
+#: model:ir.actions.act_window,help:base.action_res_partner_bank_account_form
+msgid ""
+"From here you can manage all bank accounts linked to you and your contacts."
+msgstr ""
+"Desde aquí puede gestionar todas las cuentas bancarias vinculadas a usted y "
+"a sus contactos."
 
 #. module: base
 #: model:res.country.state,name:base.state_ae_fu
@@ -8468,6 +8660,7 @@ msgstr "I - HOSTELERÍA"
 #: model:ir.model.fields,field_description:base.field_ir_sequence__id
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__id
+#: model:ir.model.fields,field_description:base.field_res_bank__id
 #: model:ir.model.fields,field_description:base.field_res_company__id
 #: model:ir.model.fields,field_description:base.field_res_country__id
 #: model:ir.model.fields,field_description:base.field_res_country_group__id
@@ -8478,6 +8671,7 @@ msgstr "I - HOSTELERÍA"
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__id
 #: model:ir.model.fields,field_description:base.field_res_lang__id
 #: model:ir.model.fields,field_description:base.field_res_partner__id
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__id
 #: model:ir.model.fields,field_description:base.field_res_partner_category__id
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__id
 #: model:ir.model.fields,field_description:base.field_res_users__id
@@ -8871,6 +9065,16 @@ msgstr "Idioma de la interfaz"
 #: model:res.groups,name:base.group_user
 msgid "Internal User"
 msgstr "Usuario interno"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_bank__note
+msgid "Internal notes about the account"
+msgstr "Notas internas sobre la cuenta"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
+msgid "Internal notes..."
+msgstr "Notas internas..."
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__grouping__[3,0]
@@ -11038,6 +11242,7 @@ msgstr "Provincia de Las Tunas"
 #: model:ir.model.fields,field_description:base.field_ir_sequence__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__write_uid
+#: model:ir.model.fields,field_description:base.field_res_bank__write_uid
 #: model:ir.model.fields,field_description:base.field_res_company__write_uid
 #: model:ir.model.fields,field_description:base.field_res_country__write_uid
 #: model:ir.model.fields,field_description:base.field_res_country_group__write_uid
@@ -11048,6 +11253,7 @@ msgstr "Provincia de Las Tunas"
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__write_uid
 #: model:ir.model.fields,field_description:base.field_res_lang__write_uid
 #: model:ir.model.fields,field_description:base.field_res_partner__write_uid
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__write_uid
 #: model:ir.model.fields,field_description:base.field_res_partner_category__write_uid
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__write_uid
 #: model:ir.model.fields,field_description:base.field_res_users__write_uid
@@ -11071,6 +11277,7 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_ir_sequence__write_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__write_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__write_date
+#: model:ir.model.fields,field_description:base.field_res_bank__write_date
 #: model:ir.model.fields,field_description:base.field_res_company__write_date
 #: model:ir.model.fields,field_description:base.field_res_country__write_date
 #: model:ir.model.fields,field_description:base.field_res_country_group__write_date
@@ -11081,6 +11288,7 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__write_date
 #: model:ir.model.fields,field_description:base.field_res_lang__write_date
 #: model:ir.model.fields,field_description:base.field_res_partner__write_date
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__write_date
 #: model:ir.model.fields,field_description:base.field_res_partner_category__write_date
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__write_date
 #: model:ir.model.fields,field_description:base.field_res_users__write_date
@@ -13756,6 +13964,7 @@ msgstr "Provincia de Namangán"
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__name
 #: model:ir.model.fields,field_description:base.field_ir_module_category__name
 #: model:ir.model.fields,field_description:base.field_ir_sequence__name
+#: model:ir.model.fields,field_description:base.field_res_bank__name
 #: model:ir.model.fields,field_description:base.field_res_country_group__name
 #: model:ir.model.fields,field_description:base.field_res_currency__full_name
 #: model:ir.model.fields,field_description:base.field_res_groups__name
@@ -13775,6 +13984,11 @@ msgstr "Nombre"
 #: model:ir.model.fields,help:base.field_ir_module_category__name
 msgid "Name of the application"
 msgstr "Nombre de la aplicación"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_bank__name
+msgid "Name of the bank"
+msgstr "Nombre del banco"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_country_group__name
@@ -14801,10 +15015,12 @@ msgstr "Coronas noruegas"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_grant__note
 #: model_terms:ir.ui.view,arch_db:base.view_grant_form
+#: model_terms:ir.ui.view,arch_db:base.view_partner_bank_form
 msgid "Note"
 msgstr "Nota"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__note
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 msgid "Notes"
 msgstr "Notas"
@@ -14898,6 +15114,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_tv_nkl
 msgid "Nukulaelae"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_bank__acc_number
+msgid "Number of the account, as the bank writes it"
+msgstr "Número de la cuenta, tal como lo escribe el banco"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence__number_next
@@ -15242,6 +15463,11 @@ msgstr "Orden en la ficha del usuario"
 #: model:ir.model.fields,help:base.field_res_groups_privilege__sequence
 msgid "Order inside the application"
 msgstr "Orden dentro de la aplicación"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_bank__sequence
+msgid "Order of the accounts of a contact"
+msgstr "Orden de las cuentas de un contacto"
 
 #. module: base
 #: model:res.country.state,name:base.state_ad_05
@@ -15981,9 +16207,15 @@ msgid "Phoenix Islands"
 msgstr "Islas Fénix"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_bank__phone
 #: model:ir.model.fields,field_description:base.field_res_partner__phone
 msgid "Phone"
 msgstr "Teléfono"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_bank__phone
+msgid "Phone number of the bank"
+msgstr "Número de teléfono del banco"
 
 #. module: base
 #: model:res.country.state,name:base.state_la_ph
@@ -16325,6 +16557,11 @@ msgstr ""
 #: model:ir.model.fields,help:base.field_ir_model_fields_selection__sequence
 msgid "Position among the options"
 msgstr "Posición entre las opciones"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_bank__zip
+msgid "Postal code of the bank's address"
+msgstr "Código postal de la dirección del banco"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_094
@@ -18098,6 +18335,11 @@ msgid "Sangre Grande"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__sanitized_acc_number
+msgid "Sanitized Account Number"
+msgstr "Número de cuenta normalizado"
+
+#. module: base
 #: model:res.country.state,name:base.state_cd_sa
 msgid "Sankuru"
 msgstr ""
@@ -18375,6 +18617,11 @@ msgid "Scotland"
 msgstr "Escocia"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_bank_view_search
+msgid "Search Bank"
+msgstr "Buscar banco"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_partner_category_view_search
 msgid "Search Partner Category"
 msgstr "Buscar categoría de contacto"
@@ -18383,6 +18630,11 @@ msgstr "Buscar categoría de contacto"
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_search
 msgid "Search Partner Industry"
 msgstr "Buscar sector del contacto"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_bank__street2
+msgid "Second line of the bank's address"
+msgstr "Segunda línea de la dirección del banco"
 
 #. module: base
 #: model:ir.ui.menu,name:base.menu_security
@@ -18440,6 +18692,11 @@ msgid "Semnan"
 msgstr "Semnán"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__allow_out_payment
+msgid "Send Money"
+msgstr "Enviar dinero"
+
+#. module: base
 #: model:res.country,name:base.country_sn
 msgid "Senegal"
 msgstr "Senegal"
@@ -18471,6 +18728,7 @@ msgstr "Formato de separador"
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__sequence
 #: model:ir.model.fields,field_description:base.field_res_groups__sequence
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__sequence
+#: model:ir.model.fields,field_description:base.field_res_partner_bank__sequence
 msgid "Sequence"
 msgstr "Secuencia"
 
@@ -19115,6 +19373,11 @@ msgid "Somalia"
 msgstr "Somalia"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_bank__bic
+msgid "Sometimes called BIC or Swift."
+msgstr "A veces llamado BIC o Swift."
+
+#. module: base
 #: model:res.country.state,name:base.state_hu_so
 msgid "Somogy"
 msgstr ""
@@ -19609,6 +19872,7 @@ msgstr ""
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_country_state_form
+#: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
 msgid "State"
 msgstr "Estado"
 
@@ -19627,6 +19891,11 @@ msgstr "Nombre del estado"
 #: model_terms:ir.ui.view,arch_db:base.view_country_search
 msgid "State Required"
 msgstr "Estado requerido"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_bank__state
+msgid "State of the bank's address"
+msgstr "Estado de la dirección del banco"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_country__state_ids
@@ -19680,14 +19949,35 @@ msgid "Straža"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_bank__street
 #: model:ir.model.fields,field_description:base.field_res_partner__street
 msgid "Street"
 msgstr "Calle"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
+msgid "Street 2..."
+msgstr "Calle 2..."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_bank__street
+msgid "Street of the bank's address"
+msgstr "Calle de la dirección del banco"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_partner__street
 msgid "Street of the main address"
 msgstr "Calle de la dirección principal"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
+msgid "Street..."
+msgstr "Calle..."
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_bank__street2
+msgid "Street2"
+msgstr "Calle 2"
 
 #. module: base
 #: model:res.country.state,name:base.state_mk_312
@@ -20729,6 +21019,11 @@ msgid "This ISO code is the name of po files to use for translations"
 msgstr ""
 "Este código ISO es el nombre de los archivos po que se usan para las "
 "traducciones"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_bank__allow_out_payment
+msgid "This account can be used for outgoing payments"
+msgstr "Esta cuenta se puede usar para pagos salientes"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_lang__code
@@ -23125,6 +23420,11 @@ msgid "Yên Bái"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
+msgid "ZIP"
+msgstr "Código postal"
+
+#. module: base
 #: model:res.country.state,name:base.state_ru_zab
 msgid "Zabaykalsky Krai"
 msgstr "Zabaikalie"
@@ -23368,6 +23668,11 @@ msgstr "Oro zimbabuense"
 #: model:res.country.state,name:base.state_ne_7
 msgid "Zinder"
 msgstr "Región de Zinder"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_bank__zip
+msgid "Zip"
+msgstr "Código postal"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_country__zip_required
