@@ -1,0 +1,71 @@
+# 05 · Roadmap: full base and granular permissions
+
+Approved on 2026-12-05: integrate everything from the Odoo 19 `base` + `contacts` + `base_setup` inventory, and the Forja permission system that goes beyond Odoo 20's `ir.access`. Every phase lands as granular commits (one logical change each) and keeps `make test`, `make lint` and `make web-check` green.
+
+## Phase 2.0 · ORM foundations
+
+What the rest needs from the ORM.
+
+- [ ] Delegation inheritance (Odoo `_inherits`): `res.users` → `res.partner`, `res.company` → `res.partner`; create, read, write and search through parent fields.
+- [ ] Related fields (`related = "partner_id.lang"`), stored and not stored.
+- [ ] Hierarchies: automatic `parent_path` and the `child_of` / `parent_of` domain operators.
+- [ ] New field kinds: `html` (sanitized), `binary` and `image` (attachment backed), `properties`.
+- [ ] Translatable `char` and `text` fields (one value per language).
+- [ ] Dynamic defaults (current user, current company, today) and `ir.default`.
+- [ ] Record names (`_rec_name`, display name) and model constraints (`#[constraint]`).
+- [ ] Macro support for all of the above.
+
+## Phase 2.1 · Attachments and images
+
+- [ ] `ir.attachment` with a content-addressed file store (disk; S3 later behind the same trait).
+- [ ] Image fields with server-side thumbnails (1920, 1024, 512, 256, 128).
+- [ ] Upload and download endpoints; image and attachment widgets in the web client.
+
+## Phase 2.2 · Localization data
+
+- [ ] All countries (ISO 3166-1) with phone codes, address formats and tax ID labels; country groups.
+- [ ] States: ISO 3166-2 subdivisions, Peru departments, provinces and districts (INEI ubigeo).
+- [ ] All active currencies (ISO 4217) with symbols, decimals and unit names; rates by date and company.
+- [ ] Languages with date, time and number formats.
+
+## Phase 2.3 · Permission engine
+
+- [ ] Roles (`res.groups`) and privileges by application (`res.groups.privilege`), Odoo 19/20 compatible.
+- [ ] Grants to roles or users, with operations (read, create, write, unlink, archive, export, import, print and module actions).
+- [ ] Scopes: all, company, own, team, shared, related document; validated custom domains.
+- [ ] Explicit restrictions that always win.
+- [ ] Field access: hidden, read-only, editable, per role or user.
+- [ ] Named action permissions; buttons hidden automatically.
+- [ ] Conditions and limits with approvals.
+- [ ] Validity windows and delegation.
+- [ ] Compiled, cached SQL predicate per user and model.
+- [ ] Explain ("why") and simulate user; permission change history.
+- [ ] Import from Odoo `ir.model.access`, `ir.rule` and `ir.access`.
+- [ ] Web client: permission matrix, field matrix, approvals inbox, explain, user form with privileges.
+
+## Phase 2.4 · Base models and screens
+
+- [ ] Contacts: full `res.partner` (address, type, function, tags, industry, language, website, notes, bank accounts, commercial partner), `res.partner.category`, `res.partner.industry`, `res.bank`, `res.partner.bank`.
+- [ ] Users through delegation, devices and sessions, API keys, login log.
+- [ ] Company through delegation, logo, address, bank accounts, report layout fields.
+- [ ] Technical: full `ir.sequence` (date ranges, interpolation), `ir.ui.menu`, `ir.actions.act_window`, `ir.ui.view` (mode, active), `ir.config_parameter`, `ir.filters` (favorites), `ir.default`, `ir.module.module` metadata, `ir.model.data` noupdate, `ir.model` and `ir.model.fields` reflection.
+- [ ] Settings mechanism (`res.config.settings` backed by parameters) with sections per module.
+- [ ] Views, menus and Spanish translations matching Odoo 19 Contacts and Settings.
+
+## Phase 2.5 · Jobs and scheduled actions
+
+- [ ] `forja-jobs`: queue with `SKIP LOCKED`, retries, outbox; `ir.cron`; `forja serve --role worker`.
+
+## Phase 2.6 · Messaging
+
+- [ ] Messages, notes, followers, activities and notifications (`mail.*`), chatter in the web client.
+- [ ] Outgoing mail through SMTP (`ir.mail_server`), mail queue.
+
+## Phase 2.7 · Phone, SMS, sign-in security and enrichment
+
+- [ ] Phone number validation and formatting.
+- [ ] SMS through a provider-agnostic gateway.
+- [ ] Two-factor authentication (TOTP) and passkeys.
+- [ ] Contact enrichment from SUNAT/RENIEC instead of Odoo's paid IAP services.
+
+Odoo-only paid services (IAP partner autocomplete, Snailmail, Odoo SMS credits) are replaced by the equivalents above; they cannot be reproduced as such.
