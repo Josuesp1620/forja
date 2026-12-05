@@ -1046,6 +1046,11 @@ msgid "Applications for users"
 msgstr ""
 
 #. module: base
+#: model:ir.ui.menu,name:base.menu_management
+msgid "Apps"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_it_75
 msgid "Apulia"
 msgstr ""
@@ -17907,6 +17912,11 @@ msgstr ""
 #: model:ir.ui.menu,name:base.menu_sequences
 #: model_terms:ir.ui.view,arch_db:base.view_sequence_list
 msgid "Sequences"
+msgstr ""
+
+#. module: base
+#: model:ir.ui.menu,name:base.next_id_5
+msgid "Sequences & Identifiers"
 msgstr ""
 
 #. module: base

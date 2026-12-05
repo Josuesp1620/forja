@@ -155,6 +155,20 @@
         <field name="sequence" type="int">3</field>
     </record>
 
+    <record id="menu_management" model="ir.ui.menu">
+        <field name="name">Apps</field>
+        <field name="web_icon">blocks</field>
+        <field name="web_icon_color">#7a5195</field>
+        <field name="sequence" type="int">95</field>
+        <field name="group_ids" refs="group_system"/>
+    </record>
+    <record id="menu_modules" model="ir.ui.menu">
+        <field name="name">Modules</field>
+        <field name="parent_id" ref="menu_management"/>
+        <field name="action_id" ref="action_modules"/>
+        <field name="sequence" type="int">5</field>
+    </record>
+
     <record id="menu_settings_root" model="ir.ui.menu">
         <field name="name">Settings</field>
         <field name="web_icon">sliders-horizontal</field>
@@ -179,12 +193,14 @@
         <field name="parent_id" ref="menu_users_companies"/>
         <field name="action_id" ref="action_groups"/>
         <field name="sequence" type="int">3</field>
+        <field name="group_ids" refs="group_no_one"/>
     </record>
     <record id="menu_privileges" model="ir.ui.menu">
         <field name="name">Privileges</field>
         <field name="parent_id" ref="menu_users_companies"/>
         <field name="action_id" ref="action_privileges"/>
         <field name="sequence" type="int">5</field>
+        <field name="group_ids" refs="group_no_one"/>
     </record>
     <record id="menu_companies" model="ir.ui.menu">
         <field name="name">Companies</field>
@@ -196,7 +212,7 @@
         <field name="name">Technical</field>
         <field name="parent_id" ref="menu_settings_root"/>
         <field name="sequence" type="int">110</field>
-        <field name="group_ids" refs="group_erp_manager"/>
+        <field name="group_ids" refs="group_no_one"/>
     </record>
     <record id="menu_security" model="ir.ui.menu">
         <field name="name">Security</field>
@@ -233,16 +249,11 @@
         <field name="action_id" ref="action_permission_history"/>
         <field name="sequence" type="int">30</field>
     </record>
-    <record id="menu_sequences" model="ir.ui.menu">
-        <field name="name">Sequences</field>
-        <field name="parent_id" ref="menu_settings_root"/>
-        <field name="action_id" ref="action_sequences"/>
-        <field name="sequence" type="int">50</field>
-    </record>
     <record id="menu_translations" model="ir.ui.menu">
         <field name="name">Translations</field>
         <field name="parent_id" ref="menu_settings_root"/>
         <field name="sequence" type="int">80</field>
+        <field name="group_ids" refs="group_no_one"/>
     </record>
     <record id="menu_languages" model="ir.ui.menu">
         <field name="name">Languages</field>
@@ -267,16 +278,22 @@
         <field name="action_id" ref="action_currency_rates"/>
         <field name="sequence" type="int">2</field>
     </record>
-    <record id="menu_modules" model="ir.ui.menu">
-        <field name="name">Modules</field>
-        <field name="parent_id" ref="menu_settings_root"/>
-        <field name="action_id" ref="action_modules"/>
-        <field name="sequence" type="int">70</field>
-    </record>
     <record id="next_id_9" model="ir.ui.menu">
         <field name="name">Database Structure</field>
         <field name="parent_id" ref="menu_technical"/>
         <field name="sequence" type="int">20</field>
+    </record>
+    <record id="next_id_5" model="ir.ui.menu">
+        <field name="name">Sequences &amp; Identifiers</field>
+        <field name="parent_id" ref="menu_technical"/>
+        <field name="sequence" type="int">21</field>
+        <field name="group_ids" refs="group_no_one"/>
+    </record>
+    <record id="menu_sequences" model="ir.ui.menu">
+        <field name="name">Sequences</field>
+        <field name="parent_id" ref="next_id_5"/>
+        <field name="action_id" ref="action_sequences"/>
+        <field name="sequence" type="int">10</field>
     </record>
     <record id="menu_action_attachment" model="ir.ui.menu">
         <field name="name">Attachments</field>

@@ -1046,3 +1046,42 @@ async fn technical_features_show_in_developer_mode_to_internal_users_only() {
         );
     }
 }
+
+#[tokio::test]
+async fn settings_menus_of_technical_features_need_developer_mode() {
+    let server = TestServer::start("api_settings_menus").await;
+    let admin = server.login("admin", "admin-password").await;
+    let reserved = [
+        "Técnico",
+        "Traducciones",
+        "Grupos",
+        "Privilegios",
+        "Secuencias",
+    ];
+    let names = server.menu_names(&admin, false).await;
+    for expected in [
+        "Ajustes",
+        "Usuarios y compañías",
+        "Usuarios",
+        "Monedas",
+        "Aplicaciones",
+        "Módulos",
+    ] {
+        assert!(
+            names.contains(&expected.to_owned()),
+            "{expected}: {names:?}"
+        );
+    }
+    for hidden in reserved {
+        assert!(!names.contains(&hidden.to_owned()), "{hidden}: {names:?}");
+    }
+    let names = server.menu_names(&admin, true).await;
+    for shown in reserved {
+        assert!(names.contains(&shown.to_owned()), "{shown}: {names:?}");
+    }
+    assert_eq!(
+        names.iter().filter(|name| *name == "Técnico").count(),
+        1,
+        "{names:?}"
+    );
+}

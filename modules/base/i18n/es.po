@@ -1061,6 +1061,11 @@ msgid "Applications for users"
 msgstr "Aplicaciones para usuarios"
 
 #. module: base
+#: model:ir.ui.menu,name:base.menu_management
+msgid "Apps"
+msgstr "Aplicaciones"
+
+#. module: base
 #: model:res.country.state,name:base.state_it_75
 msgid "Apulia"
 msgstr ""
@@ -18146,6 +18151,11 @@ msgstr "Secuencia"
 #: model_terms:ir.ui.view,arch_db:base.view_sequence_list
 msgid "Sequences"
 msgstr "Secuencias"
+
+#. module: base
+#: model:ir.ui.menu,name:base.next_id_5
+msgid "Sequences & Identifiers"
+msgstr "Secuencias e identificadores"
 
 #. module: base
 #: model:crisol.grant,name:base.grant_sequence_system
