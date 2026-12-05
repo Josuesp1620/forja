@@ -1,4 +1,5 @@
 mod aggregate_trigger;
+mod change_observer;
 mod defaults_provider;
 mod delegation_resolver;
 mod model_schema;
@@ -9,6 +10,7 @@ mod related_resolver;
 mod related_trigger;
 
 pub use aggregate_trigger::AggregateTrigger;
+pub use change_observer::{ChangeFuture, ChangeObserver};
 pub use defaults_provider::{DefaultsFuture, DefaultsProvider};
 pub(crate) use delegation_resolver::DelegationResolver;
 pub use model_schema::ModelSchema;

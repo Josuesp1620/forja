@@ -7,8 +7,8 @@ use crisol_core::{
 };
 
 use super::{
-    AggregateTrigger, DefaultsProvider, DelegationResolver, ModelSchema, Registry, RelatedResolver,
-    RelatedTrigger,
+    AggregateTrigger, ChangeObserver, DefaultsProvider, DelegationResolver, ModelSchema, Registry,
+    RelatedResolver, RelatedTrigger,
 };
 use crate::access::Operation;
 use crate::sql::{ConstraintName, SqlIdentifier};
@@ -25,6 +25,7 @@ pub struct RegistryBuilder {
     overrides: Vec<(String, String, String, Arc<dyn MethodHandler>)>,
     constraints: Vec<(String, ConstraintDefinition)>,
     defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
+    change_observers: Vec<Arc<dyn ChangeObserver>>,
     errors: Vec<CrisolError>,
 }
 
@@ -92,6 +93,11 @@ impl RegistryBuilder {
     }
 
     /// Adds a source of stored defaults (`ir.default`); later modules win.
+    /// Watches changes to some models, see `ChangeObserver`.
+    pub fn change_observer(&mut self, observer: Arc<dyn ChangeObserver>) {
+        self.change_observers.push(observer);
+    }
+
     pub fn defaults_provider(&mut self, provider: Arc<dyn DefaultsProvider>) {
         self.defaults_providers.push(provider);
     }
@@ -119,6 +125,7 @@ impl RegistryBuilder {
             related_triggers,
             check_messages,
             defaults_providers: self.defaults_providers,
+            change_observers: self.change_observers,
             module_order: order,
         })
     }

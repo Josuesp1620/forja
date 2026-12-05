@@ -7,7 +7,9 @@ use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
 use super::SearchOptions;
 use crate::access::{AccessPolicy, AccessRule, FieldAccess, GrantedApproval, RecordGuard};
-use crate::records::{CreateExecutor, DisplayNameResolver, GroupExecutor, SearchExecutor};
+use crate::records::{
+    CreateExecutor, DisplayNameResolver, GroupExecutor, HierarchyResolver, SearchExecutor,
+};
 use crate::sql::{SqlStatement, TranslatedText};
 use crate::{AttachmentStore, GroupRow, OrmError, RecordSet, Registry};
 
@@ -186,8 +188,21 @@ impl Environment {
         RecordGuard::ensure(self, model, ids, &rules).await
     }
 
-    /// Tells the policy that records of `model` changed.
+    /// Rewrites `child_of` and `parent_of` conditions into plain ones, as
+    /// searches do before compiling a domain (one query per such condition).
+    pub async fn resolve_hierarchy(
+        &mut self,
+        model: &str,
+        domain: &Domain,
+    ) -> Result<Domain, OrmError> {
+        HierarchyResolver::resolve(self, model, domain).await
+    }
+
+    /// Tells the change observers and the policy that records of `model` changed.
     pub(crate) async fn records_changed(&mut self, model: &str) -> Result<(), OrmError> {
+        for observer in self.registry.change_observers(model) {
+            observer.changed(self, model).await?;
+        }
         match self.access_policy.clone() {
             Some(policy) => policy.records_changed(self, model).await,
             None => Ok(()),

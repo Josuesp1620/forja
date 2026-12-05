@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use crisol_core::CrisolError;
 
-use super::{AggregateTrigger, DefaultsProvider, ModelSchema, RelatedTrigger};
+use super::{AggregateTrigger, ChangeObserver, DefaultsProvider, ModelSchema, RelatedTrigger};
 use crate::MethodChain;
 
 /// Every model, method chain and trigger of one set of installed modules.
@@ -17,6 +17,7 @@ pub struct Registry {
     pub(crate) related_triggers: HashMap<String, Vec<RelatedTrigger>>,
     pub(crate) check_messages: HashMap<String, String>,
     pub(crate) defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
+    pub(crate) change_observers: Vec<Arc<dyn ChangeObserver>>,
     pub(crate) module_order: Vec<String>,
 }
 
@@ -68,6 +69,15 @@ impl Registry {
     }
 
     /// Sources of stored defaults, in module order.
+    /// The observers watching a model.
+    pub fn change_observers(&self, model: &str) -> Vec<Arc<dyn ChangeObserver>> {
+        self.change_observers
+            .iter()
+            .filter(|observer| observer.models().contains(&model))
+            .cloned()
+            .collect()
+    }
+
     pub fn defaults_providers(&self) -> &[Arc<dyn DefaultsProvider>] {
         &self.defaults_providers
     }
