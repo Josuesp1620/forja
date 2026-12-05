@@ -31,6 +31,7 @@ crisol db create <name>       # creates the database and installs base
 crisol module install sale    # installs modules (syncs schema, loads data)
 crisol module upgrade --all   # applies module migrations
 crisol shell                  # query REPL on the registry (diagnostics)
+crisol attachment-gc          # deletes stored files no attachment references
 ```
 
 A small installation runs a single process. To scale, start several stateless `--role http` processes behind a load balancer and one or more `--role worker` processes. There are no in-memory sessions: sessions live in PostgreSQL (`session` table) with a short-lived local cache.
@@ -70,8 +71,8 @@ PostgreSQL `LISTEN/NOTIFY` → the HTTP process → Server-Sent Events to the br
 
 ## Attachments
 
-- Binaries are never stored in the database. The `attachment` table stores the metadata, and the content goes to content-addressed storage (SHA-256 hash): local disk or S3-compatible, depending on configuration.
-- Deduplication comes for free: two attachments with the same hash share one file.
+- Binaries are never stored in the database. `ir.attachment` stores the metadata (and, as in Odoo, links binary and image fields to their record through `res_field`), and the content goes to content-addressed storage (SHA-256 hash): local disk (`filestore/<database>`) or S3-compatible later, behind the `AttachmentStore` trait.
+- Deduplication comes for free: two attachments with the same hash share one file. `crisol attachment-gc` deletes the files no attachment references any more.
 
 ## Reports
 

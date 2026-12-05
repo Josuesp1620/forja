@@ -35,23 +35,26 @@ src/
 
 The router works like Odoo 19's, under `/crisol` instead of `/odoo`. The menu is not in the URL: the URL is the breadcrumb stack, one `[active_id/]<path>[/<id>|/new]` group per entry, where `<path>` is the action's `path` (`docs/03-api.md`).
 
-| Screen                                                     | URL                                                                       |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Login                                                      | `/login`                                                                  |
-| Home (apps)                                                | `/crisol` (`/` redirects to it)                                           |
-| An action's list or kanban                                 | `/crisol/contacts`                                                        |
-| A record                                                   | `/crisol/contacts/5`                                                      |
-| A new record                                               | `/crisol/contacts/new`                                                    |
-| General settings                                           | `/crisol/settings`                                                        |
-| Permission matrix, field matrix, explain (client views)    | `/crisol/access-rights`, `/crisol/field-access`, `/crisol/access-explain` |
-| A record opened from another record (active id 5)          | `/crisol/contacts/5/companies/3`                                          |
-| An action whose active id (6) is not the record before (5) | `/crisol/contacts/5/6/companies`                                          |
+| Screen                                                                     | URL                                                                       |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Login                                                                      | `/login`                                                                  |
+| Home (apps)                                                                | `/crisol` (`/` redirects to it)                                           |
+| An action's list or kanban                                                 | `/crisol/contacts`                                                        |
+| A record                                                                   | `/crisol/contacts/5`                                                      |
+| A new record                                                               | `/crisol/contacts/new`                                                    |
+| General settings                                                           | `/crisol/settings`                                                        |
+| Permission matrix, field matrix, explain (client views)                    | `/crisol/access-rights`, `/crisol/field-access`, `/crisol/access-explain` |
+| A record opened from another record (active id 5)                          | `/crisol/contacts/5/companies/3`                                          |
+| An action whose active id (6) is not the record before (5)                 | `/crisol/contacts/5/6/companies`                                          |
+| The attachments of a record (its smart button)                             | `/crisol/contacts/5/attachments`                                          |
+| Every attachment (Settings ▸ Technical ▸ Database Structure ▸ Attachments) | `/crisol/attachments`                                                     |
 
 - `shell/router/crisolUrl.ts` serializes and parses the stack (`ActionStackEntry`: `path`, `activeId`, `resId`). As in Odoo, a number or `new` after a path is that entry's record and a number before a path is its active id; `/crisol/contacts/5` is the stack `contacts` (list) → `contacts` record 5, and the list entry folds into the record's when serialized. Any other segment (`action-…`, `m-…`, model names, ids not next to a path) makes the URL not found.
 - `shell/router/actionStack.ts` builds the moves: open a record from a list (`withRecord`), pager and "New" in a form (`withRecordReplaced`), back to the previous breadcrumb (`parent`).
 - `shell/router/actionResolver.ts` finds each path among `GET /api/v1/actions`; an unknown path shows the not found page. The app (navbar) is the one whose menus open the deepest action of the stack, as Odoo deduces it from the action.
 - `settings` is the general settings client screen, Odoo's path for it; it is checked before window actions.
 - Every state lives in the URL, so reload and the browser's back and forward buttons restore any screen.
+- An action opened from a record (`ActionStack.withAction`) whose `context` names `active_model_field` and `active_id_field` lists only the records pointing at it: `attachments` under a contact shows `res_model = res.partner` and `res_id = 5`, and its Upload button attaches the files to that contact.
 
 ## Conventions
 
@@ -63,4 +66,6 @@ The router works like Odoo 19's, under `/crisol` instead of `/odoo`. The menu is
 
 Actions whose view modes include `permission_matrix`, `field_matrix` or `access_explain` show those screens (`views/permissions/`), drawn by the client from the permission API (`docs/08-permissions.md`); the view switcher moves between them and the list. While "See as this user" is active, every request carries `X-Crisol-Simulate-User` (`core/session/simulationStore.ts`) and a banner offers the way back.
 
-Form views are metadata driven: the edited values are one signal map keyed by field name (`views/form/formState.ts`) and each field type has a widget in `views/form/widgets/widgetRegistry.ts`, checked against the API's field types at compile time; `widget="..."` picks one of `views/form/widgets/namedWidgets.ts` instead (`user_privileges`).
+Form views are metadata driven: the edited values are one signal map keyed by field name (`views/form/formState.ts`) and each field type has a widget in `views/form/widgets/widgetRegistry.ts`, checked against the API's field types at compile time; `widget="..."` picks one of `views/form/widgets/namedWidgets.ts` instead (`user_privileges`, `image`, `binary`, `attachment_preview`).
+
+Files and images go through `core/api/contentApi.ts` (multipart uploads) and `core/api/contentUrls.ts` (URLs of `docs/03-api.md`, "Files and images"). Image and binary widgets store a picked file with `POST /api/v1/content` and keep its checksum as the field value, saved with the record; `class="oe_avatar"` floats the image to the top right of the sheet. An image field in a list arch is the avatar of the first column, the first image field of a kanban arch the card's portrait, and the user menu shows the user's `image_128`; images load at 128 px with the checksum as cache key, and `crisol-avatar` falls back to initials. Saved forms show an Attachments smart button (`views/form/attachmentsButton.ts`).

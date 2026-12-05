@@ -30,9 +30,9 @@ What the rest needs from the ORM.
 
 ## Phase 2.1 · Attachments and images
 
-- [ ] `ir.attachment` with a content-addressed file store (disk; S3 later behind the same trait).
-- [ ] Image fields with server-side thumbnails (1920, 1024, 512, 256, 128).
-- [ ] Upload and download endpoints; image and attachment widgets in the web client.
+- [x] `ir.attachment` with a content-addressed file store (disk; S3 later behind the same trait); binary and image fields stored as attachments with `res_field`; MIME types detected from the content; garbage collection of unreferenced contents (`crisol attachment-gc`, a cron in 2.5).
+- [x] Image fields with server-side thumbnails (1920, 1024, 512, 256, 128) on contacts, users (through their contact) and companies (logo); generated initial avatars.
+- [x] Upload and download endpoints with caching and attachment access rules; image, binary and attachment widgets, avatars in lists, kanban and the user menu, and the attachments of a record in the web client.
 
 ## Phase 2.2 · Localization data
 

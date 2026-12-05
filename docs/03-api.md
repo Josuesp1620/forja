@@ -16,6 +16,7 @@ Any failure answers with a status code and:
 | 401 | `not_authenticated` |
 | 403 | `access_denied` |
 | 404 | `not_found` (unknown model, method, view or record) |
+| 413 | `payload_too_large` (an uploaded file above the server's limit) |
 | 422 | `validation` (required field, bad selection, computed field written, a constraint of the model) |
 | 500 | `internal` |
 
@@ -110,6 +111,8 @@ Value encoding in responses: empty values are `false` (Odoo style); many2one is 
 
 Value encoding in requests: `false` clears a field; many2one takes an id; many2many takes the full list of ids; monetary accepts a number or a decimal string.
 
+Binary and image fields read as the SHA-256 checksum of their content (64 hex digits) or `false`. They are written with a checksum returned by `POST /api/v1/content` (below) or with base64 content; an image is checked and scaled, and its resized copies (`image_128`…) follow (`docs/06-orm-reference.md`).
+
 `/api/v1/models/{model}/name_search` `{ "query": "ac", "limit": 8 }` → `{ "results": [[7, "Acme"]] }` (for many2one inputs).
 
 `/api/v1/models/{model}/call/{method}` `{ "ids": [7], "arguments": {} }` → `{ "result": ... }`. Only methods exposed with `#[api(read)]` or `#[api(write)]`; form buttons `<button name="archive" type="object"/>` use it.
@@ -169,6 +172,30 @@ Besides `<field>`, the search arch may contain predefined filters and groupings,
 
 `domain` is JSON (not Python). Filters between two separators are OR-combined, groups of filters are AND-combined (Odoo semantics). `group_by` filters live in `<group>`.
 
+## Files and images
+
+Contents live in the attachment store; `ir.attachment` rows link them to records (`res_model`, `res_id`) and, for binary and image fields, to the field (`res_field`). Every served file answers `ETag` (its checksum) and `304 Not Modified` to a matching `If-None-Match`; with any `unique` query value (a checksum, a `write_date`) it is cached for a year (`Cache-Control: private, max-age=31536000, immutable`), otherwise revalidated (`private, no-cache`). Files carry `Content-Disposition` (`inline`, or `attachment` with `?download=true` and always for HTML, SVG, XML and scripts) with the UTF-8 name in `filename*`, `X-Content-Type-Options: nosniff` and a sandboxing `Content-Security-Policy`. Uploads are `multipart/form-data` and refused with 413 above `crisol serve --max-upload-size` (128 MiB by default). MIME types are detected from the content, never taken from the client.
+
+`POST /api/v1/attachments` — parts `file` (one or more), optional `res_model` and `res_id` (together; the user must be able to write that record) and `description`. Creates one attachment per file; HTML, SVG and other active contents uploaded by non-administrators are stored as `text/plain`, as in Odoo:
+
+```json
+{ "attachments": [ { "id": 12, "name": "contract.pdf", "mimetype": "application/pdf", "file_size": 48213,
+                     "checksum": "9f86d0…", "res_model": "res.partner", "res_id": 5, "type": "binary" } ] }
+```
+
+`GET /api/v1/attachments/{id}/content[?download=true]` — the content of an attachment the user may read; a public attachment, or one requested with its `access_token`, is served without a session. A link attachment (`type = url`) redirects to its URL.
+
+`POST /api/v1/content` — exactly one `file` part, stored without a record: `{ "checksum": "…", "name": "logo.png", "mimetype": "image/png", "file_size": 6197 }`. The web client writes the checksum on a binary or image field with the record; contents never referenced are removed by `crisol attachment-gc`.
+
+`GET /api/v1/content/{model}/{id}/{field}[?download=true&filename_field=name]` — the content of a binary or image field of a record (model read access and company rule); `filename_field` names the char field holding its file name.
+
+`GET /api/v1/image/{model}/{id}/{field}[/{size}]` — an image field, Odoo's `/web/image`. `size` is 128, 256, 512, 1024 or 1920: the copy of that size is served (`image_1920/128` serves `image_128`), or the image is scaled on the fly when the model keeps none. A record without image gets a generated SVG avatar: its initial on a colour derived from its name and creation date.
+
+```
+/api/v1/image/res.partner/5/image_1920/128?unique=9f86d0…
+/api/v1/image/res.users/2/image_128
+```
+
 ## Access
 
 Permissions are `crisol.grant` records (`docs/08-permissions.md`) enforced by the ORM on every endpoint, plus the multi-company rule. Refusals answer `403 access_denied`; an operation that needs an approval answers `403` with `"code": "approval_required"` and the stored request's `approval_id`. Fields hidden to the user are left out of `fields`, views, reads and exports; read-only ones come with `"readonly": true`. Every create, write, unlink, export, import and method call through the API is written to `audit.log`.
@@ -187,6 +214,8 @@ Permissions are `crisol.grant` records (`docs/08-permissions.md`) enforced by th
 
 Explain, simulate and review need read access to `crisol.grant`. Those users may also send `X-Crisol-Simulate-User: <user id>` with any request to see the answer of another user; such requests are always rolled back.
 
+Attachments follow Odoo's `ir.attachment` access, added by the permission engine to every rule of `ir.attachment` (`AttachmentRule`, `docs/08-permissions.md`) and so enforced by the ORM on every endpoint: a public attachment is readable by anyone; an attachment of a record follows the user's rule on that record, `read` to read it and `write` for any change; an attachment of no record belongs to its creator and administrators. `checksum`, `file_size`, `mimetype`, `res_field` and `access_token` are read-only for everyone (`crisol.field.access`): the server sets them.
+
 ## OpenAPI
 
-`GET /api/openapi.json` describes these endpoints.
+`GET /api/openapi.json` describes these endpoints, the file and image endpoints included.

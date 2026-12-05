@@ -39,6 +39,10 @@ A grant gives `confirm` on `sale.order` with `operations = "read,write,confirm"`
 
 The multi-company rule (`company_id` empty or in the user's companies) applies on top, as before.
 
+### Attachments
+
+`ir.attachment` records point at any model (`res_model`, `res_id`), which no scope can follow, so `AttachmentRule` adds Odoo's attachment rules to every rule of `ir.attachment` compiled from its grants: public attachments for `read`, attachments of no record for their creator (every one for `base.group_system`), and the attachments of a record when the record passes the user's rule of its model (`read` for `read`, `export` and `print`; `write` for every other operation), one subquery per model whose rule limits records. `checksum`, `file_size`, `mimetype`, `res_field` and `access_token` are read-only for everyone.
+
 ### Scopes
 
 | Scope | Records |

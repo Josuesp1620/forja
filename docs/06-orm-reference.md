@@ -18,8 +18,8 @@ Every field kind and model option of the Crisol ORM, with the builder API (`cris
 | selection | `FieldDefinition::selection("state", &[("draft", "Draft")])` | `String` + `#[field(selection = [..])]` | `character varying` | as char |
 | json | `FieldDefinition::json("data")` | `serde_json::Value` | `jsonb` | `=`, `!=` |
 | properties | `FieldDefinition::properties("lead_properties")` | `Properties` | `jsonb` (object) | `= false`, `!= false` |
-| binary | `FieldDefinition::binary("file")` | `Binary` | `character varying` (content reference) | `= false`, `!= false` |
-| image | `FieldDefinition::image("logo").max_bytes(1_048_576)` | `Image` + `#[field(max_bytes = ..)]` | as binary | `= false`, `!= false` |
+| binary | `FieldDefinition::binary("file")` | `Binary` | none (`ir.attachment` row) | `= false`, `!= false` |
+| image | `FieldDefinition::image("logo").max_size(1920, 1920)` | `Image` + `#[field(max_width = .., max_height = ..)]` | as binary | `= false`, `!= false` |
 | many2one | `FieldDefinition::many2one("partner_id", "res.partner")` | `Many2one<Partner>` | `bigint` + foreign key + index | comparisons, `in`, paths (`partner_id.city`), `any`, `child_of`, `parent_of` |
 | one2many | `FieldDefinition::one2many("line_ids", "sale.order.line", "order_id")` | `One2many<Line>` + `#[field(inverse = "..")]` | none | `in`, `= false`, `any` |
 | many2many | `FieldDefinition::many2many("tag_ids", "res.partner.category", "rel", "partner_id", "category_id")` | `Many2many<Tag>` | relation table | `in`, `= false`, `any`, `child_of` |
@@ -37,16 +37,35 @@ pub description: Option<Html>,
 
 ### binary and image
 
-The content never enters the database: the column keeps its SHA-256 (64 hex digits) and the bytes go to an `AttachmentStore` set on the environment. `DiskAttachmentStore` stores files under `<directory>/<first two digits>/<hash>`, written to a temporary name and renamed; equal contents are stored once.
+The content never enters the database and the field has no column. As in Odoo, each record and field with a content has an `ir.attachment` row (`res_model`, `res_field`, `res_id`) holding its `checksum` (SHA-256, 64 hex digits, the content address), `file_size` and `mimetype`; the bytes go to the `AttachmentStore` set on the environment. `DiskAttachmentStore` stores files under `<directory>/<first two digits>/<hash>`, written to a temporary name and renamed; equal contents are stored once. `ir.attachment` is declared by `base`: a registry with binary fields and without it (or without one of the columns of `FieldAttachments::REQUIRED_FIELDS`) fails to build.
 
 ```rust
 let environment = environment.with_attachment_store(Arc::new(DiskAttachmentStore::new("/srv/crisol/filestore")));
 records.write(&mut environment, FieldValues::new().with("logo", png_bytes)).await?;   // Value::Bytes
-let reference = /* read "logo" */;                                                     // Value::Text(hash)
+let reference = /* read "logo" */;                                                     // Value::Text(checksum)
 let bytes = environment.attachment_store().unwrap().load(&reference).await?;
 ```
 
-Writes take `Value::Bytes` (API: a base64 string) or an existing reference (to reuse stored content). Reads return the reference; typed records read it as `Binary` / `Image` (`.reference()`). `image` refuses contents over `max_bytes` (10 MiB by default). Thumbnails and the `ir.attachment` model come in phase 2.1.
+- Writes take `Value::Bytes` (API: a base64 string) or the reference of a content already in the store (API: the checksum returned by `POST /api/v1/content`); a reference that is not in the store is refused. `Value::Null` (`false`) deletes the row.
+- Reads return the reference, all binary fields of a read in one query; typed records read it as `Binary` / `Image` (`.reference()`).
+- `= false` / `!= false` compile to `NOT EXISTS` / `EXISTS` on `ir_attachment`; binary fields cannot be ordered or grouped by.
+- Deleting records deletes every attachment of theirs, of a field or not, as Odoo's `unlink`.
+- The MIME type is detected from the bytes (`MimeSniffer`: signatures, RIFF/ISO and ZIP containers, text formats), never taken from the client; the file name only refines Office 97 containers and plain text, and never yields a type a browser would run.
+
+Images are checked and scaled when written (`ImageProcessor`, Odoo's `image_process`): only PNG, JPEG, GIF and WebP recognized from the content are accepted (SVG is refused), images above 50 megapixels are refused before decoding, the EXIF orientation is applied, and images larger than `max_width` × `max_height` (0: no bound) are scaled down keeping their aspect ratio, never up, in their own format. `max_bytes` (10 MiB by default) bounds the uploaded size.
+
+Resized copies are Odoo's stored related images: an `Image` field related to another image field of the same record is regenerated from it at each write, from the same decoded image, and cannot be written itself. A copy of an image that already fits shares its file.
+
+```rust
+#[field(max_width = 1920, max_height = 1920)]
+pub image_1920: Option<Image>,
+#[field(related = "image_1920", store, max_width = 128, max_height = 128)]
+pub image_128: Option<Image>,
+
+FieldDefinition::image("image_128").max_size(128, 128).resized_from("image_1920")
+```
+
+`AttachmentGarbageCollector::collect(environment, store, grace)` (command `crisol attachment-gc [--grace-minutes 60]`) deletes the stored contents no `ir.attachment` row references, keeping the ones written during the grace period, which a transaction in flight may be about to reference.
 
 ### properties
 
@@ -192,4 +211,4 @@ The field naming the user who owns a record, for the `own` and `team` permission
 
 ## Macro checks
 
-`#[model]`, `#[extend]` and `#[methods]` reject at compile time, pointing at the offending option: unknown options, a `store` without `related`, `related` combined with `compute`, `aggregate`, `default` or `translate`, `translate` on anything but `String`/`Html` (or on selection and computed fields), `max_bytes` outside `Image` fields, defaults that do not suit the type (`today()` on a `String`), `inherits` not written `"model:link"` or with a link that is not a `Many2one`, `parent_store` without a `Many2one<Self>` parent field, `parent_name` without `parent_store`, `rec_name` naming no field (unless the model inherits), malformed `check(..)`, and `#[constraint]` functions with the wrong signature or no fields.
+`#[model]`, `#[extend]` and `#[methods]` reject at compile time, pointing at the offending option: unknown options, a `store` without `related`, `related` combined with `compute`, `aggregate`, `default` or `translate`, `translate` on anything but `String`/`Html` (or on selection and computed fields), `max_bytes`, `max_width` or `max_height` outside `Image` fields, a one-field `related` on anything but an `Image`, defaults that do not suit the type (`today()` on a `String`), `inherits` not written `"model:link"` or with a link that is not a `Many2one`, `parent_store` without a `Many2one<Self>` parent field, `parent_name` without `parent_store`, `rec_name` naming no field (unless the model inherits), malformed `check(..)`, and `#[constraint]` functions with the wrong signature or no fields.
