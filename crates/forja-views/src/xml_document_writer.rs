@@ -12,6 +12,22 @@ impl XmlDocumentWriter {
         output
     }
 
+    /// Serializes a list of sibling nodes (mixed text and elements).
+    pub fn write_nodes(nodes: &[XmlNode]) -> String {
+        let mut output = String::new();
+        for node in nodes {
+            Self::write_node(node, &mut output);
+        }
+        output
+    }
+
+    fn write_node(node: &XmlNode, output: &mut String) {
+        match node {
+            XmlNode::Element(child) => Self::write_element(child, output),
+            XmlNode::Text(text) => output.push_str(&partial_escape(text.as_str())),
+        }
+    }
+
     fn write_element(element: &XmlElement, output: &mut String) {
         output.push('<');
         output.push_str(&element.name);
@@ -28,10 +44,7 @@ impl XmlDocumentWriter {
         }
         output.push('>');
         for child in &element.children {
-            match child {
-                XmlNode::Element(child) => Self::write_element(child, output),
-                XmlNode::Text(text) => output.push_str(&partial_escape(text.as_str())),
-            }
+            Self::write_node(child, output);
         }
         output.push_str("</");
         output.push_str(&element.name);

@@ -1,6 +1,7 @@
 //! Odoo-compatible XML views and data files: XML tree, XPath subset, view
 //! inheritance, data file parsing and view expression compilation.
 
+pub mod arch_terms;
 pub mod comparison_operator;
 pub mod data_field;
 pub mod data_file;
@@ -32,6 +33,7 @@ mod xpath_parser;
 mod xpath_predicate;
 mod xpath_step;
 
+pub use arch_terms::ArchTerms;
 pub use comparison_operator::ComparisonOperator;
 pub use data_field::DataField;
 pub use data_file::DataFile;
