@@ -101,6 +101,11 @@ impl ApiMethod {
         let method = self.function.sig.ident.to_string();
         let exposure = &self.arguments.exposure;
         let description = self.description();
+        let permission = self
+            .arguments
+            .permission
+            .as_ref()
+            .map(|permission| quote! { .permission(#permission) });
         quote! {
             registry.method(
                 Self::NAME,
@@ -109,7 +114,7 @@ impl ApiMethod {
                     ::std::sync::Arc::new(#handler),
                     ::crisol_orm::MethodExposure::#exposure,
                     #description,
-                ),
+                )#permission,
             );
         }
     }

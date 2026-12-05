@@ -30,11 +30,14 @@ async fn macro_declared_modules_compute_override_and_read_typed_records() {
         .unwrap();
     assert_eq!(chain.call_order(), ["sales_stock", "sales"]);
     assert_eq!(chain.description, "Confirm the quotation");
+    assert_eq!(chain.permission.as_deref(), Some("sale.order.confirm"));
+    assert_eq!(chain.operation(), Some("confirm"));
     let count_chain = database
         .registry
         .method(SaleOrder::NAME, "order_count")
         .unwrap();
     assert_eq!(count_chain.description, "Count the orders");
+    assert_eq!(count_chain.operation(), Some("read"));
 
     let mut environment = database.environment().await;
     let partner = environment

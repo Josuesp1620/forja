@@ -64,7 +64,7 @@ pub struct SaleOrderLine {
 #[methods]
 impl SaleOrder {
     /// Confirm the quotation
-    #[api(write)]
+    #[api(write, permission = "sale.order.confirm")]
     async fn action_confirm(
         environment: &mut Environment,
         records: RecordSet,

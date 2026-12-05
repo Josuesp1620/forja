@@ -1,11 +1,13 @@
 use proc_macro2::{Ident, Span};
 use syn::{Attribute, LitStr};
 
-/// The arguments of `#[api(read|write|private, description = "..")]`.
+/// The arguments of `#[api(read|write|private, description = "..", permission = "model.operation")]`.
 pub struct ApiArguments {
     /// The `MethodExposure` variant.
     pub exposure: Ident,
     pub description: Option<LitStr>,
+    /// The named permission that guards the method (`sale.order.confirm`).
+    pub permission: Option<LitStr>,
 }
 
 impl ApiArguments {
@@ -17,9 +19,23 @@ impl ApiArguments {
     pub fn parse(attribute: &Attribute) -> syn::Result<Self> {
         let mut exposure: Option<Ident> = None;
         let mut description: Option<LitStr> = None;
+        let mut permission: Option<LitStr> = None;
         attribute.parse_nested_meta(|meta| {
             if meta.path.is_ident("description") {
                 description = Some(meta.value()?.parse()?);
+                return Ok(());
+            }
+            if meta.path.is_ident("permission") {
+                let name: LitStr = meta.value()?.parse()?;
+                if name.value().split('.').count() < 2
+                    || name.value().split('.').any(str::is_empty)
+                {
+                    return Err(syn::Error::new_spanned(
+                        &name,
+                        "a permission is named `<model>.<operation>`, e.g. `sale.order.confirm`",
+                    ));
+                }
+                permission = Some(name);
                 return Ok(());
             }
             let variant = Self::EXPOSURES
@@ -28,7 +44,7 @@ impl ApiArguments {
                 .map(|(_, variant)| *variant)
                 .ok_or_else(|| {
                     meta.error(
-                        "unknown api option; expected `read`, `write`, `private` or `description`",
+                        "unknown api option; expected `read`, `write`, `private`, `description` or `permission`",
                     )
                 })?;
             if exposure.is_some() {
@@ -43,9 +59,16 @@ impl ApiArguments {
                 "missing exposure: `#[api(read)]`, `#[api(write)]` or `#[api(private)]`",
             )
         })?;
+        if permission.is_some() && exposure == "Private" {
+            return Err(syn::Error::new_spanned(
+                attribute,
+                "a private method cannot have a permission",
+            ));
+        }
         Ok(Self {
             exposure,
             description,
+            permission,
         })
     }
 }
