@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
 use super::{
-    AggregateDefinition, FieldComputation, FieldComputer, FieldKind, OnDelete, SelectionOption,
+    AggregateDefinition, FieldComputation, FieldComputer, FieldIndex, FieldKind, OnDelete,
+    SelectionOption,
 };
 use crate::Value;
 
@@ -15,7 +16,7 @@ pub struct FieldDefinition {
     pub help: String,
     pub required: bool,
     pub readonly: bool,
-    pub index: bool,
+    pub index: FieldIndex,
     /// Never sent to AI agents nor exported.
     pub sensitive: bool,
     pub default: Option<Value>,
@@ -24,7 +25,11 @@ pub struct FieldDefinition {
 
 impl FieldDefinition {
     pub fn new(name: &str, kind: FieldKind) -> Self {
-        let index = matches!(kind, FieldKind::Many2one { .. });
+        let index = if matches!(kind, FieldKind::Many2one { .. }) {
+            FieldIndex::Btree
+        } else {
+            FieldIndex::None
+        };
         Self {
             name: name.to_owned(),
             kind,
@@ -143,7 +148,17 @@ impl FieldDefinition {
     }
 
     pub fn index(mut self, index: bool) -> Self {
-        self.index = index;
+        self.index = if index {
+            FieldIndex::Btree
+        } else {
+            FieldIndex::None
+        };
+        self
+    }
+
+    /// GIN trigram index for fast `ilike` searches on text columns.
+    pub fn trigram_index(mut self) -> Self {
+        self.index = FieldIndex::Trigram;
         self
     }
 

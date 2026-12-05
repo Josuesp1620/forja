@@ -12,6 +12,7 @@ pub struct ModelSchema {
     pub order: String,
     /// Module that declared the model, then every module that extended it.
     pub modules: Vec<String>,
+    pub unique_constraints: Vec<Vec<String>>,
     fields: Vec<FieldDefinition>,
     positions: HashMap<String, usize>,
 }
@@ -31,6 +32,7 @@ impl ModelSchema {
             description: definition.description,
             order: definition.order,
             modules: vec![module.to_owned()],
+            unique_constraints: definition.unique_constraints,
             fields: Vec::new(),
             positions: HashMap::new(),
         };

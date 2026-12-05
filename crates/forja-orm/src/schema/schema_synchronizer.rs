@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use forja_core::{FieldDefinition, FieldKind};
+use forja_core::{FieldDefinition, FieldIndex, FieldKind};
 use sqlx::Row;
 
 use super::SchemaReport;
@@ -13,6 +13,9 @@ use crate::{Environment, ModelSchema, OrmError};
 pub struct SchemaSynchronizer;
 
 impl SchemaSynchronizer {
+    /// Needs a role allowed to create extensions, or pg_trgm installed beforehand.
+    pub const TRIGRAM_EXTENSION_SQL: &'static str = "CREATE EXTENSION IF NOT EXISTS pg_trgm";
+
     pub async fn synchronize(environment: &mut Environment) -> Result<SchemaReport, OrmError> {
         let registry = environment.registry().clone();
         let mut columns = Self::existing_columns(environment).await?;
@@ -55,6 +58,7 @@ impl SchemaSynchronizer {
                     .push(format!("{}.{}", schema.table, field.name));
             }
         }
+        let mut trigram_ready = false;
         for schema in registry.models() {
             for field in schema.fields() {
                 match &field.kind {
@@ -102,15 +106,29 @@ impl SchemaSynchronizer {
                     }
                     _ => {}
                 }
-                if field.index && field.has_column() {
+                if field.has_column() && field.index != FieldIndex::None {
+                    if field.index == FieldIndex::Trigram && !trigram_ready {
+                        let sql = Self::TRIGRAM_EXTENSION_SQL.to_owned();
+                        environment
+                            .execute(SqlStatement::without_parameters(sql))
+                            .await?;
+                        trigram_ready = true;
+                    }
+                    let sql = Self::field_index_sql(&schema.table, field)?;
                     environment
-                        .execute(SqlStatement::without_parameters(Self::index_sql(
-                            &schema.table,
-                            &field.name,
-                        )?))
+                        .execute(SqlStatement::without_parameters(sql))
                         .await?;
                     report.indexes_ensured += 1;
                 }
+            }
+        }
+        for schema in registry.models() {
+            for columns in &schema.unique_constraints {
+                let sql = Self::unique_index_sql(&schema.table, columns)?;
+                environment
+                    .execute(SqlStatement::without_parameters(sql))
+                    .await?;
+                report.indexes_ensured += 1;
             }
         }
         Ok(report)
@@ -162,6 +180,31 @@ impl SchemaSynchronizer {
             SqlIdentifier::quote(relation)?,
             SqlIdentifier::quote(&schema.table)?,
             SqlIdentifier::quote(&target.table)?
+        ))
+    }
+
+    fn field_index_sql(table: &str, field: &FieldDefinition) -> Result<String, OrmError> {
+        if field.index != FieldIndex::Trigram {
+            return Self::index_sql(table, &field.name);
+        }
+        Ok(format!(
+            "CREATE INDEX IF NOT EXISTS {} ON {} USING gin ({} gin_trgm_ops)",
+            SqlIdentifier::quote(&Self::constraint_name(table, &field.name, "trigram"))?,
+            SqlIdentifier::quote(table)?,
+            SqlIdentifier::quote(&field.name)?
+        ))
+    }
+
+    fn unique_index_sql(table: &str, columns: &[String]) -> Result<String, OrmError> {
+        let quoted = columns
+            .iter()
+            .map(|column| SqlIdentifier::quote(column))
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(format!(
+            "CREATE UNIQUE INDEX IF NOT EXISTS {} ON {} ({})",
+            SqlIdentifier::quote(&Self::constraint_name(table, &columns.join("_"), "unique"))?,
+            SqlIdentifier::quote(table)?,
+            quoted.join(", ")
         ))
     }
 

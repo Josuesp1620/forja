@@ -95,3 +95,59 @@ async fn validation_rejects_missing_required_and_bad_selection() {
             .is_err()
     );
 }
+
+#[tokio::test]
+async fn trigram_index_serves_ilike_searches() {
+    use forja_core::{FieldDefinition, ModelDefinition, ModuleManifest};
+    use forja_orm::{Module, RegistryBuilder};
+    use sqlx::Row;
+
+    struct SearchModule;
+    impl Module for SearchModule {
+        fn manifest(&self) -> ModuleManifest {
+            ModuleManifest::new("search", "1.0.0", "Trigram test")
+        }
+        fn register(&self, registry: &mut RegistryBuilder) {
+            registry.model(
+                ModelDefinition::new("x.document", "Document")
+                    .field(FieldDefinition::char("title").trigram_index()),
+            );
+        }
+    }
+    let database = TestDatabase::create("trigram", &[&SearchModule], &["search"]).await;
+    let rows = sqlx::query("SELECT indexdef FROM pg_indexes WHERE tablename = 'x_document'")
+        .fetch_all(&database.pool)
+        .await
+        .unwrap();
+    let definitions: Vec<String> = rows.iter().map(|row| row.get(0)).collect();
+    assert!(
+        definitions
+            .iter()
+            .any(|definition| definition.contains("gin_trgm_ops")),
+        "{definitions:?}"
+    );
+
+    let mut environment = database.environment().await;
+    let documents = (0..5000)
+        .map(|index| FieldValues::new().with("title", format!("Invoice {index:05}")))
+        .collect();
+    environment.create("x.document", documents).await.unwrap();
+    environment.commit().await.unwrap();
+    let mut connection = database.pool.acquire().await.unwrap();
+    sqlx::query("SET enable_seqscan = off")
+        .execute(&mut *connection)
+        .await
+        .unwrap();
+    let plan: Vec<String> =
+        sqlx::query("EXPLAIN SELECT id FROM x_document WHERE title ILIKE '%oice 0421%'")
+            .fetch_all(&mut *connection)
+            .await
+            .unwrap()
+            .iter()
+            .map(|row| row.get(0))
+            .collect();
+    assert!(
+        plan.iter().any(|line| line.contains("Bitmap Index Scan")),
+        "{plan:?}"
+    );
+}
