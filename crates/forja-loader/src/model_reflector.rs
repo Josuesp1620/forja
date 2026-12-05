@@ -1,0 +1,245 @@
+use std::collections::HashMap;
+use std::hash::Hash;
+
+use forja_core::{Domain, FieldKind, FieldValues, Value};
+use forja_orm::sql::TranslatedText;
+use forja_orm::{Environment, ModelSchema, SearchOptions};
+
+use crate::{ExternalIdentifier, ExternalIdentifierStore, LoaderError};
+
+/// Writes the registry into `ir.model`, `ir.model.fields` and
+/// `ir.model.fields.selection` at every install and update, with Odoo's
+/// external identifiers (`base.model_res_partner`,
+/// `base.field_res_partner__city`, `base.selection__res_partner__type__contact`)
+/// in every module that declares or extends the model or the field. Labels
+/// are written in `en_US`; the `.po` files translate them like any record.
+pub struct ModelReflector;
+
+impl ModelReflector {
+    pub const MODEL_MODEL: &'static str = "ir.model";
+    pub const FIELD_MODEL: &'static str = "ir.model.fields";
+    pub const SELECTION_MODEL: &'static str = "ir.model.fields.selection";
+
+    /// Does nothing when the registry has no reflection models (no `base`).
+    pub async fn reflect(environment: &mut Environment) -> Result<(), LoaderError> {
+        if environment.registry().model(Self::SELECTION_MODEL).is_err() {
+            return Ok(());
+        }
+        let language = environment.language().to_owned();
+        environment.set_language(TranslatedText::SOURCE_LANGUAGE);
+        let reflected = Self::reflect_registry(environment).await;
+        environment.set_language(&language);
+        reflected
+    }
+
+    pub fn model_xml_name(model: &str) -> String {
+        format!("model_{}", model.replace('.', "_"))
+    }
+
+    pub fn field_xml_name(model: &str, field: &str) -> String {
+        format!("field_{}__{field}", model.replace('.', "_"))
+    }
+
+    pub fn selection_xml_name(model: &str, field: &str, value: &str) -> String {
+        format!(
+            "selection__{}__{field}__{}",
+            model.replace('.', "_"),
+            value.replace(['.', ' '], "_").to_lowercase()
+        )
+    }
+
+    async fn reflect_registry(environment: &mut Environment) -> Result<(), LoaderError> {
+        let registry = environment.registry().clone();
+        let schemas: Vec<&ModelSchema> = registry.models().collect();
+        let mut identifiers = Vec::new();
+
+        let model_ids = Self::synchronize(
+            environment,
+            Self::MODEL_MODEL,
+            &["model", "name", "order"],
+            |row| row.get("model").and_then(Value::as_text).map(str::to_owned),
+            schemas
+                .iter()
+                .map(|schema| {
+                    let values = FieldValues::new()
+                        .with("model", schema.name.as_str())
+                        .with("name", schema.description.as_str())
+                        .with("order", schema.order.as_str());
+                    (schema.name.clone(), values)
+                })
+                .collect(),
+        )
+        .await?;
+        for schema in &schemas {
+            for module in &schema.modules {
+                identifiers.push((
+                    ExternalIdentifier {
+                        module: module.clone(),
+                        name: Self::model_xml_name(&schema.name),
+                    },
+                    Self::MODEL_MODEL,
+                    model_ids[&schema.name],
+                ));
+            }
+        }
+
+        let mut desired_fields = Vec::new();
+        for schema in &schemas {
+            for field in schema.fields() {
+                let help = if field.help.is_empty() {
+                    Value::Null
+                } else {
+                    Value::from(field.help.as_str())
+                };
+                let relation = field.kind.comodel().map_or(Value::Null, Value::from);
+                let values = FieldValues::new()
+                    .with("name", field.name.as_str())
+                    .with("model", schema.name.as_str())
+                    .with("model_id", model_ids[&schema.name])
+                    .with("field_description", field.string.as_str())
+                    .with("help", help)
+                    .with("ttype", field.kind.type_name())
+                    .with("relation", relation)
+                    .with("required", field.required)
+                    .with(
+                        "readonly",
+                        field.readonly || ModelSchema::is_magic(&field.name),
+                    )
+                    .with("translate", field.translate);
+                desired_fields.push(((schema.name.clone(), field.name.clone()), values));
+            }
+        }
+        let field_ids = Self::synchronize(
+            environment,
+            Self::FIELD_MODEL,
+            &[
+                "name",
+                "model",
+                "model_id",
+                "field_description",
+                "help",
+                "ttype",
+                "relation",
+                "required",
+                "readonly",
+                "translate",
+            ],
+            |row| {
+                let model = row.get("model").and_then(Value::as_text)?;
+                let name = row.get("name").and_then(Value::as_text)?;
+                Some((model.to_owned(), name.to_owned()))
+            },
+            desired_fields,
+        )
+        .await?;
+
+        let mut desired_options = Vec::new();
+        for schema in &schemas {
+            for field in schema.fields() {
+                let field_key = (schema.name.clone(), field.name.clone());
+                for module in schema.field_modules(&field.name) {
+                    identifiers.push((
+                        ExternalIdentifier {
+                            module: module.clone(),
+                            name: Self::field_xml_name(&schema.name, &field.name),
+                        },
+                        Self::FIELD_MODEL,
+                        field_ids[&field_key],
+                    ));
+                }
+                let FieldKind::Selection(options) = &field.kind else {
+                    continue;
+                };
+                for (position, option) in options.iter().enumerate() {
+                    let values = FieldValues::new()
+                        .with("field_id", field_ids[&field_key])
+                        .with("value", option.value.as_str())
+                        .with("name", option.label.as_str())
+                        .with("sequence", position as i64);
+                    desired_options.push((
+                        (field_ids[&field_key], option.value.clone()),
+                        values,
+                        (schema.name.clone(), field.name.clone()),
+                    ));
+                }
+            }
+        }
+        let option_ids = Self::synchronize(
+            environment,
+            Self::SELECTION_MODEL,
+            &["field_id", "value", "name", "sequence"],
+            |row| {
+                let field_id = row.get("field_id").and_then(Value::as_integer)?;
+                let value = row.get("value").and_then(Value::as_text)?;
+                Some((field_id, value.to_owned()))
+            },
+            desired_options
+                .iter()
+                .map(|(key, values, _)| (key.clone(), values.clone()))
+                .collect(),
+        )
+        .await?;
+        for ((field_id, value), _, (model, field_name)) in &desired_options {
+            let Some(schema) = registry.model(model).ok() else {
+                continue;
+            };
+            for module in schema.field_modules(field_name) {
+                identifiers.push((
+                    ExternalIdentifier {
+                        module: module.clone(),
+                        name: Self::selection_xml_name(model, field_name, value),
+                    },
+                    Self::SELECTION_MODEL,
+                    option_ids[&(*field_id, value.clone())],
+                ));
+            }
+        }
+        ExternalIdentifierStore::register_all(environment, &identifiers).await
+    }
+
+    /// Creates the missing records in one batch and writes the ones that
+    /// changed; returns the id of every desired record by its key.
+    async fn synchronize<Key: Clone + Eq + Hash>(
+        environment: &mut Environment,
+        model: &str,
+        fields: &[&str],
+        key_of: impl Fn(&FieldValues) -> Option<Key>,
+        desired: Vec<(Key, FieldValues)>,
+    ) -> Result<HashMap<Key, i64>, LoaderError> {
+        let rows = environment
+            .search_read(model, &Domain::all(), fields, &SearchOptions::new())
+            .await?;
+        let mut existing = HashMap::with_capacity(rows.len());
+        for row in rows {
+            if let (Some(key), Some(id)) = (key_of(&row), row.get("id").and_then(Value::as_integer))
+            {
+                existing.insert(key, (id, row));
+            }
+        }
+        let mut ids = HashMap::with_capacity(desired.len());
+        let mut missing = Vec::new();
+        for (key, values) in desired {
+            match existing.get(&key) {
+                Some((id, row)) => {
+                    let changed = values
+                        .iter()
+                        .any(|(name, value)| row.get(name).unwrap_or(&Value::Null) != value);
+                    if changed {
+                        environment
+                            .browse(model, vec![*id])
+                            .write(environment, values)
+                            .await?;
+                    }
+                    ids.insert(key, *id);
+                }
+                None => missing.push((key, values)),
+            }
+        }
+        if !missing.is_empty() {
+            let (keys, values): (Vec<Key>, Vec<FieldValues>) = missing.into_iter().unzip();
+            let created = environment.create(model, values).await?;
+            ids.extend(keys.into_iter().zip(created.ids().iter().copied()));
+        }
+        Ok(ids)
+    }
+}

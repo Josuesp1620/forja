@@ -2,7 +2,9 @@ use std::path::Path;
 use std::sync::Arc;
 
 use forja_core::FieldKind;
-use forja_loader::{AddonsDirectory, ModuleInstaller, ViewArchService};
+use forja_loader::{
+    AddonsDirectory, ExternalIdentifier, ExternalIdentifierStore, ModuleInstaller, ViewArchService,
+};
 use forja_module_base::BaseModule;
 use forja_orm::{Environment, Module, RegistryBuilder};
 use forja_views::XmlDocumentWriter;
@@ -88,6 +90,124 @@ async fn xml_module_extends_model_and_view_and_reinstall_updates() {
     assert!(
         arch.contains("&quot;op&quot;:&quot;not&quot;"),
         "invisible must be compiled to JSON: {arch}"
+    );
+}
+
+async fn reflected_field(environment: &mut Environment, id: i64) -> forja_core::FieldValues {
+    environment
+        .browse("ir.model.fields", vec![id])
+        .read(
+            environment,
+            &["field_description", "help", "ttype", "write_date"],
+        )
+        .await
+        .unwrap()
+        .remove(0)
+}
+
+async fn identifiers(environment: &mut Environment, names: &[&str]) -> Vec<(String, i64)> {
+    let mut found = Vec::new();
+    for name in names {
+        let identifier = ExternalIdentifier::parse(name, "").unwrap();
+        if let Some((model, id, _)) = ExternalIdentifierStore::lookup(environment, &identifier)
+            .await
+            .unwrap()
+        {
+            found.push((model, id));
+        }
+    }
+    found
+}
+
+#[tokio::test]
+async fn models_fields_and_options_are_reflected_with_odoo_identifiers() {
+    let pool = fresh_pool("loader_reflection").await;
+    let addons = addons();
+    let mut modules: Vec<&dyn Module> = vec![&BaseModule];
+    modules.extend(addons.iter().map(|module| module as &dyn Module));
+    let registry =
+        Arc::new(RegistryBuilder::build(&modules, &["partner_note".to_owned()]).unwrap());
+    let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
+    ModuleInstaller::install(&mut environment, &modules)
+        .await
+        .unwrap();
+    let found = identifiers(
+        &mut environment,
+        &[
+            "base.model_res_partner",
+            "partner_note.model_res_partner",
+            "base.field_res_partner__city",
+            "base.field_res_users__login",
+            "partner_note.field_res_partner__x_note",
+            "base.selection__res_country__name_position__before",
+        ],
+    )
+    .await;
+    let models: Vec<&str> = found.iter().map(|(model, _)| model.as_str()).collect();
+    assert_eq!(
+        models,
+        [
+            "ir.model",
+            "ir.model",
+            "ir.model.fields",
+            "ir.model.fields",
+            "ir.model.fields",
+            "ir.model.fields.selection"
+        ]
+    );
+    assert_eq!(
+        found[0].1, found[1].1,
+        "one record, an identifier per module"
+    );
+    assert!(
+        identifiers(&mut environment, &["base.field_res_partner__x_note"])
+            .await
+            .is_empty(),
+        "base does not define the note"
+    );
+    let note = found[4].1;
+    let row = reflected_field(&mut environment, note).await;
+    assert_eq!(
+        row.get("field_description"),
+        Some(&forja_core::Value::from("Internal note"))
+    );
+    assert_eq!(row.get("ttype"), Some(&forja_core::Value::from("char")));
+    environment.commit().await.unwrap();
+
+    let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
+    ModuleInstaller::install(&mut environment, &modules)
+        .await
+        .unwrap();
+    let again = reflected_field(&mut environment, note).await;
+    assert_eq!(
+        again.get("write_date"),
+        row.get("write_date"),
+        "unchanged fields are not written again"
+    );
+    let catalog = forja_loader::TranslationCatalog::from_modules(&modules).unwrap();
+    forja_loader::LanguageInstaller::install(
+        &mut environment,
+        &catalog,
+        &["es_PE".to_owned(), "es_ES".to_owned()],
+        forja_loader::TranslationOverwrite::UpdatableRecords,
+    )
+    .await
+    .unwrap();
+    environment.set_language("es_PE");
+    let peruvian = reflected_field(&mut environment, note).await;
+    assert_eq!(
+        peruvian.get("field_description"),
+        Some(&forja_core::Value::from("Apunte interno"))
+    );
+    assert_eq!(
+        peruvian.get("help"),
+        Some(&forja_core::Value::from("Nota breve para el equipo"))
+    );
+    environment.set_language("es_ES");
+    let spanish = reflected_field(&mut environment, note).await;
+    assert_eq!(
+        spanish.get("field_description"),
+        Some(&forja_core::Value::from("Nota interna"))
     );
 }
 

@@ -5,12 +5,13 @@ use forja_orm::{Environment, Module, SchemaSynchronizer, SearchOptions};
 use serde_json::json;
 
 use crate::{
-    DataFileLoader, InstallReport, LanguageInstaller, LoaderError, TranslationCatalog,
-    TranslationOverwrite,
+    DataFileLoader, InstallReport, LanguageInstaller, LoaderError, ModelReflector,
+    TranslationCatalog, TranslationOverwrite,
 };
 
 /// Installs or updates the registry's modules in one transaction: schema,
-/// `ir.module.module` rows, then for each module in dependency order its
+/// model reflection (`ir.model`, `ir.model.fields`), `ir.module.module`
+/// rows, then for each module in dependency order its
 /// data files and its terms in every active language. A language a module
 /// activates also gets the terms of the modules loaded before it.
 pub struct ModuleInstaller;
@@ -30,6 +31,7 @@ impl ModuleInstaller {
             .iter()
             .map(|module| (module.manifest().name, *module))
             .collect();
+        ModelReflector::reflect(environment).await?;
         let catalog = TranslationCatalog::from_modules(available)?;
         let mut languages = LanguageInstaller::active_codes(environment).await?;
         let order = environment.registry().module_order().to_vec();

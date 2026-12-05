@@ -3,8 +3,9 @@ use forja_orm::{Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::models::{
     AuditEntry, Company, Country, CountryGroup, CountryState, Currency, CurrencyRate,
-    ExternalIdentifier, Group, InstalledModule, Language, Menu, ModelAccess, Partner, Sequence,
-    Session, User, View, WindowAction,
+    ExternalIdentifier, Group, InstalledModule, Language, Menu, ModelAccess, Partner,
+    ReflectedField, ReflectedModel, ReflectedSelection, Sequence, Session, User, View,
+    WindowAction,
 };
 
 /// Registers the base models, methods, data, views, menus and translations.
@@ -26,6 +27,9 @@ impl Module for BaseModule {
     fn register(&self, registry: &mut RegistryBuilder) {
         registry.model(InstalledModule::definition());
         registry.model(ExternalIdentifier::definition());
+        registry.model(ReflectedModel::definition());
+        registry.model(ReflectedField::definition());
+        registry.model(ReflectedSelection::definition());
         registry.model(View::definition());
         registry.model(WindowAction::definition());
         registry.model(Menu::definition());
