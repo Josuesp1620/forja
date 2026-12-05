@@ -21,9 +21,25 @@
         <field name="name">Currencies</field>
         <field name="res_model">res.currency</field>
     </record>
+    <record id="action_currency_rates" model="ir.actions.act_window">
+        <field name="name">Currency Rates</field>
+        <field name="res_model">res.currency.rate</field>
+    </record>
     <record id="action_countries" model="ir.actions.act_window">
         <field name="name">Countries</field>
         <field name="res_model">res.country</field>
+    </record>
+    <record id="action_country_states" model="ir.actions.act_window">
+        <field name="name">Fed. States</field>
+        <field name="res_model">res.country.state</field>
+    </record>
+    <record id="action_country_groups" model="ir.actions.act_window">
+        <field name="name">Country Group</field>
+        <field name="res_model">res.country.group</field>
+    </record>
+    <record id="action_languages" model="ir.actions.act_window">
+        <field name="name">Languages</field>
+        <field name="res_model">res.lang</field>
     </record>
     <record id="action_access" model="ir.actions.act_window">
         <field name="name">Access rights</field>
@@ -55,17 +71,34 @@
         <field name="action_id" ref="action_partners"/>
         <field name="sequence" type="int">10</field>
     </record>
+    <record id="menu_contacts_configuration" model="ir.ui.menu">
+        <field name="name">Configuration</field>
+        <field name="parent_id" ref="menu_contacts_root"/>
+        <field name="sequence" type="int">35</field>
+        <field name="group_ids" refs="group_system"/>
+    </record>
+    <record id="menu_localisation" model="ir.ui.menu">
+        <field name="name">Localization</field>
+        <field name="parent_id" ref="menu_contacts_configuration"/>
+        <field name="sequence" type="int">5</field>
+    </record>
     <record id="menu_countries" model="ir.ui.menu">
         <field name="name">Countries</field>
-        <field name="parent_id" ref="menu_contacts_root"/>
+        <field name="parent_id" ref="menu_localisation"/>
         <field name="action_id" ref="action_countries"/>
-        <field name="sequence" type="int">20</field>
+        <field name="sequence" type="int">1</field>
     </record>
-    <record id="menu_currencies" model="ir.ui.menu">
-        <field name="name">Currencies</field>
-        <field name="parent_id" ref="menu_contacts_root"/>
-        <field name="action_id" ref="action_currencies"/>
-        <field name="sequence" type="int">30</field>
+    <record id="menu_country_states" model="ir.ui.menu">
+        <field name="name">Fed. States</field>
+        <field name="parent_id" ref="menu_localisation"/>
+        <field name="action_id" ref="action_country_states"/>
+        <field name="sequence" type="int">2</field>
+    </record>
+    <record id="menu_country_groups" model="ir.ui.menu">
+        <field name="name">Country Group</field>
+        <field name="parent_id" ref="menu_localisation"/>
+        <field name="action_id" ref="action_country_groups"/>
+        <field name="sequence" type="int">3</field>
     </record>
 
     <record id="menu_settings_root" model="ir.ui.menu">
@@ -110,6 +143,34 @@
         <field name="parent_id" ref="menu_settings_root"/>
         <field name="action_id" ref="action_audit"/>
         <field name="sequence" type="int">60</field>
+    </record>
+    <record id="menu_translations" model="ir.ui.menu">
+        <field name="name">Translations</field>
+        <field name="parent_id" ref="menu_settings_root"/>
+        <field name="sequence" type="int">80</field>
+    </record>
+    <record id="menu_languages" model="ir.ui.menu">
+        <field name="name">Languages</field>
+        <field name="parent_id" ref="menu_translations"/>
+        <field name="action_id" ref="action_languages"/>
+        <field name="sequence" type="int">1</field>
+    </record>
+    <record id="menu_currency_configuration" model="ir.ui.menu">
+        <field name="name">Currencies</field>
+        <field name="parent_id" ref="menu_settings_root"/>
+        <field name="sequence" type="int">90</field>
+    </record>
+    <record id="menu_currencies" model="ir.ui.menu">
+        <field name="name">Currencies</field>
+        <field name="parent_id" ref="menu_currency_configuration"/>
+        <field name="action_id" ref="action_currencies"/>
+        <field name="sequence" type="int">1</field>
+    </record>
+    <record id="menu_currency_rates" model="ir.ui.menu">
+        <field name="name">Currency Rates</field>
+        <field name="parent_id" ref="menu_currency_configuration"/>
+        <field name="action_id" ref="action_currency_rates"/>
+        <field name="sequence" type="int">2</field>
     </record>
     <record id="menu_modules" model="ir.ui.menu">
         <field name="name">Modules</field>

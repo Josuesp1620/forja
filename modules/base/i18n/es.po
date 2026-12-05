@@ -28,8 +28,29 @@ msgstr "Acción que abre el menú"
 msgid "Active"
 msgstr "Activo"
 
+msgid "Addresses of this country need a state"
+msgstr "Las direcciones de este país requieren un estado"
+
+msgid "Addresses of this country need a zip code"
+msgstr "Las direcciones de este país requieren un código postal"
+
+msgid "Administrative divisions of a country. E.g. Fed. State, Department, Canton"
+msgstr "División administrativa de un país. Por ejemplo: estado federal, departamento, cantón"
+
+msgid "After Address"
+msgstr "Después de la dirección"
+
+msgid "After Amount"
+msgstr "Después del importe"
+
 msgid "Allowed companies"
 msgstr "Compañías permitidas"
+
+msgid "App color"
+msgstr "Color de la app"
+
+msgid "App icon"
+msgstr "Ícono de la app"
 
 msgid "Application"
 msgstr "Aplicación"
@@ -39,6 +60,9 @@ msgstr "Arquitectura"
 
 msgid "Archive"
 msgstr "Archivar"
+
+msgid "Archived"
+msgstr "Archivados"
 
 msgid "Archived contacts are hidden"
 msgstr "Los contactos archivados se ocultan"
@@ -58,8 +82,20 @@ msgstr "Registro de auditoría"
 msgid "Audit log"
 msgstr "Auditoría"
 
+msgid "Before Address"
+msgstr "Antes de la dirección"
+
+msgid "Before Amount"
+msgstr "Antes del importe"
+
 msgid "Changes"
 msgstr "Cambios"
+
+msgid "Character between groups of digits"
+msgstr "Carácter entre grupos de dígitos"
+
+msgid "Character between the integer and the decimal part"
+msgstr "Carácter entre la parte entera y la decimal"
 
 msgid "City"
 msgstr "Ciudad"
@@ -94,8 +130,14 @@ msgstr "Compañía dueña del contacto; vacío significa compartido por todas"
 msgid "Company used by default"
 msgstr "Compañía que se usa por defecto"
 
+msgid "Company using the rate; empty means every company"
+msgstr "Compañía que usa la tasa; vacío significa todas las compañías"
+
 msgid "Company using the sequence; empty means every company"
 msgstr "Compañía que usa la secuencia; vacío significa todas"
+
+msgid "Configuration"
+msgstr "Configuración"
 
 msgid "Contact"
 msgstr "Contacto"
@@ -112,8 +154,26 @@ msgstr "Contexto"
 msgid "Countries"
 msgstr "Países"
 
+msgid "Countries of the group"
+msgstr "Países del grupo"
+
 msgid "Country"
 msgstr "País"
+
+msgid "Country Calling Code"
+msgstr "Código telefónico del país"
+
+msgid "Country Code"
+msgstr "Código del país"
+
+msgid "Country Group"
+msgstr "Grupo de países"
+
+msgid "Country Groups"
+msgstr "Grupos de países"
+
+msgid "Country Name"
+msgstr "Nombre del país"
 
 msgid "Country name"
 msgstr "Nombre del país"
@@ -123,6 +183,12 @@ msgstr "País de la compañía"
 
 msgid "Country of the main address"
 msgstr "País de la dirección principal"
+
+msgid "Country state"
+msgstr "Estado del país"
+
+msgid "Country the state belongs to"
+msgstr "País al que pertenece el estado"
 
 msgid "Create"
 msgstr "Crear"
@@ -142,11 +208,47 @@ msgstr "Monedas"
 msgid "Currency"
 msgstr "Moneda"
 
+msgid "Currency Rate"
+msgstr "Tasa de cambio"
+
+msgid "Currency Rates"
+msgstr "Tasas de cambio"
+
+msgid "Currency Subunit"
+msgstr "Subunidad de la moneda"
+
+msgid "Currency Unit"
+msgstr "Unidad de la moneda"
+
+msgid "Currency numeric code"
+msgstr "Código numérico de la moneda"
+
 msgid "Currency of the accounting"
 msgstr "Moneda de la contabilidad"
 
+msgid "Currency the rate is for"
+msgstr "Moneda de la tasa"
+
 msgid "Current company"
 msgstr "Compañía actual"
+
+msgid "Customer Name Position"
+msgstr "Posición del nombre del cliente"
+
+msgid "Date"
+msgstr "Fecha"
+
+msgid "Date Format"
+msgstr "Formato de fecha"
+
+msgid "Day the rate applies from"
+msgstr "Día desde el que aplica la tasa"
+
+msgid "Day weeks start on in calendars"
+msgstr "Día en que empiezan las semanas en los calendarios"
+
+msgid "Decimal Separator"
+msgstr "Separador decimal"
 
 msgid "Decimal places"
 msgstr "Decimales"
@@ -172,17 +274,50 @@ msgstr "Dígitos después del punto decimal"
 msgid "Direct members"
 msgstr "Miembros directos"
 
+msgid "Direction"
+msgstr "Dirección"
+
+msgid "Display format to use for addresses belonging to this country, with %(street)s, %(street2)s, %(city)s, %(state_name)s, %(state_code)s, %(zip)s, %(country_name)s and %(country_code)s"
+msgstr "Formato de las direcciones de este país, con %(street)s, %(street2)s, %(city)s, %(state_name)s, %(state_code)s, %(zip)s, %(country_name)s y %(country_code)s"
+
 msgid "Domain"
 msgstr "Dominio"
 
 msgid "Email"
 msgstr "Correo electrónico"
 
+msgid "Emoji flag of the country"
+msgstr "Bandera del país en emoji"
+
+msgid "English and native name"
+msgstr "Nombre en inglés y en el propio idioma"
+
+msgid "Exchange rates by date and company"
+msgstr "Tasas de cambio por fecha y compañía"
+
 msgid "Expires"
 msgstr "Vence"
 
 msgid "External identifier"
 msgstr "Identificador externo"
+
+msgid "Fed. States"
+msgstr "Estados federales"
+
+msgid "First Day of Week"
+msgstr "Primer día de la semana"
+
+msgid "Flag"
+msgstr "Bandera"
+
+msgid "Formats"
+msgstr "Formatos"
+
+msgid "Friday"
+msgstr "Viernes"
+
+msgid "Full name of the currency, e.g. US Dollar"
+msgstr "Nombre completo de la moneda, por ejemplo dólar estadounidense"
 
 msgid "Full name shown in the interface"
 msgstr "Nombre completo que se muestra en la interfaz"
@@ -196,6 +331,12 @@ msgstr "Grupo al que aplica la regla; vacío significa todos los usuarios"
 msgid "Groups"
 msgstr "Grupos"
 
+msgid "Groups the country belongs to"
+msgstr "Grupos a los que pertenece el país"
+
+msgid "Hex color of the app tile on the home screen"
+msgstr "Color hexadecimal de la ficha de la app en el inicio"
+
 msgid "Holding company, if any"
 msgstr "Compañía matriz, si existe"
 
@@ -205,8 +346,17 @@ msgstr "ID"
 msgid "ISO 3166 two letter code"
 msgstr "Código ISO 3166 de dos letras"
 
-msgid "ISO 4217 code, e.g. PEN"
-msgstr "Código ISO 4217, por ejemplo PEN"
+msgid "ISO 3166-2 code without the country prefix, e.g. CA"
+msgstr "Código ISO 3166-2 sin el prefijo del país, por ejemplo CA"
+
+msgid "ISO 4217 code, e.g. USD"
+msgstr "Código ISO 4217, por ejemplo USD"
+
+msgid "ISO 4217 numeric code, e.g. 840"
+msgstr "Código numérico ISO 4217, por ejemplo 840"
+
+msgid "ISO code"
+msgstr "Código ISO"
 
 msgid "Id of the record"
 msgstr "Id del registro"
@@ -220,8 +370,14 @@ msgstr "Ids de los registros cambiados"
 msgid "Implied groups"
 msgstr "Grupos incluidos"
 
+msgid "Inactive"
+msgstr "Inactivo"
+
 msgid "Inactive currencies are hidden"
 msgstr "Las monedas inactivas se ocultan"
+
+msgid "Indian Grouping"
+msgstr "Agrupación india"
 
 msgid "Inherited view"
 msgstr "Vista heredada"
@@ -238,6 +394,15 @@ msgstr "Versión instalada"
 msgid "Interface language"
 msgstr "Idioma de la interfaz"
 
+msgid "International Grouping"
+msgstr "Agrupación internacional"
+
+msgid "International dialing prefix, e.g. 1 for the United States"
+msgstr "Prefijo internacional de marcado, por ejemplo 1 para Estados Unidos"
+
+msgid "Inverse Company Rate"
+msgstr "Tasa inversa de la compañía"
+
 msgid "Is a company"
 msgstr "Es una compañía"
 
@@ -253,14 +418,29 @@ msgstr "Etiqueta del menú"
 msgid "Language"
 msgstr "Idioma"
 
+msgid "Languages"
+msgstr "Idiomas"
+
 msgid "Last updated by"
 msgstr "Actualizado por"
 
 msgid "Last updated on"
 msgstr "Actualizado el"
 
+msgid "Layout in Reports"
+msgstr "Diseño en los reportes"
+
+msgid "Left-to-Right"
+msgstr "De izquierda a derecha"
+
 msgid "Legal name of the company"
 msgstr "Razón social de la compañía"
+
+msgid "Locale Code"
+msgstr "Código de configuración regional"
+
+msgid "Localization"
+msgstr "Localización"
 
 msgid "Login"
 msgstr "Usuario"
@@ -270,6 +450,9 @@ msgstr "Menor aparece primero"
 
 msgid "Lower applies first"
 msgstr "Menor se aplica primero"
+
+msgid "Lucide icon name shown on the home screen for root menus"
+msgstr "Nombre del ícono Lucide que se muestra en el inicio para los menús raíz"
 
 msgid "Main currency of the country"
 msgstr "Moneda principal del país"
@@ -337,11 +520,17 @@ msgstr "Módulo dueño del identificador"
 msgid "Modules"
 msgstr "Módulos"
 
+msgid "Monday"
+msgstr "Lunes"
+
 msgid "Name"
 msgstr "Nombre"
 
 msgid "Name of the group"
 msgstr "Nombre del grupo"
+
+msgid "Name of the hundredth part, used to write amounts in words"
+msgstr "Nombre de la centésima parte, usado para escribir importes en letras"
 
 msgid "Name of the person or organization"
 msgstr "Nombre de la persona u organización"
@@ -349,11 +538,26 @@ msgstr "Nombre de la persona u organización"
 msgid "Name of the sequence"
 msgstr "Nombre de la secuencia"
 
+msgid "Name of the tax identification number in this country"
+msgstr "Nombre del número de identificación tributaria en este país"
+
+msgid "Name of the unit, used to write amounts in words"
+msgstr "Nombre de la unidad, usado para escribir importes en letras"
+
 msgid "Next number"
 msgstr "Siguiente número"
 
+msgid "No"
+msgstr "No"
+
+msgid "None"
+msgstr "Sin valor"
+
 msgid "Number the next document gets"
 msgstr "Número que recibirá el siguiente documento"
+
+msgid "Only active languages can be chosen"
+msgstr "Solo se pueden elegir idiomas activos"
 
 msgid "Only these groups see the menu; empty means everyone"
 msgstr "Solo estos grupos ven el menú; vacío significa todos"
@@ -382,6 +586,9 @@ msgstr "Menú padre"
 msgid "Password hash"
 msgstr "Hash de contraseña"
 
+msgid "People"
+msgstr "Personas"
+
 msgid "People of this organization"
 msgstr "Personas de esta organización"
 
@@ -391,8 +598,14 @@ msgstr "Teléfono"
 msgid "Prefix"
 msgstr "Prefijo"
 
+msgid "Price Accuracy"
+msgstr "Precisión del precio"
+
 msgid "Priority"
 msgstr "Prioridad"
+
+msgid "Rates"
+msgstr "Tasas"
 
 msgid "Read"
 msgstr "Leer"
@@ -409,11 +622,20 @@ msgstr "Compañía relacionada"
 msgid "Related contact"
 msgstr "Contacto relacionado"
 
+msgid "Right-to-Left"
+msgstr "De derecha a izquierda"
+
 msgid "Rounding"
 msgstr "Redondeo"
 
 msgid "SHA-256 of the session token"
 msgstr "SHA-256 del token de sesión"
+
+msgid "Saturday"
+msgstr "Sábado"
+
+msgid "Separator Format"
+msgstr "Formato de separador"
 
 msgid "Sequence"
 msgstr "Secuencia"
@@ -427,8 +649,26 @@ msgstr "Sesión"
 msgid "Settings"
 msgstr "Ajustes"
 
+msgid "Short code of the group, e.g. EU"
+msgstr "Código corto del grupo, por ejemplo EU"
+
 msgid "Smallest unit, e.g. 0.01"
 msgstr "Unidad mínima, por ejemplo 0.01"
+
+msgid "State"
+msgstr "Estado"
+
+msgid "State Code"
+msgstr "Código del estado"
+
+msgid "State Name"
+msgstr "Nombre del estado"
+
+msgid "State Required"
+msgstr "Estado requerido"
+
+msgid "States"
+msgstr "Estados"
 
 msgid "Status"
 msgstr "Estado"
@@ -439,11 +679,20 @@ msgstr "Calle"
 msgid "Street of the main address"
 msgstr "Calle de la dirección principal"
 
+msgid "Subdivisions of the country"
+msgstr "Subdivisiones del país"
+
 msgid "Summary"
 msgstr "Resumen"
 
+msgid "Sunday"
+msgstr "Domingo"
+
 msgid "Symbol"
 msgstr "Símbolo"
+
+msgid "Symbol Position"
+msgstr "Posición del símbolo"
 
 msgid "Symbol shown next to amounts"
 msgstr "Símbolo junto a los importes"
@@ -454,6 +703,9 @@ msgstr "RUC / NIF"
 msgid "Tax identification number"
 msgstr "Número de identificación tributaria"
 
+msgid "Technical Rate"
+msgstr "Tasa técnica"
+
 msgid "Technical name"
 msgstr "Nombre técnico"
 
@@ -463,8 +715,29 @@ msgstr "Nombre técnico del modelo"
 msgid "Text before the number"
 msgstr "Texto antes del número"
 
+msgid "The International Grouping will represent 123456789 to be 123,456,789.00; The Indian Grouping will represent it as 12,34,56,789.00"
+msgstr "La agrupación internacional representa 123456789 como 123,456,789.00; la agrupación india lo representa como 12,34,56,789.00"
+
+msgid "The rate of the currency to the currency of rate 1"
+msgstr "La tasa de la moneda respecto a la moneda de tasa 1"
+
 msgid "The session stops working after this moment"
 msgstr "La sesión deja de funcionar después de este momento"
+
+msgid "This ISO code is the name of po files to use for translations"
+msgstr "Este código ISO es el nombre de los archivos po que se usan para las traducciones"
+
+msgid "This field is used to set/get locales for user"
+msgstr "Este campo se usa para fijar u obtener la configuración regional del usuario"
+
+msgid "Thousands Separator"
+msgstr "Separador de miles"
+
+msgid "Thursday"
+msgstr "Jueves"
+
+msgid "Time Format"
+msgstr "Formato de hora"
 
 msgid "Timezone"
 msgstr "Zona horaria"
@@ -478,8 +751,20 @@ msgstr "Por actualizar"
 msgid "Token hash"
 msgstr "Hash del token"
 
+msgid "Translations"
+msgstr "Traducciones"
+
+msgid "Tuesday"
+msgstr "Martes"
+
 msgid "Unique module name"
 msgstr "Nombre único del módulo"
+
+msgid "Units"
+msgstr "Unidades"
+
+msgid "Units of the currency of rate 1 for one unit of this currency"
+msgstr "Unidades de la moneda de tasa 1 por una unidad de esta moneda"
 
 msgid "Updated"
 msgstr "Actualizado"
@@ -499,6 +784,9 @@ msgstr "Usuarios"
 msgid "Values sent with the change"
 msgstr "Valores enviados con el cambio"
 
+msgid "Vat Label"
+msgstr "Etiqueta del NIF"
+
 msgid "Version"
 msgstr "Versión"
 
@@ -514,11 +802,20 @@ msgstr "Nombre de la vista"
 msgid "View this one extends"
 msgstr "Vista que esta extiende"
 
+msgid "Wednesday"
+msgstr "Miércoles"
+
 msgid "What happened"
 msgstr "Qué pasó"
 
 msgid "What the module does"
 msgstr "Qué hace el módulo"
+
+msgid "Whether the name goes before or after the address"
+msgstr "Si el nombre va antes o después de la dirección"
+
+msgid "Whether the symbol goes before or after the amount"
+msgstr "Si el símbolo va antes o después del importe"
 
 msgid "Who did it"
 msgstr "Quién lo hizo"
@@ -526,38 +823,29 @@ msgstr "Quién lo hizo"
 msgid "Window action"
 msgstr "Acción de ventana"
 
+msgid "With email"
+msgstr "Con correo"
+
 msgid "Write"
 msgstr "Escribir"
+
+msgid "Writing direction of the language"
+msgstr "Dirección de escritura del idioma"
 
 msgid "XML of the view or of the extension"
 msgstr "XML de la vista o de la extensión"
 
-msgid "App icon"
-msgstr "Ícono de la app"
-
-msgid "Lucide icon name shown on the home screen for root menus"
-msgstr "Nombre del ícono Lucide que se muestra en el inicio para los menús raíz"
-
-msgid "App color"
-msgstr "Color de la app"
-
-msgid "Hex color of the app tile on the home screen"
-msgstr "Color hexadecimal de la ficha de la app en el inicio"
-
-msgid "People"
-msgstr "Personas"
-
-msgid "With email"
-msgstr "Con correo"
-
-msgid "Archived"
-msgstr "Archivados"
-
-msgid "None"
-msgstr "Sin valor"
-
 msgid "Yes"
 msgstr "Sí"
 
-msgid "No"
-msgstr "No"
+msgid "Zip Required"
+msgstr "Código postal requerido"
+
+msgid "e.g. Europe"
+msgstr "por ejemplo Europa"
+
+msgid "strftime format of dates, e.g. %d/%m/%Y"
+msgstr "Formato strftime de las fechas, por ejemplo %d/%m/%Y"
+
+msgid "strftime format of times, e.g. %H:%M:%S"
+msgstr "Formato strftime de las horas, por ejemplo %H:%M:%S"

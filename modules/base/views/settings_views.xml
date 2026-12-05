@@ -107,29 +107,6 @@
         </field>
     </record>
 
-    <record id="view_currency_list" model="ir.ui.view">
-        <field name="name">res.currency.list</field>
-        <field name="model">res.currency</field>
-        <field name="arch" type="xml">
-            <list string="Currencies">
-                <field name="name"/>
-                <field name="symbol"/>
-                <field name="rounding"/>
-                <field name="active"/>
-            </list>
-        </field>
-    </record>
-    <record id="view_country_list" model="ir.ui.view">
-        <field name="name">res.country.list</field>
-        <field name="model">res.country</field>
-        <field name="arch" type="xml">
-            <list string="Countries">
-                <field name="name"/>
-                <field name="code"/>
-                <field name="currency_id"/>
-            </list>
-        </field>
-    </record>
 
     <record id="view_access_list" model="ir.ui.view">
         <field name="name">ir.model.access.list</field>

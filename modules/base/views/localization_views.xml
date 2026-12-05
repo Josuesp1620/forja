@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<forja>
+    <record id="view_country_list" model="ir.ui.view">
+        <field name="name">res.country.list</field>
+        <field name="model">res.country</field>
+        <field name="arch" type="xml">
+            <list string="Countries">
+                <field name="flag"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="phone_code"/>
+                <field name="currency_id"/>
+                <field name="vat_label" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_country_search" model="ir.ui.view">
+        <field name="name">res.country.search</field>
+        <field name="model">res.country</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="country_group_ids"/>
+                <filter name="zip_required" string="Zip Required" domain='[["zip_required", "=", true]]'/>
+                <filter name="state_required" string="State Required" domain='[["state_required", "=", true]]'/>
+                <group>
+                    <filter name="group_currency" string="Currency" group_by="currency_id"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_country_state_list" model="ir.ui.view">
+        <field name="name">res.country.state.list</field>
+        <field name="model">res.country.state</field>
+        <field name="arch" type="xml">
+            <list string="States">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="country_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_country_state_form" model="ir.ui.view">
+        <field name="name">res.country.state.form</field>
+        <field name="model">res.country.state</field>
+        <field name="arch" type="xml">
+            <form string="State">
+                <sheet>
+                    <group name="main">
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="country_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_country_state_search" model="ir.ui.view">
+        <field name="name">res.country.state.search</field>
+        <field name="model">res.country.state</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="country_id"/>
+                <group>
+                    <filter name="group_country" string="Country" group_by="country_id"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_country_group_list" model="ir.ui.view">
+        <field name="name">res.country.group.list</field>
+        <field name="model">res.country.group</field>
+        <field name="arch" type="xml">
+            <list string="Country Group">
+                <field name="name"/>
+                <field name="code"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_country_group_form" model="ir.ui.view">
+        <field name="name">res.country.group.form</field>
+        <field name="model">res.country.group</field>
+        <field name="arch" type="xml">
+            <form string="Country Group">
+                <sheet>
+                    <h1><field name="name" placeholder="e.g. Europe"/></h1>
+                    <group name="main">
+                        <field name="code"/>
+                    </group>
+                    <notebook>
+                        <page name="countries" string="Countries">
+                            <field name="country_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_country_group_search" model="ir.ui.view">
+        <field name="name">res.country.group.search</field>
+        <field name="model">res.country.group</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="country_ids"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_currency_list" model="ir.ui.view">
+        <field name="name">res.currency.list</field>
+        <field name="model">res.currency</field>
+        <field name="arch" type="xml">
+            <list string="Currencies">
+                <field name="name"/>
+                <field name="full_name"/>
+                <field name="symbol"/>
+                <field name="position" optional="hide"/>
+                <field name="rounding" optional="hide"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_currency_form" model="ir.ui.view">
+        <field name="name">res.currency.form</field>
+        <field name="model">res.currency</field>
+        <field name="arch" type="xml">
+            <form string="Currency">
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group name="main">
+                        <group name="currency_details">
+                            <field name="full_name"/>
+                            <field name="symbol"/>
+                            <field name="position"/>
+                            <field name="active"/>
+                        </group>
+                        <group name="price_accuracy" string="Price Accuracy">
+                            <field name="rounding"/>
+                            <field name="decimal_places"/>
+                            <field name="iso_numeric"/>
+                        </group>
+                        <group name="units" string="Units">
+                            <field name="currency_unit_label"/>
+                            <field name="currency_subunit_label"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="rates" string="Rates">
+                            <field name="rate_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_currency_search" model="ir.ui.view">
+        <field name="name">res.currency.search</field>
+        <field name="model">res.currency</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="full_name"/>
+                <filter name="archived" string="Archived" domain='[["active", "=", false]]'/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_currency_rate_list" model="ir.ui.view">
+        <field name="name">res.currency.rate.list</field>
+        <field name="model">res.currency.rate</field>
+        <field name="arch" type="xml">
+            <list string="Currency Rates">
+                <field name="name"/>
+                <field name="currency_id"/>
+                <field name="company_id"/>
+                <field name="rate"/>
+                <field name="inverse_company_rate"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_currency_rate_form" model="ir.ui.view">
+        <field name="name">res.currency.rate.form</field>
+        <field name="model">res.currency.rate</field>
+        <field name="arch" type="xml">
+            <form string="Currency Rate">
+                <sheet>
+                    <group name="main">
+                        <group name="rate">
+                            <field name="name"/>
+                            <field name="currency_id"/>
+                            <field name="company_id"/>
+                        </group>
+                        <group name="values">
+                            <field name="rate"/>
+                            <field name="inverse_company_rate"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_currency_rate_search" model="ir.ui.view">
+        <field name="name">res.currency.rate.search</field>
+        <field name="model">res.currency.rate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="currency_id"/>
+                <field name="name"/>
+                <field name="company_id"/>
+                <group>
+                    <filter name="group_currency" string="Currency" group_by="currency_id"/>
+                    <filter name="group_date" string="Date" group_by="name:month"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_lang_list" model="ir.ui.view">
+        <field name="name">res.lang.list</field>
+        <field name="model">res.lang</field>
+        <field name="arch" type="xml">
+            <list string="Languages">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="iso_code"/>
+                <field name="direction"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_lang_form" model="ir.ui.view">
+        <field name="name">res.lang.form</field>
+        <field name="model">res.lang</field>
+        <field name="arch" type="xml">
+            <form string="Languages">
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group name="main">
+                        <group name="identity">
+                            <field name="code"/>
+                            <field name="iso_code"/>
+                            <field name="active"/>
+                            <field name="direction"/>
+                        </group>
+                        <group name="formats" string="Formats">
+                            <field name="date_format"/>
+                            <field name="time_format"/>
+                            <field name="week_start"/>
+                            <field name="decimal_point"/>
+                            <field name="thousands_sep"/>
+                            <field name="grouping"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_lang_search" model="ir.ui.view">
+        <field name="name">res.lang.search</field>
+        <field name="model">res.lang</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <filter name="archived" string="Inactive" domain='[["active", "=", false]]'/>
+            </search>
+        </field>
+    </record>
+</forja>

@@ -78,6 +78,10 @@ impl Module for BaseModule {
                 include_str!("../views/partner_views.xml"),
             ),
             ModuleDataFile::new(
+                "views/localization_views.xml",
+                include_str!("../views/localization_views.xml"),
+            ),
+            ModuleDataFile::new(
                 "views/settings_views.xml",
                 include_str!("../views/settings_views.xml"),
             ),
