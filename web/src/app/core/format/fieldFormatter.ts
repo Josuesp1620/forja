@@ -26,6 +26,10 @@ export class FieldFormatter {
     switch (field.type) {
       case 'many2one':
         return Array.isArray(value) ? String(value[1]) : String(value);
+      case 'binary':
+        return this.transloco.translate('values.file');
+      case 'image':
+        return '';
       case 'selection':
         return field.selection?.find(([key]) => key === value)?.[1] ?? String(value);
       case 'float':

@@ -83,7 +83,12 @@ export class FieldNode {
   });
   protected readonly showsText = computed(() => {
     const field = this.field();
-    return this.readonly() && field !== undefined && FieldNode.textWhenReadonly.has(field.type);
+    return (
+      this.readonly() &&
+      field !== undefined &&
+      FieldNode.textWhenReadonly.has(field.type) &&
+      namedWidgets[this.node().attrs['widget'] ?? ''] === undefined
+    );
   });
   protected readonly readonlyText = computed(() => {
     const field = this.field();
@@ -92,6 +97,8 @@ export class FieldNode {
   protected readonly widget = computed(
     () => namedWidgets[this.node().attrs['widget'] ?? ''] ?? widgetRegistry[this.field()?.type ?? 'char'],
   );
+  /** Odoo's `oe_avatar`: the record's picture floats to the top right of the sheet. */
+  private readonly isAvatar = computed(() => (this.node().attrs['class'] ?? '').split(/\s+/).includes('oe_avatar'));
   protected readonly widgetInputs = computed(() => ({
     fieldName: this.fieldName(),
     field: this.field(),
@@ -108,7 +115,7 @@ export class FieldNode {
       case 'title':
         return 'block';
       default:
-        return 'block py-1';
+        return this.isAvatar() ? 'float-right mb-2 ml-4 block' : 'block py-1';
     }
   });
 }

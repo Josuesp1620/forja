@@ -1,10 +1,12 @@
 import type { Type } from '@angular/core';
 import type { FieldType } from '../../../core/api/types/fieldDescription';
+import { BinaryWidget } from './binaryWidget';
 import { BooleanWidget } from './booleanWidget';
 import { CharWidget } from './charWidget';
 import { DateWidget } from './dateWidget';
 import { DatetimeWidget } from './datetimeWidget';
 import type { FieldWidget } from './fieldWidget';
+import { ImageWidget } from './imageWidget';
 import { JsonWidget } from './jsonWidget';
 import { Many2manyWidget } from './many2manyWidget';
 import { Many2oneWidget } from './many2oneWidget';
@@ -29,4 +31,6 @@ export const widgetRegistry = {
   many2many: Many2manyWidget,
   one2many: One2manyWidget,
   json: JsonWidget,
+  binary: BinaryWidget,
+  image: ImageWidget,
 } satisfies Record<FieldType, Type<FieldWidget>>;

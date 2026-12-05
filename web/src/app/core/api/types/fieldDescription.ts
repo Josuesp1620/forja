@@ -12,7 +12,9 @@ export type FieldType =
   | 'many2one'
   | 'one2many'
   | 'many2many'
-  | 'json';
+  | 'json'
+  | 'binary'
+  | 'image';
 
 export type SelectionOption = [string, string];
 
