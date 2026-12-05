@@ -14,7 +14,12 @@ use super::{GrantCondition, Group, User};
 )]
 pub struct Grant {
     pub id: i64,
-    #[field(string = "Name", help = "Description of the permission", required, translate)]
+    #[field(
+        string = "Name",
+        help = "Description of the permission",
+        required,
+        translate
+    )]
     pub name: String,
     #[field(
         string = "Active",

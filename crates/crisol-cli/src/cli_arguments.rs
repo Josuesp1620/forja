@@ -46,6 +46,9 @@ pub enum CliCommand {
         /// Mark the session cookie Secure (behind HTTPS).
         #[arg(long)]
         secure_cookie: bool,
+        /// Largest uploaded file, in bytes (Odoo's web.max_file_upload_size: 128 MiB).
+        #[arg(long, env = "CRISOL_MAX_UPLOAD_SIZE", default_value_t = 128 * 1024 * 1024)]
+        max_upload_size: usize,
     },
     /// Print the translation template (.pot) of a module, or with `--lang` its .po file.
     I18nExport {

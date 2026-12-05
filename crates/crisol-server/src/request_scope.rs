@@ -56,7 +56,8 @@ impl RequestScope {
             .with_companies(user.company_ids.clone())
             .with_company(user.company_id)
             .with_language(&user.lang)
-            .with_access_policy(policy.clone());
+            .with_access_policy(policy.clone())
+            .with_attachment_store(state.attachment_store.clone());
         Ok(Self {
             environment,
             user,

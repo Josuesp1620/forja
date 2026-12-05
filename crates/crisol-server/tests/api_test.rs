@@ -6,7 +6,7 @@ use axum::http::{Request, StatusCode, header};
 use crisol_core::{Domain, DomainOperator, FieldValues};
 use crisol_loader::{LanguageInstaller, ModuleInstaller, TranslationCatalog, TranslationOverwrite};
 use crisol_module_base::BaseModule;
-use crisol_orm::{Environment, Module, RegistryBuilder, SearchOptions};
+use crisol_orm::{DiskAttachmentStore, Environment, Module, RegistryBuilder, SearchOptions};
 use crisol_security::{Authenticator, PermissionEngine};
 use crisol_server::{CrisolServer, ServerState};
 use http_body_util::BodyExt;
@@ -84,6 +84,10 @@ impl TestServer {
             translations,
             permissions: PermissionEngine::new(),
             secure_cookie: false,
+            attachment_store: Arc::new(DiskAttachmentStore::new(
+                std::env::temp_dir().join(format!("crisol_{database}")),
+            )),
+            max_upload_bytes: 1024 * 1024,
         };
         Self {
             router: CrisolServer::router(state, None),

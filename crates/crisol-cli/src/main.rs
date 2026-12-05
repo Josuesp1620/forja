@@ -30,13 +30,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             listen,
             web_dir,
             secure_cookie,
+            max_upload_size,
         } => {
+            let filestore =
+                FilestoreLocation::resolve(arguments.filestore.as_deref(), database_url)?;
             commands::ServeCommand::run(
                 database_url,
                 &catalog,
                 listen,
                 web_dir.as_deref(),
                 secure_cookie,
+                &filestore,
+                max_upload_size,
             )
             .await?
         }

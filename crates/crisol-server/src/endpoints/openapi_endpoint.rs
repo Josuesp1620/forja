@@ -40,8 +40,14 @@ impl OpenApiEndpoint {
             ("name_search", "Search records by name"),
             ("read_group", "Group records with counts and sums"),
             ("history", "Audit trail of one record"),
-            ("export", "Read records to export (needs the export operation)"),
-            ("import", "Create records from imported rows (needs the import operation)"),
+            (
+                "export",
+                "Read records to export (needs the export operation)",
+            ),
+            (
+                "import",
+                "Create records from imported rows (needs the import operation)",
+            ),
         ] {
             paths.insert(
                 format!("/api/v1/models/{{model}}/{path}"),
