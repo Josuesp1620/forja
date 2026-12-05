@@ -25,7 +25,7 @@ pub struct User {
     pub password_hash: Option<String>,
     #[field(help = "Archived users cannot log in", default = true)]
     pub active: bool,
-    #[field(string = "Language", help = "Interface language", default = "es_PE")]
+    #[field(string = "Language", help = "Interface language", default = "en_US")]
     pub lang: String,
     #[field(
         string = "Timezone",
