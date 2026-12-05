@@ -1,0 +1,71 @@
+use forja_core::FieldValues;
+
+use super::{ReadExecutor, UnlinkExecutor, WriteExecutor};
+use crate::{Environment, NextMethod, OrmError};
+
+/// An ordered set of record ids of one model (Odoo's recordset).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecordSet {
+    model: String,
+    ids: Vec<i64>,
+}
+
+impl RecordSet {
+    pub fn new(model: &str, ids: Vec<i64>) -> Self {
+        Self {
+            model: model.to_owned(),
+            ids,
+        }
+    }
+
+    pub fn model(&self) -> &str {
+        &self.model
+    }
+
+    pub fn ids(&self) -> &[i64] {
+        &self.ids
+    }
+
+    pub fn len(&self) -> usize {
+        self.ids.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.ids.is_empty()
+    }
+
+    /// Reads the given fields (all fields when empty) in one query per table.
+    pub async fn read(
+        &self,
+        environment: &mut Environment,
+        field_names: &[&str],
+    ) -> Result<Vec<FieldValues>, OrmError> {
+        ReadExecutor::read(environment, &self.model, &self.ids, field_names).await
+    }
+
+    /// Writes the same values on every record with one UPDATE.
+    pub async fn write(
+        &self,
+        environment: &mut Environment,
+        values: FieldValues,
+    ) -> Result<(), OrmError> {
+        WriteExecutor::write(environment, &self.model, &self.ids, values).await
+    }
+
+    pub async fn unlink(&self, environment: &mut Environment) -> Result<(), OrmError> {
+        UnlinkExecutor::unlink(environment, &self.model, &self.ids).await
+    }
+
+    /// Calls a model method through its full inheritance chain.
+    pub async fn call(
+        &self,
+        environment: &mut Environment,
+        method: &str,
+        arguments: serde_json::Value,
+    ) -> Result<serde_json::Value, OrmError> {
+        let chain = environment.registry().method(&self.model, method)?.clone();
+        NextMethod::entry(chain)
+            .call(environment, self.clone(), arguments)
+            .await
+    }
+}

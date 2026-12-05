@@ -1,0 +1,110 @@
+use std::collections::HashMap;
+
+use forja_core::{FieldComputation, FieldDefinition, ForjaError, ModelDefinition};
+
+/// A model after every module's extensions have been merged: the final
+/// field list and the table that stores it.
+#[derive(Debug, Clone)]
+pub struct ModelSchema {
+    pub name: String,
+    pub description: String,
+    pub table: String,
+    pub order: String,
+    /// Module that declared the model, then every module that extended it.
+    pub modules: Vec<String>,
+    fields: Vec<FieldDefinition>,
+    positions: HashMap<String, usize>,
+}
+
+impl ModelSchema {
+    pub const ID: &'static str = "id";
+    pub const CREATE_DATE: &'static str = "create_date";
+    pub const WRITE_DATE: &'static str = "write_date";
+    pub const CREATE_UID: &'static str = "create_uid";
+    pub const WRITE_UID: &'static str = "write_uid";
+    pub const COMPANY_ID: &'static str = "company_id";
+
+    pub fn from_definition(definition: ModelDefinition, module: &str) -> Self {
+        let mut schema = Self {
+            table: definition.name.replace('.', "_"),
+            name: definition.name,
+            description: definition.description,
+            order: definition.order,
+            modules: vec![module.to_owned()],
+            fields: Vec::new(),
+            positions: HashMap::new(),
+        };
+        for field in Self::magic_fields() {
+            schema.put_field(field);
+        }
+        for field in definition.fields {
+            schema.put_field(field);
+        }
+        schema
+    }
+
+    /// Adds a field, or replaces it when an extension redefines it.
+    pub fn put_field(&mut self, field: FieldDefinition) {
+        match self.positions.get(&field.name) {
+            Some(position) => self.fields[*position] = field,
+            None => {
+                self.positions.insert(field.name.clone(), self.fields.len());
+                self.fields.push(field);
+            }
+        }
+    }
+
+    pub fn field(&self, name: &str) -> Result<&FieldDefinition, ForjaError> {
+        self.positions
+            .get(name)
+            .map(|position| &self.fields[*position])
+            .ok_or_else(|| ForjaError::UnknownField {
+                model: self.name.clone(),
+                field: name.to_owned(),
+            })
+    }
+
+    pub fn has_field(&self, name: &str) -> bool {
+        self.positions.contains_key(name)
+    }
+
+    pub fn fields(&self) -> &[FieldDefinition] {
+        &self.fields
+    }
+
+    pub fn column_fields(&self) -> impl Iterator<Item = &FieldDefinition> {
+        self.fields.iter().filter(|field| field.has_column())
+    }
+
+    /// Stored fields computed from the same record, in declaration order.
+    pub fn same_record_computed_fields(&self) -> impl Iterator<Item = &FieldDefinition> {
+        self.fields
+            .iter()
+            .filter(|field| matches!(field.computation, Some(FieldComputation::SameRecord { .. })))
+    }
+
+    pub fn is_magic(name: &str) -> bool {
+        matches!(
+            name,
+            Self::ID | Self::CREATE_DATE | Self::WRITE_DATE | Self::CREATE_UID | Self::WRITE_UID
+        )
+    }
+
+    fn magic_fields() -> [FieldDefinition; 5] {
+        [
+            FieldDefinition::integer(Self::ID).string("ID").readonly(),
+            FieldDefinition::datetime(Self::CREATE_DATE)
+                .string("Created on")
+                .readonly(),
+            FieldDefinition::datetime(Self::WRITE_DATE)
+                .string("Last updated on")
+                .readonly(),
+            FieldDefinition::integer(Self::CREATE_UID)
+                .string("Created by")
+                .readonly(),
+            FieldDefinition::integer(Self::WRITE_UID)
+                .string("Last updated by")
+                .readonly(),
+        ]
+    }
+}

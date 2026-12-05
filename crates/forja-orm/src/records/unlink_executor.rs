@@ -1,0 +1,41 @@
+use std::collections::{BTreeSet, HashMap};
+
+use super::ChangePropagator;
+use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
+use crate::{Environment, OrmError};
+
+/// Deletes records with one DELETE and refreshes the parents' aggregates.
+pub struct UnlinkExecutor;
+
+impl UnlinkExecutor {
+    pub async fn unlink(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+    ) -> Result<(), OrmError> {
+        if ids.is_empty() {
+            return Ok(());
+        }
+        let registry = environment.registry().clone();
+        let schema = registry.model(model)?;
+        let mut previous_parents = HashMap::new();
+        let mut changed = BTreeSet::new();
+        for trigger in registry.aggregate_triggers(model) {
+            let parents =
+                ChangePropagator::current_parents(environment, model, &trigger.inverse_field, ids)
+                    .await?;
+            previous_parents.insert(trigger.inverse_field.clone(), parents);
+            changed.insert(trigger.inverse_field.clone());
+        }
+        let mut parameters = SqlParameters::new();
+        let placeholder = parameters.push_ids(ids);
+        let sql = format!(
+            "DELETE FROM {} WHERE \"id\" = ANY({placeholder})",
+            SqlIdentifier::quote(&schema.table)?
+        );
+        environment
+            .execute(SqlStatement::new(sql, parameters))
+            .await?;
+        ChangePropagator::propagate(environment, model, &[], changed, previous_parents, false).await
+    }
+}

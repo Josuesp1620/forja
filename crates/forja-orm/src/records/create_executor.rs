@@ -1,0 +1,216 @@
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::future::Future;
+use std::pin::Pin;
+
+use forja_core::{FieldComputation, FieldDefinition, FieldKind, FieldValues, ForjaError, Value};
+use sqlx::Row;
+
+use super::{ChangePropagator, ValuesValidator};
+use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
+use crate::{Environment, ModelSchema, OrmError};
+
+/// Creates records in bulk: defaults, same-record computes, then one
+/// `INSERT ... SELECT * FROM unnest(...)` per batch, whatever the row count.
+/// One2many children are created together, batched across all parents.
+pub struct CreateExecutor;
+
+/// Relational values split out of a row before the INSERT.
+struct RelationalValues {
+    children: Vec<(String, Vec<FieldValues>)>,
+    links: Vec<(String, Vec<i64>)>,
+}
+
+impl CreateExecutor {
+    pub const BATCH_SIZE: usize = 10_000;
+
+    pub fn create<'a>(
+        environment: &'a mut Environment,
+        model: &'a str,
+        rows: Vec<FieldValues>,
+    ) -> Pin<Box<dyn Future<Output = Result<Vec<i64>, OrmError>> + Send + 'a>> {
+        Box::pin(async move {
+            if rows.is_empty() {
+                return Ok(Vec::new());
+            }
+            let registry = environment.registry().clone();
+            let schema = registry.model(model)?;
+            let mut prepared = Vec::with_capacity(rows.len());
+            let mut relational = Vec::with_capacity(rows.len());
+            for row in rows {
+                let (row, relations) = Self::prepare(schema, row)?;
+                prepared.push(row);
+                relational.push(relations);
+            }
+            let mut ids = Vec::with_capacity(prepared.len());
+            for batch in prepared.chunks(Self::BATCH_SIZE) {
+                ids.extend(Self::insert(environment, schema, batch).await?);
+            }
+            Self::link_many2many(environment, schema, &ids, &relational).await?;
+            Self::create_children(environment, schema, &ids, relational).await?;
+            let changed: BTreeSet<String> = schema
+                .fields()
+                .iter()
+                .map(|field| field.name.clone())
+                .collect();
+            ChangePropagator::propagate(environment, model, &ids, changed, HashMap::new(), false)
+                .await?;
+            Ok(ids)
+        })
+    }
+
+    fn prepare(
+        schema: &ModelSchema,
+        mut row: FieldValues,
+    ) -> Result<(FieldValues, RelationalValues), OrmError> {
+        ValuesValidator::check_writable(schema, &row)?;
+        let mut relations = RelationalValues {
+            children: Vec::new(),
+            links: Vec::new(),
+        };
+        for field in schema.fields().iter().filter(|field| !field.has_column()) {
+            match (row.remove(&field.name), &field.kind) {
+                (None, _) => {}
+                (Some(Value::Children(children)), FieldKind::One2many { .. }) => {
+                    relations.children.push((field.name.clone(), children));
+                }
+                (Some(Value::Ids(ids)), FieldKind::Many2many { .. }) => {
+                    relations.links.push((field.name.clone(), ids))
+                }
+                (Some(other), _) => {
+                    return Err(ForjaError::Validation(format!(
+                        "`{}.{}` cannot be set from {other:?}",
+                        schema.name, field.name
+                    ))
+                    .into());
+                }
+            }
+        }
+        for field in schema.column_fields() {
+            if let (false, Some(default)) = (row.contains(&field.name), &field.default) {
+                row.insert(&field.name, default.clone());
+            }
+        }
+        for field in schema.same_record_computed_fields() {
+            if let Some(FieldComputation::SameRecord { computer, .. }) = &field.computation {
+                let value = computer.compute(&row)?;
+                row.insert(&field.name, value);
+            }
+        }
+        ValuesValidator::check_required(schema, &row)?;
+        Ok((row, relations))
+    }
+
+    async fn insert(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        rows: &[FieldValues],
+    ) -> Result<Vec<i64>, OrmError> {
+        let columns: Vec<&FieldDefinition> = schema
+            .column_fields()
+            .filter(|field| !ModelSchema::is_magic(&field.name))
+            .filter(|field| rows.iter().any(|row| row.contains(&field.name)))
+            .collect();
+        let user = environment
+            .user_id()
+            .map(Value::Integer)
+            .unwrap_or(Value::Null);
+        let mut parameters = SqlParameters::new();
+        let mut names = Vec::with_capacity(columns.len() + 2);
+        let mut arrays = Vec::with_capacity(columns.len() + 2);
+        for field in &columns {
+            let mut values = ColumnValues::for_kind(&field.kind)?;
+            for row in rows {
+                values.push(row.get(&field.name).unwrap_or(&Value::Null))?;
+            }
+            names.push(SqlIdentifier::quote(&field.name)?);
+            arrays.push(parameters.push_array(values));
+        }
+        for audit_column in [ModelSchema::CREATE_UID, ModelSchema::WRITE_UID] {
+            let mut values = ColumnValues::for_kind(&FieldKind::Integer)?;
+            for _ in rows {
+                values.push(&user)?;
+            }
+            names.push(SqlIdentifier::quote(audit_column)?);
+            arrays.push(parameters.push_array(values));
+        }
+        let sql = format!(
+            "INSERT INTO {} ({}) SELECT * FROM unnest({}) RETURNING \"id\"",
+            SqlIdentifier::quote(&schema.table)?,
+            names.join(", "),
+            arrays.join(", ")
+        );
+        let inserted = environment
+            .fetch_all(SqlStatement::new(sql, parameters))
+            .await?;
+        inserted
+            .iter()
+            .map(|row| row.try_get::<i64, _>(0).map_err(OrmError::from))
+            .collect()
+    }
+
+    async fn link_many2many(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        ids: &[i64],
+        relational: &[RelationalValues],
+    ) -> Result<(), OrmError> {
+        let mut pairs: BTreeMap<&str, (Vec<i64>, Vec<i64>)> = BTreeMap::new();
+        for (id, relations) in ids.iter().zip(relational) {
+            for (field_name, linked) in &relations.links {
+                let entry = pairs.entry(field_name.as_str()).or_default();
+                for linked_id in linked {
+                    entry.0.push(*id);
+                    entry.1.push(*linked_id);
+                }
+            }
+        }
+        for (field_name, (owners, targets)) in pairs {
+            let field = schema.field(field_name)?;
+            if let FieldKind::Many2many {
+                relation,
+                column,
+                comodel_column,
+                ..
+            } = &field.kind
+            {
+                let mut parameters = SqlParameters::new();
+                let owners = parameters.push_ids(&owners);
+                let targets = parameters.push_ids(&targets);
+                let sql = format!(
+                    "INSERT INTO {} ({}, {}) SELECT * FROM unnest({owners}, {targets}) ON CONFLICT DO NOTHING",
+                    SqlIdentifier::quote(relation)?,
+                    SqlIdentifier::quote(column)?,
+                    SqlIdentifier::quote(comodel_column)?
+                );
+                environment
+                    .execute(SqlStatement::new(sql, parameters))
+                    .await?;
+            }
+        }
+        Ok(())
+    }
+
+    async fn create_children(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        ids: &[i64],
+        relational: Vec<RelationalValues>,
+    ) -> Result<(), OrmError> {
+        let mut grouped: BTreeMap<String, Vec<FieldValues>> = BTreeMap::new();
+        for (id, relations) in ids.iter().zip(relational) {
+            for (field_name, children) in relations.children {
+                let field = schema.field(&field_name)?;
+                if let FieldKind::One2many { inverse, .. } = &field.kind {
+                    let rows = grouped.entry(field_name.clone()).or_default();
+                    rows.extend(children.into_iter().map(|child| child.with(inverse, *id)));
+                }
+            }
+        }
+        for (field_name, rows) in grouped {
+            if let Some(comodel) = schema.field(&field_name)?.kind.comodel() {
+                Self::create(environment, comodel, rows).await?;
+            }
+        }
+        Ok(())
+    }
+}

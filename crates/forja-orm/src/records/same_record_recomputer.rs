@@ -1,0 +1,107 @@
+use std::collections::BTreeSet;
+
+use forja_core::{FieldComputation, FieldDefinition};
+
+use super::ReadExecutor;
+use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
+use crate::{Environment, OrmError};
+
+/// Recomputes stored same-record fields whose dependencies changed: one read
+/// of the dependencies, compute in Rust, one UPDATE ... FROM unnest(...).
+pub struct SameRecordRecomputer;
+
+impl SameRecordRecomputer {
+    pub async fn recompute(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+        changed: &BTreeSet<String>,
+    ) -> Result<BTreeSet<String>, OrmError> {
+        let registry = environment.registry().clone();
+        let schema = registry.model(model)?;
+        let targets = Self::affected_fields(schema.same_record_computed_fields(), changed);
+        if targets.is_empty() || ids.is_empty() {
+            return Ok(BTreeSet::new());
+        }
+        let mut dependencies: BTreeSet<&str> = BTreeSet::new();
+        for field in &targets {
+            if let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation {
+                dependencies.extend(depends.iter().map(String::as_str));
+            }
+        }
+        let dependencies: Vec<&str> = dependencies.into_iter().collect();
+        let mut records = ReadExecutor::read(environment, model, ids, &dependencies).await?;
+        let mut columns = targets
+            .iter()
+            .map(|field| ColumnValues::for_kind(&field.kind))
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut record_ids = Vec::with_capacity(records.len());
+        for record in &mut records {
+            record_ids.push(
+                record
+                    .get("id")
+                    .and_then(forja_core::Value::as_integer)
+                    .unwrap_or_default(),
+            );
+            for (position, field) in targets.iter().enumerate() {
+                if let Some(FieldComputation::SameRecord { computer, .. }) = &field.computation {
+                    let value = computer.compute(record)?;
+                    columns[position].push(&value)?;
+                    record.insert(&field.name, value);
+                }
+            }
+        }
+        let mut parameters = SqlParameters::new();
+        let mut aliases = vec!["\"id\"".to_owned()];
+        let mut arrays = vec![parameters.push_ids(&record_ids)];
+        let mut assignments = Vec::new();
+        for (field, values) in targets.iter().zip(columns) {
+            let column = SqlIdentifier::quote(&field.name)?;
+            assignments.push(format!("{column} = v.{column}"));
+            aliases.push(column);
+            arrays.push(parameters.push_array(values));
+        }
+        let sql = format!(
+            "UPDATE {} t SET {} FROM unnest({}) AS v({}) WHERE t.\"id\" = v.\"id\"",
+            SqlIdentifier::quote(&schema.table)?,
+            assignments.join(", "),
+            arrays.join(", "),
+            aliases.join(", ")
+        );
+        environment
+            .execute(SqlStatement::new(sql, parameters))
+            .await?;
+        Ok(targets.iter().map(|field| field.name.clone()).collect())
+    }
+
+    /// Computed fields depending on a changed field, including fields that
+    /// depend on other computed fields of the same record.
+    fn affected_fields<'a>(
+        computed: impl Iterator<Item = &'a FieldDefinition>,
+        changed: &BTreeSet<String>,
+    ) -> Vec<&'a FieldDefinition> {
+        let computed: Vec<&FieldDefinition> = computed.collect();
+        let mut dirty: BTreeSet<&str> = changed.iter().map(String::as_str).collect();
+        let mut selected: Vec<&FieldDefinition> = Vec::new();
+        loop {
+            let before = selected.len();
+            for field in &computed {
+                let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation else {
+                    continue;
+                };
+                let is_selected = selected.iter().any(|chosen| chosen.name == field.name);
+                if !is_selected && depends.iter().any(|depend| dirty.contains(depend.as_str())) {
+                    dirty.insert(&field.name);
+                    selected.push(field);
+                }
+            }
+            if selected.len() == before {
+                break;
+            }
+        }
+        computed
+            .into_iter()
+            .filter(|field| selected.iter().any(|chosen| chosen.name == field.name))
+            .collect()
+    }
+}

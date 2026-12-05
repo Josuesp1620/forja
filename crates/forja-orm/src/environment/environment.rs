@@ -1,0 +1,125 @@
+use std::sync::Arc;
+
+use forja_core::{Domain, FieldValues};
+use sqlx::postgres::{PgPool, PgRow};
+use sqlx::{AssertSqlSafe, Postgres, Transaction};
+
+use super::SearchOptions;
+use crate::records::{CreateExecutor, SearchExecutor};
+use crate::sql::SqlStatement;
+use crate::{OrmError, RecordSet, Registry};
+
+/// Everything one request works with: the registry, one short database
+/// transaction, the user and the companies they may see.
+pub struct Environment {
+    registry: Arc<Registry>,
+    transaction: Transaction<'static, Postgres>,
+    user_id: Option<i64>,
+    company_ids: Vec<i64>,
+    query_count: u64,
+}
+
+impl Environment {
+    pub async fn begin(registry: Arc<Registry>, pool: &PgPool) -> Result<Self, OrmError> {
+        Ok(Self {
+            registry,
+            transaction: pool.begin().await?,
+            user_id: None,
+            company_ids: Vec::new(),
+            query_count: 0,
+        })
+    }
+
+    pub fn with_user(mut self, user_id: i64) -> Self {
+        self.user_id = Some(user_id);
+        self
+    }
+
+    pub fn with_companies(mut self, company_ids: Vec<i64>) -> Self {
+        self.company_ids = company_ids;
+        self
+    }
+
+    pub fn registry(&self) -> &Arc<Registry> {
+        &self.registry
+    }
+
+    pub fn user_id(&self) -> Option<i64> {
+        self.user_id
+    }
+
+    pub fn company_ids(&self) -> &[i64] {
+        &self.company_ids
+    }
+
+    /// Statements executed so far; tests use it as a query budget.
+    pub fn query_count(&self) -> u64 {
+        self.query_count
+    }
+
+    pub async fn commit(self) -> Result<(), OrmError> {
+        Ok(self.transaction.commit().await?)
+    }
+
+    pub async fn rollback(self) -> Result<(), OrmError> {
+        Ok(self.transaction.rollback().await?)
+    }
+
+    pub fn browse(&self, model: &str, ids: Vec<i64>) -> RecordSet {
+        RecordSet::new(model, ids)
+    }
+
+    pub async fn search(
+        &mut self,
+        model: &str,
+        domain: &Domain,
+        options: &SearchOptions,
+    ) -> Result<RecordSet, OrmError> {
+        let ids = SearchExecutor::search(self, model, domain, options).await?;
+        Ok(RecordSet::new(model, ids))
+    }
+
+    pub async fn search_count(&mut self, model: &str, domain: &Domain) -> Result<i64, OrmError> {
+        SearchExecutor::count(self, model, domain).await
+    }
+
+    pub async fn search_read(
+        &mut self,
+        model: &str,
+        domain: &Domain,
+        field_names: &[&str],
+        options: &SearchOptions,
+    ) -> Result<Vec<FieldValues>, OrmError> {
+        let records = self.search(model, domain, options).await?;
+        records.read(self, field_names).await
+    }
+
+    pub async fn create(
+        &mut self,
+        model: &str,
+        rows: Vec<FieldValues>,
+    ) -> Result<RecordSet, OrmError> {
+        let ids = CreateExecutor::create(self, model, rows).await?;
+        Ok(RecordSet::new(model, ids))
+    }
+
+    /// Runs explicit SQL inside the request transaction (for hand-tuned hot paths).
+    pub async fn fetch_all(&mut self, statement: SqlStatement) -> Result<Vec<PgRow>, OrmError> {
+        self.query_count += 1;
+        tracing::debug!(sql = %statement.sql, "fetch");
+        let arguments = statement.parameters.into_arguments()?;
+        Ok(sqlx::query_with(AssertSqlSafe(statement.sql), arguments)
+            .fetch_all(&mut *self.transaction)
+            .await?)
+    }
+
+    pub async fn execute(&mut self, statement: SqlStatement) -> Result<u64, OrmError> {
+        self.query_count += 1;
+        tracing::debug!(sql = %statement.sql, "execute");
+        let arguments = statement.parameters.into_arguments()?;
+        Ok(sqlx::query_with(AssertSqlSafe(statement.sql), arguments)
+            .execute(&mut *self.transaction)
+            .await?
+            .rows_affected())
+    }
+}

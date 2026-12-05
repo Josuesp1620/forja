@@ -1,0 +1,219 @@
+use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
+
+use forja_core::{
+    FieldComputation, FieldKind, ForjaError, ModelDefinition, ModelExtension, ModuleGraph,
+};
+
+use super::{AggregateTrigger, ModelSchema, Registry};
+use crate::{MethodChain, MethodDefinition, MethodHandler, MethodLink, Module};
+
+/// Collects what each module registers, in dependency order, and merges it
+/// into a `Registry`. This is where Odoo-style inheritance is resolved.
+#[derive(Default)]
+pub struct RegistryBuilder {
+    current_module: String,
+    models: BTreeMap<String, ModelSchema>,
+    extensions: Vec<(String, ModelExtension)>,
+    definitions: Vec<(String, String, String, MethodDefinition)>,
+    overrides: Vec<(String, String, String, Arc<dyn MethodHandler>)>,
+    errors: Vec<ForjaError>,
+}
+
+impl RegistryBuilder {
+    /// Builds the registry for the requested modules among the available ones.
+    pub fn build(available: &[&dyn Module], requested: &[String]) -> Result<Registry, ForjaError> {
+        let graph = ModuleGraph::new(available.iter().map(|module| module.manifest()));
+        let order = graph.load_order(&graph.closure(requested)?)?;
+        let modules: HashMap<String, &dyn Module> = available
+            .iter()
+            .map(|module| (module.manifest().name, *module))
+            .collect();
+        let mut builder = Self::default();
+        for name in &order {
+            builder.current_module = name.clone();
+            modules[name].register(&mut builder);
+        }
+        builder.finish(order)
+    }
+
+    pub fn model(&mut self, definition: ModelDefinition) {
+        if self.models.contains_key(&definition.name) {
+            self.errors.push(ForjaError::InvalidDefinition(format!(
+                "model `{}` is declared twice",
+                definition.name
+            )));
+            return;
+        }
+        let schema = ModelSchema::from_definition(definition, &self.current_module);
+        self.models.insert(schema.name.clone(), schema);
+    }
+
+    pub fn extend(&mut self, extension: ModelExtension) {
+        self.extensions
+            .push((self.current_module.clone(), extension));
+    }
+
+    pub fn method(&mut self, model: &str, method: &str, definition: MethodDefinition) {
+        self.definitions.push((
+            self.current_module.clone(),
+            model.to_owned(),
+            method.to_owned(),
+            definition,
+        ));
+    }
+
+    pub fn override_method(&mut self, model: &str, method: &str, handler: Arc<dyn MethodHandler>) {
+        self.overrides.push((
+            self.current_module.clone(),
+            model.to_owned(),
+            method.to_owned(),
+            handler,
+        ));
+    }
+
+    fn finish(mut self, order: Vec<String>) -> Result<Registry, ForjaError> {
+        if let Some(error) = self.errors.pop() {
+            return Err(error);
+        }
+        self.apply_extensions()?;
+        Self::validate_relations(&self.models)?;
+        let aggregate_triggers = Self::aggregate_triggers(&self.models)?;
+        let methods = self.method_chains()?;
+        Ok(Registry {
+            models: self.models,
+            methods,
+            aggregate_triggers,
+            module_order: order,
+        })
+    }
+
+    fn apply_extensions(&mut self) -> Result<(), ForjaError> {
+        for (module, extension) in std::mem::take(&mut self.extensions) {
+            let schema = self
+                .models
+                .get_mut(&extension.model)
+                .ok_or_else(|| ForjaError::UnknownModel(extension.model.clone()))?;
+            if !schema.modules.contains(&module) {
+                schema.modules.push(module);
+            }
+            for field in extension.fields {
+                schema.put_field(field);
+            }
+        }
+        Ok(())
+    }
+
+    fn validate_relations(models: &BTreeMap<String, ModelSchema>) -> Result<(), ForjaError> {
+        for schema in models.values() {
+            for field in schema.fields() {
+                let invalid = |reason: String| {
+                    ForjaError::InvalidDefinition(format!(
+                        "{}.{}: {reason}",
+                        schema.name, field.name
+                    ))
+                };
+                if let Some(comodel) = field.kind.comodel() {
+                    let target = models
+                        .get(comodel)
+                        .ok_or_else(|| invalid(format!("unknown comodel `{comodel}`")))?;
+                    if let FieldKind::One2many { inverse, .. } = &field.kind {
+                        let inverse_field = target
+                            .field(inverse)
+                            .map_err(|error| invalid(error.to_string()))?;
+                        if inverse_field.kind.comodel() != Some(schema.name.as_str()) {
+                            return Err(invalid(format!(
+                                "inverse `{inverse}` must be a many2one to `{}`",
+                                schema.name
+                            )));
+                        }
+                    }
+                }
+                if let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation {
+                    for depend in depends {
+                        schema
+                            .field(depend)
+                            .map_err(|error| invalid(error.to_string()))?;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn aggregate_triggers(
+        models: &BTreeMap<String, ModelSchema>,
+    ) -> Result<HashMap<String, Vec<AggregateTrigger>>, ForjaError> {
+        let mut triggers: HashMap<String, Vec<AggregateTrigger>> = HashMap::new();
+        for schema in models.values() {
+            for field in schema.fields() {
+                let Some(FieldComputation::Aggregate(aggregate)) = &field.computation else {
+                    continue;
+                };
+                let relation = schema.field(&aggregate.relation_field)?;
+                let FieldKind::One2many { comodel, inverse } = &relation.kind else {
+                    return Err(ForjaError::InvalidDefinition(format!(
+                        "{}.{}: aggregates need a one2many, `{}` is not one",
+                        schema.name, field.name, aggregate.relation_field
+                    )));
+                };
+                if let Some(target) = &aggregate.target_field {
+                    models[comodel].field(target)?;
+                }
+                triggers
+                    .entry(comodel.clone())
+                    .or_default()
+                    .push(AggregateTrigger {
+                        parent_model: schema.name.clone(),
+                        parent_field: field.name.clone(),
+                        child_model: comodel.clone(),
+                        inverse_field: inverse.clone(),
+                        function: aggregate.function,
+                        target_field: aggregate.target_field.clone(),
+                    });
+            }
+        }
+        Ok(triggers)
+    }
+
+    fn method_chains(&mut self) -> Result<HashMap<(String, String), MethodChain>, ForjaError> {
+        let mut chains: HashMap<(String, String), (MethodDefinition, Vec<MethodLink>)> =
+            HashMap::new();
+        for (module, model, method, definition) in std::mem::take(&mut self.definitions) {
+            if !self.models.contains_key(&model) {
+                return Err(ForjaError::UnknownModel(model));
+            }
+            let link = MethodLink {
+                module,
+                handler: definition.handler.clone(),
+            };
+            if chains
+                .insert((model.clone(), method.clone()), (definition, vec![link]))
+                .is_some()
+            {
+                return Err(ForjaError::InvalidDefinition(format!(
+                    "method `{model}.{method}` is declared twice"
+                )));
+            }
+        }
+        for (module, model, method, handler) in std::mem::take(&mut self.overrides) {
+            let (_, links) = chains
+                .get_mut(&(model.clone(), method.clone()))
+                .ok_or(ForjaError::UnknownMethod { model, method })?;
+            links.push(MethodLink { module, handler });
+        }
+        Ok(chains
+            .into_iter()
+            .map(|((model, method), (definition, links))| {
+                let chain = MethodChain::new(
+                    &model,
+                    &method,
+                    definition.exposure,
+                    &definition.description,
+                    links,
+                );
+                ((model, method), chain)
+            })
+            .collect())
+    }
+}

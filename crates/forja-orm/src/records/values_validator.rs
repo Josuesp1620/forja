@@ -1,0 +1,50 @@
+use forja_core::{FieldKind, FieldValues, ForjaError, Value};
+
+use crate::ModelSchema;
+
+/// Checks values before they reach SQL: known fields, no writes to computed
+/// or magic fields, allowed selection options and required values.
+pub struct ValuesValidator;
+
+impl ValuesValidator {
+    pub fn check_writable(schema: &ModelSchema, values: &FieldValues) -> Result<(), ForjaError> {
+        for (field_name, value) in values.iter() {
+            let field = schema.field(field_name)?;
+            if ModelSchema::is_magic(field_name) || field.is_computed() {
+                return Err(ForjaError::Validation(format!(
+                    "`{}.{field_name}` is computed and cannot be written",
+                    schema.name
+                )));
+            }
+            if field.required && value.is_null() {
+                return Err(ForjaError::Validation(format!(
+                    "`{}.{field_name}` is required",
+                    schema.name
+                )));
+            }
+            if let (FieldKind::Selection(options), Value::Text(text)) = (&field.kind, value)
+                && !options.iter().any(|option| &option.value == text)
+            {
+                return Err(ForjaError::Validation(format!(
+                    "`{text}` is not an option of `{}.{field_name}`",
+                    schema.name
+                )));
+            }
+        }
+        Ok(())
+    }
+
+    pub fn check_required(schema: &ModelSchema, values: &FieldValues) -> Result<(), ForjaError> {
+        let missing = schema
+            .column_fields()
+            .filter(|field| field.required && !field.is_computed())
+            .find(|field| values.get(&field.name).is_none_or(Value::is_null));
+        match missing {
+            Some(field) => Err(ForjaError::Validation(format!(
+                "`{}.{}` is required",
+                schema.name, field.name
+            ))),
+            None => Ok(()),
+        }
+    }
+}

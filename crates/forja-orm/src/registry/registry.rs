@@ -1,0 +1,54 @@
+use std::collections::{BTreeMap, HashMap};
+
+use forja_core::ForjaError;
+
+use super::{AggregateTrigger, ModelSchema};
+use crate::MethodChain;
+
+/// Every model, method chain and trigger of one set of installed modules.
+/// Built once and shared (behind an `Arc`) by every database with that set.
+pub struct Registry {
+    pub(crate) models: BTreeMap<String, ModelSchema>,
+    pub(crate) methods: HashMap<(String, String), MethodChain>,
+    pub(crate) aggregate_triggers: HashMap<String, Vec<AggregateTrigger>>,
+    pub(crate) module_order: Vec<String>,
+}
+
+impl Registry {
+    pub fn model(&self, name: &str) -> Result<&ModelSchema, ForjaError> {
+        self.models
+            .get(name)
+            .ok_or_else(|| ForjaError::UnknownModel(name.to_owned()))
+    }
+
+    pub fn models(&self) -> impl Iterator<Item = &ModelSchema> {
+        self.models.values()
+    }
+
+    pub fn method(&self, model: &str, method: &str) -> Result<&MethodChain, ForjaError> {
+        self.methods
+            .get(&(model.to_owned(), method.to_owned()))
+            .ok_or_else(|| ForjaError::UnknownMethod {
+                model: model.to_owned(),
+                method: method.to_owned(),
+            })
+    }
+
+    pub fn methods_of<'a>(&'a self, model: &'a str) -> impl Iterator<Item = &'a MethodChain> {
+        self.methods
+            .values()
+            .filter(move |chain| chain.model == model)
+    }
+
+    /// Aggregates of parent models that depend on this child model.
+    pub fn aggregate_triggers(&self, child_model: &str) -> &[AggregateTrigger] {
+        self.aggregate_triggers
+            .get(child_model)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    }
+
+    pub fn module_order(&self) -> &[String] {
+        &self.module_order
+    }
+}

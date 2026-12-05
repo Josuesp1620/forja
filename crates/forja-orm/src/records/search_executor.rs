@@ -1,0 +1,92 @@
+use forja_core::Domain;
+use sqlx::Row;
+
+use super::CompanyRule;
+use crate::sql::{DomainCompiler, OrderClause, SqlIdentifier, SqlParameters, SqlStatement};
+use crate::{Environment, OrmError, SearchOptions};
+
+/// Runs searches: one SELECT of ids with the domain and the company rule.
+pub struct SearchExecutor;
+
+impl SearchExecutor {
+    pub const ALIAS: &'static str = "t0";
+
+    pub async fn search(
+        environment: &mut Environment,
+        model: &str,
+        domain: &Domain,
+        options: &SearchOptions,
+    ) -> Result<Vec<i64>, OrmError> {
+        let registry = environment.registry().clone();
+        let schema = registry.model(model)?;
+        let mut parameters = SqlParameters::new();
+        let condition = Self::condition(environment, model, domain, &mut parameters)?;
+        let order = OrderClause::compile(
+            schema,
+            Self::ALIAS,
+            options.order.as_deref().unwrap_or(&schema.order),
+        )?;
+        let mut sql = format!(
+            "SELECT {}.\"id\" FROM {} {} WHERE {condition} ORDER BY {order}",
+            Self::ALIAS,
+            SqlIdentifier::quote(&schema.table)?,
+            Self::ALIAS
+        );
+        if let Some(limit) = options.limit {
+            sql.push_str(&format!(
+                " LIMIT {}",
+                parameters.push_value(&forja_core::FieldKind::Integer, &limit.into())?
+            ));
+        }
+        if let Some(offset) = options.offset {
+            sql.push_str(&format!(
+                " OFFSET {}",
+                parameters.push_value(&forja_core::FieldKind::Integer, &offset.into())?
+            ));
+        }
+        let rows = environment
+            .fetch_all(SqlStatement::new(sql, parameters))
+            .await?;
+        rows.iter()
+            .map(|row| row.try_get::<i64, _>(0).map_err(OrmError::from))
+            .collect()
+    }
+
+    pub async fn count(
+        environment: &mut Environment,
+        model: &str,
+        domain: &Domain,
+    ) -> Result<i64, OrmError> {
+        let registry = environment.registry().clone();
+        let schema = registry.model(model)?;
+        let mut parameters = SqlParameters::new();
+        let condition = Self::condition(environment, model, domain, &mut parameters)?;
+        let sql = format!(
+            "SELECT count(*) FROM {} {} WHERE {condition}",
+            SqlIdentifier::quote(&schema.table)?,
+            Self::ALIAS
+        );
+        let rows = environment
+            .fetch_all(SqlStatement::new(sql, parameters))
+            .await?;
+        Ok(rows[0].try_get::<i64, _>(0)?)
+    }
+
+    fn condition(
+        environment: &Environment,
+        model: &str,
+        domain: &Domain,
+        parameters: &mut SqlParameters,
+    ) -> Result<String, OrmError> {
+        let registry = environment.registry();
+        let schema = registry.model(model)?;
+        let mut condition =
+            DomainCompiler::new(registry, parameters).compile(schema, Self::ALIAS, domain)?;
+        if let Some(rule) =
+            CompanyRule::condition(schema, Self::ALIAS, environment.company_ids(), parameters)?
+        {
+            condition = format!("{condition} AND {rule}");
+        }
+        Ok(condition)
+    }
+}

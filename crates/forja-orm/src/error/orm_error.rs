@@ -1,0 +1,17 @@
+use forja_core::ForjaError;
+use thiserror::Error;
+
+/// Errors of the ORM: definition problems, validation and database failures.
+#[derive(Debug, Error)]
+pub enum OrmError {
+    #[error(transparent)]
+    Core(#[from] ForjaError),
+    #[error("database error: {0}")]
+    Database(#[from] sqlx::Error),
+    #[error("cannot bind value: {0}")]
+    Binding(String),
+    #[error("records not found in `{model}`: {ids:?}")]
+    MissingRecords { model: String, ids: Vec<i64> },
+    #[error("`{model}.{method}` has no parent implementation to call")]
+    NoParentMethod { model: String, method: String },
+}
