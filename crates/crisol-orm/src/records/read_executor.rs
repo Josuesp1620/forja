@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use crisol_core::{FieldDefinition, FieldKind, FieldValues, RelatedField, Value};
 use sqlx::Row;
 
-use super::CompanyRule;
+use crate::access::{Operation, RecordGuard};
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
@@ -13,15 +13,42 @@ use crate::{Environment, ModelSchema, OrmError};
 pub struct ReadExecutor;
 
 impl ReadExecutor {
-    /// Reads with the company rule applied, as the public API does.
+    /// Reads with the company rule and, when access is enforced, the read
+    /// rule applied; hidden fields are left out of the result.
     pub async fn read(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
         field_names: &[&str],
     ) -> Result<Vec<FieldValues>, OrmError> {
-        CompanyRule::ensure_allowed(environment, model, ids).await?;
-        Self::read_unchecked(environment, model, ids, field_names).await
+        let rules = RecordGuard::rules(environment, model, &[Operation::READ]).await?;
+        let field_access = environment.field_access(model).await?;
+        RecordGuard::ensure(environment, model, ids, &rules).await?;
+        match field_access.filter(|access| !access.is_unrestricted()) {
+            Some(access) => {
+                let registry = environment.registry().clone();
+                let schema = registry.model(model)?;
+                let mut visible: Vec<&str> = if field_names.is_empty() {
+                    schema
+                        .fields()
+                        .iter()
+                        .map(|field| field.name.as_str())
+                        .filter(|field_name| !access.is_hidden(field_name))
+                        .collect()
+                } else {
+                    field_names
+                        .iter()
+                        .copied()
+                        .filter(|field_name| !access.is_hidden(field_name))
+                        .collect()
+                };
+                if visible.is_empty() {
+                    visible.push(ModelSchema::ID);
+                }
+                Self::read_unchecked(environment, model, ids, &visible).await
+            }
+            None => Self::read_unchecked(environment, model, ids, field_names).await,
+        }
     }
 
     /// Reads without record rules, for the ORM's own recomputations.

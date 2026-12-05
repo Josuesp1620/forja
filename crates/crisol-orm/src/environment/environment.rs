@@ -6,6 +6,7 @@ use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
 use super::SearchOptions;
+use crate::access::{AccessPolicy, AccessRule, FieldAccess, GrantedApproval, RecordGuard};
 use crate::records::{CreateExecutor, DisplayNameResolver, GroupExecutor, SearchExecutor};
 use crate::sql::{SqlStatement, TranslatedText};
 use crate::{AttachmentStore, GroupRow, OrmError, RecordSet, Registry};
@@ -21,6 +22,9 @@ pub struct Environment {
     timezone: Option<String>,
     language: String,
     attachment_store: Option<Arc<dyn AttachmentStore>>,
+    access_policy: Option<Arc<dyn AccessPolicy>>,
+    sudo_depth: u32,
+    granted_approvals: Vec<GrantedApproval>,
     query_count: u64,
 }
 
@@ -38,6 +42,9 @@ impl Environment {
             timezone: None,
             language: TranslatedText::SOURCE_LANGUAGE.to_owned(),
             attachment_store: None,
+            access_policy: None,
+            sudo_depth: 0,
+            granted_approvals: Vec::new(),
             query_count: 0,
         })
     }
@@ -86,6 +93,105 @@ impl Environment {
 
     pub fn attachment_store(&self) -> Option<&Arc<dyn AttachmentStore>> {
         self.attachment_store.as_ref()
+    }
+
+    /// Who decides what the user may do. Without a policy the environment
+    /// acts as the superuser (installation, command line, tests).
+    pub fn with_access_policy(mut self, policy: Arc<dyn AccessPolicy>) -> Self {
+        self.access_policy = Some(policy);
+        self
+    }
+
+    /// Replaces the policy (to act as another user) and returns the previous one.
+    pub fn set_access_policy(
+        &mut self,
+        policy: Option<Arc<dyn AccessPolicy>>,
+    ) -> Option<Arc<dyn AccessPolicy>> {
+        std::mem::replace(&mut self.access_policy, policy)
+    }
+
+    pub fn access_policy(&self) -> Option<&Arc<dyn AccessPolicy>> {
+        self.access_policy.as_ref()
+    }
+
+    /// Whether operations are checked now: a policy is set and no
+    /// `enter_sudo` is open.
+    pub fn enforces_access(&self) -> bool {
+        self.access_policy.is_some() && self.sudo_depth == 0
+    }
+
+    /// Runs the following operations as the superuser until `leave_sudo`
+    /// (Odoo's `sudo()`). Calls nest; the ORM uses it for its own work.
+    pub fn enter_sudo(&mut self) {
+        self.sudo_depth += 1;
+    }
+
+    pub fn leave_sudo(&mut self) {
+        self.sudo_depth = self.sudo_depth.saturating_sub(1);
+    }
+
+    /// Records an approver accepted: their approval conditions pass.
+    pub fn grant_approval(&mut self, approval: GrantedApproval) {
+        self.granted_approvals.push(approval);
+    }
+
+    pub fn granted_approvals(&self) -> &[GrantedApproval] {
+        &self.granted_approvals
+    }
+
+    /// The rule of an operation, `None` when access is not enforced.
+    pub async fn access_rule(
+        &mut self,
+        model: &str,
+        operation: &str,
+    ) -> Result<Option<Arc<AccessRule>>, OrmError> {
+        if !self.enforces_access() {
+            return Ok(None);
+        }
+        let Some(policy) = self.access_policy.clone() else {
+            return Ok(None);
+        };
+        policy.rule(self, model, operation).await.map(Some)
+    }
+
+    /// Hidden and read-only fields, `None` when access is not enforced.
+    pub async fn field_access(
+        &mut self,
+        model: &str,
+    ) -> Result<Option<Arc<FieldAccess>>, OrmError> {
+        if !self.enforces_access() {
+            return Ok(None);
+        }
+        let Some(policy) = self.access_policy.clone() else {
+            return Ok(None);
+        };
+        policy.field_access(self, model).await.map(Some)
+    }
+
+    /// Fails when the user may not do `operation` on `model` at all.
+    pub async fn check_operation(&mut self, model: &str, operation: &str) -> Result<(), OrmError> {
+        RecordGuard::rules(self, model, &[operation]).await?;
+        Ok(())
+    }
+
+    /// Fails unless the user may do `operation` (`export`, `print`, a named
+    /// operation) on every one of the records; one query at most.
+    pub async fn ensure_operation(
+        &mut self,
+        model: &str,
+        operation: &str,
+        ids: &[i64],
+    ) -> Result<(), OrmError> {
+        let rules = RecordGuard::rules(self, model, &[operation]).await?;
+        RecordGuard::ensure(self, model, ids, &rules).await
+    }
+
+    /// Tells the policy that records of `model` changed.
+    pub(crate) async fn records_changed(&mut self, model: &str) -> Result<(), OrmError> {
+        match self.access_policy.clone() {
+            Some(policy) => policy.records_changed(self, model).await,
+            None => Ok(()),
+        }
     }
 
     pub fn registry(&self) -> &Arc<Registry> {
@@ -181,7 +287,10 @@ impl Environment {
         model: &str,
         ids: &[i64],
     ) -> Result<HashMap<i64, String>, OrmError> {
-        DisplayNameResolver::resolve(self, model, ids).await
+        self.enter_sudo();
+        let names = DisplayNameResolver::resolve(self, model, ids).await;
+        self.leave_sudo();
+        names
     }
 
     /// Records whose `rec_name` contains `query`, as `(id, display name)` pairs.

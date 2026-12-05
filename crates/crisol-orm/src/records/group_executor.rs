@@ -27,6 +27,12 @@ impl GroupExecutor {
             }
             None => (group_by, None),
         };
+        let mut used_fields = vec![field_name];
+        used_fields.extend_from_slice(aggregates);
+        let access = SearchExecutor::read_access(environment, model, domain, None).await?;
+        if let Some(field_access) = environment.field_access(model).await? {
+            field_access.ensure_visible(&used_fields)?;
+        }
         let field = schema.field(field_name)?;
         if !field.has_column() {
             return Err(CrisolError::InvalidDomain(format!(
@@ -52,8 +58,14 @@ impl GroupExecutor {
             selected.push(Self::sum_expression(sum_field)?);
         }
         let domain = &HierarchyResolver::resolve(environment, model, domain).await?;
-        let condition =
-            SearchExecutor::condition(environment, model, domain, false, &mut parameters)?;
+        let condition = SearchExecutor::condition(
+            environment,
+            model,
+            domain,
+            false,
+            access.as_ref(),
+            &mut parameters,
+        )?;
         let sql = format!(
             "SELECT {} FROM {} {} WHERE {condition} GROUP BY 1 ORDER BY 1 NULLS LAST",
             selected.join(", "),

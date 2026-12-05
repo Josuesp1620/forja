@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use super::{MethodExposure, MethodHandler};
+use crate::access::Operation;
 
 /// One implementation in a chain and the module that contributed it.
 #[derive(Clone)]
@@ -17,6 +18,8 @@ pub struct MethodChain {
     pub method: String,
     pub exposure: MethodExposure,
     pub description: String,
+    /// The named permission of the method, see `MethodDefinition::permission`.
+    pub permission: Option<String>,
     links: Arc<[MethodLink]>,
 }
 
@@ -33,7 +36,24 @@ impl MethodChain {
             method: method.to_owned(),
             exposure,
             description: description.to_owned(),
+            permission: None,
             links: links.into(),
+        }
+    }
+
+    pub fn with_permission(mut self, permission: Option<String>) -> Self {
+        self.permission = permission;
+        self
+    }
+
+    /// The operation a caller needs on the records: the named permission's,
+    /// else `read` or `write` after the exposure; none for private methods.
+    pub fn operation(&self) -> Option<&str> {
+        match (&self.permission, self.exposure) {
+            (Some(permission), _) => Operation::from_permission(&self.model, permission),
+            (None, MethodExposure::Read) => Some(Operation::READ),
+            (None, MethodExposure::Write) => Some(Operation::WRITE),
+            (None, MethodExposure::Private) => None,
         }
     }
 

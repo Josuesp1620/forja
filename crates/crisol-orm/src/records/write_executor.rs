@@ -5,9 +5,10 @@ use std::pin::Pin;
 use crisol_core::{CrisolError, FieldKind, FieldValues, Value};
 
 use super::{
-    ChangeOrigin, ChangePropagator, CompanyRule, ConstraintChecker, CreateExecutor,
-    ParentPathMaintainer, RelatedValues, ValuesNormalizer, ValuesValidator,
+    ChangeOrigin, ChangePropagator, ConstraintChecker, CreateExecutor, ParentPathMaintainer,
+    RelatedValues, ValuesNormalizer, ValuesValidator,
 };
+use crate::access::{Operation, RecordGuard};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, ModelSchema, OrmError};
 
@@ -17,6 +18,8 @@ use crate::{Environment, ModelSchema, OrmError};
 pub struct WriteExecutor;
 
 impl WriteExecutor {
+    pub const ACTIVE_FIELD: &'static str = "active";
+
     pub fn write<'a>(
         environment: &'a mut Environment,
         model: &'a str,
@@ -30,12 +33,47 @@ impl WriteExecutor {
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
-        mut values: FieldValues,
+        values: FieldValues,
     ) -> Result<(), OrmError> {
         if ids.is_empty() || values.is_empty() {
             return Ok(());
         }
-        CompanyRule::ensure_allowed(environment, model, ids).await?;
+        let operations = Self::operations(&values);
+        let rules = RecordGuard::rules(environment, model, &operations).await?;
+        if let Some(field_access) = environment.field_access(model).await? {
+            field_access.ensure_writable(&values)?;
+        }
+        RecordGuard::ensure(environment, model, ids, &rules).await?;
+        environment.enter_sudo();
+        let written = Self::write_unguarded(environment, model, ids, values).await;
+        environment.leave_sudo();
+        written?;
+        RecordGuard::ensure_after(environment, model, ids, &rules).await?;
+        environment.records_changed(model).await
+    }
+
+    /// Writing `active` alone archives or restores (operation `archive`);
+    /// any other field needs `write`.
+    fn operations(values: &FieldValues) -> Vec<&'static str> {
+        let mut operations = Vec::with_capacity(2);
+        if values
+            .field_names()
+            .any(|field_name| field_name != Self::ACTIVE_FIELD)
+        {
+            operations.push(Operation::WRITE);
+        }
+        if values.contains(Self::ACTIVE_FIELD) {
+            operations.push(Operation::ARCHIVE);
+        }
+        operations
+    }
+
+    async fn write_unguarded(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+        mut values: FieldValues,
+    ) -> Result<(), OrmError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         ValuesValidator::check_writable(schema, &values)?;

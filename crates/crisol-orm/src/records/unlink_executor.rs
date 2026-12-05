@@ -1,6 +1,7 @@
 use std::collections::{BTreeSet, HashMap};
 
-use super::{ChangeOrigin, ChangePropagator, CompanyRule};
+use super::{ChangeOrigin, ChangePropagator};
+use crate::access::{Operation, RecordGuard};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, OrmError};
 
@@ -16,7 +17,20 @@ impl UnlinkExecutor {
         if ids.is_empty() {
             return Ok(());
         }
-        CompanyRule::ensure_allowed(environment, model, ids).await?;
+        let rules = RecordGuard::rules(environment, model, &[Operation::UNLINK]).await?;
+        RecordGuard::ensure(environment, model, ids, &rules).await?;
+        environment.enter_sudo();
+        let deleted = Self::unlink_unguarded(environment, model, ids).await;
+        environment.leave_sudo();
+        deleted?;
+        environment.records_changed(model).await
+    }
+
+    async fn unlink_unguarded(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+    ) -> Result<(), OrmError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         let mut previous_parents = HashMap::new();

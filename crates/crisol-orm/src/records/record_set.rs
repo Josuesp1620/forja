@@ -76,7 +76,9 @@ impl RecordSet {
         UnlinkExecutor::unlink(environment, &self.model, &self.ids).await
     }
 
-    /// Calls a model method through its full inheritance chain.
+    /// Calls a model method through its full inheritance chain. When access
+    /// is enforced, the user needs the method's operation on every record:
+    /// its named permission, or `read` / `write` after its exposure.
     pub async fn call(
         &self,
         environment: &mut Environment,
@@ -84,6 +86,11 @@ impl RecordSet {
         arguments: serde_json::Value,
     ) -> Result<serde_json::Value, OrmError> {
         let chain = environment.registry().method(&self.model, method)?.clone();
+        if let Some(operation) = chain.operation() {
+            environment
+                .ensure_operation(&self.model, operation, &self.ids)
+                .await?;
+        }
         NextMethod::entry(chain)
             .call(environment, self.clone(), arguments)
             .await

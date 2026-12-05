@@ -1,5 +1,6 @@
 //! Crisol ORM: registry, inheritance chains and set-based SQL execution.
 
+pub mod access;
 pub mod attachment;
 pub mod environment;
 pub mod error;
@@ -10,6 +11,10 @@ pub mod registry;
 pub mod schema;
 pub mod sql;
 
+pub use access::{
+    AccessFuture, AccessPolicy, AccessRule, ApprovalCondition, FieldAccess, FieldAccessLevel,
+    GrantedApproval, Operation,
+};
 pub use attachment::{AttachmentFuture, AttachmentStore, ContentHash, DiskAttachmentStore};
 pub use environment::{Environment, SearchOptions};
 pub use error::OrmError;

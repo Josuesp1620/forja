@@ -9,6 +9,7 @@ use super::{
     ChangeOrigin, ChangePropagator, ConstraintChecker, DefaultResolver, ParentPathMaintainer,
     RelatedValues, ValuesNormalizer, ValuesValidator, WriteExecutor,
 };
+use crate::access::{Operation, RecordGuard};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, ModelSchema, OrmError};
 
@@ -36,6 +37,28 @@ impl CreateExecutor {
             if rows.is_empty() {
                 return Ok(Vec::new());
             }
+            let rules = RecordGuard::rules(environment, model, &[Operation::CREATE]).await?;
+            if let Some(field_access) = environment.field_access(model).await? {
+                for row in &rows {
+                    field_access.ensure_writable(row)?;
+                }
+            }
+            environment.enter_sudo();
+            let created = Self::create_unguarded(environment, model, rows).await;
+            environment.leave_sudo();
+            let ids = created?;
+            RecordGuard::ensure_after(environment, model, &ids, &rules).await?;
+            environment.records_changed(model).await?;
+            Ok(ids)
+        })
+    }
+
+    fn create_unguarded<'a>(
+        environment: &'a mut Environment,
+        model: &'a str,
+        rows: Vec<FieldValues>,
+    ) -> Pin<Box<dyn Future<Output = Result<Vec<i64>, OrmError>> + Send + 'a>> {
+        Box::pin(async move {
             let registry = environment.registry().clone();
             let schema = registry.model(model)?;
             let defaults = DefaultResolver::prepare(environment, model).await?;

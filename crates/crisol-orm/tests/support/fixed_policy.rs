@@ -1,0 +1,88 @@
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use crisol_orm::sql::{SqlFragment, SqlParameters};
+use crisol_orm::{
+    AccessFuture, AccessPolicy, AccessRule, Environment, FieldAccess, FieldAccessLevel,
+};
+
+/// A policy with fixed answers: partners of one city may be read, nothing
+/// may be created, `city` is read-only and `active` hidden.
+pub struct FixedPolicy {
+    pub city: String,
+}
+
+impl FixedPolicy {
+    fn city_predicate(&self) -> SqlFragment {
+        let mut parameters = SqlParameters::new();
+        let placeholder = parameters.push_text(&self.city);
+        SqlFragment::new(
+            format!("{}.\"city\" = {placeholder}", SqlFragment::ALIAS),
+            parameters,
+        )
+    }
+}
+
+impl AccessPolicy for FixedPolicy {
+    fn user_id(&self) -> i64 {
+        7
+    }
+
+    fn rule<'a>(
+        &'a self,
+        _environment: &'a mut Environment,
+        model: &'a str,
+        operation: &'a str,
+    ) -> AccessFuture<'a, Arc<AccessRule>> {
+        Box::pin(async move {
+            let rule = match (model, operation) {
+                (_, "create") => AccessRule::denied(model, operation),
+                ("res.partner", _) => AccessRule {
+                    predicate: Some(self.city_predicate()),
+                    ..AccessRule::unrestricted(model, operation)
+                },
+                _ => AccessRule::unrestricted(model, operation),
+            };
+            Ok(Arc::new(rule))
+        })
+    }
+
+    fn field_access<'a>(
+        &'a self,
+        _environment: &'a mut Environment,
+        model: &'a str,
+    ) -> AccessFuture<'a, Arc<FieldAccess>> {
+        Box::pin(async move {
+            let levels = HashMap::from([
+                ("city".to_owned(), FieldAccessLevel::ReadOnly),
+                ("active".to_owned(), FieldAccessLevel::Hidden),
+            ]);
+            Ok(Arc::new(if model == "res.partner" {
+                FieldAccess::new(model, levels)
+            } else {
+                FieldAccess::unrestricted(model)
+            }))
+        })
+    }
+
+    fn records_changed<'a>(
+        &'a self,
+        _environment: &'a mut Environment,
+        _model: &'a str,
+    ) -> AccessFuture<'a, ()> {
+        Box::pin(async { Ok(()) })
+    }
+
+    fn for_user<'a>(
+        &'a self,
+        _environment: &'a mut Environment,
+        _user_id: i64,
+    ) -> AccessFuture<'a, Arc<dyn AccessPolicy>> {
+        Box::pin(async move {
+            let policy: Arc<dyn AccessPolicy> = Arc::new(FixedPolicy {
+                city: self.city.clone(),
+            });
+            Ok(policy)
+        })
+    }
+}

@@ -74,7 +74,7 @@ impl DisplayNameResolver {
         let found = environment
             .search(model, &domain, &SearchOptions::new().limit(limit))
             .await?;
-        let mut names = Self::resolve(environment, model, found.ids()).await?;
+        let mut names = environment.display_names(model, found.ids()).await?;
         Ok(found
             .ids()
             .iter()

@@ -10,6 +10,7 @@ use super::{
     AggregateTrigger, DefaultsProvider, DelegationResolver, ModelSchema, Registry, RelatedResolver,
     RelatedTrigger,
 };
+use crate::access::Operation;
 use crate::sql::{ConstraintName, SqlIdentifier};
 use crate::{MethodChain, MethodDefinition, MethodHandler, MethodLink, Module};
 
@@ -359,6 +360,13 @@ impl RegistryBuilder {
             if !self.models.contains_key(&model) {
                 return Err(CrisolError::UnknownModel(model));
             }
+            if let Some(permission) = &definition.permission
+                && Operation::from_permission(&model, permission).is_none()
+            {
+                return Err(CrisolError::InvalidDefinition(format!(
+                    "method `{model}.{method}`: the permission `{permission}` must be `{model}.<operation>`"
+                )));
+            }
             let link = MethodLink {
                 module,
                 handler: definition.handler.clone(),
@@ -387,7 +395,8 @@ impl RegistryBuilder {
                     definition.exposure,
                     &definition.description,
                     links,
-                );
+                )
+                .with_permission(definition.permission);
                 ((model, method), chain)
             })
             .collect())

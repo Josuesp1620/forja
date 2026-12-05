@@ -8,6 +8,8 @@ pub struct MethodDefinition {
     pub handler: Arc<dyn MethodHandler>,
     pub exposure: MethodExposure,
     pub description: String,
+    /// The named permission that guards the method (`sale.order.confirm`).
+    pub permission: Option<String>,
 }
 
 impl MethodDefinition {
@@ -20,6 +22,14 @@ impl MethodDefinition {
             handler,
             exposure,
             description: description.to_owned(),
+            permission: None,
         }
+    }
+
+    /// Guards the method with a named permission, `<model>.<operation>`:
+    /// callers need that operation on the records instead of read or write.
+    pub fn permission(mut self, permission: &str) -> Self {
+        self.permission = Some(permission.to_owned());
+        self
     }
 }

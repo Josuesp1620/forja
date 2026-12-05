@@ -33,6 +33,8 @@ impl ApiError {
     }
 
     pub const VALIDATION: &'static str = "validation";
+    pub const ACCESS_DENIED: &'static str = "access_denied";
+    pub const APPROVAL_REQUIRED: &'static str = "approval_required";
 
     pub fn validation(message: impl Into<String>) -> Self {
         Self::new(StatusCode::UNPROCESSABLE_ENTITY, Self::VALIDATION, message)
@@ -100,9 +102,18 @@ impl From<OrmError> for ApiError {
             OrmError::MissingRecords { .. } | OrmError::NoParentMethod { .. } => {
                 Self::not_found(error.to_string())
             }
-            OrmError::AccessDenied { .. } => {
-                Self::new(StatusCode::FORBIDDEN, "access_denied", error.to_string())
-            }
+            OrmError::OperationDenied { .. }
+            | OrmError::AccessDenied { .. }
+            | OrmError::FieldAccessDenied { .. } => Self::new(
+                StatusCode::FORBIDDEN,
+                Self::ACCESS_DENIED,
+                error.to_string(),
+            ),
+            OrmError::ApprovalRequired { .. } => Self::new(
+                StatusCode::FORBIDDEN,
+                Self::APPROVAL_REQUIRED,
+                error.to_string(),
+            ),
         }
     }
 }

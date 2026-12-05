@@ -2,10 +2,14 @@ use crisol_core::{Domain, DomainOperator, FieldKind};
 use sqlx::Row;
 
 use super::{CompanyRule, HierarchyResolver};
-use crate::sql::{DomainCompiler, OrderClause, SqlIdentifier, SqlParameters, SqlStatement};
+use crate::access::{Operation, RecordGuard};
+use crate::sql::{
+    DomainCompiler, OrderClause, SqlFragment, SqlIdentifier, SqlParameters, SqlStatement,
+};
 use crate::{Environment, OrmError, SearchOptions};
 
-/// Runs searches: one SELECT of ids with the domain and the company rule.
+/// Runs searches: one SELECT of ids with the domain, the company rule and,
+/// when access is enforced, the user's read rule.
 pub struct SearchExecutor;
 
 impl SearchExecutor {
@@ -18,6 +22,8 @@ impl SearchExecutor {
         domain: &Domain,
         options: &SearchOptions,
     ) -> Result<Vec<i64>, OrmError> {
+        let access =
+            Self::read_access(environment, model, domain, options.order.as_deref()).await?;
         let domain = &HierarchyResolver::resolve(environment, model, domain).await?;
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
@@ -27,6 +33,7 @@ impl SearchExecutor {
             model,
             domain,
             options.include_archived,
+            access.as_ref(),
             &mut parameters,
         )?;
         let language = environment.language().to_owned();
@@ -69,6 +76,7 @@ impl SearchExecutor {
         domain: &Domain,
         include_archived: bool,
     ) -> Result<i64, OrmError> {
+        let access = Self::read_access(environment, model, domain, None).await?;
         let domain = &HierarchyResolver::resolve(environment, model, domain).await?;
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
@@ -78,6 +86,7 @@ impl SearchExecutor {
             model,
             domain,
             include_archived,
+            access.as_ref(),
             &mut parameters,
         )?;
         let sql = format!(
@@ -91,11 +100,30 @@ impl SearchExecutor {
         Ok(rows[0].try_get::<i64, _>(0)?)
     }
 
+    /// When access is enforced: fails unless the user may read the model and
+    /// search on the fields used, and returns the read rule's records.
+    pub(crate) async fn read_access(
+        environment: &mut Environment,
+        model: &str,
+        domain: &Domain,
+        order: Option<&str>,
+    ) -> Result<Option<SqlFragment>, OrmError> {
+        let rules = RecordGuard::rules(environment, model, &[Operation::READ]).await?;
+        if let Some(field_access) = environment.field_access(model).await? {
+            field_access.ensure_searchable(domain, order)?;
+        }
+        Ok(rules
+            .first()
+            .and_then(|rule| rule.record_predicate())
+            .cloned())
+    }
+
     pub(crate) fn condition(
         environment: &Environment,
         model: &str,
         domain: &Domain,
         include_archived: bool,
+        access: Option<&SqlFragment>,
         parameters: &mut SqlParameters,
     ) -> Result<String, OrmError> {
         let registry = environment.registry();
@@ -120,6 +148,12 @@ impl SearchExecutor {
             CompanyRule::condition(schema, Self::ALIAS, environment.company_ids(), parameters)?
         {
             condition = format!("{condition} AND {rule}");
+        }
+        if let Some(access) = access {
+            condition = format!(
+                "{condition} AND COALESCE(({}), FALSE)",
+                parameters.append(access, Self::ALIAS)
+            );
         }
         Ok(condition)
     }
