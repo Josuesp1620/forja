@@ -2,6 +2,19 @@
 
 Approved on 2026-12-05: integrate everything from the Odoo 19 `base` + `contacts` + `base_setup` inventory, and the Forja permission system that goes beyond Odoo 20's `ir.access`. Every phase lands as granular commits (one logical change each) and keeps `make test`, `make lint` and `make web-check` green.
 
+## Module architecture (rule)
+
+Forja follows Odoo's layering: a global core and inheritable modules. Nothing in `base` or in the business applications is tied to a country.
+
+| Layer | Modules | Holds |
+|---|---|---|
+| Core | `base` | Global models and data: partners, users, companies, all ISO countries, subdivisions, currencies and languages, security, technical models |
+| Applications | `contacts`, `product`, `sale`, `purchase`, `stock`, `account` | Global business flows, extensible by inheritance |
+| Localization | `l10n_<cc>` (e.g. `l10n_pe`) | Country data and fields (prefixed `l10n_<cc>_`), identification types, taxes, chart of accounts |
+| Country services | `l10n_<cc>_edi` (e.g. `l10n_pe_edi`) | Electronic invoicing and authority integrations (SUNAT), on top of `account` and `l10n_<cc>` |
+
+Defaults in the core are neutral (language `en_US`, timezone `UTC`, main company in USD without a country); a localization module adapts them when installed.
+
 ## Phase 2.0 · ORM foundations
 
 What the rest needs from the ORM.
