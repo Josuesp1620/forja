@@ -1,0 +1,71 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { injectQuery } from '@tanstack/angular-query';
+import { RecordApi } from '../../core/api/recordApi';
+import type { Domain } from '../../core/api/types/domain';
+import { Icon } from '../../design/icon/icon';
+import { ActionResolver } from '../../shell/router/actionResolver';
+import { ActionStack } from '../../shell/router/actionStack';
+import { CrisolUrl } from '../../shell/router/crisolUrl';
+import type { ResolvedStackEntry } from '../../shell/router/resolvedStackEntry';
+
+/**
+ * The "Attachments" smart button of a saved record: how many files and links it has, opening their list nested
+ * under the record (`/crisol/contacts/5/attachments`). Hidden when the user may not open attachments.
+ */
+@Component({
+  selector: 'crisol-attachments-button',
+  imports: [Icon, TranslocoPipe],
+  template: `
+    @if (available()) {
+      <button
+        type="button"
+        class="flex items-center gap-2 px-3 py-1 text-left text-sm leading-tight hover:bg-sunken"
+        (click)="open()"
+      >
+        <crisol-icon name="paperclip" [size]="16" class="text-muted" />
+        <span>
+          <b class="block text-md text-ink">{{ countQuery.data() ?? '·' }}</b>
+          {{ 'files.attachments' | transloco }}
+        </span>
+      </button>
+    }
+  `,
+  host: { class: 'flex overflow-hidden rounded-lg border border-line bg-surface empty:hidden' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AttachmentsButton {
+  static readonly actionPath = 'attachments';
+  static readonly model = 'ir.attachment';
+
+  private readonly recordApi = inject(RecordApi);
+  private readonly resolver = inject(ActionResolver);
+  private readonly actionStack = inject(ActionStack);
+  private readonly crisolUrl = inject(CrisolUrl);
+  private readonly router = inject(Router);
+
+  readonly trail = input.required<ResolvedStackEntry[]>();
+  readonly model = input.required<string>();
+  readonly recordId = input.required<number>();
+
+  protected readonly available = computed(
+    () =>
+      this.model() !== AttachmentsButton.model &&
+      this.resolver.resolve([{ path: AttachmentsButton.actionPath, activeId: null, resId: null }]) !== null,
+  );
+  private readonly domain = computed<Domain>(() => [
+    ['res_model', '=', this.model()],
+    ['res_id', '=', this.recordId()],
+    ['res_field', '=', false],
+  ]);
+  protected readonly countQuery = injectQuery(() => ({
+    ...this.recordApi.countQuery(AttachmentsButton.model, this.domain()),
+    enabled: this.available(),
+  }));
+
+  protected open(): void {
+    const stack = this.actionStack.withAction(this.trail(), AttachmentsButton.actionPath, this.recordId());
+    void this.router.navigateByUrl(this.crisolUrl.serialize(stack));
+  }
+}

@@ -34,9 +34,12 @@
         }
       </crisol-breadcrumbs>
     </div>
-    <div panelCenter>
+    <div panelCenter class="flex items-center gap-2">
       @if (layout().buttonBox; as box) {
         <crisol-stat-buttons [box]="box" />
+      }
+      @if (recordId(); as id) {
+        <crisol-attachments-button [trail]="trail()" [model]="current.model" [recordId]="id" />
       }
     </div>
     <div panelEnd class="flex items-center gap-2">

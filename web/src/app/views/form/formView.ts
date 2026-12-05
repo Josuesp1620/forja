@@ -25,6 +25,7 @@ import { ControlPanel } from '../controlPanel/controlPanel';
 import { GearMenu, type GearAction } from '../controlPanel/gearMenu';
 import { Pager } from '../controlPanel/pager';
 import { StatButtons } from '../controlPanel/statButtons';
+import { AttachmentsButton } from './attachmentsButton';
 import { FormContext } from './formContext';
 import { describeFormLayout, formFieldNames } from './formLayout';
 import { FormSkeleton } from './formSkeleton';
@@ -37,6 +38,7 @@ import type { LeaveConfirmation } from './unsavedChangesGuard';
 @Component({
   selector: 'crisol-form-view',
   imports: [
+    AttachmentsButton,
     Breadcrumbs,
     Button,
     ChatterPanel,

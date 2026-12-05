@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { injectQuery } from '@tanstack/angular-query';
+import { QueryClient, injectQuery } from '@tanstack/angular-query';
+import { ContentApi } from '../../core/api/contentApi';
 import { ErrorDescriber } from '../../core/api/errorDescriber';
+import type { Domain } from '../../core/api/types/domain';
 import { pluralKey } from '../../core/i18n/pluralKey';
 import { ModelApi } from '../../core/api/modelApi';
 import { RecordApi } from '../../core/api/recordApi';
@@ -29,6 +31,7 @@ import { Pager } from '../../views/controlPanel/pager';
 import { SearchBar } from '../../views/controlPanel/searchBar';
 import { parseSearchArch } from '../../views/controlPanel/searchArch';
 import { ViewSwitcher } from '../../views/controlPanel/viewSwitcher';
+import { AttachmentsButton } from '../../views/form/attachmentsButton';
 import type { CardField } from '../../views/kanban/kanbanCard';
 import { KanbanSkeleton } from '../../views/kanban/kanbanSkeleton';
 import { KanbanView } from '../../views/kanban/kanbanView';
@@ -40,6 +43,7 @@ import { ListView, type RecordOpening } from '../../views/list/listView';
 import { MobileListGroup } from '../../views/list/mobileListGroup';
 import { MobileRecordRow } from '../../views/list/mobileRecordRow';
 import { fieldElements } from '../../views/shared/archQueries';
+import { domainAnd } from '../../views/shared/domainAlgebra';
 
 /** The window action on top of the stack shown as a list or kanban, with its control panel. */
 @Component({
@@ -77,6 +81,8 @@ export class ActionPage {
   private readonly transloco = inject(TranslocoService);
   private readonly toastStore = inject(ToastStore);
   private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly contentApi = inject(ContentApi);
+  private readonly queryClient = inject(QueryClient);
 
   /** The resolved breadcrumb stack; its last entry is this action without a record. */
   readonly trail = input.required<ResolvedStackEntry[]>();
@@ -168,7 +174,35 @@ export class ActionPage {
   );
   private readonly ready = computed(() => this.fieldNames().length > 0 && !this.searchViewQuery.isPending());
 
-  protected readonly domain = computed(() => this.state().domain(this.searchArch(), this.action().domain));
+  /** The record this action was opened from (`/crisol/contacts/5/attachments`): the model of the breadcrumb before. */
+  protected readonly activeRecord = computed(() => {
+    const trail = this.trail();
+    const top = trail.at(-1);
+    const previous = trail.at(-2);
+    const activeId = top?.activeId ?? null;
+    return activeId !== null && previous ? { model: previous.action.model, id: activeId } : null;
+  });
+  /**
+   * Opened from a record, an action whose context names `active_model_field` and `active_id_field` shows only the
+   * records pointing at it (the attachments of a contact).
+   */
+  private readonly activeDomain = computed<Domain>(() => {
+    const record = this.activeRecord();
+    const modelField = this.action().context['active_model_field'];
+    const idField = this.action().context['active_id_field'];
+    return record && typeof modelField === 'string' && typeof idField === 'string'
+      ? [
+          [modelField, '=', record.model],
+          [idField, '=', record.id],
+        ]
+      : [];
+  });
+  protected readonly domain = computed(() =>
+    this.state().domain(this.searchArch(), domainAnd([this.action().domain, this.activeDomain()])),
+  );
+  /** Attachments are added by uploading files, of the active record when there is one. */
+  protected readonly acceptsUploads = computed(() => this.model() === AttachmentsButton.model);
+  protected readonly uploading = signal(false);
 
   private readonly groupsQuery = injectQuery(() => {
     const groupBy = this.state().groupBy();
@@ -274,6 +308,30 @@ export class ActionPage {
     this.state().shownOptionalColumns.update((names) =>
       names.includes(columnName) ? names.filter((name) => name !== columnName) : [...names, columnName],
     );
+  }
+
+  protected async upload(event: Event): Promise<void> {
+    const input = event.target instanceof HTMLInputElement ? event.target : null;
+    const files = input?.files ? [...input.files] : [];
+    if (input) {
+      input.value = '';
+    }
+    if (files.length === 0) {
+      return;
+    }
+    this.uploading.set(true);
+    try {
+      const created = await this.contentApi.uploadAttachments(files, this.activeRecord());
+      await this.queryClient.invalidateQueries({ queryKey: RecordApi.modelKey(this.model()) });
+      this.toastStore.show(
+        'success',
+        this.transloco.translate(pluralKey('files.uploaded', created.length), { count: created.length }),
+      );
+    } catch (error: unknown) {
+      this.toastStore.show('danger', this.errorDescriber.describe(error));
+    } finally {
+      this.uploading.set(false);
+    }
   }
 
   protected openRecord(opening: RecordOpening): void {

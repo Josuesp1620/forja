@@ -3,6 +3,12 @@
     <button crisol-button type="button" variant="primary" (click)="createRecord()">
       {{ 'common.new' | transloco }}
     </button>
+    @if (acceptsUploads()) {
+      <button crisol-button type="button" icon="upload" [disabled]="uploading()" (click)="uploadPicker.click()">
+        {{ (uploading() ? 'files.uploading' : 'files.upload') | transloco }}
+      </button>
+      <input #uploadPicker type="file" multiple class="hidden" (change)="upload($event)" />
+    }
     @if (viewport.isPhone()) {
       <crisol-gear-menu [actions]="bulkActions.actions()" [boxed]="true" (selected)="bulkActions.run($event)" />
     } @else {

@@ -25,4 +25,15 @@ describe('ActionStack', () => {
       '/crisol/contacts/5/companies/3',
     ]);
   });
+
+  it('nests an action opened from a record under it', () => {
+    const contact = actionStack.withRecord(contacts, 5);
+    const attachments = actionStack.withAction(contact, 'attachments', 5);
+    expect(crisolUrl.serialize(attachments)).toBe('/crisol/contacts/5/attachments');
+    expect(crisolUrl.parse('/crisol/contacts/5/attachments')).toEqual([
+      { path: 'contacts', activeId: null, resId: null },
+      { path: 'contacts', activeId: null, resId: 5 },
+      { path: 'attachments', activeId: 5, resId: null },
+    ]);
+  });
 });

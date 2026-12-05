@@ -15,6 +15,11 @@ export class ActionStack {
     return current ? [...stack, { ...current, resId }] : [...stack];
   }
 
+  /** Opens another action from the record on top (its active id), as a smart button does. */
+  withAction(stack: readonly ActionStackEntry[], path: string, activeId: number): ActionStackEntry[] {
+    return [...stack, { path, activeId, resId: null }];
+  }
+
   /** Shows another record (or a new one) in the form on top: pager, "New", a record just created. */
   withRecordReplaced<Entry extends ActionStackEntry>(stack: readonly Entry[], resId: RecordReference): Entry[] {
     const current = stack.at(-1);
