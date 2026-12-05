@@ -100,6 +100,11 @@ msgid "Access Rights"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_attachment__access_token
+msgid "Access Token"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_users__group_ids
 msgid "Access groups of the user"
 msgstr ""
@@ -1444,6 +1449,37 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_hn_at
 msgid "Atlántida"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_attachment_form
+#: model_terms:ir.ui.view,arch_db:base.view_attachment_search
+msgid "Attached To"
+msgstr ""
+
+#. module: base
+#: model:ir.model,name:base.model_ir_attachment
+msgid "Attachment"
+msgstr ""
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_attachment
+#: model:ir.ui.menu,name:base.menu_action_attachment
+#: model_terms:ir.ui.view,arch_db:base.view_attachment_form
+#: model_terms:ir.ui.view,arch_db:base.view_attachment_list
+#: model_terms:ir.ui.view,arch_db:base.view_attachment_search
+msgid "Attachments"
+msgstr ""
+
+#. module: base
+#: model:ir.actions.act_window,help:base.action_attachment
+msgid ""
+"Attachments are files and links attached to records, or kept on their own."
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_attachment_user
+msgid "Attachments for users"
 msgstr ""
 
 #. module: base
@@ -3884,6 +3920,11 @@ msgid "Chechen"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_attachment__checksum
+msgid "Checksum/SHA256"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_ru_che
 msgid "Chelyabinsk"
 msgstr ""
@@ -4361,9 +4402,11 @@ msgstr ""
 #. module: base
 #: model:ir.model,name:base.model_res_company
 #: model:ir.model.fields,field_description:base.field_crisol_team__company_id
+#: model:ir.model.fields,field_description:base.field_ir_attachment__company_id
 #: model:ir.model.fields,field_description:base.field_ir_sequence__company_id
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__company_id
 #: model:ir.model.fields,field_description:base.field_res_partner__company_id
+#: model_terms:ir.ui.view,arch_db:base.view_attachment_search
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
 msgid "Company"
@@ -4720,6 +4763,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_share__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_team__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_uid
+#: model:ir.model.fields,field_description:base.field_ir_attachment__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_data__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__create_uid
@@ -4755,6 +4799,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_share__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_team__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_date
+#: model:ir.model.fields,field_description:base.field_ir_attachment__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model_data__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__create_date
@@ -4782,6 +4827,11 @@ msgstr ""
 #. module: base
 #: model:res.groups,name:base.group_partner_manager
 msgid "Creation"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_attachment_search
+msgid "Creation Date"
 msgstr ""
 
 #. module: base
@@ -5138,6 +5188,11 @@ msgid "Dashkasan"
 msgstr ""
 
 #. module: base
+#: model:ir.ui.menu,name:base.next_id_9
+msgid "Database Structure"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__name
 #: model_terms:ir.ui.view,arch_db:base.view_currency_rate_search
 msgid "Date"
@@ -5362,8 +5417,10 @@ msgid "Derna"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_attachment__description
 #: model:ir.model.fields,field_description:base.field_ir_module_category__description
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__description
+#: model_terms:ir.ui.view,arch_db:base.view_attachment_form
 msgid "Description"
 msgstr ""
 
@@ -6485,6 +6542,21 @@ msgstr ""
 #. module: base
 #: model:res.currency,currency_unit_label:base.currency_fjd
 msgid "Fijian dollars"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_attachment__type__binary
+msgid "File"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_attachment__file_size
+msgid "File Size"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_attachment__name
+msgid "File name of the attachment"
 msgstr ""
 
 #. module: base
@@ -8236,6 +8308,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_share__id
 #: model:ir.model.fields,field_description:base.field_crisol_team__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__id
+#: model:ir.model.fields,field_description:base.field_ir_attachment__id
 #: model:ir.model.fields,field_description:base.field_ir_model__id
 #: model:ir.model.fields,field_description:base.field_ir_model_data__id
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__id
@@ -8682,6 +8755,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_partner__is_company
 msgid "Is a company"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_attachment__public
+msgid "Is public document"
 msgstr ""
 
 #. module: base
@@ -10753,6 +10831,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_share__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_team__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_uid
+#: model:ir.model.fields,field_description:base.field_ir_attachment__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_data__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__write_uid
@@ -10788,6 +10867,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_share__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_team__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_date
+#: model:ir.model.fields,field_description:base.field_ir_attachment__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model_data__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__write_date
@@ -12586,6 +12666,11 @@ msgid "Mimaropa"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_attachment__mimetype
+msgid "Mime Type"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_br_mg
 msgid "Minas Gerais"
 msgstr ""
@@ -13458,6 +13543,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_condition__name
 #: model:ir.model.fields,field_description:base.field_crisol_grant__name
 #: model:ir.model.fields,field_description:base.field_crisol_team__name
+#: model:ir.model.fields,field_description:base.field_ir_attachment__name
 #: model:ir.model.fields,field_description:base.field_ir_model_data__name
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__name
 #: model:ir.model.fields,field_description:base.field_ir_module_category__name
@@ -13469,6 +13555,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_lang__name
 #: model:ir.model.fields,field_description:base.field_res_partner__name
 #: model:ir.model.fields,field_description:base.field_res_users__name
+#: model_terms:ir.ui.view,arch_db:base.view_attachment_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "Name"
 msgstr ""
@@ -16196,7 +16283,13 @@ msgstr ""
 
 #. module: base
 #: model:res.groups,name:base.group_public
+#: model_terms:ir.ui.view,arch_db:base.view_attachment_search
 msgid "Public"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_attachment__public
+msgid "Public attachments can be read by anyone, without access to the record"
 msgstr ""
 
 #. module: base
@@ -16853,6 +16946,21 @@ msgid "Resen"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_attachment__res_field
+msgid "Resource Field"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_attachment__res_id
+msgid "Resource ID"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_attachment__res_model
+msgid "Resource Model"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__crisol_grant__effect__restrict
 msgid "Restrict"
 msgstr ""
@@ -17264,6 +17372,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lv_077
 msgid "Rēzekne Municipality"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_attachment__checksum
+msgid "SHA-256 of the content: its address in the attachment store"
 msgstr ""
 
 #. module: base
@@ -18617,6 +18730,11 @@ msgid "Sivas"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_attachment__file_size
+msgid "Size of the content in bytes"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_mt_55
 msgid "Siġġiewi"
 msgstr ""
@@ -19285,6 +19403,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_se_ab
 msgid "Stockholm"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_attachment_search
+msgid "Stored"
 msgstr ""
 
 #. module: base
@@ -20286,8 +20409,18 @@ msgid ""
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_attachment__res_field
+msgid "The binary or image field whose content this is"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__readonly
 msgid "The client cannot change it"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_attachment__res_model
+msgid "The database object this attachment will be attached to."
 msgstr ""
 
 #. module: base
@@ -20306,6 +20439,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__rate
 msgid "The rate of the currency to the currency of rate 1"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_attachment__res_id
+msgid "The record id this is attached to."
 msgstr ""
 
 #. module: base
@@ -20331,6 +20469,20 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_lang__code
 msgid "This field is used to set/get locales for user"
+msgstr ""
+
+#. module: base
+#. odoo-python
+#: code:crates/crisol-orm/src/attachment/image_processor.rs:0
+msgid ""
+"This file is not an image Crisol accepts: use a PNG, JPEG, GIF or WebP "
+"image."
+msgstr ""
+
+#. module: base
+#. odoo-python
+#: code:crates/crisol-orm/src/attachment/image_processor.rs:0
+msgid "This image is too large (above 50 megapixels): reduce its size."
 msgstr ""
 
 #. module: base
@@ -20547,6 +20699,11 @@ msgstr ""
 #. module: base
 #: model:res.country,name:base.country_tk
 msgid "Tokelau"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_attachment__access_token
+msgid "Token giving read access to this attachment through its link"
 msgstr ""
 
 #. module: base
@@ -20996,6 +21153,17 @@ msgid "Tver"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_attachment__type
+#: model_terms:ir.ui.view,arch_db:base.view_attachment_search
+msgid "Type"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_attachment__mimetype
+msgid "Type of the content, detected from its bytes"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_at_7
 msgid "Tyrol"
 msgstr ""
@@ -21056,6 +21224,12 @@ msgstr ""
 #: model:res.country,vat_label:base.country_at
 #: model:res.country,vat_label:base.country_ch
 msgid "UID"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_attachment__type__url
+#: model_terms:ir.ui.view,arch_db:base.view_attachment_search
+msgid "URL"
 msgstr ""
 
 #. module: base
@@ -21276,6 +21450,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ch_ur
 msgid "Uri"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_attachment__url
+msgid "Url"
 msgstr ""
 
 #. module: base
@@ -22668,6 +22847,13 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_hn_yo
 msgid "Yoro"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_attachment__type
+msgid ""
+"You can either upload a file from your computer or copy/paste an internet "
+"link to your file."
 msgstr ""
 
 #. module: base

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="view_attachment_form" model="ir.ui.view">
+        <field name="name">ir.attachment.form</field>
+        <field name="model">ir.attachment</field>
+        <field name="arch" type="xml">
+            <form string="Attachments">
+                <sheet>
+                    <field name="checksum" widget="attachment_preview" invisible="type != 'binary'"/>
+                    <h1><field name="name" placeholder="Name"/></h1>
+                    <group>
+                        <group name="description_group" string="Description">
+                            <field name="type"/>
+                            <field name="url" invisible="type != 'url'" required="type == 'url'"/>
+                            <field name="mimetype" invisible="type != 'binary'"/>
+                            <field name="file_size" invisible="type != 'binary'"/>
+                        </group>
+                        <group name="attached_to" string="Attached To">
+                            <field name="res_model"/>
+                            <field name="res_field" invisible="not res_field"/>
+                            <field name="res_id"/>
+                            <field name="company_id"/>
+                            <field name="public"/>
+                        </group>
+                    </group>
+                    <group name="notes" string="Description">
+                        <field name="description" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_attachment_list" model="ir.ui.view">
+        <field name="name">ir.attachment.list</field>
+        <field name="model">ir.attachment</field>
+        <field name="arch" type="xml">
+            <list string="Attachments">
+                <field name="name"/>
+                <field name="res_model"/>
+                <field name="res_id"/>
+                <field name="type"/>
+                <field name="mimetype" optional="show"/>
+                <field name="file_size"/>
+                <field name="company_id" optional="hide"/>
+                <field name="create_uid" optional="show"/>
+                <field name="create_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_attachment_kanban" model="ir.ui.view">
+        <field name="name">ir.attachment.kanban</field>
+        <field name="model">ir.attachment</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="name"/>
+                <field name="mimetype"/>
+                <field name="file_size"/>
+                <field name="create_date"/>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_attachment_search" model="ir.ui.view">
+        <field name="name">ir.attachment.search</field>
+        <field name="model">ir.attachment</field>
+        <field name="arch" type="xml">
+            <search string="Attachments">
+                <field name="name"/>
+                <field name="res_model"/>
+                <field name="mimetype"/>
+                <filter name="url_filter" string="URL" domain='[["type", "=", "url"]]'/>
+                <filter name="binary_filter" string="Stored" domain='[["type", "=", "binary"]]'/>
+                <separator/>
+                <filter name="public_filter" string="Public" domain='[["public", "=", true]]'/>
+                <group>
+                    <filter name="group_type" string="Type" group_by="type"/>
+                    <filter name="group_model" string="Attached To" group_by="res_model"/>
+                    <filter name="group_company" string="Company" group_by="company_id"/>
+                    <filter name="group_created" string="Creation Date" group_by="create_date:month"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</crisol>

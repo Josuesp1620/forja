@@ -118,6 +118,15 @@
         <field name="res_model">ir.module.module</field>
         <field name="view_mode">list</field>
     </record>
+    <record id="action_attachment" model="ir.actions.act_window">
+        <field name="name">Attachments</field>
+        <field name="path">attachments</field>
+        <field name="res_model">ir.attachment</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[["res_field", "=", false]]</field>
+        <field name="context">{"active_model_field": "res_model", "active_id_field": "res_id"}</field>
+        <field name="help">Attachments are files and links attached to records, or kept on their own.</field>
+    </record>
 
     <record id="menu_contacts_root" model="ir.ui.menu">
         <field name="name">Contacts</field>
@@ -302,5 +311,16 @@
         <field name="parent_id" ref="menu_settings_root"/>
         <field name="action_id" ref="action_modules"/>
         <field name="sequence" type="int">70</field>
+    </record>
+    <record id="next_id_9" model="ir.ui.menu">
+        <field name="name">Database Structure</field>
+        <field name="parent_id" ref="menu_technical"/>
+        <field name="sequence" type="int">20</field>
+    </record>
+    <record id="menu_action_attachment" model="ir.ui.menu">
+        <field name="name">Attachments</field>
+        <field name="parent_id" ref="next_id_9"/>
+        <field name="action_id" ref="action_attachment"/>
+        <field name="sequence" type="int">10</field>
     </record>
 </crisol>

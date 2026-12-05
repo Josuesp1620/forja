@@ -12,6 +12,12 @@
         <field name="group_id" ref="group_partner_manager"/>
         <field name="operations">read,write,archive,create,import,unlink</field>
     </record>
+    <record id="grant_attachment_user" model="crisol.grant">
+        <field name="name">Attachments for users</field>
+        <field name="model">ir.attachment</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read,write,create,unlink</field>
+    </record>
     <record id="grant_company_user" model="crisol.grant">
         <field name="name">Companies for users</field>
         <field name="model">res.company</field>

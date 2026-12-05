@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
 use crisol_core::{CodeTerm, ModuleManifest};
-use crisol_orm::{Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
+use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::models::{
-    ApprovalRequest, AuditEntry, Company, Country, CountryGroup, CountryState, Currency,
-    CurrencyRate, ExternalIdentifier, FieldPermission, Grant, GrantCondition, Group,
+    ApprovalRequest, Attachment, AuditEntry, Company, Country, CountryGroup, CountryState,
+    Currency, CurrencyRate, ExternalIdentifier, FieldPermission, Grant, GrantCondition, Group,
     GroupPrivilege, InstalledModule, Language, Menu, ModuleCategory, Partner, PermissionDelegation,
     PermissionState, RecordShare, ReflectedField, ReflectedModel, ReflectedSelection, Sequence,
     Session, Team, User, View, WindowAction,
@@ -45,6 +45,7 @@ impl Module for BaseModule {
         registry.model(CountryGroup::definition());
         registry.model(Language::definition());
         registry.model(Company::definition());
+        registry.model(Attachment::definition());
         registry.model(Partner::definition());
         registry.model(ModuleCategory::definition());
         registry.model(GroupPrivilege::definition());
@@ -114,6 +115,10 @@ impl Module for BaseModule {
                 "views/security_views.xml",
                 include_str!("../views/security_views.xml"),
             ),
+            ModuleDataFile::new(
+                "views/attachment_views.xml",
+                include_str!("../views/attachment_views.xml"),
+            ),
             ModuleDataFile::new("data/menus.xml", include_str!("../data/menus.xml")),
         ]
     }
@@ -129,6 +134,7 @@ impl Module for BaseModule {
     fn code_terms(&self) -> Vec<CodeTerm> {
         let mut terms = WindowAction::MESSAGES.to_vec();
         terms.push(ApprovalExecutor::NOT_PENDING);
+        terms.extend(ImageProcessor::MESSAGES);
         terms
     }
 }

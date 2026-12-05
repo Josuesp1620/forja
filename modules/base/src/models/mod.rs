@@ -1,4 +1,5 @@
 mod approval_request;
+mod attachment;
 mod audit_entry;
 mod company;
 mod country;
@@ -32,6 +33,7 @@ mod view;
 mod window_action;
 
 pub use approval_request::ApprovalRequest;
+pub use attachment::Attachment;
 pub use audit_entry::AuditEntry;
 pub use company::Company;
 pub use country::Country;
