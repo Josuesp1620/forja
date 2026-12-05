@@ -88,18 +88,17 @@ msgid "Abyan"
 msgstr "Gobernación de Abyan"
 
 #. module: base
-#: model:ir.model,name:base.model_res_groups
-#: model_terms:ir.ui.view,arch_db:base.view_groups_form
-msgid "Access group"
-msgstr "Grupo de acceso"
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__level
+msgid "Access"
+msgstr "Acceso"
 
 #. module: base
-#: model:ir.actions.act_window,name:base.action_groups
-#: model:ir.ui.menu,name:base.menu_groups
-#: model_terms:ir.ui.view,arch_db:base.view_groups_list
+#: model:ir.actions.act_window,name:base.action_access
+#: model:ir.ui.menu,name:base.menu_access
+#: model:res.groups,name:base.group_erp_manager
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
-msgid "Access groups"
-msgstr "Grupos de acceso"
+msgid "Access Rights"
+msgstr "Permisos de acceso"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_users__group_ids
@@ -107,11 +106,14 @@ msgid "Access groups of the user"
 msgstr "Grupos de acceso del usuario"
 
 #. module: base
-#: model:ir.actions.act_window,name:base.action_access
-#: model:ir.ui.menu,name:base.menu_access
-#: model_terms:ir.ui.view,arch_db:base.view_access_list
-msgid "Access rights"
-msgstr "Permisos de acceso"
+#: model:res.groups,comment:base.group_user
+msgid "Access to the home menu"
+msgstr "Acceso al menú de inicio"
+
+#. module: base
+#: model:res.groups,comment:base.group_system
+msgid "Access to the settings to configure the apps"
+msgstr "Acceso a los ajustes para configurar las aplicaciones"
 
 #. module: base
 #: model:res.country.state,name:base.state_bs_ak
@@ -149,6 +151,10 @@ msgid "Action opened by the menu"
 msgstr "Acción que abre el menú"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_delegation__active
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__active
+#: model:ir.model.fields,field_description:base.field_crisol_grant__active
+#: model:ir.model.fields,field_description:base.field_crisol_team__active
 #: model:ir.model.fields,field_description:base.field_res_currency__active
 #: model:ir.model.fields,field_description:base.field_res_lang__active
 #: model:ir.model.fields,field_description:base.field_res_partner__active
@@ -201,6 +207,12 @@ msgstr "Seenu"
 #: model:res.country.state,name:base.state_ge_aj
 msgid "Adjara"
 msgstr "Ayaria"
+
+#. module: base
+#: model:ir.module.category,name:base.module_category_administration
+#: model:res.groups.privilege,name:base.res_groups_privilege_administration
+msgid "Administration"
+msgstr "Administración"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_country_state__name
@@ -633,6 +645,30 @@ msgid "Alif Dhaal"
 msgstr "Atolón Alif Dhaal"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_grant__scope__all
+msgid "All records"
+msgstr "Todos los registros"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_grant__effect__allow
+msgid "Allow"
+msgstr "Permitir"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__effect
+msgid ""
+"Allow grants access; Restrict keeps only the records in scope; Deny forbids "
+"the records in scope"
+msgstr ""
+"Permitir da acceso; Restringir deja solo los registros del alcance; Prohibir"
+" niega los registros del alcance"
+
+#. module: base
+#: model:res.groups,name:base.group_allow_export
+msgid "Allowed"
+msgstr "Permitido"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__company_ids
 msgid "Allowed companies"
 msgstr "Compañías permitidas"
@@ -987,9 +1023,50 @@ msgid "Appenzell Innerrhoden"
 msgstr "Cantón de Appenzell Rodas Interiores"
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_res_groups__category
+#: model:ir.model,name:base.model_ir_module_category
 msgid "Application"
 msgstr "Aplicación"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_groups_privilege__category_id
+msgid "Application the privilege belongs to"
+msgstr "Aplicación a la que pertenece el privilegio"
+
+#. module: base
+#: model:ir.model,name:base.model_crisol_approval
+#: model_terms:ir.ui.view,arch_db:base.view_approval_form
+msgid "Approval request"
+msgstr "Solicitud de aprobación"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_approvals
+#: model:ir.model.fields,field_description:base.field_crisol_delegation__include_approvals
+#: model:ir.ui.menu,name:base.menu_approvals
+#: model_terms:ir.ui.view,arch_db:base.view_approval_list
+msgid "Approvals"
+msgstr "Aprobaciones"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_approval_form
+msgid "Approve"
+msgstr "Aprobar"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_approval__state__approved
+msgid "Approved"
+msgstr "Aprobada"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_approval__approver_user_id
+#: model:ir.model.fields,field_description:base.field_crisol_condition__approver_user_id
+msgid "Approver"
+msgstr "Aprobador"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_approval__approver_group_id
+#: model:ir.model.fields,field_description:base.field_crisol_condition__approver_group_id
+msgid "Approver role"
+msgstr "Rol aprobador"
 
 #. module: base
 #: model:res.country.state,name:base.state_it_75
@@ -1073,6 +1150,7 @@ msgstr "Arquitectura"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_currency_search
+#: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
 msgid "Archived"
 msgstr "Archivados"
@@ -1081,6 +1159,11 @@ msgstr "Archivados"
 #: model:ir.model.fields,help:base.field_res_partner__active
 msgid "Archived contacts are hidden"
 msgstr "Los contactos archivados se ocultan"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_team__active
+msgid "Archived teams give no access"
+msgstr "Los equipos archivados no dan acceso"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_users__active
@@ -1096,11 +1179,6 @@ msgstr "Provincia de Ardebil"
 #: model:res.country.state,name:base.state_tr_75
 msgid "Ardahan"
 msgstr "Provincia de Ardahan"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_res_groups__category
-msgid "Area the group belongs to"
-msgstr "Área a la que pertenece el grupo"
 
 #. module: base
 #: model:res.country.state,name:base.state_pe_are
@@ -1267,6 +1345,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_sa_14
 msgid "Asir"
 msgstr "Provincia de Asir"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_condition__otherwise__approval
+msgid "Ask for approval"
+msgstr "Pedir aprobación"
 
 #. module: base
 #: model:res.country.state,name:base.state_mr_03
@@ -3201,6 +3284,16 @@ msgid "Canary Islands"
 msgstr "Canarias"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_approval_form
+msgid "Cancel"
+msgstr "Cancelar"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_approval__state__cancelled
+msgid "Cancelled"
+msgstr "Cancelada"
+
+#. module: base
 #: model:res.country.state,name:base.state_uy_ca
 msgid "Canelones"
 msgstr "Departamento de Canelones"
@@ -3406,6 +3499,11 @@ msgstr "Cataluña"
 #: model:res.country.state,name:base.state_ar_k
 msgid "Catamarca"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_groups_privilege__category_id
+msgid "Category"
+msgstr "Categoría"
 
 #. module: base
 #: model:res.country.state,name:base.state_co_cau
@@ -4226,6 +4324,25 @@ msgid "Comma separated: kanban,list,form"
 msgstr "Separadas por comas: kanban,list,form"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__operations
+msgid ""
+"Comma separated: read, create, write, unlink, archive, export, import, "
+"print, a named operation, or * for all"
+msgstr ""
+"Separadas por comas: read, create, write, unlink, archive, export, import, "
+"print, una operación con nombre o * para todas"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_groups__comment
+msgid "Comment"
+msgstr "Comentario"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_approval__decision_note
+msgid "Comment of the approver"
+msgstr "Comentario del aprobador"
+
+#. module: base
 #: model:res.country.state,name:base.state_sr_cm
 msgid "Commewijne"
 msgstr ""
@@ -4270,6 +4387,7 @@ msgstr "Compañías cuyos registros puede ver el usuario"
 
 #. module: base
 #: model:ir.model,name:base.model_res_company
+#: model:ir.model.fields,field_description:base.field_crisol_team__company_id
 #: model:ir.model.fields,field_description:base.field_ir_sequence__company_id
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__company_id
 #: model:ir.model.fields,field_description:base.field_res_partner__company_id
@@ -4282,6 +4400,11 @@ msgstr "Compañía"
 #: model:ir.model.fields,field_description:base.field_res_company__name
 msgid "Company name"
 msgstr "Nombre de la compañía"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_team__company_id
+msgid "Company of the team"
+msgstr "Compañía del equipo"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner__company_id
@@ -4313,6 +4436,20 @@ msgstr "Conakri"
 #: model:res.country.state,name:base.state_py_1
 msgid "Concepción"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_approval__condition_ids
+#: model:ir.model.fields,field_description:base.field_crisol_grant__condition_ids
+#: model_terms:ir.ui.view,arch_db:base.view_approval_form
+#: model_terms:ir.ui.view,arch_db:base.view_condition_list
+#: model_terms:ir.ui.view,arch_db:base.view_grant_form
+msgid "Conditions"
+msgstr "Condiciones"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_approval__condition_ids
+msgid "Conditions the operation did not meet"
+msgstr "Condiciones que la operación no cumplió"
 
 #. module: base
 #: model:ir.ui.menu,name:base.menu_contacts_configuration
@@ -4361,6 +4498,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.model,name:base.model_res_partner
+#: model:res.groups.privilege,name:base.res_groups_privilege_contact
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "Contact"
 msgstr "Contacto"
@@ -4559,9 +4697,9 @@ msgid "Covasna"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_ir_model_access__perm_create
-msgid "Create"
-msgstr "Crear"
+#: model:res.groups,comment:base.group_partner_manager
+msgid "Create, modify and delete contacts"
+msgstr "Crear, modificar y eliminar contactos"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__audit_log__operation__create
@@ -4571,12 +4709,20 @@ msgstr "Creado"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__create_uid
 #: model:ir.model.fields,field_description:base.field_auth_session__create_uid
+#: model:ir.model.fields,field_description:base.field_crisol_approval__create_uid
+#: model:ir.model.fields,field_description:base.field_crisol_condition__create_uid
+#: model:ir.model.fields,field_description:base.field_crisol_delegation__create_uid
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__create_uid
+#: model:ir.model.fields,field_description:base.field_crisol_grant__create_uid
+#: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_uid
+#: model:ir.model.fields,field_description:base.field_crisol_share__create_uid
+#: model:ir.model.fields,field_description:base.field_crisol_team__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__create_uid
-#: model:ir.model.fields,field_description:base.field_ir_model_access__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_data__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__create_uid
+#: model:ir.model.fields,field_description:base.field_ir_module_category__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_module_module__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_sequence__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__create_uid
@@ -4588,6 +4734,7 @@ msgstr "Creado"
 #: model:ir.model.fields,field_description:base.field_res_currency__create_uid
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__create_uid
 #: model:ir.model.fields,field_description:base.field_res_groups__create_uid
+#: model:ir.model.fields,field_description:base.field_res_groups_privilege__create_uid
 #: model:ir.model.fields,field_description:base.field_res_lang__create_uid
 #: model:ir.model.fields,field_description:base.field_res_partner__create_uid
 #: model:ir.model.fields,field_description:base.field_res_users__create_uid
@@ -4597,12 +4744,20 @@ msgstr "Creado por"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__create_date
 #: model:ir.model.fields,field_description:base.field_auth_session__create_date
+#: model:ir.model.fields,field_description:base.field_crisol_approval__create_date
+#: model:ir.model.fields,field_description:base.field_crisol_condition__create_date
+#: model:ir.model.fields,field_description:base.field_crisol_delegation__create_date
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__create_date
+#: model:ir.model.fields,field_description:base.field_crisol_grant__create_date
+#: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_date
+#: model:ir.model.fields,field_description:base.field_crisol_share__create_date
+#: model:ir.model.fields,field_description:base.field_crisol_team__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model__create_date
-#: model:ir.model.fields,field_description:base.field_ir_model_access__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model_data__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__create_date
+#: model:ir.model.fields,field_description:base.field_ir_module_category__create_date
 #: model:ir.model.fields,field_description:base.field_ir_module_module__create_date
 #: model:ir.model.fields,field_description:base.field_ir_sequence__create_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__create_date
@@ -4614,12 +4769,18 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_res_currency__create_date
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__create_date
 #: model:ir.model.fields,field_description:base.field_res_groups__create_date
+#: model:ir.model.fields,field_description:base.field_res_groups_privilege__create_date
 #: model:ir.model.fields,field_description:base.field_res_lang__create_date
 #: model:ir.model.fields,field_description:base.field_res_partner__create_date
 #: model:ir.model.fields,field_description:base.field_res_users__create_date
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
 msgid "Created on"
 msgstr "Creado el"
+
+#. module: base
+#: model:res.groups,name:base.group_partner_manager
+msgid "Creation"
+msgstr "Creación"
 
 #. module: base
 #: model:res.country.state,name:base.state_gr_m
@@ -4761,6 +4922,7 @@ msgstr "Moneda del tipo de cambio"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__company_id
+#: model:ir.model.fields.selection,name:base.selection__crisol_grant__scope__company
 msgid "Current company"
 msgstr "Compañía actual"
 
@@ -5015,6 +5177,21 @@ msgid "Debub"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_approval_search
+msgid "Decided"
+msgstr "Decididas"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_approval__decided_by
+msgid "Decided by"
+msgstr "Decidida por"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_approval__decided_at
+msgid "Decided on"
+msgstr "Decidida el"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_lang__decimal_point
 msgid "Decimal Separator"
 msgstr "Separador decimal"
@@ -5023,6 +5200,16 @@ msgstr "Separador decimal"
 #: model:ir.model.fields,field_description:base.field_res_currency__decimal_places
 msgid "Decimal places"
 msgstr "Decimales"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_approval_form
+msgid "Decision"
+msgstr "Decisión"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_approval__decision_note
+msgid "Decision note"
+msgstr "Nota de la decisión"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model__order
@@ -5045,9 +5232,27 @@ msgid "Delaware"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_ir_model_access__perm_unlink
-msgid "Delete"
-msgstr "Eliminar"
+#: model:ir.model.fields,field_description:base.field_crisol_delegation__delegator_id
+msgid "Delegated by"
+msgstr "Delegado por"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_delegation__delegate_id
+msgid "Delegated to"
+msgstr "Delegado a"
+
+#. module: base
+#: model:ir.model,name:base.model_crisol_delegation
+#: model_terms:ir.ui.view,arch_db:base.view_delegation_form
+msgid "Delegation"
+msgstr "Delegación"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_delegations
+#: model:ir.ui.menu,name:base.menu_delegations
+#: model_terms:ir.ui.view,arch_db:base.view_delegation_list
+msgid "Delegations"
+msgstr "Delegaciones"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__audit_log__operation__unlink
@@ -5115,14 +5320,25 @@ msgid "Dennery"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_grant__effect__deny
+msgid "Deny"
+msgstr "Prohibir"
+
+#. module: base
 #: model:res.country.state,name:base.state_ly_dr
 msgid "Derna"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,help:base.field_ir_model_access__name
-msgid "Description of the rule"
-msgstr "Descripción de la regla"
+#: model:ir.model.fields,field_description:base.field_ir_module_category__description
+#: model:ir.model.fields,field_description:base.field_res_groups_privilege__description
+msgid "Description"
+msgstr "Descripción"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__name
+msgid "Description of the permission"
+msgstr "Descripción del permiso"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_view__name
@@ -5367,6 +5583,7 @@ msgid "Domagnano"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_grant__domain
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__domain
 msgid "Domain"
 msgstr "Dominio"
@@ -5400,6 +5617,11 @@ msgstr "Municipio de Domžale"
 #: model:res.country.state,name:base.state_md_do
 msgid "Dondușeni"
 msgstr "Distrito de Dondușeni"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_approval__state__done
+msgid "Done"
+msgstr "Hecha"
 
 #. module: base
 #: model:res.country.state,name:base.state_ua_14
@@ -5655,9 +5877,19 @@ msgid "Edirne"
 msgstr "Provincia de Edirne"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_field_access__level__editable
+msgid "Editable"
+msgstr "Editable"
+
+#. module: base
 #: model:res.country.state,name:base.state_ng_ed
 msgid "Edo"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_grant__effect
+msgid "Effect"
+msgstr "Efecto"
 
 #. module: base
 #: model:res.country.state,name:base.state_hu_eg
@@ -5985,6 +6217,22 @@ msgid "Expires"
 msgstr "Vence"
 
 #. module: base
+#: model:ir.actions.act_window,name:base.action_access_explain
+#: model:ir.ui.menu,name:base.menu_access_explain
+msgid "Explain Access"
+msgstr "Explicar acceso"
+
+#. module: base
+#: model:res.groups.privilege,name:base.res_groups_privilege_export
+msgid "Export"
+msgstr "Exportar"
+
+#. module: base
+#: model:res.groups,comment:base.group_allow_export
+msgid "Export records to a file"
+msgstr "Exportar registros a un archivo"
+
+#. module: base
 #: model:ir.model,name:base.model_ir_model_data
 msgid "External identifier"
 msgstr "Identificador externo"
@@ -6136,9 +6384,17 @@ msgid "Fianarantsoa"
 msgstr "Provincia de Fianarantsoa"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__field
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__field_id
 msgid "Field"
 msgstr "Campo"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_field_access
+#: model:ir.ui.menu,name:base.menu_field_access
+#: model_terms:ir.ui.view,arch_db:base.view_field_access_list
+msgid "Field Access"
+msgstr "Acceso a campos"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__help
@@ -6159,6 +6415,12 @@ msgstr "Nombre del campo"
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__ttype
 msgid "Field Type"
 msgstr "Tipo de campo"
+
+#. module: base
+#: model:ir.model,name:base.model_crisol_field_access
+#: model_terms:ir.ui.view,arch_db:base.view_field_access_form
+msgid "Field access"
+msgstr "Acceso a campo"
 
 #. module: base
 #: model:ir.model,name:base.model_ir_model_fields
@@ -6212,6 +6474,21 @@ msgid "First Day of Week"
 msgstr "Primer día de la semana"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_delegation__date_from
+msgid "First day of the delegation"
+msgstr "Primer día de la delegación"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_field_access__date_from
+msgid "First day the entry applies"
+msgstr "Primer día en que se aplica"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__date_from
+msgid "First day the permission applies"
+msgstr "Primer día en que se aplica el permiso"
+
+#. module: base
 #: model:res.country.state,name:base.state_az_fuz
 msgid "Fizuli"
 msgstr "Füzuli"
@@ -6256,6 +6533,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_uy_fd
 msgid "Florida"
 msgstr "Departamento de Florida"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_grant__scope__related
+msgid "Following a related document"
+msgstr "Según el documento relacionado"
 
 #. module: base
 #: model:res.country.state,name:base.state_mt_10
@@ -6589,6 +6871,11 @@ msgstr "Región Geita"
 #: model:res.country.state,name:base.state_nl_ge
 msgid "Gelderland"
 msgstr "Güeldres"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_permission_state__generation
+msgid "Generation"
+msgstr "Generación"
 
 #. module: base
 #: model:res.country.state,name:base.state_ch_ge
@@ -6957,6 +7244,11 @@ msgid "Granma"
 msgstr "Provincia de Granma"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_grant_search
+msgid "Grants"
+msgstr "Concesiones"
+
+#. module: base
 #: model:res.country.state,name:base.state_ch_gr
 msgid "Graubünden"
 msgstr "Grisones"
@@ -7012,17 +7304,13 @@ msgid "Grosuplje"
 msgstr "Municipalidad del Grosuplje"
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_ir_model_access__group_id
-msgid "Group"
-msgstr "Grupo"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_ir_model_access__group_id
-msgid "Group the rule applies to; empty means every user"
-msgstr "Grupo al que aplica la regla; vacío significa todos los usuarios"
+#: model:ir.model.fields,help:base.field_res_groups__share
+msgid "Group of external users (portal, public)"
+msgstr "Grupo de usuarios externos (portal, público)"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__group_ids
+#: model:ir.model.fields,field_description:base.field_res_groups_privilege__group_ids
 #: model:ir.model.fields,field_description:base.field_res_users__group_ids
 msgid "Groups"
 msgstr "Grupos"
@@ -7031,6 +7319,11 @@ msgstr "Grupos"
 #: model:ir.model.fields,help:base.field_res_country__country_group_ids
 msgid "Groups the country belongs to"
 msgstr "Grupos a los que pertenece el país"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_permission_state__generation
+msgid "Grows with every change of permissions"
+msgstr "Crece con cada cambio de permisos"
 
 #. module: base
 #: model:res.country.state,name:base.state_sb_gu
@@ -7606,6 +7899,20 @@ msgid "Hidalgo"
 msgstr "Estado de Hidalgo"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_field_access__level__hidden
+msgid "Hidden"
+msgstr "Oculto"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_field_access__level
+msgid ""
+"Hidden fields are left out of reads, views and exports; read-only fields "
+"refuse writes"
+msgstr ""
+"Los campos ocultos se quitan de lecturas, vistas y exportaciones; los de "
+"solo lectura rechazan escrituras"
+
+#. module: base
 #: model:res.country.state,name:base.state_do_39
 msgid "Higüamo"
 msgstr ""
@@ -7898,12 +8205,20 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__id
 #: model:ir.model.fields,field_description:base.field_auth_session__id
+#: model:ir.model.fields,field_description:base.field_crisol_approval__id
+#: model:ir.model.fields,field_description:base.field_crisol_condition__id
+#: model:ir.model.fields,field_description:base.field_crisol_delegation__id
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__id
+#: model:ir.model.fields,field_description:base.field_crisol_grant__id
+#: model:ir.model.fields,field_description:base.field_crisol_permission_state__id
+#: model:ir.model.fields,field_description:base.field_crisol_share__id
+#: model:ir.model.fields,field_description:base.field_crisol_team__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__id
 #: model:ir.model.fields,field_description:base.field_ir_model__id
-#: model:ir.model.fields,field_description:base.field_ir_model_access__id
 #: model:ir.model.fields,field_description:base.field_ir_model_data__id
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__id
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__id
+#: model:ir.model.fields,field_description:base.field_ir_module_category__id
 #: model:ir.model.fields,field_description:base.field_ir_module_module__id
 #: model:ir.model.fields,field_description:base.field_ir_sequence__id
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__id
@@ -7915,6 +8230,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_currency__id
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__id
 #: model:ir.model.fields,field_description:base.field_res_groups__id
+#: model:ir.model.fields,field_description:base.field_res_groups_privilege__id
 #: model:ir.model.fields,field_description:base.field_res_lang__id
 #: model:ir.model.fields,field_description:base.field_res_partner__id
 #: model:ir.model.fields,field_description:base.field_res_users__id
@@ -7997,6 +8313,11 @@ msgid "Id of the record"
 msgstr "Id del registro"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_share__res_id
+msgid "Id of the shared record"
+msgstr "ID del registro compartido"
+
+#. module: base
 #: model:res.country.state,name:base.state_ee_45
 msgid "Ida-Virumaa"
 msgstr "Condado de Ida-Viru"
@@ -8025,6 +8346,11 @@ msgstr ""
 #: model:ir.model.fields,help:base.field_audit_log__record_ids
 msgid "Ids of the changed records"
 msgstr "Ids de los registros cambiados"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_approval__record_ids
+msgid "Ids of the records"
+msgstr "ID de los registros"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_037
@@ -8202,6 +8528,11 @@ msgid "Inhambane"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_groups_form
+msgid "Inherited"
+msgstr "Heredados"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__inherit_id
 msgid "Inherited view"
 msgstr "Vista heredada"
@@ -8240,6 +8571,11 @@ msgstr "Islas de Guinea Ecuatorial"
 #: model:ir.model.fields,help:base.field_res_users__lang
 msgid "Interface language"
 msgstr "Idioma de la interfaz"
+
+#. module: base
+#: model:res.groups,name:base.group_user
+msgid "Internal User"
+msgstr "Usuario interno"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__grouping__[3,0]
@@ -8465,6 +8801,20 @@ msgstr "Contexto JSON con valores por defecto"
 #: model:ir.model.fields,help:base.field_ir_actions_act_window__domain
 msgid "JSON domain filtering the records"
 msgstr "Dominio JSON que filtra los registros"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__domain
+msgid ""
+"JSON domain further limiting the records; ${user_id}, ${company_id}, "
+"${company_ids}, ${partner_id}, ${group_ids} and ${today} are replaced"
+msgstr ""
+"Dominio JSON que limita además los registros; se reemplazan ${user_id}, "
+"${company_id}, ${company_ids}, ${partner_id}, ${group_ids} y ${today}"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_condition__rule
+msgid "JSON domain the records must meet"
+msgstr "Dominio JSON que deben cumplir los registros"
 
 #. module: base
 #: model:res.country.state,name:base.state_ly_ja
@@ -10352,14 +10702,42 @@ msgid "Las Tunas"
 msgstr "Provincia de Las Tunas"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_delegation__date_to
+msgid "Last day of the delegation"
+msgstr "Último día de la delegación"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_share__date_to
+msgid "Last day of the share"
+msgstr "Último día en que se comparte"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_field_access__date_to
+msgid "Last day the entry applies"
+msgstr "Último día en que se aplica"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__date_to
+msgid "Last day the permission applies"
+msgstr "Último día en que se aplica el permiso"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__write_uid
 #: model:ir.model.fields,field_description:base.field_auth_session__write_uid
+#: model:ir.model.fields,field_description:base.field_crisol_approval__write_uid
+#: model:ir.model.fields,field_description:base.field_crisol_condition__write_uid
+#: model:ir.model.fields,field_description:base.field_crisol_delegation__write_uid
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__write_uid
+#: model:ir.model.fields,field_description:base.field_crisol_grant__write_uid
+#: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_uid
+#: model:ir.model.fields,field_description:base.field_crisol_share__write_uid
+#: model:ir.model.fields,field_description:base.field_crisol_team__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__write_uid
-#: model:ir.model.fields,field_description:base.field_ir_model_access__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_data__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__write_uid
+#: model:ir.model.fields,field_description:base.field_ir_module_category__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_module_module__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_sequence__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__write_uid
@@ -10371,6 +10749,7 @@ msgstr "Provincia de Las Tunas"
 #: model:ir.model.fields,field_description:base.field_res_currency__write_uid
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__write_uid
 #: model:ir.model.fields,field_description:base.field_res_groups__write_uid
+#: model:ir.model.fields,field_description:base.field_res_groups_privilege__write_uid
 #: model:ir.model.fields,field_description:base.field_res_lang__write_uid
 #: model:ir.model.fields,field_description:base.field_res_partner__write_uid
 #: model:ir.model.fields,field_description:base.field_res_users__write_uid
@@ -10380,12 +10759,20 @@ msgstr "Actualizado por"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__write_date
 #: model:ir.model.fields,field_description:base.field_auth_session__write_date
+#: model:ir.model.fields,field_description:base.field_crisol_approval__write_date
+#: model:ir.model.fields,field_description:base.field_crisol_condition__write_date
+#: model:ir.model.fields,field_description:base.field_crisol_delegation__write_date
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__write_date
+#: model:ir.model.fields,field_description:base.field_crisol_grant__write_date
+#: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_date
+#: model:ir.model.fields,field_description:base.field_crisol_share__write_date
+#: model:ir.model.fields,field_description:base.field_crisol_team__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model__write_date
-#: model:ir.model.fields,field_description:base.field_ir_model_access__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model_data__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__write_date
+#: model:ir.model.fields,field_description:base.field_ir_module_category__write_date
 #: model:ir.model.fields,field_description:base.field_ir_module_module__write_date
 #: model:ir.model.fields,field_description:base.field_ir_sequence__write_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__write_date
@@ -10397,6 +10784,7 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_res_currency__write_date
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__write_date
 #: model:ir.model.fields,field_description:base.field_res_groups__write_date
+#: model:ir.model.fields,field_description:base.field_res_groups_privilege__write_date
 #: model:ir.model.fields,field_description:base.field_res_lang__write_date
 #: model:ir.model.fields,field_description:base.field_res_partner__write_date
 #: model:ir.model.fields,field_description:base.field_res_users__write_date
@@ -10437,6 +10825,11 @@ msgstr "Lacio"
 #: model:res.country.state,name:base.state_si_057
 msgid "Laško"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_team__leader_id
+msgid "Leader"
+msgstr "Líder"
 
 #. module: base
 #: model:res.currency,full_name:base.currency_lbp
@@ -10679,6 +11072,11 @@ msgid "Limburg"
 msgstr "Limburgo"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__condition_ids
+msgid "Limits checked on the records"
+msgstr "Límites que se comprueban en los registros"
+
+#. module: base
 #: model:res.country.state,name:base.state_za_lp
 msgid "Limpopo"
 msgstr "Provincia de Limpopo"
@@ -10697,6 +11095,11 @@ msgstr "Región de Lindi"
 #: model:res.country.state,name:base.state_ki_l
 msgid "Line Islands"
 msgstr "Islas de la Línea"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_groups__privilege_id
+msgid "Line of the user form this role is an option of"
+msgstr "Línea de la ficha del usuario de la que este rol es una opción"
 
 #. module: base
 #: model:res.country.state,name:base.state_ru_lip
@@ -11448,6 +11851,11 @@ msgid "Manabí"
 msgstr "Provincia de Manabí"
 
 #. module: base
+#: model:res.groups,comment:base.group_erp_manager
+msgid "Manage users, roles and permissions"
+msgstr "Gestionar usuarios, roles y permisos"
+
+#. module: base
 #: model:res.country.state,name:base.state_ni_mn
 msgid "Managua"
 msgstr "Departamento de Managua"
@@ -11536,6 +11944,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_pg_mrl
 msgid "Manus"
 msgstr "Provincia de Manus"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__related_field
+msgid "Many2one whose record decides, for the related scope"
+msgstr "Campo many2one cuyo registro decide, para el alcance según documento"
 
 #. module: base
 #: model:res.country.state,name:base.state_tz_26
@@ -11730,6 +12143,11 @@ msgid "Massachusetts"
 msgstr ""
 
 #. module: base
+#: model:ir.module.category,name:base.module_category_master_data
+msgid "Master Data"
+msgstr "Datos maestros"
+
+#. module: base
 #: model:res.country.state,name:base.state_zw_mv
 msgid "Masvingo"
 msgstr "Provincia de Masvingo"
@@ -11818,26 +12236,6 @@ msgstr "Mauricio"
 #: model:res.country.state,name:base.state_mk_607
 msgid "Mavrovo i Rostuše"
 msgstr "Municipalidad de Mavrovo y Rostuša"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_ir_model_access__perm_create
-msgid "May create records"
-msgstr "Puede crear registros"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_ir_model_access__perm_unlink
-msgid "May delete records"
-msgstr "Puede eliminar registros"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_ir_model_access__perm_write
-msgid "May modify records"
-msgstr "Puede modificar registros"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_ir_model_access__perm_read
-msgid "May read records"
-msgstr "Puede leer registros"
 
 #. module: base
 #: model:res.country.state,name:base.state_cu_16
@@ -11966,6 +12364,12 @@ msgid "Mellieħa"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_team__member_ids
+#: model_terms:ir.ui.view,arch_db:base.view_team_form
+msgid "Members"
+msgstr "Miembros"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_groups__implied_ids
 msgid "Members also get these groups"
 msgstr "Los miembros también reciben estos grupos"
@@ -12023,6 +12427,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__method
+#: model:ir.model.fields,field_description:base.field_crisol_approval__method
 msgid "Method"
 msgstr "Método"
 
@@ -12035,6 +12440,11 @@ msgstr "Llamada a método"
 #: model:ir.model.fields,help:base.field_audit_log__method
 msgid "Method name, for method calls"
 msgstr "Nombre del método, para llamadas a métodos"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_approval__method
+msgid "Method to call once approved"
+msgstr "Método a ejecutar una vez aprobada"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_073
@@ -12249,12 +12659,16 @@ msgstr "Mizorán"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__model
+#: model:ir.model.fields,field_description:base.field_crisol_approval__model
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__model
+#: model:ir.model.fields,field_description:base.field_crisol_grant__model
+#: model:ir.model.fields,field_description:base.field_crisol_share__model
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__res_model
 #: model:ir.model.fields,field_description:base.field_ir_model__model
-#: model:ir.model.fields,field_description:base.field_ir_model_access__model
 #: model:ir.model.fields,field_description:base.field_ir_model_data__model
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__model_id
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__model
+#: model_terms:ir.ui.view,arch_db:base.view_grant_search
 msgid "Model"
 msgstr "Modelo"
 
@@ -12267,11 +12681,6 @@ msgstr "Descripción del modelo"
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__model
 msgid "Model Name"
 msgstr "Nombre del modelo"
-
-#. module: base
-#: model:ir.model,name:base.model_ir_model_access
-msgid "Model access"
-msgstr "Acceso a modelo"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_audit_log__model
@@ -13014,13 +13423,17 @@ msgid "Namangan"
 msgstr "Provincia de Namangán"
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_ir_model_access__name
+#: model:ir.model.fields,field_description:base.field_crisol_condition__name
+#: model:ir.model.fields,field_description:base.field_crisol_grant__name
+#: model:ir.model.fields,field_description:base.field_crisol_team__name
 #: model:ir.model.fields,field_description:base.field_ir_model_data__name
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__name
+#: model:ir.model.fields,field_description:base.field_ir_module_category__name
 #: model:ir.model.fields,field_description:base.field_ir_sequence__name
 #: model:ir.model.fields,field_description:base.field_res_country_group__name
 #: model:ir.model.fields,field_description:base.field_res_currency__full_name
 #: model:ir.model.fields,field_description:base.field_res_groups__name
+#: model:ir.model.fields,field_description:base.field_res_groups_privilege__name
 #: model:ir.model.fields,field_description:base.field_res_lang__name
 #: model:ir.model.fields,field_description:base.field_res_partner__name
 #: model:ir.model.fields,field_description:base.field_res_users__name
@@ -13029,8 +13442,12 @@ msgid "Name"
 msgstr "Nombre"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_module_category__name
+msgid "Name of the application"
+msgstr "Nombre de la aplicación"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_country_group__name
-#: model:ir.model.fields,help:base.field_res_groups__name
 msgid "Name of the group"
 msgstr "Nombre del grupo"
 
@@ -13045,6 +13462,11 @@ msgid "Name of the person or organization"
 msgstr "Nombre de la persona u organización"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_groups__name
+msgid "Name of the role"
+msgstr "Nombre del rol"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence__name
 msgid "Name of the sequence"
 msgstr "Nombre de la secuencia"
@@ -13053,6 +13475,11 @@ msgstr "Nombre de la secuencia"
 #: model:ir.model.fields,help:base.field_res_country__vat_label
 msgid "Name of the tax identification number in this country"
 msgstr "Nombre del número de identificación tributaria en este país"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_team__name
+msgid "Name of the team"
+msgstr "Nombre del equipo"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency__currency_unit_label
@@ -14041,6 +14468,19 @@ msgid "Norwegian kroner"
 msgstr "Coronas noruegas"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_delegation__note
+#: model:ir.model.fields,field_description:base.field_crisol_grant__note
+#: model_terms:ir.ui.view,arch_db:base.view_delegation_form
+#: model_terms:ir.ui.view,arch_db:base.view_grant_form
+msgid "Note"
+msgstr "Nota"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_groups_form
+msgid "Notes"
+msgstr "Notas"
+
+#. module: base
 #: model:res.country.state,name:base.state_mr_14
 msgid "Nouakchott Nord"
 msgstr ""
@@ -14376,9 +14816,30 @@ msgid "One value per language"
 msgstr "Un valor por idioma"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_delegation__active
+msgid "Only active delegations count"
+msgstr "Solo cuentan las delegaciones activas"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_field_access__active
+msgid "Only active entries count"
+msgstr "Solo cuentan las entradas activas"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_lang__active
 msgid "Only active languages can be chosen"
 msgstr "Solo se pueden elegir idiomas activos"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__active
+msgid "Only active permissions count"
+msgstr "Solo cuentan los permisos activos"
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/services/approval_executor.rs:0
+msgid "Only pending requests can be decided."
+msgstr "Solo se pueden decidir solicitudes pendientes."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_menu__group_ids
@@ -14392,8 +14853,25 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__operation
+#: model:ir.model.fields,field_description:base.field_crisol_approval__operation
+#: model:ir.model.fields,field_description:base.field_crisol_condition__operation
 msgid "Operation"
 msgstr "Operación"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_condition__operation
+msgid "Operation the condition applies to"
+msgstr "Operación a la que se aplica la condición"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_approval__operation
+msgid "Operation waiting for approval"
+msgstr "Operación en espera de aprobación"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_grant__operations
+msgid "Operations"
+msgstr "Operaciones"
 
 #. module: base
 #: model:res.country.state,name:base.state_si_171
@@ -14420,6 +14898,11 @@ msgid "Options of selection fields"
 msgstr "Opciones de los campos de selección"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_groups_privilege__group_ids
+msgid "Options of the privilege, lowest first"
+msgstr "Opciones del privilegio, de menor a mayor"
+
+#. module: base
 #: model:res.country.state,name:base.state_dz_31
 msgid "Oran"
 msgstr "Provincia de Orán"
@@ -14433,6 +14916,21 @@ msgstr "Distrito de Orange Walk"
 #: model:ir.model.fields,field_description:base.field_ir_model__order
 msgid "Order"
 msgstr "Orden"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_groups__sequence
+msgid "Order among the options of the privilege"
+msgstr "Orden entre las opciones del privilegio"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_module_category__sequence
+msgid "Order in the user form"
+msgstr "Orden en la ficha del usuario"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_groups_privilege__sequence
+msgid "Order inside the application"
+msgstr "Orden dentro de la aplicación"
 
 #. module: base
 #: model:res.country.state,name:base.state_ad_05
@@ -14565,6 +15063,11 @@ msgid "Otago"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_condition__otherwise
+msgid "Otherwise"
+msgstr "Si no se cumple"
+
+#. module: base
 #: model:res.country.state,name:base.state_gh_ot
 msgid "Oti"
 msgstr "Región Oti"
@@ -14628,6 +15131,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_nl_ov
 msgid "Overijssel"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_grant__scope__own
+msgid "Own records"
+msgstr "Registros propios"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_auth_session__user_id
@@ -14895,6 +15403,11 @@ msgid "Pavlodar oblysy"
 msgstr "provincia de Pavlodar"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_approval__payload
+msgid "Payload"
+msgstr "Datos"
+
+#. module: base
 #: model:res.country.state,name:base.state_fr_pdl
 msgid "Pays-de-la-Loire"
 msgstr "Países del Loira"
@@ -14993,6 +15506,40 @@ msgstr ""
 #: model:res.country.state,name:base.state_ru_per
 msgid "Perm Krai"
 msgstr "Perm"
+
+#. module: base
+#: model:ir.model,name:base.model_crisol_grant
+#: model:ir.model.fields,field_description:base.field_crisol_condition__grant_id
+#: model_terms:ir.ui.view,arch_db:base.view_grant_form
+msgid "Permission"
+msgstr "Permiso"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_permission_history
+#: model:ir.ui.menu,name:base.menu_permission_history
+msgid "Permission History"
+msgstr "Historial de permisos"
+
+#. module: base
+#: model:ir.model,name:base.model_crisol_condition
+#: model_terms:ir.ui.view,arch_db:base.view_condition_form
+msgid "Permission condition"
+msgstr "Condición de permiso"
+
+#. module: base
+#: model:ir.model,name:base.model_crisol_permission_state
+msgid "Permission state"
+msgstr "Estado de permisos"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_condition__grant_id
+msgid "Permission the condition limits"
+msgstr "Permiso que limita la condición"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_grant_list
+msgid "Permissions"
+msgstr "Permisos"
 
 #. module: base
 #: model:res.country.state,name:base.state_br_pe
@@ -15200,6 +15747,11 @@ msgid "Pivka"
 msgstr "Municipalidad del Pivka"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_groups_privilege__placeholder
+msgid "Placeholder"
+msgstr "Marcador de posición"
+
+#. module: base
 #: model:res.country.state,name:base.state_mu_pw
 msgid "Plaines Wilhems"
 msgstr "Distrito de Plaines Wilhems"
@@ -15397,6 +15949,20 @@ msgid "Port of Spain"
 msgstr "Puerto España"
 
 #. module: base
+#: model:res.groups,name:base.group_portal
+msgid "Portal"
+msgstr "Portal"
+
+#. module: base
+#: model:res.groups,comment:base.group_portal
+msgid ""
+"Portal members have specific access rights (such as record rules and "
+"restricted menus)."
+msgstr ""
+"Los miembros del portal tienen permisos de acceso específicos (como reglas "
+"de registro y menús restringidos)."
+
+#. module: base
 #: model:res.country.state,name:base.state_pt_12
 msgid "Portalegre"
 msgstr "Distrito de Portalegre"
@@ -15547,6 +16113,20 @@ msgid "Priority"
 msgstr "Prioridad"
 
 #. module: base
+#: model:ir.model,name:base.model_res_groups_privilege
+#: model:ir.model.fields,field_description:base.field_res_groups__privilege_id
+#: model_terms:ir.ui.view,arch_db:base.view_privilege_form
+msgid "Privilege"
+msgstr "Privilegio"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_privileges
+#: model:ir.ui.menu,name:base.menu_privileges
+#: model_terms:ir.ui.view,arch_db:base.view_privilege_list
+msgid "Privileges"
+msgstr "Privilegios"
+
+#. module: base
 #: model:res.country.state,name:base.state_mk_209
 msgid "Probištip"
 msgstr "Municipalidad de Probištip"
@@ -15600,6 +16180,20 @@ msgstr "Óblast de Pskov"
 #: model:res.country.state,name:base.state_si_096
 msgid "Ptuj"
 msgstr ""
+
+#. module: base
+#: model:res.groups,name:base.group_public
+msgid "Public"
+msgstr "Público"
+
+#. module: base
+#: model:res.groups,comment:base.group_public
+msgid ""
+"Public users have specific access rights (such as record rules and "
+"restricted menus)."
+msgstr ""
+"Los usuarios públicos tienen permisos de acceso específicos (como reglas de "
+"registro y menús restringidos)."
 
 #. module: base
 #: model:res.country.state,name:base.state_si_097
@@ -16100,9 +16694,9 @@ msgid "Raška"
 msgstr "Distrito de Raška"
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_ir_model_access__perm_read
-msgid "Read"
-msgstr "Leer"
+#: model:ir.model.fields.selection,name:base.selection__crisol_field_access__level__readonly
+msgid "Read-only"
+msgstr "Solo lectura"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_act_window__path
@@ -16115,6 +16709,17 @@ msgid "Readonly"
 msgstr "Solo lectura"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_approval__reason
+msgid "Reason"
+msgstr "Motivo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_delegation__note
+msgid "Reason of the delegation"
+msgstr "Motivo de la delegación"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_share__res_id
 #: model:ir.model.fields,field_description:base.field_ir_model_data__res_id
 msgid "Record ID"
 msgstr "ID del registro"
@@ -16123,6 +16728,16 @@ msgstr "ID del registro"
 #: model:ir.model.fields,field_description:base.field_audit_log__record_ids
 msgid "Record IDs"
 msgstr "IDs de registros"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_approval__record_ids
+msgid "Records"
+msgstr "Registros"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__scope
+msgid "Records the permission covers"
+msgstr "Registros que cubre el permiso"
 
 #. module: base
 #: model:res.country.state,name:base.state_eg_ba
@@ -16141,6 +16756,21 @@ msgid "Redonda"
 msgstr "Isla Redonda"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_condition__otherwise__deny
+msgid "Refuse"
+msgstr "Negar"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_approval_form
+msgid "Reject"
+msgstr "Rechazar"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_approval__state__rejected
+msgid "Rejected"
+msgstr "Rechazada"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__relation
 msgid "Related Model"
 msgstr "Modelo relacionado"
@@ -16154,6 +16784,11 @@ msgstr "Compañía relacionada"
 #: model:ir.model.fields,field_description:base.field_res_users__partner_id
 msgid "Related contact"
 msgstr "Contacto relacionado"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_grant__related_field
+msgid "Related field"
+msgstr "Campo relacionado"
 
 #. module: base
 #: model:res.country.state,name:base.state_dz_48
@@ -16181,6 +16816,12 @@ msgid "Republika Srpska"
 msgstr "República Srpska"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_approval__requested_by
+#: model_terms:ir.ui.view,arch_db:base.view_approval_search
+msgid "Requested by"
+msgstr "Solicitada por"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__required
 msgid "Required"
 msgstr "Obligatorio"
@@ -16189,6 +16830,18 @@ msgstr "Obligatorio"
 #: model:res.country.state,name:base.state_mk_509
 msgid "Resen"
 msgstr "Municipalidad de Resen"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_grant__effect__restrict
+msgid "Restrict"
+msgstr "Restringir"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_restrictions
+#: model:ir.ui.menu,name:base.menu_restrictions
+#: model_terms:ir.ui.view,arch_db:base.view_grant_search
+msgid "Restrictions"
+msgstr "Restricciones"
 
 #. module: base
 #: model:res.country.state,name:base.state_gt_11
@@ -16356,6 +17009,52 @@ msgid "Roi Et"
 msgstr "Provincia de Roi Et"
 
 #. module: base
+#: model:ir.model,name:base.model_res_groups
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__group_id
+#: model:ir.model.fields,field_description:base.field_crisol_grant__group_id
+#: model:ir.model.fields,field_description:base.field_crisol_share__group_id
+#: model_terms:ir.ui.view,arch_db:base.view_grant_search
+#: model_terms:ir.ui.view,arch_db:base.view_groups_form
+msgid "Role"
+msgstr "Rol"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_field_access__group_id
+msgid "Role the entry applies to"
+msgstr "Rol al que se aplica"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__group_id
+msgid "Role the permission applies to"
+msgstr "Rol al que se aplica el permiso"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_share__group_id
+msgid "Role the record is shared with"
+msgstr "Rol con el que se comparte el registro"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_approval__approver_group_id
+#: model:ir.model.fields,help:base.field_crisol_condition__approver_group_id
+msgid "Role whose members approve"
+msgstr "Rol cuyos miembros aprueban"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_groups
+#: model:ir.model.fields,field_description:base.field_crisol_delegation__group_ids
+#: model:ir.ui.menu,name:base.menu_groups
+#: model_terms:ir.ui.view,arch_db:base.view_delegation_form
+#: model_terms:ir.ui.view,arch_db:base.view_groups_list
+#: model_terms:ir.ui.view,arch_db:base.view_privilege_form
+msgid "Roles"
+msgstr "Roles"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_delegation__group_ids
+msgid "Roles delegated; empty delegates every role"
+msgstr "Roles delegados; vacío delega todos"
+
+#. module: base
 #: model:res.country,name:base.country_ro
 msgid "Romania"
 msgstr "Rumanía"
@@ -16419,6 +17118,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_tz_20
 msgid "Rukwa"
 msgstr "Región de Rukwa"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_condition__rule
+msgid "Rule"
+msgstr "Regla"
 
 #. module: base
 #: model:res.country.state,name:base.state_bs_rc
@@ -17342,9 +18046,19 @@ msgid "Schwyz"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_grant__scope
+msgid "Scope"
+msgstr "Alcance"
+
+#. module: base
 #: model:res.country.state,name:base.state_gb_sct
 msgid "Scotland"
 msgstr "Escocia"
+
+#. module: base
+#: model:ir.ui.menu,name:base.menu_security
+msgid "Security"
+msgstr "Seguridad"
 
 #. module: base
 #: model:res.country.state,name:base.state_kr_50
@@ -17424,7 +18138,10 @@ msgstr "Formato de separador"
 #. module: base
 #: model:ir.model,name:base.model_ir_sequence
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__sequence
+#: model:ir.model.fields,field_description:base.field_ir_module_category__sequence
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__sequence
+#: model:ir.model.fields,field_description:base.field_res_groups__sequence
+#: model:ir.model.fields,field_description:base.field_res_groups_privilege__sequence
 msgid "Sequence"
 msgstr "Secuencia"
 
@@ -17472,6 +18189,7 @@ msgstr "Sesión"
 
 #. module: base
 #: model:ir.ui.menu,name:base.menu_settings_root
+#: model:res.groups,name:base.group_system
 msgid "Settings"
 msgstr "Ajustes"
 
@@ -17581,6 +18299,21 @@ msgid "Shanxi"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_groups__share
+msgid "Share Group"
+msgstr "Grupo compartido"
+
+#. module: base
+#: model:ir.model,name:base.model_crisol_share
+msgid "Shared record"
+msgstr "Registro compartido"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_grant__scope__shared
+msgid "Shared with the user"
+msgstr "Compartidos con el usuario"
+
+#. module: base
 #: model:res.country.state,name:base.state_ae_sh
 msgid "Sharjah"
 msgstr ""
@@ -17644,6 +18377,11 @@ msgstr "Condado de Shkodër"
 #: model:ir.model.fields,help:base.field_res_country_group__code
 msgid "Short code of the group, e.g. EU"
 msgstr "Código corto del grupo, por ejemplo EU"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_groups_privilege__name
+msgid "Shown in the user form"
+msgstr "Se muestra en la ficha del usuario"
 
 #. module: base
 #: model:res.country.state,name:base.state_bg_27
@@ -18552,7 +19290,9 @@ msgid "States"
 msgstr "Estados"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_approval__state
 #: model:ir.model.fields,field_description:base.field_ir_module_module__state
+#: model_terms:ir.ui.view,arch_db:base.view_approval_search
 msgid "Status"
 msgstr "Estado"
 
@@ -18723,6 +19463,7 @@ msgid "Sumatra"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_approval__name
 #: model:ir.model.fields,field_description:base.field_ir_module_module__summary
 msgid "Summary"
 msgstr "Resumen"
@@ -19371,9 +20112,32 @@ msgid "Tbong Khmum"
 msgstr "Provincia de Tboung Khmum"
 
 #. module: base
+#: model:ir.model,name:base.model_crisol_team
+#: model_terms:ir.ui.view,arch_db:base.view_team_form
+msgid "Team"
+msgstr "Equipo"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_grant__scope__team
+msgid "Team records"
+msgstr "Registros del equipo"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_teams
+#: model:ir.ui.menu,name:base.menu_teams
+#: model_terms:ir.ui.view,arch_db:base.view_team_list
+msgid "Teams"
+msgstr "Equipos"
+
+#. module: base
 #: model:res.country.state,name:base.state_mk_608
 msgid "Tearce"
 msgstr "Municipalidad de Tearce"
+
+#. module: base
+#: model:ir.ui.menu,name:base.menu_technical
+msgid "Technical"
+msgstr "Técnico"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__rate
@@ -19386,10 +20150,22 @@ msgid "Technical name"
 msgstr "Nombre técnico"
 
 #. module: base
-#: model:ir.model.fields,help:base.field_ir_model_access__model
+#: model:ir.model.fields,help:base.field_crisol_field_access__field
+msgid "Technical name of the field"
+msgstr "Nombre técnico del campo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_approval__model
+#: model:ir.model.fields,help:base.field_crisol_field_access__model
+#: model:ir.model.fields,help:base.field_crisol_share__model
 #: model:ir.model.fields,help:base.field_ir_model_fields__model
 msgid "Technical name of the model"
 msgstr "Nombre técnico del modelo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__model
+msgid "Technical name of the model, or * for every model"
+msgstr "Nombre técnico del modelo, o * para todos los modelos"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__name
@@ -19482,6 +20258,11 @@ msgid "Text before the number"
 msgstr "Texto antes del número"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_groups_privilege__placeholder
+msgid "Text of the empty option in the user form"
+msgstr "Texto de la opción vacía en la ficha del usuario"
+
+#. module: base
 #: model:res.country.state,name:base.state_mv_08
 msgid "Thaa"
 msgstr "Atolón Thaa"
@@ -19529,6 +20310,11 @@ msgstr ""
 #: model:ir.model.fields,help:base.field_ir_model_fields__readonly
 msgid "The client cannot change it"
 msgstr "El cliente no puede cambiarlo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_delegation__include_approvals
+msgid "The delegate also approves requests addressed to the delegator"
+msgstr "El delegado también aprueba las solicitudes dirigidas a quien delega"
 
 #. module: base
 #. odoo-python
@@ -19737,6 +20523,12 @@ msgstr ""
 #: model:res.country.state,name:base.state_dz_13
 msgid "Tlemcen"
 msgstr "Provincia de Tlemecén"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__crisol_approval__state__pending
+#: model_terms:ir.ui.view,arch_db:base.view_approval_search
+msgid "To approve"
+msgstr "Por aprobar"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_module_module__state__to_upgrade
@@ -20552,9 +21344,61 @@ msgstr "Se usa para mostrar fechas y horas"
 #: model:ir.model,name:base.model_res_users
 #: model:ir.model.fields,field_description:base.field_audit_log__user_id
 #: model:ir.model.fields,field_description:base.field_auth_session__user_id
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__user_id
+#: model:ir.model.fields,field_description:base.field_crisol_grant__user_id
+#: model:ir.model.fields,field_description:base.field_crisol_share__user_id
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 msgid "User"
 msgstr "Usuario"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_field_access__user_id
+msgid ""
+"User the entry applies to; without role nor user it applies to everyone"
+msgstr "Usuario al que se aplica; sin rol ni usuario se aplica a todos"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__user_id
+msgid ""
+"User the permission applies to; without role nor user it applies to everyone"
+msgstr ""
+"Usuario al que se aplica el permiso; sin rol ni usuario se aplica a todos"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_share__user_id
+msgid "User the record is shared with"
+msgstr "Usuario con el que se comparte el registro"
+
+#. module: base
+#: model:res.groups.privilege,name:base.res_groups_privilege_user_type
+msgid "User type"
+msgstr "Tipo de usuario"
+
+#. module: base
+#: model:ir.module.category,name:base.module_category_user_type
+msgid "User types"
+msgstr "Tipos de usuario"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_approval__approver_user_id
+#: model:ir.model.fields,help:base.field_crisol_condition__approver_user_id
+msgid "User who approves"
+msgstr "Usuario que aprueba"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_approval__requested_by
+msgid "User who asked"
+msgstr "Usuario que lo pidió"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_delegation__delegate_id
+msgid "User who receives them"
+msgstr "Usuario que los recibe"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_delegation__delegator_id
+msgid "User whose permissions are delegated"
+msgstr "Usuario cuyos permisos se delegan"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_users
@@ -20564,6 +21408,16 @@ msgstr "Usuario"
 #: model_terms:ir.ui.view,arch_db:base.view_users_list
 msgid "Users"
 msgstr "Usuarios"
+
+#. module: base
+#: model:ir.ui.menu,name:base.menu_users_companies
+msgid "Users & Companies"
+msgstr "Usuarios y compañías"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_team__member_ids
+msgid "Users of the team"
+msgstr "Usuarios del equipo"
 
 #. module: base
 #: model:res.country.state,name:base.state_sv_us
@@ -20707,6 +21561,21 @@ msgid "Valgamaa"
 msgstr "condado de Valga"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_delegation__date_from
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__date_from
+#: model:ir.model.fields,field_description:base.field_crisol_grant__date_from
+msgid "Valid from"
+msgstr "Válido desde"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_delegation__date_to
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__date_to
+#: model:ir.model.fields,field_description:base.field_crisol_grant__date_to
+#: model:ir.model.fields,field_description:base.field_crisol_share__date_to
+msgid "Valid until"
+msgstr "Válido hasta"
+
+#. module: base
 #: model:res.country.state,name:base.state_lv_101
 msgid "Valka"
 msgstr "Municipalidad de Valka"
@@ -20750,6 +21619,11 @@ msgstr "Región de Valparaíso"
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__value
 msgid "Value"
 msgstr "Valor"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_approval__payload
+msgid "Values or arguments of the operation"
+msgstr "Valores o argumentos de la operación"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_audit_log__changes
@@ -21537,9 +22411,49 @@ msgid "What happened"
 msgstr "Qué pasó"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_condition__otherwise
+msgid "What happens when a record does not meet the rule"
+msgstr "Qué pasa cuando un registro no cumple la regla"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_module_category__description
+msgid "What the application covers"
+msgstr "Qué abarca la aplicación"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_condition__name
+msgid "What the condition checks"
+msgstr "Qué comprueba la condición"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_module_module__summary
 msgid "What the module does"
 msgstr "Qué hace el módulo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_groups_privilege__description
+msgid "What the privilege gives"
+msgstr "Qué da el privilegio"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_groups__comment
+msgid "What the role is for"
+msgstr "Para qué sirve el rol"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_approval__name
+msgid "What was asked"
+msgstr "Qué se pidió"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_approval__decided_at
+msgid "When it was approved or rejected"
+msgstr "Cuándo se aprobó o rechazó"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_approval__state
+msgid "Where the request stands"
+msgstr "En qué estado está la solicitud"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_country__name_position
@@ -21557,9 +22471,29 @@ msgid "White Nile"
 msgstr "Nilo Blanco"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_approval__decided_by
+msgid "Who approved or rejected"
+msgstr "Quién aprobó o rechazó"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_audit_log__user_id
 msgid "Who did it"
 msgstr "Quién lo hizo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_team__leader_id
+msgid "Who leads the team"
+msgstr "Quién lidera el equipo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_approval__reason
+msgid "Why the approval is needed"
+msgstr "Por qué se necesita la aprobación"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__note
+msgid "Why the permission exists"
+msgstr "Por qué existe el permiso"
 
 #. module: base
 #: model:res.country.state,name:base.state_lu_wi
@@ -21595,11 +22529,6 @@ msgstr ""
 #: model:res.country.state,name:base.state_ci_wr
 msgid "Woroba"
 msgstr ""
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_ir_model_access__perm_write
-msgid "Write"
-msgstr "Escribir"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_lang__direction
