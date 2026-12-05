@@ -7,7 +7,7 @@ use super::{Group, WindowAction};
 #[model(name = "ir.ui.menu", description = "Menu", order = "sequence, id")]
 pub struct Menu {
     pub id: i64,
-    #[field(string = "Menu", help = "Label of the menu", required)]
+    #[field(string = "Menu", help = "Label of the menu", required, translate)]
     pub name: String,
     #[field(
         string = "Parent menu",

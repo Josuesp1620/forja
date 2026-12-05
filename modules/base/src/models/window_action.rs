@@ -1,3 +1,4 @@
+use forja_core::typed::Html;
 use forja_macros::model;
 
 /// `ir.actions.act_window`: opens a model in the web client.
@@ -8,8 +9,20 @@ use forja_macros::model;
 )]
 pub struct WindowAction {
     pub id: i64,
-    #[field(string = "Action name", help = "Title shown in breadcrumbs", required)]
+    #[field(
+        string = "Action name",
+        help = "Title shown in breadcrumbs",
+        required,
+        translate
+    )]
     pub name: String,
+    #[field(
+        string = "Action Description",
+        help = "Optional help text for the users with a description of the target view, \
+                such as its usage and purpose",
+        translate
+    )]
+    pub help: Option<Html>,
     #[field(string = "Model", help = "Model the action opens", required)]
     pub res_model: String,
     #[field(
