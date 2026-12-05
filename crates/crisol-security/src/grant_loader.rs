@@ -1,5 +1,5 @@
 use crisol_core::{FieldKind, Value};
-use crisol_orm::sql::{ColumnValues, SqlParameters, SqlStatement};
+use crisol_orm::sql::{ColumnValues, SqlParameters, SqlStatement, TranslatedText};
 use crisol_orm::{Environment, Operation};
 use sqlx::Row;
 
@@ -31,7 +31,7 @@ impl GrantLoader {
              AND ((g.\"group_id\" IS NULL AND g.\"user_id\" IS NULL) \
                   OR g.\"group_id\" = ANY({groups}) OR g.\"user_id\" = ANY({users}))"
         );
-        Self::load(environment, &filter, parameters).await
+        Self::load(environment, &filter, parameters, &subject.language).await
     }
 
     /// Every active grant of a model and of `*`, whoever it applies to.
@@ -45,21 +45,25 @@ impl GrantLoader {
             Some(Operation::ALL.to_owned()),
         ]));
         let filter = format!("g.\"active\" AND g.\"model\" = ANY({models})");
-        Self::load(environment, &filter, parameters).await
+        let language = environment.language().to_owned();
+        Self::load(environment, &filter, parameters, &language).await
     }
 
     /// Every active grant.
     pub async fn active(environment: &mut Environment) -> Result<Vec<GrantRow>, SecurityError> {
-        Self::load(environment, "g.\"active\"", SqlParameters::new()).await
+        let language = environment.language().to_owned();
+        Self::load(environment, "g.\"active\"", SqlParameters::new(), &language).await
     }
 
     async fn load(
         environment: &mut Environment,
         filter: &str,
-        parameters: SqlParameters,
+        mut parameters: SqlParameters,
+        language: &str,
     ) -> Result<Vec<GrantRow>, SecurityError> {
+        let name = TranslatedText::expression("g.\"name\"", language, &mut parameters);
         let sql = format!(
-            "SELECT g.\"id\", g.\"name\", g.\"model\", g.\"effect\", g.\"group_id\", g.\"user_id\", \
+            "SELECT g.\"id\", {name}, g.\"model\", g.\"effect\", g.\"group_id\", g.\"user_id\", \
                     g.\"operations\", g.\"scope\", g.\"related_field\", g.\"domain\", \
                     COALESCE((SELECT json_agg(json_build_object('id', c.\"id\", 'operation', c.\"operation\", \
                               'rule', c.\"rule\", 'otherwise', c.\"otherwise\") ORDER BY c.\"id\") \

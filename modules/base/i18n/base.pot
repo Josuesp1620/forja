@@ -150,6 +150,16 @@ msgid "Action opened by the menu"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_action_system
+msgid "Actions for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_action_user
+msgid "Actions for users"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_delegation__active
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__active
 #: model:ir.model.fields,field_description:base.field_crisol_grant__active
@@ -1018,9 +1028,29 @@ msgid "Application the privilege belongs to"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_category_system
+msgid "Applications for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_category_user
+msgid "Applications for users"
+msgstr ""
+
+#. module: base
 #: model:ir.model,name:base.model_crisol_approval
 #: model_terms:ir.ui.view,arch_db:base.view_approval_form
 msgid "Approval request"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_approval_access_rights
+msgid "Approval requests for access right managers"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_approval_approver
+msgid "Approval requests to approve"
 msgstr ""
 
 #. module: base
@@ -1462,6 +1492,11 @@ msgstr ""
 #: model:ir.ui.menu,name:base.menu_audit
 #: model_terms:ir.ui.view,arch_db:base.view_audit_list
 msgid "Audit log"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_audit_system
+msgid "Audit log for administrators"
 msgstr ""
 
 #. module: base
@@ -4309,6 +4344,16 @@ msgid "Companies"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_company_system
+msgid "Companies for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_company_user
+msgid "Companies for users"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_users__company_ids
 msgid "Companies whose records the user may see"
 msgstr ""
@@ -4446,6 +4491,16 @@ msgid "Contacts"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_partner_manager
+msgid "Contacts for contact creators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_partner_user
+msgid "Contacts for users"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__context
 msgid "Context"
 msgstr ""
@@ -4540,6 +4595,16 @@ msgid "Countries"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_country_system
+msgid "Countries for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_country_user
+msgid "Countries for users"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_country_group__country_ids
 msgid "Countries of the group"
 msgstr ""
@@ -4581,6 +4646,16 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_country__name
 msgid "Country Name"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_country_group_system
+msgid "Country groups for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_country_group_user
+msgid "Country groups for users"
 msgstr ""
 
 #. module: base
@@ -4799,6 +4874,16 @@ msgid "Currencies"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_currency_system
+msgid "Currencies for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_currency_user
+msgid "Currencies for users"
+msgstr ""
+
+#. module: base
 #: model:ir.model,name:base.model_res_currency
 #: model:ir.model.fields,field_description:base.field_res_company__currency_id
 #: model:ir.model.fields,field_description:base.field_res_country__currency_id
@@ -4840,6 +4925,16 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_company__currency_id
 msgid "Currency of the accounting"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_currency_rate_system
+msgid "Currency rates for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_currency_rate_user
+msgid "Currency rates for users"
 msgstr ""
 
 #. module: base
@@ -5179,6 +5274,16 @@ msgstr ""
 #: model:ir.ui.menu,name:base.menu_delegations
 #: model_terms:ir.ui.view,arch_db:base.view_delegation_list
 msgid "Delegations"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_delegation_access_rights
+msgid "Delegations for access right managers"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_delegation_received
+msgid "Delegations received"
 msgstr ""
 
 #. module: base
@@ -6127,6 +6232,11 @@ msgid "Export"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_export
+msgid "Export for allowed users"
+msgstr ""
+
+#. module: base
 #: model:res.groups,comment:base.group_allow_export
 msgid "Export records to a file"
 msgstr ""
@@ -6134,6 +6244,11 @@ msgstr ""
 #. module: base
 #: model:ir.model,name:base.model_ir_model_data
 msgid "External identifier"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_model_data_system
+msgid "External identifiers for administrators"
 msgstr ""
 
 #. module: base
@@ -6322,6 +6437,16 @@ msgid "Field access"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_field_access_access_rights
+msgid "Field access for access right managers"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_ir_model_fields_selection_user
+msgid "Field options for users"
+msgstr ""
+
+#. module: base
 #: model:ir.model,name:base.model_ir_model_fields
 #: model:ir.model.fields,field_description:base.field_ir_model__field_id
 msgid "Fields"
@@ -6330,6 +6455,11 @@ msgstr ""
 #. module: base
 #: model:ir.model,name:base.model_ir_model_fields_selection
 msgid "Fields Selection"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_ir_model_fields_user
+msgid "Fields for users"
 msgstr ""
 
 #. module: base
@@ -10532,6 +10662,16 @@ msgid "Languages"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_lang_system
+msgid "Languages for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_lang_user
+msgid "Languages for users"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_az_la
 msgid "Lankaran"
 msgstr ""
@@ -12275,6 +12415,16 @@ msgid "Menu containing this one"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_menu_system
+msgid "Menus for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_menu_user
+msgid "Menus for users"
+msgstr ""
+
+#. module: base
 #: model:res.country.group,name:base.country_group_mercosur
 msgid "Mercosur"
 msgstr ""
@@ -12587,6 +12737,11 @@ msgid "Models"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_ir_model_user
+msgid "Models for users"
+msgstr ""
+
+#. module: base
 #: model:ir.model,name:base.model_ir_module_module
 #: model:ir.model.fields,field_description:base.field_ir_model_data__module
 msgid "Module"
@@ -12607,6 +12762,11 @@ msgstr ""
 #: model:ir.ui.menu,name:base.menu_modules
 #: model_terms:ir.ui.view,arch_db:base.view_module_list
 msgid "Modules"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_module_system
+msgid "Modules for administrators"
 msgstr ""
 
 #. module: base
@@ -14943,6 +15103,21 @@ msgid "Overijssel"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_approval_own
+msgid "Own approval requests"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_delegation_own
+msgid "Own delegations"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_users_own
+msgid "Own preferences"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__crisol_grant__scope__own
 msgid "Own records"
 msgstr ""
@@ -15337,6 +15512,16 @@ msgid "Permission condition"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_condition_access_rights
+msgid "Permission conditions for access right managers"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_audit_permissions
+msgid "Permission history for access right managers"
+msgstr ""
+
+#. module: base
 #: model:ir.model,name:base.model_crisol_permission_state
 msgid "Permission state"
 msgstr ""
@@ -15349,6 +15534,11 @@ msgstr ""
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_grant_list
 msgid "Permissions"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_grant_access_rights
+msgid "Permissions for access right managers"
 msgstr ""
 
 #. module: base
@@ -15916,6 +16106,11 @@ msgid "Princes Town"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_print
+msgid "Print for users"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__priority
 msgid "Priority"
 msgstr ""
@@ -15932,6 +16127,16 @@ msgstr ""
 #: model:ir.ui.menu,name:base.menu_privileges
 #: model_terms:ir.ui.view,arch_db:base.view_privilege_list
 msgid "Privileges"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_privilege_access_rights
+msgid "Privileges for access right managers"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_privilege_user
+msgid "Privileges for users"
 msgstr ""
 
 #. module: base
@@ -16541,8 +16746,18 @@ msgid "Records"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_share_received
+msgid "Records shared with the user"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_crisol_grant__scope
 msgid "Records the permission covers"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_share_own
+msgid "Records the user shared"
 msgstr ""
 
 #. module: base
@@ -16858,6 +17073,16 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_delegation__group_ids
 msgid "Roles delegated; empty delegates every role"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_groups_access_rights
+msgid "Roles for access right managers"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_groups_user
+msgid "Roles for users"
 msgstr ""
 
 #. module: base
@@ -17919,6 +18144,11 @@ msgid "Sequences"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_sequence_system
+msgid "Sequences for administrators"
+msgstr ""
+
+#. module: base
 #: model:res.country,name:base.country_rs
 msgid "Serbia"
 msgstr ""
@@ -18072,6 +18302,11 @@ msgstr ""
 #. module: base
 #: model:ir.model,name:base.model_crisol_share
 msgid "Shared record"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_share_access_rights
+msgid "Shared records for access right managers"
 msgstr ""
 
 #. module: base
@@ -19021,6 +19256,16 @@ msgid "States"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_country_state_system
+msgid "States for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_country_state_user
+msgid "States for users"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_approval__state
 #: model:ir.model.fields,field_description:base.field_ir_module_module__state
 #: model_terms:ir.ui.view,arch_db:base.view_approval_search
@@ -19853,6 +20098,16 @@ msgstr ""
 #: model:ir.ui.menu,name:base.menu_teams
 #: model_terms:ir.ui.view,arch_db:base.view_team_list
 msgid "Teams"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_team_access_rights
+msgid "Teams for access right managers"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_team_user
+msgid "Teams for users"
 msgstr ""
 
 #. module: base
@@ -21127,6 +21382,16 @@ msgid "Users & Companies"
 msgstr ""
 
 #. module: base
+#: model:crisol.grant,name:base.grant_users_access_rights
+msgid "Users for access right managers"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_users_user
+msgid "Users for users"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_crisol_team__member_ids
 msgid "Users of the team"
 msgstr ""
@@ -21621,6 +21886,16 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_view__inherit_id
 msgid "View this one extends"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_view_system
+msgid "Views for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_view_user
+msgid "Views for users"
 msgstr ""
 
 #. module: base
