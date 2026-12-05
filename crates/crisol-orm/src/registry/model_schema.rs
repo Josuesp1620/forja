@@ -158,11 +158,33 @@ impl ModelSchema {
         self.fields.iter().filter(|field| field.has_column())
     }
 
-    /// Stored fields computed from the same record, in declaration order.
+    /// Stored fields computed from the same record, each after the computed
+    /// fields it depends on, otherwise in declaration order.
     pub fn same_record_computed_fields(&self) -> impl Iterator<Item = &FieldDefinition> {
-        self.fields
+        let mut pending: Vec<&FieldDefinition> = self
+            .fields
             .iter()
             .filter(|field| matches!(field.computation, Some(FieldComputation::SameRecord { .. })))
+            .collect();
+        let mut ordered: Vec<&FieldDefinition> = Vec::with_capacity(pending.len());
+        while !pending.is_empty() {
+            let position = pending
+                .iter()
+                .position(|field| {
+                    let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation
+                    else {
+                        return true;
+                    };
+                    !depends.iter().any(|depend| {
+                        pending
+                            .iter()
+                            .any(|other| other.name == *depend && other.name != field.name)
+                    })
+                })
+                .unwrap_or(0);
+            ordered.push(pending.remove(position));
+        }
+        ordered.into_iter()
     }
 
     /// The field naming the user who owns a record: the declared one, else
