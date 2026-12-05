@@ -94,6 +94,8 @@ pub struct Task {
     pub assigned_at: Option<DateTime<Utc>>,
     #[field(default = "<p>Describe the task</p>")]
     pub description: Option<Html>,
+    #[field(selection = [("task", "Task"), ("bug", "Bug")], default = "task")]
+    pub r#type: String,
 }
 
 #[extend(model = "res.partner")]
@@ -250,6 +252,8 @@ fn field_options_become_definition_calls() {
             .unwrap()
             .clone()
     };
+    assert_eq!(field("type").string, "Type");
+    assert_eq!(field("type").default, Some(Value::from("task")));
     assert_eq!(
         field("user_id").dynamic_default,
         Some(DynamicDefault::CurrentUser)

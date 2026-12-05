@@ -1,5 +1,6 @@
 use proc_macro2::{Span, TokenStream};
 use quote::quote;
+use syn::ext::IdentExt;
 use syn::{Field, Ident, LitInt, LitStr};
 
 use crate::field_label::FieldLabel;
@@ -34,8 +35,9 @@ impl ModelField {
         Ok(model_field)
     }
 
+    /// The field name: a raw identifier (`r#type`) names the field `type`.
     pub fn name(&self) -> String {
-        self.ident.to_string()
+        self.ident.unraw().to_string()
     }
 
     /// `id` is created by the ORM; it is read but never declared.
