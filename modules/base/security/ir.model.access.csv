@@ -4,6 +4,8 @@ access_company_user,Companies for users,res.company,group_user,1,0,0,0
 access_company_system,Companies for administrators,res.company,group_system,1,1,1,1
 access_currency_user,Currencies for users,res.currency,group_user,1,0,0,0
 access_currency_system,Currencies for administrators,res.currency,group_system,1,1,1,1
+access_currency_rate_user,Currency rates for users,res.currency.rate,group_user,1,0,0,0
+access_currency_rate_system,Currency rates for administrators,res.currency.rate,group_system,1,1,1,1
 access_country_user,Countries for users,res.country,group_user,1,0,0,0
 access_country_system,Countries for administrators,res.country,group_system,1,1,1,1
 access_users_user,Users for users,res.users,group_user,1,0,0,0

@@ -1,21 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <forja>
-    <record id="currency_pen" model="res.currency">
-        <field name="name">PEN</field>
-        <field name="symbol">S/</field>
-        <field name="rounding">0.01</field>
-    </record>
-    <record id="currency_usd" model="res.currency">
-        <field name="name">USD</field>
-        <field name="symbol">$</field>
-        <field name="rounding">0.01</field>
-    </record>
-    <record id="currency_eur" model="res.currency">
-        <field name="name">EUR</field>
-        <field name="symbol">€</field>
-        <field name="rounding">0.01</field>
-    </record>
-
     <record id="country_pe" model="res.country">
         <field name="name">Peru</field>
         <field name="code">PE</field>

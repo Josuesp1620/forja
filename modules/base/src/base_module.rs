@@ -2,8 +2,8 @@ use forja_core::ModuleManifest;
 use forja_orm::{Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::models::{
-    AuditEntry, Company, Country, Currency, ExternalIdentifier, Group, InstalledModule, Menu,
-    ModelAccess, Partner, Sequence, Session, User, View, WindowAction,
+    AuditEntry, Company, Country, Currency, CurrencyRate, ExternalIdentifier, Group,
+    InstalledModule, Menu, ModelAccess, Partner, Sequence, Session, User, View, WindowAction,
 };
 
 /// Registers the base models, methods, data, views, menus and translations.
@@ -29,6 +29,7 @@ impl Module for BaseModule {
         registry.model(WindowAction::definition());
         registry.model(Menu::definition());
         registry.model(Currency::definition());
+        registry.model(CurrencyRate::definition());
         registry.model(Country::definition());
         registry.model(Company::definition());
         registry.model(Partner::definition());
@@ -43,6 +44,10 @@ impl Module for BaseModule {
 
     fn data_files(&self) -> Vec<ModuleDataFile> {
         vec![
+            ModuleDataFile::new(
+                "data/res_currency_data.xml",
+                include_str!("../data/res_currency_data.xml"),
+            ),
             ModuleDataFile::new("data/base_data.xml", include_str!("../data/base_data.xml")),
             ModuleDataFile::new(
                 "security/ir.model.access.csv",
