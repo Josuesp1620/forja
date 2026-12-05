@@ -5,9 +5,9 @@ use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
 use super::SearchOptions;
-use crate::records::{CreateExecutor, SearchExecutor};
+use crate::records::{CreateExecutor, GroupExecutor, SearchExecutor};
 use crate::sql::SqlStatement;
-use crate::{OrmError, RecordSet, Registry};
+use crate::{GroupRow, OrmError, RecordSet, Registry};
 
 /// Everything one request works with: the registry, one short database
 /// transaction, the user and the companies they may see.
@@ -102,6 +102,17 @@ impl Environment {
         options: &SearchOptions,
     ) -> Result<i64, OrmError> {
         SearchExecutor::count(self, model, domain, options.include_archived).await
+    }
+
+    /// Groups by one field (`city`, `date_order:month`) with counts and sums.
+    pub async fn read_group(
+        &mut self,
+        model: &str,
+        domain: &Domain,
+        group_by: &str,
+        aggregates: &[&str],
+    ) -> Result<Vec<GroupRow>, OrmError> {
+        GroupExecutor::read_group(self, model, domain, group_by, aggregates).await
     }
 
     pub async fn create(

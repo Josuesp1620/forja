@@ -86,7 +86,7 @@ impl SearchExecutor {
         Ok(rows[0].try_get::<i64, _>(0)?)
     }
 
-    fn condition(
+    pub(crate) fn condition(
         environment: &Environment,
         model: &str,
         domain: &Domain,
