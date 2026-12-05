@@ -3,7 +3,6 @@ import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { MenuItem } from '../core/api/types/menuItem';
-import { AppTile } from '../design/appTile/appTile';
 import { Icon } from '../design/icon/icon';
 import { IconButton } from '../design/iconButton/iconButton';
 import type { NavigationEntry } from './navigationEntry';
@@ -11,7 +10,7 @@ import type { NavigationEntry } from './navigationEntry';
 /** Phone drawer with the menus the desktop navbar shows as links and dropdowns. */
 @Component({
   selector: 'fj-mobile-menu',
-  imports: [AppTile, CdkTrapFocus, Icon, IconButton, RouterLink, TranslocoPipe],
+  imports: [CdkTrapFocus, Icon, IconButton, RouterLink, TranslocoPipe],
   template: `
     <button
       type="button"
@@ -30,7 +29,6 @@ import type { NavigationEntry } from './navigationEntry';
     >
       <div class="mb-2 flex items-center gap-2">
         @if (app(); as currentApp) {
-          <fj-app-tile size="sm" [icon]="currentApp.icon" [color]="currentApp.color" />
           <span class="text-xl font-semibold">{{ currentApp.name }}</span>
         }
         <button
