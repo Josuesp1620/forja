@@ -54,9 +54,9 @@ export class Select {
       'w-full appearance-none border pr-7 text-base text-ink outline-none',
       'focus:border-accent focus:ring-3 focus:ring-accent-soft disabled:cursor-not-allowed disabled:text-muted',
       this.inline()
-        ? 'h-7.5 rounded-sm border-transparent pl-2 hover:border-line-strong'
+        ? 'h-8 rounded-md border-line pl-2.5 hover:border-line-strong'
         : 'h-8 rounded-md border-line-strong pl-2.5',
-      this.dirty() ? 'bg-dirty' : this.inline() ? 'bg-transparent' : 'bg-surface',
+      this.dirty() ? 'bg-dirty' : 'bg-surface',
       this.invalid() ? 'border-danger' : '',
     ].join(' '),
   );

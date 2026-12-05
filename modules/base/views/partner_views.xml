@@ -5,9 +5,6 @@
         <field name="model">res.partner</field>
         <field name="arch" type="xml">
             <form string="Contact">
-                <header>
-                    <button name="archive" type="object" string="Archive" invisible="not active"/>
-                </header>
                 <sheet>
                     <h1><field name="name" placeholder="Name"/></h1>
                     <group name="main">

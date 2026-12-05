@@ -7,7 +7,7 @@ import { Icon } from '../icon/icon';
   template: `
     <input
       type="checkbox"
-      class="peer size-4 cursor-pointer appearance-none rounded-xs border-[1.5px] border-line-strong bg-surface
+      class="size-4 cursor-pointer appearance-none rounded-xs border-[1.5px] border-line-strong bg-surface
         checked:border-accent checked:bg-accent indeterminate:border-accent indeterminate:bg-accent
         disabled:cursor-not-allowed disabled:opacity-50"
       [id]="inputId()"
@@ -18,16 +18,11 @@ import { Icon } from '../icon/icon';
       (click)="$event.stopPropagation()"
       (change)="toggle($event)"
     />
-    <fj-icon
-      name="check"
-      [size]="12"
-      class="pointer-events-none absolute hidden text-on-accent peer-checked:inline-flex"
-    />
-    <fj-icon
-      name="minus"
-      [size]="12"
-      class="pointer-events-none absolute hidden text-on-accent peer-indeterminate:inline-flex"
-    />
+    @if (indeterminate()) {
+      <fj-icon name="minus" [size]="12" class="pointer-events-none absolute text-on-accent" />
+    } @else if (checked()) {
+      <fj-icon name="check" [size]="12" class="pointer-events-none absolute text-on-accent" />
+    }
   `,
   host: { class: 'relative inline-grid size-4 shrink-0 place-items-center align-middle' },
   changeDetection: ChangeDetectionStrategy.OnPush,

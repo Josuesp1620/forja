@@ -12,7 +12,10 @@ import { FieldWidget } from './fieldWidget';
   selector: 'fj-many2many-widget',
   imports: [Icon, RecordAutocomplete, TranslocoPipe],
   template: `
-    <div class="flex min-h-7.5 flex-wrap items-center gap-1.5 rounded-sm px-2 py-1" [class.bg-dirty]="changed()">
+    <div
+      class="flex min-h-8 flex-wrap items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1 hover:border-line-strong"
+      [class.bg-dirty]="changed()"
+    >
       @for (tag of tags(); track tag[0]) {
         <span
           class="inline-flex h-5.5 items-center gap-1 rounded-full bg-accent-soft pr-1 pl-2 text-xs font-semibold text-accent"
