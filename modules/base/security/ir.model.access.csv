@@ -12,6 +12,8 @@ access_country_state_user,States for users,res.country.state,group_user,1,0,0,0
 access_country_state_system,States for administrators,res.country.state,group_system,1,1,1,1
 access_country_group_user,Country groups for users,res.country.group,group_user,1,0,0,0
 access_country_group_system,Country groups for administrators,res.country.group,group_system,1,1,1,1
+access_lang_user,Languages for users,res.lang,group_user,1,0,0,0
+access_lang_system,Languages for administrators,res.lang,group_system,1,1,1,1
 access_users_user,Users for users,res.users,group_user,1,0,0,0
 access_users_system,Users for administrators,res.users,group_system,1,1,1,1
 access_groups_user,Groups for users,res.groups,group_user,1,0,0,0

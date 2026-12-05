@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Data derived from Unicode CLDR 49 (Unicode License v3), Google libphonenumber via libphonenumber-js 1.13.18 and Google libaddressinput (Apache-2.0). -->
+<forja>
+    <record id="lang_en_US" model="res.lang">
+        <field name="name">English (United States)</field>
+        <field name="code">en_US</field>
+        <field name="iso_code">en</field>
+        <field name="active">True</field>
+        <field name="direction">ltr</field>
+        <field name="date_format">%m/%d/%Y</field>
+        <field name="time_format">%I:%M:%S %p</field>
+        <field name="decimal_point">.</field>
+        <field name="thousands_sep">,</field>
+        <field name="grouping">[3,0]</field>
+        <field name="week_start">7</field>
+    </record>
+    <record id="lang_es_PE" model="res.lang">
+        <field name="name">Spanish (Peru) / Español (Perú)</field>
+        <field name="code">es_PE</field>
+        <field name="iso_code">es_PE</field>
+        <field name="active">False</field>
+        <field name="direction">ltr</field>
+        <field name="date_format">%d/%m/%Y</field>
+        <field name="time_format">%I:%M:%S %p</field>
+        <field name="decimal_point">.</field>
+        <field name="thousands_sep">,</field>
+        <field name="grouping">[3,0]</field>
+        <field name="week_start">7</field>
+    </record>
+    <record id="lang_es_ES" model="res.lang">
+        <field name="name">Spanish (Spain) / Español (España)</field>
+        <field name="code">es_ES</field>
+        <field name="iso_code">es</field>
+        <field name="active">False</field>
+        <field name="direction">ltr</field>
+        <field name="date_format">%d/%m/%Y</field>
+        <field name="time_format">%H:%M:%S</field>
+        <field name="decimal_point">,</field>
+        <field name="thousands_sep">.</field>
+        <field name="grouping">[3,0]</field>
+        <field name="week_start">1</field>
+    </record>
+    <record id="lang_es_MX" model="res.lang">
+        <field name="name">Spanish (Mexico) / Español (México)</field>
+        <field name="code">es_MX</field>
+        <field name="iso_code">es_MX</field>
+        <field name="active">False</field>
+        <field name="direction">ltr</field>
+        <field name="date_format">%d/%m/%Y</field>
+        <field name="time_format">%I:%M:%S %p</field>
+        <field name="decimal_point">.</field>
+        <field name="thousands_sep">,</field>
+        <field name="grouping">[3,0]</field>
+        <field name="week_start">7</field>
+    </record>
+    <record id="lang_pt_BR" model="res.lang">
+        <field name="name">Portuguese (Brazil) / Português (Brasil)</field>
+        <field name="code">pt_BR</field>
+        <field name="iso_code">pt</field>
+        <field name="active">False</field>
+        <field name="direction">ltr</field>
+        <field name="date_format">%d/%m/%Y</field>
+        <field name="time_format">%H:%M:%S</field>
+        <field name="decimal_point">,</field>
+        <field name="thousands_sep">.</field>
+        <field name="grouping">[3,0]</field>
+        <field name="week_start">7</field>
+    </record>
+    <record id="lang_fr_FR" model="res.lang">
+        <field name="name">French (France) / Français (France)</field>
+        <field name="code">fr_FR</field>
+        <field name="iso_code">fr</field>
+        <field name="active">False</field>
+        <field name="direction">ltr</field>
+        <field name="date_format">%d/%m/%Y</field>
+        <field name="time_format">%H:%M:%S</field>
+        <field name="decimal_point">,</field>
+        <field name="thousands_sep"> </field>
+        <field name="grouping">[3,0]</field>
+        <field name="week_start">1</field>
+    </record>
+    <record id="lang_de_DE" model="res.lang">
+        <field name="name">German (Germany) / Deutsch (Deutschland)</field>
+        <field name="code">de_DE</field>
+        <field name="iso_code">de</field>
+        <field name="active">False</field>
+        <field name="direction">ltr</field>
+        <field name="date_format">%d.%m.%Y</field>
+        <field name="time_format">%H:%M:%S</field>
+        <field name="decimal_point">,</field>
+        <field name="thousands_sep">.</field>
+        <field name="grouping">[3,0]</field>
+        <field name="week_start">1</field>
+    </record>
+    <record id="lang_it_IT" model="res.lang">
+        <field name="name">Italian (Italy) / Italiano (Italia)</field>
+        <field name="code">it_IT</field>
+        <field name="iso_code">it</field>
+        <field name="active">False</field>
+        <field name="direction">ltr</field>
+        <field name="date_format">%d/%m/%Y</field>
+        <field name="time_format">%H:%M:%S</field>
+        <field name="decimal_point">,</field>
+        <field name="thousands_sep">.</field>
+        <field name="grouping">[3,0]</field>
+        <field name="week_start">1</field>
+    </record>
+</forja>
