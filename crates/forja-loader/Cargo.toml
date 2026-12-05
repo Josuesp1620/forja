@@ -20,4 +20,5 @@ toml = "1.2.3"
 
 [dev-dependencies]
 forja-module-base = { path = "../../modules/base" }
+forja-module-l10n-pe = { path = "../../modules/l10n_pe" }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }

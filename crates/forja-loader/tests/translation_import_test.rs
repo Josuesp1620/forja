@@ -6,6 +6,7 @@ use forja_loader::{
     TranslationCatalog, TranslationOverwrite, ViewArchService,
 };
 use forja_module_base::BaseModule;
+use forja_module_l10n_pe::PeruLocalizationModule;
 use forja_orm::{Environment, Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 use forja_views::XmlDocumentWriter;
 use sqlx::postgres::{PgPool, PgPoolOptions};
@@ -300,4 +301,73 @@ async fn module_terms_follow_the_chain_noupdate_and_language_activation() {
     .await
     .unwrap_err();
     assert!(error.to_string().contains("xx_XX"), "{error}");
+}
+
+async fn state_name(environment: &mut Environment, xml_id: &str, language: &str) -> Value {
+    let id = record_id(environment, xml_id).await;
+    environment.set_language(language);
+    let rows = environment
+        .browse("res.country.state", vec![id])
+        .read(environment, &["name"])
+        .await
+        .unwrap();
+    environment.set_language("en_US");
+    rows[0].get("name").cloned().unwrap()
+}
+
+#[tokio::test]
+async fn peru_turns_on_spanish_with_its_own_department_names() {
+    let pool = fresh_pool("loader_l10n_pe_translations").await;
+    let modules: Vec<&dyn Module> = vec![&BaseModule, &PeruLocalizationModule];
+    let registry = Arc::new(RegistryBuilder::build(&modules, &["l10n_pe".to_owned()]).unwrap());
+    let mut environment = Environment::begin(registry.clone(), &pool).await.unwrap();
+    ModuleInstaller::install(&mut environment, &modules)
+        .await
+        .unwrap();
+    assert!(
+        LanguageInstaller::active_codes(&mut environment)
+            .await
+            .unwrap()
+            .contains(&"es_PE".to_owned())
+    );
+    assert_eq!(
+        state_name(&mut environment, "base.state_pe_anc", "es_PE").await,
+        Value::from("Áncash"),
+        "l10n_pe's es_PE.po overrides base's es.po"
+    );
+    assert_eq!(
+        state_name(&mut environment, "base.state_pe_anc", "en_US").await,
+        Value::from("Ancash")
+    );
+    let catalog = TranslationCatalog::from_modules(&modules).unwrap();
+    LanguageInstaller::install(
+        &mut environment,
+        &catalog,
+        &["es_MX".to_owned()],
+        TranslationOverwrite::UpdatableRecords,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        state_name(&mut environment, "base.state_pe_anc", "es_MX").await,
+        Value::from("Departamento de Áncash"),
+        "other Spanish languages keep base's names"
+    );
+    let ubigeo = record_id(
+        &mut environment,
+        "l10n_pe.field_res_country_state__l10n_pe_ubigeo",
+    )
+    .await;
+    environment.set_language("es_PE");
+    let help = environment
+        .browse("ir.model.fields", vec![ubigeo])
+        .read(&mut environment, &["help"])
+        .await
+        .unwrap();
+    assert_eq!(
+        help[0].get("help"),
+        Some(&Value::from(
+            "Código ubigeo INEI del departamento, por ejemplo 15 para Lima"
+        ))
+    );
 }

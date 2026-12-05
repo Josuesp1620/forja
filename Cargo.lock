@@ -617,6 +617,7 @@ dependencies = [
  "csv",
  "forja-core",
  "forja-module-base",
+ "forja-module-l10n-pe",
  "forja-orm",
  "forja-views",
  "serde",
