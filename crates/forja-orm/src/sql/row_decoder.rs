@@ -1,15 +1,30 @@
 use chrono::{DateTime, NaiveDate, Utc};
-use forja_core::{FieldKind, Value};
+use forja_core::{FieldDefinition, FieldKind, Value};
 use rust_decimal::Decimal;
 use sqlx::Row;
 use sqlx::postgres::PgRow;
 
+use super::TranslatedText;
 use crate::OrmError;
 
 /// Reads one column of a row into a `Value` according to the field kind.
 pub struct RowDecoder;
 
 impl RowDecoder {
+    /// Decodes a field's column; translatable fields give the text in `language`.
+    pub fn decode_field(
+        row: &PgRow,
+        index: usize,
+        field: &FieldDefinition,
+        language: &str,
+    ) -> Result<Value, OrmError> {
+        if field.translate {
+            let stored = row.try_get::<Option<serde_json::Value>, _>(index)?;
+            return Ok(TranslatedText::pick(stored, language));
+        }
+        Self::decode(row, index, &field.kind)
+    }
+
     pub fn decode(row: &PgRow, index: usize, kind: &FieldKind) -> Result<Value, OrmError> {
         Ok(match kind {
             FieldKind::Char

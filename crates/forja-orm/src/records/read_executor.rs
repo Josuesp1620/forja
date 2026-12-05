@@ -89,6 +89,7 @@ impl ReadExecutor {
         let rows = environment
             .fetch_all(SqlStatement::new(sql, parameters))
             .await?;
+        let language = environment.language();
         let mut records = HashMap::with_capacity(rows.len());
         for row in &rows {
             let id: i64 = row.try_get(0)?;
@@ -96,7 +97,7 @@ impl ReadExecutor {
             for (position, field) in columns.iter().enumerate() {
                 record.insert(
                     &field.name,
-                    RowDecoder::decode(row, position + 1, &field.kind)?,
+                    RowDecoder::decode_field(row, position + 1, field, language)?,
                 );
             }
             records.insert(id, record);

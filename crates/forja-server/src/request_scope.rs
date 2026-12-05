@@ -5,7 +5,7 @@ use forja_security::{AccessChecker, Authenticator, Permission, UserContext};
 use crate::{ApiError, ServerState, session_cookie::SessionCookie};
 
 /// One authenticated request: the logged-in user and an environment with
-/// their user id and companies, inside one transaction.
+/// their user id, companies and language, inside one transaction.
 pub struct RequestScope {
     pub environment: Environment,
     pub user: UserContext,
@@ -18,7 +18,9 @@ impl RequestScope {
         let user = Authenticator::resolve(&mut environment, &token).await?;
         let environment = environment
             .with_user(user.user_id)
-            .with_companies(user.company_ids.clone());
+            .with_companies(user.company_ids.clone())
+            .with_company(user.company_id)
+            .with_language(&user.lang);
         Ok(Self { environment, user })
     }
 

@@ -228,6 +228,19 @@ impl RegistryBuilder {
                         }
                     }
                 }
+                if field.translate {
+                    if !matches!(
+                        field.kind,
+                        FieldKind::Char | FieldKind::Text | FieldKind::Html
+                    ) {
+                        return Err(invalid(
+                            "only char, text and html fields can be translated".to_owned(),
+                        ));
+                    }
+                    if field.is_computed() {
+                        return Err(invalid("computed fields cannot be translated".to_owned()));
+                    }
+                }
                 if let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation {
                     for depend in depends {
                         schema

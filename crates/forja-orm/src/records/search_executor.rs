@@ -28,7 +28,8 @@ impl SearchExecutor {
             options.include_archived,
             &mut parameters,
         )?;
-        let order = OrderClause::compile(
+        let language = environment.language().to_owned();
+        let order = OrderClause::new(&mut parameters, &language).compile(
             schema,
             Self::ALIAS,
             options.order.as_deref().unwrap_or(&schema.order),
@@ -109,8 +110,8 @@ impl SearchExecutor {
         } else {
             domain.clone()
         };
-        let mut condition =
-            DomainCompiler::new(registry, parameters).compile(schema, Self::ALIAS, domain)?;
+        let mut condition = DomainCompiler::new(registry, parameters, environment.language())
+            .compile(schema, Self::ALIAS, domain)?;
         if let Some(rule) =
             CompanyRule::condition(schema, Self::ALIAS, environment.company_ids(), parameters)?
         {

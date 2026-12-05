@@ -19,6 +19,8 @@ pub struct FieldDefinition {
     pub index: FieldIndex,
     /// Never sent to AI agents nor exported.
     pub sensitive: bool,
+    /// One value per language, stored as `jsonb` (`{"en_US": .., "es_PE": ..}`).
+    pub translate: bool,
     pub default: Option<Value>,
     /// A default resolved from the request at create; excludes `default`.
     pub dynamic_default: Option<DynamicDefault>,
@@ -44,6 +46,7 @@ impl FieldDefinition {
             readonly: false,
             index,
             sensitive: false,
+            translate: false,
             default: None,
             dynamic_default: None,
             computation: None,
@@ -195,6 +198,13 @@ impl FieldDefinition {
 
     pub fn sensitive(mut self) -> Self {
         self.sensitive = true;
+        self
+    }
+
+    /// Keeps one value per language (char, text and html fields): reads and
+    /// searches use the environment's language, writes set that language.
+    pub fn translate(mut self) -> Self {
+        self.translate = true;
         self
     }
 

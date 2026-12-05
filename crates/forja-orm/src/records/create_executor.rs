@@ -8,7 +8,7 @@ use sqlx::Row;
 use super::{
     ChangePropagator, ConstraintChecker, DefaultResolver, ValuesNormalizer, ValuesValidator,
 };
-use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
+use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, ModelSchema, OrmError};
 
 /// Creates records in bulk: defaults, same-record computes, then one
@@ -120,10 +120,16 @@ impl CreateExecutor {
         let mut parameters = SqlParameters::new();
         let mut names = Vec::with_capacity(columns.len() + 2);
         let mut arrays = Vec::with_capacity(columns.len() + 2);
+        let language = environment.language().to_owned();
         for field in &columns {
-            let mut values = ColumnValues::for_kind(&field.kind)?;
+            let mut values = ColumnValues::for_field(field)?;
             for row in rows {
-                values.push(row.get(&field.name).unwrap_or(&Value::Null))?;
+                let value = row.get(&field.name).unwrap_or(&Value::Null);
+                if field.translate {
+                    values.push(&TranslatedText::initial(value, &language))?;
+                } else {
+                    values.push(value)?;
+                }
             }
             names.push(SqlIdentifier::quote(&field.name)?);
             arrays.push(parameters.push_array(values));

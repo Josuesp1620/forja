@@ -6,7 +6,7 @@ use super::{
     ChangePropagator, CompanyRule, ConstraintChecker, CreateExecutor, ValuesNormalizer,
     ValuesValidator,
 };
-use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
+use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, ModelSchema, OrmError};
 
 /// Writes the same values on many records: one UPDATE for the columns, then
@@ -74,11 +74,21 @@ impl WriteExecutor {
     ) -> Result<(), OrmError> {
         let mut parameters = SqlParameters::new();
         let mut assignments = Vec::with_capacity(values.len() + 2);
+        let language = environment.language().to_owned();
         for (field_name, value) in values.iter() {
             let field = schema.field(field_name)?;
+            let column = SqlIdentifier::quote(field_name)?;
+            if field.translate {
+                assignments.push(TranslatedText::assignment(
+                    &column,
+                    value,
+                    &language,
+                    &mut parameters,
+                ));
+                continue;
+            }
             assignments.push(format!(
-                "{} = {}",
-                SqlIdentifier::quote(field_name)?,
+                "{column} = {}",
                 parameters.push_value(&field.kind, value)?
             ));
         }

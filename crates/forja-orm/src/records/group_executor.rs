@@ -4,7 +4,7 @@ use forja_core::{Domain, FieldDefinition, FieldKind, ForjaError, Value};
 use sqlx::Row;
 
 use super::{DateGranularity, GroupRow, SearchExecutor};
-use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement};
+use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, OrmError};
 
 /// Groups records by one field in a single `GROUP BY`, with record counts
@@ -28,7 +28,11 @@ impl GroupExecutor {
             None => (group_by, None),
         };
         let field = schema.field(field_name)?;
-        let column = SqlIdentifier::qualified(SearchExecutor::ALIAS, field_name)?;
+        let mut parameters = SqlParameters::new();
+        let mut column = SqlIdentifier::qualified(SearchExecutor::ALIAS, field_name)?;
+        if field.translate {
+            column = TranslatedText::expression(&column, environment.language(), &mut parameters);
+        }
         let group_expression = Self::group_expression(field, &column, granularity)?;
         let sums: Vec<&FieldDefinition> = aggregates
             .iter()
@@ -41,7 +45,6 @@ impl GroupExecutor {
         for sum_field in &sums {
             selected.push(Self::sum_expression(sum_field)?);
         }
-        let mut parameters = SqlParameters::new();
         let condition =
             SearchExecutor::condition(environment, model, domain, false, &mut parameters)?;
         let sql = format!(

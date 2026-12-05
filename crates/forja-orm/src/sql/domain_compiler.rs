@@ -4,7 +4,7 @@ use forja_core::{
 };
 use serde_json::Value as Json;
 
-use super::{ColumnValues, JsonValueReader, SqlIdentifier, SqlParameters};
+use super::{ColumnValues, JsonValueReader, SqlIdentifier, SqlParameters, TranslatedText};
 use crate::{ModelSchema, OrmError, Registry};
 
 /// Compiles a domain into a SQL condition with bound parameters.
@@ -13,14 +13,21 @@ use crate::{ModelSchema, OrmError, Registry};
 pub struct DomainCompiler<'a> {
     registry: &'a Registry,
     parameters: &'a mut SqlParameters,
+    /// Language of translatable fields.
+    language: &'a str,
     alias_count: usize,
 }
 
 impl<'a> DomainCompiler<'a> {
-    pub fn new(registry: &'a Registry, parameters: &'a mut SqlParameters) -> Self {
+    pub fn new(
+        registry: &'a Registry,
+        parameters: &'a mut SqlParameters,
+        language: &'a str,
+    ) -> Self {
         Self {
             registry,
             parameters,
+            language,
             alias_count: 0,
         }
     }
@@ -82,12 +89,13 @@ impl<'a> DomainCompiler<'a> {
                 )
             }
             _ if !field.has_column() => self.relation_ids(schema, alias, field, condition),
-            _ => self.column(
-                &SqlIdentifier::qualified(alias, &field.name)?,
-                field,
-                condition.operator,
-                &condition.value,
-            ),
+            _ => {
+                let mut column = SqlIdentifier::qualified(alias, &field.name)?;
+                if field.translate {
+                    column = TranslatedText::expression(&column, self.language, self.parameters);
+                }
+                self.column(&column, field, condition.operator, &condition.value)
+            }
         }
     }
 

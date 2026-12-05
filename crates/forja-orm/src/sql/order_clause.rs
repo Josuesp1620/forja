@@ -1,14 +1,30 @@
 use forja_core::ForjaError;
 
-use super::SqlIdentifier;
+use super::{SqlIdentifier, SqlParameters, TranslatedText};
 use crate::ModelSchema;
 
 /// Compiles an Odoo-style order (`"date_order desc, id"`) into SQL, checking
 /// every field. `id` is appended when missing so pagination is stable.
-pub struct OrderClause;
+/// Translatable fields order by their text in the environment's language.
+pub struct OrderClause<'a> {
+    parameters: &'a mut SqlParameters,
+    language: &'a str,
+}
 
-impl OrderClause {
-    pub fn compile(schema: &ModelSchema, alias: &str, order: &str) -> Result<String, ForjaError> {
+impl<'a> OrderClause<'a> {
+    pub fn new(parameters: &'a mut SqlParameters, language: &'a str) -> Self {
+        Self {
+            parameters,
+            language,
+        }
+    }
+
+    pub fn compile(
+        &mut self,
+        schema: &ModelSchema,
+        alias: &str,
+        order: &str,
+    ) -> Result<String, ForjaError> {
         let mut terms = Vec::new();
         let mut has_id = false;
         for term in order
@@ -33,30 +49,13 @@ impl OrderClause {
                     )));
                 }
             };
-            let nulls = match (words.next(), words.next()) {
-                (None, _) => "",
-                (Some(keyword), Some(position)) if keyword.eq_ignore_ascii_case("nulls") => {
-                    match position.to_ascii_lowercase().as_str() {
-                        "first" => " NULLS FIRST",
-                        "last" => " NULLS LAST",
-                        other => {
-                            return Err(ForjaError::InvalidDomain(format!(
-                                "invalid nulls position `{other}`"
-                            )));
-                        }
-                    }
-                }
-                _ => {
-                    return Err(ForjaError::InvalidDomain(format!(
-                        "invalid order term `{term}`"
-                    )));
-                }
-            };
+            let nulls = Self::nulls(words.next(), words.next(), term)?;
             has_id |= field_name == ModelSchema::ID;
-            terms.push(format!(
-                "{} {direction}{nulls}",
-                SqlIdentifier::qualified(alias, field_name)?
-            ));
+            let mut column = SqlIdentifier::qualified(alias, field_name)?;
+            if field.translate {
+                column = TranslatedText::expression(&column, self.language, self.parameters);
+            }
+            terms.push(format!("{column} {direction}{nulls}"));
         }
         if !has_id {
             terms.push(format!(
@@ -65,5 +64,27 @@ impl OrderClause {
             ));
         }
         Ok(terms.join(", "))
+    }
+
+    fn nulls(
+        keyword: Option<&str>,
+        position: Option<&str>,
+        term: &str,
+    ) -> Result<&'static str, ForjaError> {
+        match (keyword, position) {
+            (None, _) => Ok(""),
+            (Some(keyword), Some(position)) if keyword.eq_ignore_ascii_case("nulls") => {
+                match position.to_ascii_lowercase().as_str() {
+                    "first" => Ok(" NULLS FIRST"),
+                    "last" => Ok(" NULLS LAST"),
+                    other => Err(ForjaError::InvalidDomain(format!(
+                        "invalid nulls position `{other}`"
+                    ))),
+                }
+            }
+            _ => Err(ForjaError::InvalidDomain(format!(
+                "invalid order term `{term}`"
+            ))),
+        }
     }
 }

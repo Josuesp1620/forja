@@ -8,6 +8,7 @@ mod row_decoder;
 mod sql_identifier;
 mod sql_parameters;
 mod sql_statement;
+mod translated_text;
 
 pub use column_type::ColumnType;
 pub use column_values::ColumnValues;
@@ -19,3 +20,4 @@ pub use row_decoder::RowDecoder;
 pub use sql_identifier::SqlIdentifier;
 pub use sql_parameters::SqlParameters;
 pub use sql_statement::SqlStatement;
+pub use translated_text::TranslatedText;

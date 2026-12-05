@@ -110,7 +110,7 @@ impl SchemaSynchronizer {
                     }
                     _ => {}
                 }
-                if field.has_column() && field.index != FieldIndex::None {
+                if field.has_column() && !field.translate && field.index != FieldIndex::None {
                     if field.index == FieldIndex::Trigram && !trigram_ready {
                         let sql = Self::TRIGRAM_EXTENSION_SQL.to_owned();
                         environment
@@ -172,7 +172,7 @@ impl SchemaSynchronizer {
         field: &FieldDefinition,
         is_new_table: bool,
     ) -> Result<String, OrmError> {
-        let column_type = ColumnType::of(&field.kind).unwrap_or("text");
+        let column_type = ColumnType::of_field(field).unwrap_or("text");
         let not_null = if is_new_table && field.required && !field.is_computed() {
             " NOT NULL"
         } else {

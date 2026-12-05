@@ -1,5 +1,5 @@
 use chrono::{DateTime, NaiveDate, NaiveDateTime, Utc};
-use forja_core::{FieldKind, Value};
+use forja_core::{FieldDefinition, FieldKind, Value};
 use rust_decimal::Decimal;
 use sqlx::Arguments;
 use sqlx::postgres::PgArguments;
@@ -43,6 +43,14 @@ impl ColumnValues {
                 )));
             }
         })
+    }
+
+    /// The column of a field: translatable fields bind `jsonb` translations.
+    pub fn for_field(field: &FieldDefinition) -> Result<Self, OrmError> {
+        if field.translate {
+            return Ok(ColumnValues::Json(Vec::new()));
+        }
+        Self::for_kind(&field.kind)
     }
 
     pub fn ids(ids: &[i64]) -> Self {

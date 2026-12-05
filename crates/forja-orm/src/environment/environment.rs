@@ -7,7 +7,7 @@ use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
 use super::SearchOptions;
 use crate::records::{CreateExecutor, DisplayNameResolver, GroupExecutor, SearchExecutor};
-use crate::sql::SqlStatement;
+use crate::sql::{SqlStatement, TranslatedText};
 use crate::{AttachmentStore, GroupRow, OrmError, RecordSet, Registry};
 
 /// Everything one request works with: the registry, one short database
@@ -19,6 +19,7 @@ pub struct Environment {
     company_ids: Vec<i64>,
     company_id: Option<i64>,
     timezone: Option<String>,
+    language: String,
     attachment_store: Option<Arc<dyn AttachmentStore>>,
     query_count: u64,
 }
@@ -35,6 +36,7 @@ impl Environment {
             company_ids: Vec::new(),
             company_id: None,
             timezone: None,
+            language: TranslatedText::SOURCE_LANGUAGE.to_owned(),
             attachment_store: None,
             query_count: 0,
         })
@@ -59,6 +61,21 @@ impl Environment {
 
     pub fn timezone(&self) -> Option<&str> {
         self.timezone.as_deref()
+    }
+
+    /// The language of translatable fields (`es_PE`); `en_US` by default.
+    pub fn with_language(mut self, language: &str) -> Self {
+        self.language = language.to_owned();
+        self
+    }
+
+    /// Switches the language for the following operations (data loading).
+    pub fn set_language(&mut self, language: &str) {
+        self.language = language.to_owned();
+    }
+
+    pub fn language(&self) -> &str {
+        &self.language
     }
 
     /// Where binary and image fields keep their content.
