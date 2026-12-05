@@ -1,6 +1,8 @@
 mod audit_entry;
 mod company;
 mod country;
+mod country_group;
+mod country_state;
 mod currency;
 mod currency_rate;
 mod external_identifier;
@@ -19,6 +21,8 @@ mod window_action;
 pub use audit_entry::AuditEntry;
 pub use company::Company;
 pub use country::Country;
+pub use country_group::CountryGroup;
+pub use country_state::CountryState;
 pub use currency::Currency;
 pub use currency_rate::CurrencyRate;
 pub use external_identifier::ExternalIdentifier;

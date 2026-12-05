@@ -1,33 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <forja>
-    <record id="country_pe" model="res.country">
-        <field name="name">Peru</field>
-        <field name="code">PE</field>
-        <field name="currency_id" ref="currency_pen"/>
-    </record>
-    <record id="country_us" model="res.country">
-        <field name="name">United States</field>
-        <field name="code">US</field>
-        <field name="currency_id" ref="currency_usd"/>
-    </record>
-    <record id="country_es" model="res.country">
-        <field name="name">Spain</field>
-        <field name="code">ES</field>
-        <field name="currency_id" ref="currency_eur"/>
-    </record>
-    <record id="country_mx" model="res.country">
-        <field name="name">Mexico</field>
-        <field name="code">MX</field>
-    </record>
-    <record id="country_co" model="res.country">
-        <field name="name">Colombia</field>
-        <field name="code">CO</field>
-    </record>
-    <record id="country_cl" model="res.country">
-        <field name="name">Chile</field>
-        <field name="code">CL</field>
-    </record>
-
     <record id="main_company" model="res.company">
         <field name="name">My Company</field>
         <field name="currency_id" ref="currency_usd"/>

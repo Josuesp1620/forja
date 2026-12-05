@@ -1,0 +1,2879 @@
+# Data derived from Unicode CLDR 49 (Unicode License v3), Google libphonenumber via libphonenumber-js 1.13.18 and Google libaddressinput (Apache-2.0).
+xml_id,field,value
+base.country_pe,name,Perú
+base.country_us,name,Estados Unidos
+base.country_es,name,España
+base.country_mx,name,México
+base.country_co,name,Colombia
+base.country_cl,name,Chile
+base.country_ad,name,Andorra
+base.country_ae,name,Emiratos Árabes Unidos
+base.country_af,name,Afganistán
+base.country_ag,name,Antigua y Barbuda
+base.country_ai,name,Anguila
+base.country_al,name,Albania
+base.country_am,name,Armenia
+base.country_ao,name,Angola
+base.country_aq,name,Antártida
+base.country_ar,name,Argentina
+base.country_as,name,Samoa Americana
+base.country_at,name,Austria
+base.country_au,name,Australia
+base.country_aw,name,Aruba
+base.country_ax,name,Islas Aland
+base.country_az,name,Azerbaiyán
+base.country_ba,name,Bosnia y Herzegovina
+base.country_bb,name,Barbados
+base.country_bd,name,Bangladés
+base.country_be,name,Bélgica
+base.country_bf,name,Burkina Faso
+base.country_bg,name,Bulgaria
+base.country_bh,name,Baréin
+base.country_bi,name,Burundi
+base.country_bj,name,Benín
+base.country_bl,name,San Bartolomé
+base.country_bm,name,Bermudas
+base.country_bn,name,Brunéi
+base.country_bo,name,Bolivia
+base.country_bq,name,Caribe neerlandés
+base.country_br,name,Brasil
+base.country_bs,name,Bahamas
+base.country_bt,name,Bután
+base.country_bv,name,Isla Bouvet
+base.country_bw,name,Botsuana
+base.country_by,name,Bielorrusia
+base.country_bz,name,Belice
+base.country_ca,name,Canadá
+base.country_cc,name,Islas Cocos
+base.country_cd,name,República Democrática del Congo
+base.country_cf,name,República Centroafricana
+base.country_cg,name,Congo
+base.country_ch,name,Suiza
+base.country_ci,name,Côte d’Ivoire
+base.country_ck,name,Islas Cook
+base.country_cm,name,Camerún
+base.country_cn,name,China
+base.country_cr,name,Costa Rica
+base.country_cu,name,Cuba
+base.country_cv,name,Cabo Verde
+base.country_cw,name,Curazao
+base.country_cx,name,Isla de Navidad
+base.country_cy,name,Chipre
+base.country_cz,name,Chequia
+base.country_de,name,Alemania
+base.country_dj,name,Yibuti
+base.country_dk,name,Dinamarca
+base.country_dm,name,Dominica
+base.country_do,name,República Dominicana
+base.country_dz,name,Argelia
+base.country_ec,name,Ecuador
+base.country_ee,name,Estonia
+base.country_eg,name,Egipto
+base.country_eh,name,Sáhara Occidental
+base.country_er,name,Eritrea
+base.country_et,name,Etiopía
+base.country_fi,name,Finlandia
+base.country_fj,name,Fiyi
+base.country_fk,name,Islas Malvinas
+base.country_fm,name,Micronesia
+base.country_fo,name,Islas Feroe
+base.country_fr,name,Francia
+base.country_ga,name,Gabón
+base.country_gb,name,Reino Unido
+base.country_gd,name,Granada
+base.country_ge,name,Georgia
+base.country_gf,name,Guayana Francesa
+base.country_gg,name,Guernesey
+base.country_gh,name,Ghana
+base.country_gi,name,Gibraltar
+base.country_gl,name,Groenlandia
+base.country_gm,name,Gambia
+base.country_gn,name,Guinea
+base.country_gp,name,Guadalupe
+base.country_gq,name,Guinea Ecuatorial
+base.country_gr,name,Grecia
+base.country_gs,name,Islas Georgia del Sur y Sandwich del Sur
+base.country_gt,name,Guatemala
+base.country_gu,name,Guam
+base.country_gw,name,Guinea-Bisáu
+base.country_gy,name,Guyana
+base.country_hk,name,RAE de Hong Kong (China)
+base.country_hm,name,Islas Heard y McDonald
+base.country_hn,name,Honduras
+base.country_hr,name,Croacia
+base.country_ht,name,Haití
+base.country_hu,name,Hungría
+base.country_id,name,Indonesia
+base.country_ie,name,Irlanda
+base.country_il,name,Israel
+base.country_im,name,Isla de Man
+base.country_in,name,India
+base.country_io,name,Territorio Británico del Océano Índico
+base.country_iq,name,Irak
+base.country_ir,name,Irán
+base.country_is,name,Islandia
+base.country_it,name,Italia
+base.country_je,name,Jersey
+base.country_jm,name,Jamaica
+base.country_jo,name,Jordania
+base.country_jp,name,Japón
+base.country_ke,name,Kenia
+base.country_kg,name,Kirguistán
+base.country_kh,name,Camboya
+base.country_ki,name,Kiribati
+base.country_km,name,Comoras
+base.country_kn,name,San Cristóbal y Nieves
+base.country_kp,name,Corea del Norte
+base.country_kr,name,Corea del Sur
+base.country_kw,name,Kuwait
+base.country_ky,name,Islas Caimán
+base.country_kz,name,Kazajistán
+base.country_la,name,Laos
+base.country_lb,name,Líbano
+base.country_lc,name,Santa Lucía
+base.country_li,name,Liechtenstein
+base.country_lk,name,Sri Lanka
+base.country_lr,name,Liberia
+base.country_ls,name,Lesoto
+base.country_lt,name,Lituania
+base.country_lu,name,Luxemburgo
+base.country_lv,name,Letonia
+base.country_ly,name,Libia
+base.country_ma,name,Marruecos
+base.country_mc,name,Mónaco
+base.country_md,name,Moldavia
+base.country_me,name,Montenegro
+base.country_mf,name,San Martín
+base.country_mg,name,Madagascar
+base.country_mh,name,Islas Marshall
+base.country_mk,name,Macedonia del Norte
+base.country_ml,name,Mali
+base.country_mm,name,Myanmar (Birmania)
+base.country_mn,name,Mongolia
+base.country_mo,name,RAE de Macao (China)
+base.country_mp,name,Islas Marianas del Norte
+base.country_mq,name,Martinica
+base.country_mr,name,Mauritania
+base.country_ms,name,Montserrat
+base.country_mt,name,Malta
+base.country_mu,name,Mauricio
+base.country_mv,name,Maldivas
+base.country_mw,name,Malaui
+base.country_my,name,Malasia
+base.country_mz,name,Mozambique
+base.country_na,name,Namibia
+base.country_nc,name,Nueva Caledonia
+base.country_ne,name,Níger
+base.country_nf,name,Isla Norfolk
+base.country_ng,name,Nigeria
+base.country_ni,name,Nicaragua
+base.country_nl,name,Países Bajos
+base.country_no,name,Noruega
+base.country_np,name,Nepal
+base.country_nr,name,Nauru
+base.country_nu,name,Niue
+base.country_nz,name,Nueva Zelanda
+base.country_om,name,Omán
+base.country_pa,name,Panamá
+base.country_pf,name,Polinesia Francesa
+base.country_pg,name,Papúa Nueva Guinea
+base.country_ph,name,Filipinas
+base.country_pk,name,Pakistán
+base.country_pl,name,Polonia
+base.country_pm,name,San Pedro y Miquelón
+base.country_pn,name,Islas Pitcairn
+base.country_pr,name,Puerto Rico
+base.country_ps,name,Territorios Palestinos
+base.country_pt,name,Portugal
+base.country_pw,name,Palaos
+base.country_py,name,Paraguay
+base.country_qa,name,Catar
+base.country_re,name,Reunión
+base.country_ro,name,Rumanía
+base.country_rs,name,Serbia
+base.country_ru,name,Rusia
+base.country_rw,name,Ruanda
+base.country_sa,name,Arabia Saudí
+base.country_sb,name,Islas Salomón
+base.country_sc,name,Seychelles
+base.country_sd,name,Sudán
+base.country_se,name,Suecia
+base.country_sg,name,Singapur
+base.country_sh,name,Santa Elena
+base.country_si,name,Eslovenia
+base.country_sj,name,Svalbard y Jan Mayen
+base.country_sk,name,Eslovaquia
+base.country_sl,name,Sierra Leona
+base.country_sm,name,San Marino
+base.country_sn,name,Senegal
+base.country_so,name,Somalia
+base.country_sr,name,Surinam
+base.country_ss,name,Sudán del Sur
+base.country_st,name,Santo Tomé y Príncipe
+base.country_sv,name,El Salvador
+base.country_sx,name,Sint Maarten
+base.country_sy,name,Siria
+base.country_sz,name,Esuatini
+base.country_tc,name,Islas Turcas y Caicos
+base.country_td,name,Chad
+base.country_tf,name,Territorios Australes Franceses
+base.country_tg,name,Togo
+base.country_th,name,Tailandia
+base.country_tj,name,Tayikistán
+base.country_tk,name,Tokelau
+base.country_tl,name,Timor-Leste
+base.country_tm,name,Turkmenistán
+base.country_tn,name,Túnez
+base.country_to,name,Tonga
+base.country_tr,name,Turquía
+base.country_tt,name,Trinidad y Tobago
+base.country_tv,name,Tuvalu
+base.country_tw,name,Taiwán
+base.country_tz,name,Tanzania
+base.country_ua,name,Ucrania
+base.country_ug,name,Uganda
+base.country_um,name,Islas menores alejadas de EE. UU.
+base.country_uy,name,Uruguay
+base.country_uz,name,Uzbekistán
+base.country_va,name,Ciudad del Vaticano
+base.country_vc,name,San Vicente y las Granadinas
+base.country_ve,name,Venezuela
+base.country_vg,name,Islas Vírgenes Británicas
+base.country_vi,name,Islas Vírgenes de EE. UU.
+base.country_vn,name,Vietnam
+base.country_vu,name,Vanuatu
+base.country_wf,name,Wallis y Futuna
+base.country_ws,name,Samoa
+base.country_xk,name,Kosovo
+base.country_ye,name,Yemen
+base.country_yt,name,Mayotte
+base.country_za,name,Sudáfrica
+base.country_zm,name,Zambia
+base.country_zw,name,Zimbabue
+base.state_pe_ama,name,Departamento de Amazonas
+base.state_pe_anc,name,Departamento de Áncash
+base.state_pe_apu,name,Departamento de Apurímac
+base.state_pe_aya,name,Departamento de Ayacucho
+base.state_pe_caj,name,Departamento de Cajamarca
+base.state_pe_cal,name,Gobierno Regional del Callao
+base.state_pe_cus,name,Departamento de Cuzco
+base.state_pe_huc,name,Departamento de Huánuco
+base.state_pe_huv,name,Departamento de Huancavelica
+base.state_pe_ica,name,Departamento de Ica
+base.state_pe_jun,name,Departamento de Junín
+base.state_pe_lal,name,Departamento de La Libertad
+base.state_pe_lam,name,Departamento de Lambayeque
+base.state_pe_lim,name,Lima
+base.state_pe_lma,name,Provincia de Lima
+base.state_pe_lor,name,Departamento de Loreto
+base.state_pe_mdd,name,Departamento de Madre de Dios
+base.state_pe_moq,name,Departamento de Moquegua
+base.state_pe_pas,name,Departamento de Pasco
+base.state_pe_piu,name,Departamento de Piura
+base.state_pe_pun,name,Departamento de Puno
+base.state_pe_sam,name,Departamento de San Martín
+base.state_pe_tac,name,Departamento de Tacna
+base.state_pe_tum,name,Departamento de Tumbes
+base.state_pe_uca,name,Departamento de Ucayali
+base.state_us_dc,name,Washington D. C.
+base.state_us_hi,name,Hawái
+base.state_us_la,name,Luisiana
+base.state_us_mi,name,Míchigan
+base.state_us_mo,name,Misuri
+base.state_us_ms,name,Misisipi
+base.state_us_nc,name,Carolina del Norte
+base.state_us_nd,name,Dakota del Norte
+base.state_us_nh,name,Nuevo Hampshire
+base.state_us_nj,name,Nueva Jersey
+base.state_us_nm,name,Nuevo México
+base.state_us_ny,name,Nueva York
+base.state_us_or,name,Oregón
+base.state_us_pa,name,Pensilvania
+base.state_us_sc,name,Carolina del Sur
+base.state_us_sd,name,Dakota del Sur
+base.state_us_wv,name,Virginia Occidental
+base.state_es_an,name,Andalucía
+base.state_es_ar,name,Aragón
+base.state_es_as,name,Principado de Asturias
+base.state_es_cl,name,Castilla y León
+base.state_es_cm,name,Castilla-La Mancha
+base.state_es_cn,name,Canarias
+base.state_es_ct,name,Cataluña
+base.state_es_ib,name,Islas Baleares
+base.state_es_mc,name,Región de Murcia
+base.state_es_md,name,Comunidad de Madrid
+base.state_es_nc,name,Navarra
+base.state_es_pv,name,País Vasco
+base.state_es_ri,name,La Rioja²
+base.state_es_vc,name,Comunidad Valenciana
+base.state_mx_cmx,name,Ciudad de México
+base.state_mx_coa,name,Coahuila de Zaragoza
+base.state_mx_gro,name,Estado de Guerrero
+base.state_mx_hid,name,Estado de Hidalgo
+base.state_mx_mex,name,Estado de México
+base.state_co_dc,name,Bogotá
+base.state_co_sap,name,"Archipiélago de San Andrés, Providencia y Santa Catalina"
+base.state_cl_ai,name,Región Aysén del General Carlos Ibáñez del Campo
+base.state_cl_an,name,Región de Antofagasta
+base.state_cl_ap,name,Región de Arica y Parinacota
+base.state_cl_ar,name,Región de la Araucanía
+base.state_cl_at,name,Región de Atacama
+base.state_cl_bi,name,Región del Bío Bío
+base.state_cl_co,name,Región de Coquimbo
+base.state_cl_li,name,Región de O’Higgins
+base.state_cl_ll,name,Región de Los Lagos
+base.state_cl_lr,name,Región de Los Ríos
+base.state_cl_ma,name,Región de Magallanes y de la Antártica Chilena
+base.state_cl_ml,name,Región del Maule
+base.state_cl_nb,name,Región de Ñuble
+base.state_cl_rm,name,Región Metropolitana de Santiago
+base.state_cl_ta,name,Región de Tarapacá
+base.state_cl_vs,name,Región de Valparaíso
+base.state_ad_06,name,San Julián de Loria
+base.state_ae_aj,name,Ajmán
+base.state_ae_az,name,Abu Dabi
+base.state_ae_du,name,Dubái
+base.state_ae_fu,name,Fuyaira
+base.state_ae_rk,name,Ras al-Jaima
+base.state_ae_uq,name,Umm al-Qaywayn
+base.state_af_bal,name,Provincia de Balj
+base.state_af_bam,name,Provincia de Bamiyan
+base.state_af_bdg,name,Provincia de Bādgīs
+base.state_af_bds,name,Provincia de Badakhshan
+base.state_af_bgl,name,Provincia de Baghlan
+base.state_af_day,name,Provincia de Daikondi
+base.state_af_fra,name,Provincia de Farāh
+base.state_af_fyb,name,Provincia de Fāryāb
+base.state_af_gha,name,Provincia de Gazni
+base.state_af_gho,name,Provincia de Ġawr
+base.state_af_hel,name,Provincia de Helmand
+base.state_af_her,name,Provincia de Herāt
+base.state_af_jow,name,Provincia de Jawzjān
+base.state_af_kab,name,Provincia de Kabul
+base.state_af_kan,name,Provincia de Kandahar
+base.state_af_kap,name,Provincia de Kāpīsā
+base.state_af_kdz,name,Provincia de Qundūz
+base.state_af_kho,name,Provincia de Jost
+base.state_af_knr,name,Provincia de Kunar
+base.state_af_lag,name,Provincia de Laġmān
+base.state_af_log,name,Provincia de Lawgar
+base.state_af_nan,name,Provincia de Nangarhar
+base.state_af_nim,name,Provincia de Nimruz
+base.state_af_nur,name,Provincia de Nūristān
+base.state_af_pan,name,Provincia de Panjshīr
+base.state_af_par,name,Provincia de Parwān
+base.state_af_pia,name,Provincia de Paktiyā
+base.state_af_pka,name,Provincia de Paktīkā
+base.state_af_sam,name,Provincia de Samangān
+base.state_af_sar,name,Provincia de Sar-e Pul
+base.state_af_tak,name,Provincia de Tahār
+base.state_af_uru,name,Provincia de Urūzgān
+base.state_af_war,name,Provincia de Vardak
+base.state_af_zab,name,Provincia de Zābul
+base.state_ag_03,name,Parroquia de Saint George
+base.state_ag_04,name,Parroquia de Saint John
+base.state_ag_05,name,Parroquia de Saint Mary
+base.state_ag_06,name,Parroquia de Saint Paul
+base.state_ag_07,name,Parroquia de Saint Peter
+base.state_ag_08,name,Parroquia de Saint Philip
+base.state_ag_11,name,Isla Redonda
+base.state_al_01,name,condado de Berat
+base.state_al_02,name,condado de Durrës
+base.state_al_03,name,condado de Elbasan
+base.state_al_04,name,Condado de Fier
+base.state_al_05,name,Condado de Gjirokastër
+base.state_al_06,name,Condado de Korçë
+base.state_al_07,name,Condado de Kukës
+base.state_al_08,name,Condado de Lezhë
+base.state_al_09,name,condado de Dibër
+base.state_al_10,name,Condado de Shkodër
+base.state_al_11,name,Condado de Tirana
+base.state_al_12,name,Condado de Vlorë
+base.state_am_er,name,Ereván
+base.state_am_gr,name,Geghark’unik’
+base.state_am_kt,name,Kotayk’
+base.state_am_lo,name,Lorri
+base.state_am_su,name,Syunik’
+base.state_am_vd,name,Vayots’ Dzor
+base.state_ao_cus,name,Cuanza Sur
+base.state_ao_hua,name,Provincia de Huambo
+base.state_ao_hui,name,Huila
+base.state_ao_lua,name,Provincia de Luanda
+base.state_ao_uig,name,Uige
+base.state_ao_zai,name,Provincia de Zaire
+base.state_ar_a,name,Provincia de Salta
+base.state_ar_b,name,provincia de Buenos Aires
+base.state_ar_d,name,Provincia de San Luis
+base.state_ar_e,name,Provincia de Entre Ríos
+base.state_ar_f,name,Provincia de La Rioja
+base.state_ar_g,name,Provincia de Santiago del Estero
+base.state_ar_h,name,Provincia del Chaco
+base.state_ar_j,name,Provincia de San Juan
+base.state_ar_l,name,Provincia de La Pampa
+base.state_ar_m,name,Provincia de Mendoza
+base.state_ar_n,name,Provincia de Misiones
+base.state_ar_p,name,Provincia de Formosa
+base.state_ar_q,name,Provincia de Neuquén
+base.state_ar_r,name,Provincia de Río Negro
+base.state_ar_s,name,Provincia de Santa Fe
+base.state_ar_t,name,Provincia de Tucumán
+base.state_ar_u,name,Provincia del Chubut
+base.state_ar_v,name,"Provincia de Tierra del Fuego, Antártida e islas del Atlántico Sur"
+base.state_ar_w,name,Provincia de Corrientes
+base.state_ar_x,name,Provincia de Córdoba
+base.state_ar_y,name,Provincia de Jujuy
+base.state_ar_z,name,Provincia de Santa Cruz
+base.state_at_2,name,Carintia
+base.state_at_3,name,Baja Austria
+base.state_at_4,name,Alta Austria
+base.state_at_5,name,Salzburgo
+base.state_at_6,name,Estiria
+base.state_at_7,name,Tirol
+base.state_at_9,name,Viena
+base.state_au_act,name,Territorio de la Capital Australiana
+base.state_au_nsw,name,Nueva Gales del Sur
+base.state_au_nt,name,Territorio del Norte
+base.state_au_sa,name,Australia Meridional
+base.state_au_wa,name,Australia Occidental
+base.state_az_abs,name,Abşeron
+base.state_az_aga,name,Ağstafa
+base.state_az_agc,name,Ağcabədi
+base.state_az_agm,name,Ağdam
+base.state_az_ags,name,Ağdaş
+base.state_az_agu,name,Ağsu
+base.state_az_ba,name,Bakú
+base.state_az_bal,name,Balakən
+base.state_az_bar,name,Bərdə
+base.state_az_bey,name,Beyləqan
+base.state_az_bil,name,Biləsuvar
+base.state_az_cab,name,Cəbrayıl
+base.state_az_cal,name,Cəlilabad
+base.state_az_das,name,Daşkəsən
+base.state_az_fuz,name,Füzuli
+base.state_az_gad,name,Gədəbəy
+base.state_az_goy,name,Göyçay
+base.state_az_gyg,name,Göygöl
+base.state_az_hac,name,Hacıqabul
+base.state_az_imi,name,İmişli (raión)
+base.state_az_ism,name,İsmayıllı (raión)
+base.state_az_kal,name,Kəlbəcər
+base.state_az_kur,name,Kürdəmir
+base.state_az_la,name,Lənkəran
+base.state_az_lac,name,Laçın
+base.state_az_lan,name,Lankaran
+base.state_az_mas,name,Masallı
+base.state_az_nef,name,Neftçala
+base.state_az_nx,name,República Autónoma de Najicheván
+base.state_az_ogu,name,Oğuz
+base.state_az_qab,name,Qəbələ
+base.state_az_qax,name,Qax
+base.state_az_qaz,name,Qazax
+base.state_az_qbi,name,Qubadlı
+base.state_az_qob,name,Qobustan
+base.state_az_sa,name,Şəki
+base.state_az_sak,name,Şəki²
+base.state_az_sat,name,Saatlı
+base.state_az_sbn,name,Şabran (raión)
+base.state_az_siy,name,Siyəzən
+base.state_az_skr,name,Şəmkir
+base.state_az_smi,name,Şamaxı
+base.state_az_smx,name,Samux
+base.state_az_sus,name,Şuşa
+base.state_az_tar,name,Tərtər
+base.state_az_uca,name,Ucar
+base.state_az_xac,name,Xaçmaz
+base.state_az_xci,name,Xocalı
+base.state_az_xiz,name,Xızı
+base.state_az_xvd,name,Xocavənd
+base.state_az_yar,name,Yardımlı
+base.state_az_ye,name,Yevlax
+base.state_az_yev,name,Yevlax²
+base.state_az_zan,name,Zəngilan (raión)
+base.state_az_zaq,name,Zaqatala (raión)
+base.state_az_zar,name,Zərdab (raión)
+base.state_ba_bih,name,Federación de Bosnia y Herzegovina
+base.state_ba_brc,name,Distrito de Brčko
+base.state_ba_srp,name,República Srpska
+base.state_bb_01,name,Parroquia de Christ Church
+base.state_bb_03,name,Parroquia de Saint George
+base.state_bb_04,name,Parroquia de Saint James
+base.state_bb_05,name,Parroquia de Saint John
+base.state_bb_06,name,Parroquia de Saint Joseph
+base.state_bb_07,name,Parroquia de Saint Lucy
+base.state_bb_08,name,Parroquia de Saint Michael
+base.state_bb_09,name,Parroquia de Saint Peter
+base.state_bb_10,name,Parroquia de Saint Philip
+base.state_bb_11,name,Parroquia de Saint Thomas
+base.state_bd_b,name,Chittagong
+base.state_bd_c,name,Daca²
+base.state_bd_d,name,Khulna²
+base.state_bd_e,name,Rajshahi²
+base.state_bd_f,name,Rangpur²
+base.state_bd_g,name,Sylhet²
+base.state_bd_h,name,Mymensingh²
+base.state_be_bru,name,Región de Bruselas-Capital
+base.state_be_vlg,name,Región Flamenca
+base.state_be_wal,name,Valonia
+base.state_bf_01,name,Región Boucle du Mouhoun
+base.state_bf_02,name,Región Cascades
+base.state_bf_03,name,Región Centro
+base.state_bf_04,name,Región Centro-Este
+base.state_bf_05,name,Región Centro-Norte
+base.state_bf_06,name,Región Centro-Oeste
+base.state_bf_07,name,Región Centro-Sur
+base.state_bf_08,name,Región Este
+base.state_bf_09,name,Región Hauts-Bassins
+base.state_bf_10,name,Región Norte
+base.state_bf_11,name,Región Plateau-Central
+base.state_bf_12,name,Región del Sahel
+base.state_bf_13,name,Región Suroeste
+base.state_bg_12,name,Provincia de Montana
+base.state_bg_21,name,Provincia de Smolyan
+base.state_bg_22,name,Sofía-Ciudad
+base.state_bg_23,name,Sofía
+base.state_bg_25,name,Tărgovište
+base.state_bh_14,name,Sur
+base.state_bh_17,name,Norte
+base.state_bi_bb,name,Provincia de Bubanza
+base.state_bi_bl,name,Provincia de Buyumbura Rural
+base.state_bi_bm,name,Provincia de Buyumbura Mairie
+base.state_bi_br,name,Provincia de Bururi
+base.state_bi_ca,name,Provincia de Cankuzo
+base.state_bi_ci,name,Provincia de Cibitoke
+base.state_bi_gi,name,Provincia de Gitega
+base.state_bi_ki,name,Provincia de Kirundo
+base.state_bi_kr,name,Provincia de Karuzi
+base.state_bi_ky,name,Provincia de Kayanza
+base.state_bi_ma,name,Provincia de Makamba
+base.state_bi_mu,name,Provincia de Muramvya
+base.state_bi_mw,name,Provincia de Mwaro
+base.state_bi_my,name,Provincia de Muyinga
+base.state_bi_ng,name,Provincia de Ngozi
+base.state_bi_rm,name,Provincia de Rumonge
+base.state_bi_rt,name,Provincia de Rutana
+base.state_bi_ry,name,Provincia de Ruyigi
+base.state_bn_be,name,Distrito de Belait
+base.state_bn_bm,name,Brunei y Muara
+base.state_bn_tu,name,Distrito de Tutong
+base.state_bo_b,name,Departamento del Beni
+base.state_bo_c,name,Departamento de Cochabamba
+base.state_bo_h,name,Departamento de Chuquisaca
+base.state_bo_n,name,Departamento de Pando
+base.state_bo_o,name,Departamento de Oruro
+base.state_bo_p,name,Departamento de Potosí
+base.state_bo_s,name,Departamento de Santa Cruz
+base.state_bo_t,name,Departamento de Tarija
+base.state_bq_se,name,San Eustaquio
+base.state_br_ac,name,Estado de Acre
+base.state_br_am,name,Estado de Amazonas
+base.state_br_ba,name,Estado de Bahía
+base.state_br_df,name,Distrito Federal
+base.state_br_es,name,Estado de Espírito Santo
+base.state_br_go,name,Estado de Goiás
+base.state_br_mg,name,Estado de Minas Gerais
+base.state_br_ms,name,Mato Grosso del Sur
+base.state_br_rj,name,Estado de Río de Janeiro
+base.state_br_rn,name,Río Grande del Norte
+base.state_br_ro,name,Rondonia
+base.state_br_rs,name,Río Grande del Sur
+base.state_bs_by,name,Islas Berry
+base.state_bs_ci,name,Isla Cat
+base.state_bs_ck,name,Isla de Crooked
+base.state_bs_hi,name,Isla Harbour
+base.state_bs_li,name,Isla Larga
+base.state_bs_mc,name,Cayo Mangrove
+base.state_bs_mi,name,Isla de Moore
+base.state_bs_ne,name,Eleuthera Norte
+base.state_bs_no,name,Ábaco Norte
+base.state_bs_np,name,Nueva Providencia
+base.state_bs_ns,name,Andros Norte
+base.state_bs_rc,name,Cayo Rum
+base.state_bs_ri,name,Isla Ragged
+base.state_bs_sa,name,Andros Sur
+base.state_bs_se,name,Eleuthera Sur
+base.state_bs_so,name,Abaco Sul
+base.state_bt_11,name,Distrito de Paro
+base.state_bt_12,name,Distrito de Chukha
+base.state_bt_13,name,Distrito de Haa
+base.state_bt_14,name,Distrito de Samtse
+base.state_bt_15,name,Distrito de Timbu
+base.state_bt_21,name,Distrito de Tsirang
+base.state_bt_22,name,Distrito de Dagana
+base.state_bt_23,name,Distrito de Punakha
+base.state_bt_24,name,Distrito de Wangdue Phodrang
+base.state_bt_31,name,Distrito de Sarpang
+base.state_bt_32,name,Distrito de Trongsa
+base.state_bt_33,name,Distrito de Bumthang
+base.state_bt_34,name,Distrito de Zhemgang
+base.state_bt_41,name,Distrito de Trashigang
+base.state_bt_42,name,Distrito de Mongar
+base.state_bt_43,name,Distrito de Pemagatshel
+base.state_bt_44,name,Distrito de Lhuntse
+base.state_bt_45,name,Distrito de Samdrup Jongkhar
+base.state_bt_ga,name,Distrito de Gasa
+base.state_bt_ty,name,Distrito de Trashiyangste
+base.state_bw_ce,name,Distrito Central
+base.state_bw_ch,name,Distrito Chobe
+base.state_bw_ne,name,Distrito Noreste
+base.state_bw_nw,name,Distrito Noroeste
+base.state_bw_se,name,Distrito Sudeste
+base.state_bw_so,name,Distrito Sur
+base.state_bw_sp,name,Selebi-Phikwe
+base.state_bw_st,name,Ciudad del Sowa
+base.state_by_br,name,Provincia de Brest
+base.state_by_ho,name,Provincia de Gómel
+base.state_by_hr,name,Provincia de Grodno
+base.state_by_ma,name,Provincia de Maguilov
+base.state_by_mi,name,Provincia de Minsk
+base.state_by_vi,name,Provincia de Vítebsk
+base.state_bz_bz,name,Distrito de Belice
+base.state_bz_cy,name,Distrito de Cayo
+base.state_bz_czl,name,Distrito de Corozal
+base.state_bz_ow,name,Distrito de Orange Walk
+base.state_bz_sc,name,Distrito de Stann Creek
+base.state_bz_tol,name,Distrito de Toledo
+base.state_ca_bc,name,Columbia Británica
+base.state_ca_nb,name,Nuevo Brunswick
+base.state_ca_nl,name,Terranova y Labrador
+base.state_ca_ns,name,Nueva Escocia
+base.state_ca_nt,name,Territorios del Noroeste
+base.state_ca_pe,name,Isla del Príncipe Eduardo
+base.state_ca_yt,name,Yukón
+base.state_cd_bc,name,Bajo Congo
+base.state_cd_bu,name,Bajo Uele
+base.state_cd_hk,name,Alto Katanga
+base.state_cd_hl,name,Alto Lomami
+base.state_cd_hu,name,Alto Uele
+base.state_cd_kc,name,Lulua
+base.state_cd_ke,name,Kasai Oriental
+base.state_cd_kn,name,Kinsasa
+base.state_cd_lu,name,Lualaba (provincia)
+base.state_cd_nk,name,Kivu del Norte
+base.state_cd_nu,name,Ubangi del Norte
+base.state_cd_sk,name,Kivu del Sur
+base.state_cd_su,name,Ubangi del Sur
+base.state_cg_12,name,Departamento de Pool
+base.state_cg_13,name,Departamento de Sangha
+base.state_cg_15,name,Cuvette-Oeste
+base.state_cg_8,name,Departamento de Cuvette
+base.state_ch_ag,name,Argovia
+base.state_ch_ai,name,Cantón de Appenzell Rodas Interiores
+base.state_ch_ar,name,Cantón de Appenzell Rodas Exteriores
+base.state_ch_be,name,Berna
+base.state_ch_bl,name,Cantón de Basilea-Campiña
+base.state_ch_bs,name,Cantón de Basilea-Ciudad
+base.state_ch_fr,name,Friburgo
+base.state_ch_ge,name,Cantón de Ginebra
+base.state_ch_gl,name,Cantón de Glaris
+base.state_ch_gr,name,Grisones
+base.state_ch_lu,name,Lucerna
+base.state_ch_sg,name,Cantón de San Galo
+base.state_ch_so,name,Soleura
+base.state_ch_tg,name,Turgovia
+base.state_ch_ti,name,Tesino
+base.state_ch_vs,name,cantón del Valais
+base.state_ch_zh,name,Zúrich
+base.state_ci_ab,name,Abiyán
+base.state_ci_bs,name,Distrito de Bas-Sassandra
+base.state_ci_dn,name,Denguélé
+base.state_ci_lc,name,Distrito de los Lagos
+base.state_ci_vb,name,Vallée du Bandama
+base.state_ci_ym,name,Yamusukro
+base.state_ci_zz,name,Zanzan
+base.state_cm_ad,name,Región Adamawa
+base.state_cm_ce,name,Región del Centro
+base.state_cm_en,name,Región del Extremo Norte
+base.state_cm_es,name,Región del Este
+base.state_cm_lt,name,Región del Litoral
+base.state_cm_no,name,Región del Norte
+base.state_cm_nw,name,Región del Noroeste
+base.state_cm_ou,name,Región del Oeste
+base.state_cm_su,name,Región del Sur
+base.state_cm_sw,name,Región del Sudoeste
+base.state_cn_bj,name,Pekín
+base.state_cn_gd,name,Provincia de Cantón
+base.state_cn_mo,name,Macao
+base.state_cn_nm,name,Mongolia Interior
+base.state_cn_sh,name,Shanghái
+base.state_cn_tw,name,Provincia de Taiwán
+base.state_cn_xj,name,Sinkiang
+base.state_cn_xz,name,Tíbet
+base.state_cr_a,name,Provincia de Alajuela
+base.state_cr_c,name,Provincia de Cartago
+base.state_cr_g,name,Provincia de Guanacaste
+base.state_cr_sj,name,Provincia de San José
+base.state_cu_01,name,Provincia de Pinar del Río
+base.state_cu_03,name,Provincia de La Habana
+base.state_cu_04,name,Provincia de Matanzas
+base.state_cu_05,name,Provincia de Villa Clara
+base.state_cu_06,name,Provincia de Cienfuegos
+base.state_cu_07,name,Provincia de Sancti Spíritus
+base.state_cu_08,name,Provincia de Ciego de Ávila
+base.state_cu_09,name,Provincia de Camagüey
+base.state_cu_10,name,Provincia de Las Tunas
+base.state_cu_11,name,Provincia de Holguín
+base.state_cu_12,name,Provincia de Granma
+base.state_cu_13,name,Provincia de Santiago de Cuba
+base.state_cu_14,name,Provincia de Guantánamo
+base.state_cu_15,name,Provincia de Artemisa
+base.state_cu_16,name,Provincia de Mayabeque
+base.state_cv_b,name,Barlovento
+base.state_cv_s,name,Sotavento
+base.state_cy_02,name,Limasol
+base.state_cy_03,name,Lárnaca
+base.state_cy_05,name,Pafos
+base.state_cy_06,name,Girne
+base.state_cz_10,name,Praga
+base.state_cz_20,name,Bohemia Central
+base.state_cz_31,name,Región de Bohemia Meridional
+base.state_cz_32,name,Región de Pilsen
+base.state_cz_41,name,Región de Karlovy Vary
+base.state_cz_42,name,Región de Ústí nad Labem
+base.state_cz_51,name,Región de Liberec
+base.state_cz_52,name,Región de Hradec Králové
+base.state_cz_53,name,Región de Pardubice
+base.state_cz_63,name,Región de Vysočina
+base.state_cz_64,name,Región de Moravia Meridional
+base.state_cz_71,name,Región de Olomouc
+base.state_cz_72,name,Región de Zlín
+base.state_cz_80,name,Región de Moravia-Silesia
+base.state_de_bb,name,Brandeburgo
+base.state_de_be,name,Berlín
+base.state_de_bw,name,Baden-Wurtemberg
+base.state_de_by,name,Baviera
+base.state_de_he,name,Hasse
+base.state_de_hh,name,Hamburgo
+base.state_de_mv,name,Mecklemburgo-Pomerania Occidental
+base.state_de_ni,name,Baja Sajonia
+base.state_de_nw,name,Renania del Norte-Westfalia
+base.state_de_rp,name,Renania-Palatinado
+base.state_de_sl,name,Sarre
+base.state_de_sn,name,Sajonia
+base.state_de_st,name,Sajonia-Anhalt
+base.state_de_th,name,Turingia
+base.state_dj_ar,name,Región de Arta
+base.state_dj_as,name,Región de Ali Sabieh
+base.state_dj_dj,name,Yibuti
+base.state_dj_ob,name,Región de Obock
+base.state_dj_ta,name,Tadjoura
+base.state_dk_81,name,Jutlandia Septentrional
+base.state_dk_82,name,Jutlandia Central
+base.state_dk_83,name,Dinamarca Meridional
+base.state_dk_84,name,Región Capital
+base.state_dk_85,name,Región de Selandia
+base.state_dm_02,name,Parroquia de Saint Andrew
+base.state_dm_03,name,Parroquia de Saint David
+base.state_dm_04,name,Parroquia de Saint George
+base.state_dm_05,name,Parroquia de Saint John
+base.state_dm_06,name,Parroquia de Saint Joseph
+base.state_dm_07,name,Parroquia de Saint Luke
+base.state_dm_08,name,Parroquia de Saint Mark
+base.state_dm_09,name,Parroquia de Saint Patrick
+base.state_dm_10,name,Parroquia de Saint Paul
+base.state_dm_11,name,Parroquia de Saint Peter
+base.state_dz_01,name,Provincia de Adrar
+base.state_dz_02,name,Provincia de Chlef
+base.state_dz_03,name,Provincia de Laghouat
+base.state_dz_04,name,Provincia de Oum el-Bouaghi
+base.state_dz_05,name,Provincia de Batna
+base.state_dz_06,name,Provincia de Bujía
+base.state_dz_07,name,Provincia de Biskra
+base.state_dz_08,name,Provincia de Béchar
+base.state_dz_09,name,Provincia de Blida
+base.state_dz_10,name,Provincia de Bouira
+base.state_dz_11,name,Provincia de Tamanghasset
+base.state_dz_12,name,Provincia de Tébessa
+base.state_dz_13,name,Provincia de Tlemecén
+base.state_dz_14,name,Provincia de Tiaret
+base.state_dz_15,name,Provincia de Tizi Ouzou
+base.state_dz_16,name,Provincia de Argel
+base.state_dz_17,name,Provincia de Djelfa
+base.state_dz_18,name,Provincia de Jijel
+base.state_dz_19,name,Provincia de Sétif
+base.state_dz_20,name,Provincia de Saida
+base.state_dz_21,name,Provincia de Skikda
+base.state_dz_22,name,Provincia de Sidi Bel Abbes
+base.state_dz_23,name,Provincia de Annaba
+base.state_dz_24,name,Provincia de Guelma
+base.state_dz_25,name,Provincia de Constantina
+base.state_dz_26,name,Provincia de Médéa
+base.state_dz_27,name,Provincia de Mostaganem
+base.state_dz_28,name,Provincia de M’Sila
+base.state_dz_29,name,Provincia de Muaskar
+base.state_dz_30,name,Provincia de Ouargla
+base.state_dz_31,name,Provincia de Orán
+base.state_dz_32,name,Provincia de El Bayadh
+base.state_dz_33,name,Provincia de Illizi
+base.state_dz_34,name,Provincia de Bordj Bou Arréridj
+base.state_dz_35,name,Provincia de Boumerdès
+base.state_dz_36,name,Provincia de El Tarf
+base.state_dz_37,name,Provincia de Tinduf
+base.state_dz_38,name,Provincia de Tissemsilt
+base.state_dz_39,name,Provincia de El Oued
+base.state_dz_40,name,Provincia de Khenchela
+base.state_dz_41,name,Provincia de Souk Ahras
+base.state_dz_42,name,Provincia de Tipasa
+base.state_dz_43,name,Provincia de Mila
+base.state_dz_44,name,Provincia de Aïn Defla
+base.state_dz_47,name,Provincia de Ghardaïa
+base.state_dz_48,name,Provincia de Relizan
+base.state_dz_49,name,Provincia de Timimoun
+base.state_dz_50,name,Provincia de Bordj Badji Mokhtar
+base.state_dz_51,name,Provincia de Ouled Djellal
+base.state_dz_52,name,Provincia de Béni Abbès
+base.state_dz_53,name,Provincia de In Salah
+base.state_dz_54,name,Provincia de In Guezzam
+base.state_dz_55,name,Provincia de Tuggurt
+base.state_dz_56,name,Provincia de Djanet
+base.state_dz_57,name,Provincia de El M’Ghair
+base.state_dz_58,name,Provincia de El Menia
+base.state_ec_a,name,Provincia de Azuay
+base.state_ec_b,name,Provincia de Bolívar
+base.state_ec_c,name,Provincia de Carchi
+base.state_ec_d,name,Provincia de Orellana
+base.state_ec_e,name,Provincia de Esmeraldas
+base.state_ec_f,name,Provincia de Cañar
+base.state_ec_g,name,Provincia de Guayas
+base.state_ec_h,name,Provincia de Chimborazo
+base.state_ec_i,name,Provincia de Imbabura
+base.state_ec_l,name,Provincia de Loja
+base.state_ec_m,name,Provincia de Manabí
+base.state_ec_n,name,Provincia de Napo
+base.state_ec_o,name,Provincia de El Oro
+base.state_ec_p,name,Provincia de Pichincha
+base.state_ec_s,name,Provincia de Morona Santiago
+base.state_ec_sd,name,Provincia de Santo Domingo de los Tsáchilas
+base.state_ec_se,name,Provincia de Santa Elena
+base.state_ec_t,name,Provincia de Tungurahua
+base.state_ec_u,name,Provincia de Sucumbíos
+base.state_ec_w,name,Provincia de Galápagos
+base.state_ec_x,name,Provincia de Cotopaxi
+base.state_ec_y,name,Provincia de Pastaza
+base.state_ec_z,name,Provincia de Zamora Chinchipe
+base.state_ee_37,name,Condado de Harju
+base.state_ee_39,name,Condado de Hiiu
+base.state_ee_45,name,Condado de Ida-Viru
+base.state_ee_50,name,Condado de Jõgeva
+base.state_ee_52,name,Condado de Järva
+base.state_ee_56,name,Condado de Lääne
+base.state_ee_60,name,Condado de Lääne-Viru
+base.state_ee_64,name,Condado de Põlva
+base.state_ee_68,name,Condado de Pärnu
+base.state_ee_71,name,Condado de Rapla
+base.state_ee_74,name,Condado de Saare
+base.state_ee_79,name,Condado de Tartu
+base.state_ee_81,name,condado de Valga
+base.state_ee_84,name,Condado de Viljandi
+base.state_ee_87,name,Condado de Võru
+base.state_eg_alx,name,Alejandría
+base.state_eg_asn,name,Asuán
+base.state_eg_ast,name,Asiut
+base.state_eg_ba,name,Mar Rojo
+base.state_eg_bh,name,Behera
+base.state_eg_c,name,El Cairo
+base.state_eg_dk,name,Dacalia
+base.state_eg_dt,name,Damieta
+base.state_eg_fym,name,Fayún
+base.state_eg_gh,name,Occidental
+base.state_eg_gz,name,Guiza
+base.state_eg_js,name,Sinaí del Sur
+base.state_eg_kb,name,Caliubia
+base.state_eg_kfs,name,Kafr el Sheij
+base.state_eg_kn,name,Quena
+base.state_eg_lx,name,Lúxor
+base.state_eg_mn,name,Menia
+base.state_eg_mnf,name,Menufia
+base.state_eg_mt,name,Matrú
+base.state_eg_pts,name,Puerto Saíd
+base.state_eg_shg,name,Suhag
+base.state_eg_shr,name,Oriental
+base.state_eg_sin,name,Sinaí del Norte
+base.state_eg_suz,name,Gobernación de Suez
+base.state_eg_wad,name,Nuevo Valle
+base.state_er_dk,name,Debubawi Keyih Bahri
+base.state_er_sk,name,Semenawi Keyih Bahri
+base.state_et_aa,name,Adís Abeba
+base.state_et_am,name,Región de Amhara
+base.state_et_be,name,Benishangul-Gumaz
+base.state_et_ha,name,Región Harar
+base.state_et_or,name,Oromía
+base.state_et_si,name,Región de Sidama
+base.state_et_sn,name,"Naciones, Nacionalidades y Pueblos del Sur"
+base.state_et_so,name,Región Somali
+base.state_et_sw,name,Región de los Pueblos del Suroeste
+base.state_fi_02,name,Karelia del Sur
+base.state_fi_03,name,Ostrobotnia del Sur
+base.state_fi_04,name,Savonia del Sur
+base.state_fi_06,name,Tavastia Propia
+base.state_fi_07,name,Ostrobotnia Central
+base.state_fi_08,name,Finlandia Central
+base.state_fi_10,name,Laponia finlandesa
+base.state_fi_12,name,Ostrobotnia
+base.state_fi_13,name,Carelia del Norte
+base.state_fi_14,name,Ostrobotnia del Norte
+base.state_fi_15,name,Savonia del Norte
+base.state_fi_19,name,Finlandia Propia
+base.state_fj_c,name,División Central (Fiyi)
+base.state_fj_e,name,División Este
+base.state_fj_n,name,División Norte
+base.state_fj_w,name,División Oeste
+base.state_fm_yap,name,Estado de Yap
+base.state_fr_20r,name,Córcega
+base.state_fr_971,name,Guadalupe
+base.state_fr_972,name,Martinica
+base.state_fr_973,name,Guayana Francesa
+base.state_fr_974,name,Reunión
+base.state_fr_ara,name,Auvernia-Ródano-Alpes
+base.state_fr_bfc,name,Borgoña-Franco Condado
+base.state_fr_bre,name,Bretaña
+base.state_fr_cvl,name,Centro-Valle de Loira
+base.state_fr_ges,name,Gran Este
+base.state_fr_idf,name,Isla de Francia
+base.state_fr_naq,name,Nueva Aquitania
+base.state_fr_nor,name,Normandía
+base.state_fr_occ,name,Occitania
+base.state_fr_pac,name,Provenza-Alpes-Costa Azul
+base.state_fr_pdl,name,Países del Loira
+base.state_ga_1,name,Provincia de Estuaire
+base.state_ga_2,name,Provincia de Haut-Ogooué
+base.state_ga_3,name,Provincia de Moyen-Ogooué
+base.state_ga_4,name,Provincia de Ngounié
+base.state_ga_5,name,Provincia de Nyanga
+base.state_ga_6,name,Provincia de Ogooué-Ivindo
+base.state_ga_7,name,Provincia de Ogooué-Lolo
+base.state_ga_8,name,Provincia de Ogooué-Maritime
+base.state_ga_9,name,Provincia de Woleu-Ntem
+base.state_gb_eng,name,Inglaterra
+base.state_gb_nir,name,Irlanda del Norte
+base.state_gb_sct,name,Escocia
+base.state_gb_wls,name,Gales
+base.state_gd_01,name,Parroquia de Saint Andrew
+base.state_gd_02,name,Parroquia de Saint David
+base.state_gd_03,name,Parroquia de Saint George
+base.state_gd_04,name,Parroquia de Saint John
+base.state_gd_05,name,Parroquia de Saint Mark
+base.state_gd_06,name,Parroquia de Saint Patrick
+base.state_gd_10,name,Carriacou et Petite Martinique
+base.state_ge_ab,name,Abjasia
+base.state_ge_aj,name,Ayaria
+base.state_ge_im,name,Imericia
+base.state_ge_ka,name,Kajetia
+base.state_ge_mm,name,Mtsjeta-Mtianeti
+base.state_ge_rl,name,Racha-Lechjumi y Kvemo Svaneti
+base.state_ge_sj,name,Samtsje-Yavajeti
+base.state_ge_tb,name,Tiflis
+base.state_gh_aa,name,Gran Acra
+base.state_gh_af,name,Región Ahafo
+base.state_gh_be,name,Región de Bono Oriental
+base.state_gh_bo,name,Región de Bono
+base.state_gh_cp,name,Región Central
+base.state_gh_ep,name,Región Oriental
+base.state_gh_ne,name,Región Norte Oriental
+base.state_gh_np,name,Región Norte
+base.state_gh_ot,name,Región Oti
+base.state_gh_sv,name,Región de Sabana
+base.state_gh_ue,name,Alta Oriental
+base.state_gh_uw,name,Alta Occidental
+base.state_gh_wn,name,Región Norte Occidental
+base.state_gh_wp,name,Región Occidental
+base.state_gl_av,name,Avannaata
+base.state_gl_qt,name,Qeqertalik
+base.state_gm_l,name,División Lower River
+base.state_gm_m,name,División Central River
+base.state_gm_n,name,División North Bank
+base.state_gm_u,name,División Upper River
+base.state_gm_w,name,División Western
+base.state_gn_b,name,Boké
+base.state_gn_c,name,Conakri
+base.state_gn_d,name,Kindia
+base.state_gn_f,name,Faranah
+base.state_gn_k,name,Kankan
+base.state_gn_l,name,Labé
+base.state_gn_m,name,Mamou
+base.state_gn_n,name,Nzérékoré
+base.state_gq_i,name,Islas de Guinea Ecuatorial
+base.state_gr_69,name,Monte Athos
+base.state_gr_a,name,Macedonia Oriental y Tracia
+base.state_gr_b,name,Macedonia Central
+base.state_gr_c,name,Macedonia Occidental
+base.state_gr_d,name,Epiro
+base.state_gr_e,name,Tesalia
+base.state_gr_f,name,Periferia de Islas Jónicas
+base.state_gr_g,name,Grecia Occidental
+base.state_gr_h,name,Grecia Central
+base.state_gr_i,name,Región Attica
+base.state_gr_j,name,Periferia de Peloponeso
+base.state_gr_k,name,Egeo Septentrional
+base.state_gr_l,name,Egeo Meridional
+base.state_gr_m,name,Periferia de Creta
+base.state_gw_bs,name,Bisáu
+base.state_gw_l,name,provincia Este
+base.state_gy_eb,name,Berbice Oriental-Corentyne
+base.state_gy_es,name,Islas Esequibo-Demerara Occidental
+base.state_gy_ud,name,Alto Demerara-Berbice
+base.state_gy_ut,name,Alto Tacutu-Alto Esequibo
+base.state_hn_at,name,Departamento de Atlántida
+base.state_hn_ch,name,Departamento de Choluteca
+base.state_hn_cl,name,Departamento de Colón
+base.state_hn_cp,name,Departamento de Copán
+base.state_hn_ib,name,Islas de la Bahía
+base.state_hr_01,name,Zagreb
+base.state_hr_11,name,Požega-Eslavonia
+base.state_hr_16,name,Vukovar-Srijem
+base.state_hr_17,name,Split-Dalmacia
+base.state_hr_21,name,Zagreb²
+base.state_ht_ar,name,Artibonito
+base.state_ht_ce,name,Departamento Centro
+base.state_ht_nd,name,Departamento Norte
+base.state_ht_ne,name,Departamento Nordeste
+base.state_ht_no,name,Departamento Noroeste
+base.state_ht_ou,name,Departamento Oeste
+base.state_ht_sd,name,Departamento Sur
+base.state_ht_se,name,Departamento Sudeste
+base.state_hu_ve,name,Veszprém
+base.state_hu_vm,name,Veszprém²
+base.state_id_ml,name,Islas Molucas
+base.state_id_nu,name,Islas menores de la Sonda
+base.state_id_pp,name,Nueva Guinea Occidental
+base.state_id_sl,name,Célebes
+base.state_ie_u,name,Úlster
+base.state_il_d,name,Distrito Meridional
+base.state_il_ha,name,Distrito de Haifa
+base.state_il_jm,name,Distrito de Jerusalén
+base.state_il_m,name,Distrito Central
+base.state_il_ta,name,Distrito de Tel Aviv
+base.state_il_z,name,Distrito Norte
+base.state_in_an,name,Islas Andamán y Nicobar
+base.state_in_cg,name,Chhattisgarh
+base.state_in_dh,name,Dadra y Nagar Haveli y Damán y Diu
+base.state_in_gj,name,Guyarat
+base.state_in_jk,name,Jammu y Cachemira
+base.state_in_ld,name,Laquedivas
+base.state_in_mh,name,Maharastra
+base.state_in_ml,name,Megalaya
+base.state_in_mz,name,Mizorán
+base.state_in_od,name,Orissa
+base.state_in_pb,name,Punyab
+base.state_in_rj,name,Rajastán
+base.state_in_ts,name,Telangana
+base.state_in_uk,name,Uttarakhand
+base.state_in_wb,name,Bengala Occidental
+base.state_iq_an,name,Gobernación de Ambar
+base.state_iq_ba,name,Gobernación de Basora
+base.state_iq_bb,name,Babilonia
+base.state_iq_bg,name,Gobernación de Bagdad
+base.state_iq_di,name,Gobernación de Diala
+base.state_iq_dq,name,Gobernación de Di Car
+base.state_iq_ka,name,Gobernación de Kerbala
+base.state_iq_ki,name,Gobernación de Kirkuk
+base.state_iq_ma,name,Mesena
+base.state_iq_mu,name,Mutana
+base.state_iq_na,name,Gobernación de Nayaf
+base.state_iq_ni,name,Gobernación de Nínive
+base.state_iq_qa,name,Cadisia
+base.state_iq_sd,name,Gobernación de Saladino
+base.state_ir_00,name,Markazi²
+base.state_ir_01,name,Azerbaiyán Oriental
+base.state_ir_02,name,Azerbaiyán Occidental
+base.state_ir_03,name,Provincia de Ardebil
+base.state_ir_04,name,Isfahán
+base.state_ir_07,name,Teherán
+base.state_ir_08,name,Chahar y Bajtiari
+base.state_ir_09,name,Jorasán Razaví²
+base.state_ir_10,name,Juzestán
+base.state_ir_11,name,Provincia de Zanjan
+base.state_ir_12,name,Semnán
+base.state_ir_13,name,Sistán y Baluchistán
+base.state_ir_15,name,Kermán
+base.state_ir_16,name,Kurdistán
+base.state_ir_18,name,Kohkiluyeh y Buyer Ahmad
+base.state_ir_19,name,Gilán
+base.state_ir_20,name,Lorestán
+base.state_ir_21,name,Mazandarán
+base.state_ir_24,name,Hamadán
+base.state_ir_27,name,Golestán
+base.state_ir_29,name,Jorasán del Sur
+base.state_ir_30,name,Jorasán Razaví
+base.state_is_1,name,Höfuðborgarsvæði
+base.state_is_2,name,Suðurnes
+base.state_is_3,name,Vesturland
+base.state_is_4,name,Vestfirðir
+base.state_is_5,name,Norðurland Vestra
+base.state_is_6,name,Norðurland Eystra
+base.state_is_7,name,Austurland
+base.state_is_8,name,Suðurland
+base.state_it_21,name,Piamonte
+base.state_it_23,name,Valle de Aosta
+base.state_it_25,name,Lombardía
+base.state_it_32,name,Trentino-Alto Adigio
+base.state_it_34,name,Véneto
+base.state_it_36,name,Friuli-Venecia Julia
+base.state_it_45,name,Emilia-Romaña
+base.state_it_52,name,Toscana
+base.state_it_55,name,Umbría
+base.state_it_57,name,Marcas
+base.state_it_62,name,Lacio
+base.state_it_65,name,Abruzos
+base.state_it_82,name,Sicilia
+base.state_it_88,name,Cerdeña
+base.state_jm_01,name,Parroquia de Kingston
+base.state_jm_02,name,Parroquia de Saint Andrew (Jamaica)
+base.state_jm_03,name,Parroquia de Saint Thomas
+base.state_jm_04,name,Parroquia de Portland
+base.state_jm_05,name,Parroquia de Saint Mary
+base.state_jm_06,name,Parroquia de Saint Ann
+base.state_jm_07,name,Parroquia de Trelawny
+base.state_jm_08,name,Parroquia de Saint James
+base.state_jm_09,name,Parroquia de Hanover
+base.state_jm_10,name,Parroquia de Westmoreland
+base.state_jm_11,name,Parroquia de Saint Elizabeth
+base.state_jm_12,name,Parroquia de Manchester
+base.state_jm_13,name,Parroquia de Clarendon
+base.state_jm_14,name,Parroquia de Saint Catherine
+base.state_jo_aj,name,Gobernación de Ajlun
+base.state_jo_am,name,Gobernación de Ammán
+base.state_jo_aq,name,Gobernación de Aqaba
+base.state_jo_at,name,Gobernación de Tafila
+base.state_jo_az,name,Gobernación de Zarká
+base.state_jo_ba,name,Gobernación de Balqa’
+base.state_jo_ir,name,Gobernación de Irbid
+base.state_jo_ja,name,Gobernación de Gerasa
+base.state_jo_ka,name,Gobernación de Karak
+base.state_jo_ma,name,Gobernación de Mafraq
+base.state_jo_md,name,Gobernación de Madaba
+base.state_jo_mn,name,Gobernación de Ma’an
+base.state_jp_02,name,Prefectura de Aomori
+base.state_jp_03,name,Prefectura de Iwate
+base.state_jp_06,name,Prefectura de Yamagata
+base.state_jp_07,name,Prefectura de Fukushima
+base.state_jp_08,name,Prefectura de Ibaraki
+base.state_jp_09,name,Prefectura de Tochigi
+base.state_jp_10,name,Prefectura de Gunma
+base.state_jp_11,name,Prefectura de Saitama
+base.state_jp_13,name,Tokio
+base.state_jp_14,name,Prefectura de Kanagawa
+base.state_jp_15,name,Prefectura de Niigata
+base.state_jp_16,name,Prefectura de Toyama
+base.state_jp_17,name,Prefectura de Ishikawa
+base.state_jp_18,name,Prefectura de Fukui
+base.state_jp_19,name,Prefectura de Yamanashi
+base.state_jp_20,name,Prefectura de Nagano
+base.state_jp_21,name,Prefectura de Gifu
+base.state_jp_22,name,Prefectura de Shizuoka
+base.state_jp_23,name,Prefectura de Aichi
+base.state_jp_24,name,Prefectura de Mie
+base.state_jp_25,name,Prefectura de Shiga
+base.state_jp_26,name,Prefectura de Kioto
+base.state_jp_27,name,Prefectura de Osaka
+base.state_jp_28,name,Prefectura de Hyōgo
+base.state_jp_29,name,Prefectura de Nara
+base.state_jp_30,name,Prefectura de Wakayama
+base.state_jp_31,name,Prefectura de Tottori
+base.state_jp_32,name,Prefectura de Shimane
+base.state_jp_33,name,Prefectura de Okayama
+base.state_jp_34,name,Prefectura de Hiroshima
+base.state_jp_35,name,Prefectura de Yamaguchi
+base.state_jp_36,name,Prefectura de Tokushima
+base.state_jp_37,name,Prefectura de Kagawa
+base.state_jp_38,name,Prefectura de Ehime
+base.state_jp_39,name,Prefectura de Kōchi
+base.state_jp_40,name,Prefectura de Fukuoka
+base.state_jp_41,name,Prefectura de Saga
+base.state_jp_42,name,Prefectura de Nagasaki
+base.state_jp_43,name,Prefectura de Kumamoto
+base.state_jp_44,name,Prefectura de Ōita
+base.state_jp_45,name,Prefectura de Miyazaki
+base.state_jp_47,name,Prefectura de Okinawa
+base.state_ke_01,name,Condado de Baringo
+base.state_ke_02,name,Condado de Bomet
+base.state_ke_03,name,Condado de Bungoma
+base.state_ke_04,name,Condado de Busia
+base.state_ke_05,name,Condado de Elgeyo-Marakwet
+base.state_ke_06,name,Condado de Embu
+base.state_ke_07,name,Condado de Garissa
+base.state_ke_08,name,Condado de Homa Bay
+base.state_ke_09,name,Condado de Isiolo
+base.state_ke_10,name,Condado de Kajiado
+base.state_ke_11,name,Condado de Kakamega
+base.state_ke_12,name,Condado de Kericho
+base.state_ke_13,name,Condado de Kiambu
+base.state_ke_14,name,Distrito de Kilifi
+base.state_ke_15,name,Condado de Kirinyaga
+base.state_ke_16,name,Condado de Kisii
+base.state_ke_17,name,Condado de Kisumu
+base.state_ke_18,name,Condado de Kitui
+base.state_ke_19,name,Condado de Kwale
+base.state_ke_20,name,Condado de Laikipia
+base.state_ke_21,name,Condado de Lamu
+base.state_ke_22,name,Condado de Machakos
+base.state_ke_23,name,Condado de Makueni
+base.state_ke_24,name,Condado de Mandera
+base.state_ke_26,name,Condado de Meru
+base.state_ke_27,name,Condado de Migori
+base.state_ke_28,name,Condado de Mombasa
+base.state_ke_29,name,Condado de Muranga
+base.state_ke_30,name,Nairobi
+base.state_ke_31,name,Condado de Nakuru
+base.state_ke_32,name,Distrito Nandi
+base.state_ke_33,name,Condado de Narok
+base.state_ke_34,name,Condado de Nyamira
+base.state_ke_35,name,Condado de Nyandarua
+base.state_ke_36,name,Condado de Nyeri
+base.state_ke_37,name,Condado de Samburu
+base.state_ke_38,name,Distrito de Siaya
+base.state_ke_40,name,Condado del Río Tana
+base.state_ke_41,name,Condado de Tharaka-Nithi
+base.state_ke_42,name,Condado de Trans-Nzoia
+base.state_ke_43,name,Condado de Turkana
+base.state_ke_44,name,Condado de Uasin Gishu
+base.state_ke_45,name,Condado de Vihiga
+base.state_ke_46,name,Condado de Wajir
+base.state_ke_47,name,Condado de West Pokot
+base.state_kg_b,name,Provincia de Batken
+base.state_kg_c,name,Provincia de Chuy
+base.state_kg_gb,name,Biskek
+base.state_kg_j,name,Provincia de Jalal-Abad
+base.state_kg_n,name,Provincia de Naryn
+base.state_kg_o,name,Provincia de Osh
+base.state_kg_y,name,Provincia de Ysyk-Kol
+base.state_kh_1,name,Banteay Mean Chey
+base.state_kh_11,name,Provincia de Mondol Kirí
+base.state_kh_12,name,Nom Pen
+base.state_kh_13,name,Provincia de Preah Wijía
+base.state_kh_14,name,Provincia de Prey Veng
+base.state_kh_15,name,Provincia de Pursat
+base.state_kh_16,name,Provincia de Ratanak Kirí
+base.state_kh_17,name,Provincia de Siem Riep
+base.state_kh_18,name,Ciudad de Sihanoukville
+base.state_kh_19,name,Provincia de Stung Treng
+base.state_kh_2,name,Provincia de Battambang
+base.state_kh_20,name,Provincia de Svay Rieng
+base.state_kh_22,name,Oddar Mean Chey
+base.state_kh_23,name,Ciudad de Kep
+base.state_kh_24,name,Provincia de Pailín
+base.state_kh_25,name,Provincia de Tboung Khmum
+base.state_kh_3,name,Kompung Cham
+base.state_kh_4,name,Kompung Chinang
+base.state_kh_5,name,Provincia de Kompung Speu
+base.state_kh_6,name,Provincia de Kompung Thom
+base.state_kh_7,name,Kompot
+base.state_kh_8,name,Provincia de Kandal
+base.state_kh_9,name,Provincia de Koh Kong
+base.state_ki_g,name,Islas Gilbert
+base.state_ki_l,name,Islas de la Línea
+base.state_ki_p,name,Islas Fénix
+base.state_km_g,name,Gran Comora
+base.state_kn_k,name,Isla de San Cristóbal
+base.state_kn_n,name,Isla Nieves
+base.state_kp_01,name,Pionyang
+base.state_kp_02,name,P’yŏngan del Sur
+base.state_kp_03,name,P’yŏngan del Norte
+base.state_kp_05,name,Hwanghae del Sur
+base.state_kp_06,name,Hwanghae del Norte
+base.state_kp_07,name,Kangwon-do
+base.state_kp_08,name,Hamgyŏng del Sur
+base.state_kp_09,name,Hamgyŏng del Norte
+base.state_kp_13,name,Rasŏn
+base.state_kp_14,name,Namp’o
+base.state_kp_15,name,Kaesong
+base.state_kr_11,name,Seúl
+base.state_kr_29,name,Gwangju
+base.state_kr_43,name,Chungcheong del Norte
+base.state_kr_44,name,Chungcheong del Sur
+base.state_kr_45,name,Jeolla del Norte
+base.state_kr_46,name,Jeolla del Sur
+base.state_kr_47,name,Gyeongsang del Norte
+base.state_kr_48,name,Gyeongsang del Sur
+base.state_kr_49,name,Jeju-do
+base.state_kw_ah,name,Ahmadí
+base.state_kw_ja,name,Yahra
+base.state_kw_ku,name,Capital
+base.state_kw_mu,name,Gobernación de Mubarak el Grande
+base.state_kz_10,name,provincia de Abai
+base.state_kz_11,name,provincia de Akmolá
+base.state_kz_15,name,provincia de Aktobé
+base.state_kz_19,name,provincia de Almatý
+base.state_kz_23,name,provincia de Atirau
+base.state_kz_27,name,provincia de Kazajistán Occidental
+base.state_kz_31,name,provincia de Jambyl
+base.state_kz_33,name,provincia de Jetisu
+base.state_kz_35,name,provincia de Karagandá
+base.state_kz_39,name,provincia de Kostanái
+base.state_kz_43,name,provincia de Kyzylorda
+base.state_kz_47,name,provincia de Mangystau
+base.state_kz_55,name,provincia de Pavlodar
+base.state_kz_59,name,provincia de Kazajistán Septentrional
+base.state_kz_61,name,provincia de Turkestán
+base.state_kz_62,name,provincia de Ulytau
+base.state_kz_63,name,provincia de Kazajistán Oriental
+base.state_kz_75,name,Alma Ata
+base.state_la_at,name,Provincia de Attapeu
+base.state_la_bk,name,Provincia de Bokeo
+base.state_la_bl,name,Bolikhamxai
+base.state_la_ch,name,Provincia de Champasak
+base.state_la_ho,name,Houaphan
+base.state_la_kh,name,Provincia de Khammouan
+base.state_la_lm,name,Louang Namtha
+base.state_la_lp,name,Provincia de Luang Prabang
+base.state_la_ou,name,Provincia de Oudomxay
+base.state_la_ph,name,Provincia de Phongsali
+base.state_la_sv,name,Provincia de Savannakhet
+base.state_la_vi,name,Provincia de Vientián
+base.state_la_vt,name,Prefectura de Vientián
+base.state_la_xa,name,Provincia de Sainyabuli
+base.state_la_xi,name,Provincia de Xiangkhoang
+base.state_la_xs,name,Provincia de Xaisomboun
+base.state_lb_ak,name,Gobernación de Akkar
+base.state_lb_as,name,Líbano-Norte
+base.state_lb_ba,name,Gobernación de Beirut
+base.state_lb_bh,name,Gobernación de Baalbek - Hermel
+base.state_lb_bi,name,Gobernación de Becá
+base.state_lb_ja,name,Líbano-Sur
+base.state_lb_jl,name,Gobernación del Monte Líbano
+base.state_lb_na,name,Gobernación de Nabatiye
+base.state_lc_01,name,Anse La Raye
+base.state_lk_1,name,Provincia Oeste
+base.state_lk_2,name,Provincia Central
+base.state_lk_3,name,Provincia Sur
+base.state_lk_4,name,Provincia Norte
+base.state_lk_5,name,Provincia del Este
+base.state_lk_6,name,Provincia Noroeste
+base.state_lk_7,name,Provincia Central del Norte
+base.state_lk_8,name,Provincia de Uva
+base.state_lr_mo,name,Condado de Montserrado
+base.state_lr_my,name,Condado de Maryland
+base.state_lr_ri,name,Condado de Rivercess
+base.state_ls_a,name,Distrito de Maseru
+base.state_ls_b,name,Distrito de Butha-Buthe
+base.state_ls_c,name,Distrito de Leribe
+base.state_ls_d,name,Distrito de Berea
+base.state_ls_e,name,Distrito de Mafeteng
+base.state_ls_f,name,Distrito de Mohale’s Hoek
+base.state_ls_h,name,Distrito de Qacha’s Nek
+base.state_ls_j,name,Distrito de Mokhotlong
+base.state_ls_k,name,Distrito de Thaba-Tseka
+base.state_lt_al,name,Provincia de Alytus
+base.state_lt_kl,name,Provincia de Klaipėda
+base.state_lt_ku,name,Provincia de Kaunas
+base.state_lt_mr,name,Marijampolė²
+base.state_lt_pn,name,Provincia de Panevėžys
+base.state_lt_sa,name,Provincia de Šiauliai
+base.state_lt_ta,name,Provincia de Tauragė
+base.state_lt_te,name,Provincia de Telšiai
+base.state_lt_ut,name,Provincia de Utena
+base.state_lt_vl,name,Provincia de Vilna
+base.state_lu_ca,name,Cantón de Capellen
+base.state_lu_cl,name,Cantón de Clervaux
+base.state_lu_di,name,Cantón de Diekirch
+base.state_lu_ec,name,Cantón de Echternach
+base.state_lu_es,name,Cantón de Esch-sur-Alzette
+base.state_lu_gr,name,Cantón de Grevenmacher
+base.state_lu_lu,name,Cantón de Luxemburgo
+base.state_lu_me,name,Cantón de Mersch
+base.state_lu_rd,name,Cantón de Redange
+base.state_lu_rm,name,Cantón de Remich
+base.state_lu_vd,name,Cantón de Vianden
+base.state_lu_wi,name,Cantón de Wiltz
+base.state_lv_002,name,Municipio de Aizkraukle
+base.state_lv_007,name,Municipalidad de Alūksne
+base.state_lv_011,name,Municipalidad de Ādaži
+base.state_lv_015,name,Municipalidad de Balvi
+base.state_lv_016,name,Municipalidad de Bauska
+base.state_lv_022,name,Municipalidad de Cēsis
+base.state_lv_026,name,Municipalidad de Dobele
+base.state_lv_033,name,Municipalidad de Gulbene
+base.state_lv_041,name,Municipalidad de Jelgava
+base.state_lv_042,name,Municipalidad de Jēkabpils
+base.state_lv_047,name,Municipalidad de Krāslava
+base.state_lv_050,name,Municipalidad de Kuldīga
+base.state_lv_052,name,Municipalidad de Ķekava
+base.state_lv_054,name,Municipalidad de Limbaži
+base.state_lv_056,name,Municipalidad de Līvāni
+base.state_lv_058,name,Municipalidad de Ludza
+base.state_lv_059,name,Municipalidad de Madona
+base.state_lv_062,name,Municipalidad de Mārupe
+base.state_lv_067,name,Municipalidad de Ogre
+base.state_lv_068,name,Municipalidad de Olaine
+base.state_lv_073,name,Municipalidad de Preiļi
+base.state_lv_077,name,Municipalidad de Rēzekne
+base.state_lv_080,name,Municipalidad de Ropaži
+base.state_lv_087,name,Municipalidad de Salaspils
+base.state_lv_088,name,Municipalidad de Saldus
+base.state_lv_089,name,Municipalidad de Saulkrasti
+base.state_lv_091,name,Municipalidad de Sigulda
+base.state_lv_094,name,Municipalidad de Smiltene
+base.state_lv_097,name,Municipalidad de Talsi
+base.state_lv_099,name,Municipalidad de Tukums
+base.state_lv_101,name,Municipalidad de Valka
+base.state_lv_102,name,Municipalidad de Varakļāni
+base.state_lv_106,name,Municipalidad de Ventspils
+base.state_lv_111,name,Municipio de Augšdaugava
+base.state_lv_112,name,municipio de Curlandia del Sur
+base.state_lv_113,name,Municipio de Valmiera
+base.state_ly_ba,name,Bengasi
+base.state_ly_bu,name,Al Butnan
+base.state_ly_ja,name,Al Jabal al Akhdar
+base.state_ly_jg,name,Al Jabal al Gharbi
+base.state_ly_ji,name,Al Jfara
+base.state_ly_ju,name,Al Jufrah
+base.state_ly_kf,name,Al Kufrah
+base.state_ly_mb,name,Al Murgub
+base.state_ly_mi,name,Misurata
+base.state_ly_mj,name,Al Marj
+base.state_ly_mq,name,Distrito de Murzuk
+base.state_ly_nq,name,An Nuqat al Khams
+base.state_ly_tb,name,Trípoli
+base.state_ly_wd,name,Wadi Al Hayaa
+base.state_ly_ws,name,Wadi Al Shatii
+base.state_ly_za,name,Zauiya
+base.state_ma_01,name,Tánger-Tetuán
+base.state_ma_02,name,Garb-Chrarda-Beni Hsen
+base.state_ma_03,name,Taza-Alhucemas-Taunat
+base.state_ma_04,name,La Oriental
+base.state_ma_05,name,Fez-Bulmán
+base.state_ma_06,name,Mequinez-Tafilalet
+base.state_ma_07,name,Rabat-Salé-Zemur-Zaer
+base.state_ma_08,name,Gran Casablanca
+base.state_ma_09,name,Chauía-Uardiga
+base.state_ma_10,name,Dukala-Abda
+base.state_ma_11,name,Marrakech-Tensift-Al Hauz
+base.state_mc_je,name,Jardín Exótico de Mónaco
+base.state_mc_mc,name,Montecarlo
+base.state_mc_mg,name,Monegeti
+base.state_mc_mo,name,Mónaco
+base.state_mc_ph,name,Puerto Hércules
+base.state_mc_sd,name,iglesia de Santa Devota
+base.state_mc_sr,name,La Rousse/San Roman
+base.state_md_an,name,Distrito de Anenii Noi
+base.state_md_ba,name,Bălți
+base.state_md_br,name,Distrito de Briceni
+base.state_md_bs,name,Distrito de Basarabeasca
+base.state_md_ca,name,Distrito de Cahul
+base.state_md_cl,name,Distrito de Călărași
+base.state_md_cm,name,Distrito de Cimişlia
+base.state_md_cr,name,Distrito de Criuleni
+base.state_md_cs,name,Distrito de Căuşeni
+base.state_md_ct,name,Distrito de Cantemir
+base.state_md_cu,name,Chisináu
+base.state_md_do,name,Distrito de Dondușeni
+base.state_md_dr,name,Distrito de Drochia
+base.state_md_du,name,Distrito de Dubăsari
+base.state_md_ed,name,Distrito de Edineț
+base.state_md_fa,name,Distrito de Fălești
+base.state_md_fl,name,Distrito de Florești
+base.state_md_gl,name,Distrito de Glodeni
+base.state_md_hi,name,Distrito de Hînceşti
+base.state_md_ia,name,Distrito de Ialoveni
+base.state_md_le,name,Distrito de Leova
+base.state_md_ni,name,Distrito de Nisporeni
+base.state_md_oc,name,Distrito de Ocniţa
+base.state_md_or,name,Distrito de Orhei
+base.state_md_re,name,Distrito de Rezina
+base.state_md_ri,name,Distrito de Rîșcani
+base.state_md_sd,name,Distrito de Șoldănești
+base.state_md_si,name,Distrito de Sîngerei
+base.state_md_sn,name,Unidad territorial autónoma con un estatus jurídico especial Transnistria
+base.state_md_so,name,Distrito de Soroca
+base.state_md_st,name,Distrito de Străşeni
+base.state_md_sv,name,Distrito de Ştefan Vodă
+base.state_md_ta,name,Distrito de Taraclia
+base.state_md_te,name,Distrito de Teleneşti
+base.state_md_un,name,Distrito de Ungheni
+base.state_me_01,name,Municipio de Andrijevica
+base.state_me_02,name,Municipio de Bar
+base.state_me_03,name,Municipio de Berane
+base.state_me_04,name,Municipio de Bijelo Polje
+base.state_me_05,name,Municipio de Budva
+base.state_me_06,name,Municipio de Cetinje
+base.state_me_07,name,Municipio de Danilovgrad
+base.state_me_08,name,Municipio de Herceg Novi
+base.state_me_09,name,Municipio de Kolašin
+base.state_me_10,name,Municipio de Kotor
+base.state_me_11,name,Municipio de Mojkovac
+base.state_me_12,name,Municipio de Nikšić
+base.state_me_13,name,Municipio de Plav
+base.state_me_14,name,Municipio de Pljevlja
+base.state_me_15,name,Municipio de Plužine
+base.state_me_16,name,Municipio de Podgorica
+base.state_me_17,name,Municipio de Rožaje
+base.state_me_18,name,Municipio de Šavnik
+base.state_me_19,name,Municipio de Tivat
+base.state_me_20,name,Municipio de Ulcinj
+base.state_me_21,name,Municipio de Žabljak
+base.state_me_22,name,Municipio de Gusinje
+base.state_me_23,name,Municipio de Petnjica
+base.state_mg_a,name,Provincia de Toamasina
+base.state_mg_d,name,Provincia de Antsiranana
+base.state_mg_f,name,Provincia de Fianarantsoa
+base.state_mg_m,name,Provincia de Mahajanga
+base.state_mg_t,name,Provincia de Antananarivo
+base.state_mg_u,name,Provincia de Toliara
+base.state_mh_l,name,Ralik Cadena
+base.state_mk_101,name,Municipalidad de Veles
+base.state_mk_102,name,Municipalidad de Gradsko
+base.state_mk_103,name,Municipalidad de Demir Kapija
+base.state_mk_104,name,Municipalidad de Kavadarci
+base.state_mk_105,name,Municipalidad de Lozovo
+base.state_mk_106,name,Municipalidad de Negotino
+base.state_mk_107,name,Municipalidad de Rosoman
+base.state_mk_108,name,Municipalidad de Sveti Nikole
+base.state_mk_109,name,Municipalidad de Čaška
+base.state_mk_201,name,Municipalidad de Berovo
+base.state_mk_202,name,Municipalidad de Vinica
+base.state_mk_203,name,Municipalidad de Delčevo
+base.state_mk_204,name,Municipalidad de Zrnovci
+base.state_mk_205,name,Municipalidad de Karbinci
+base.state_mk_206,name,Municipalidad de Kočani
+base.state_mk_207,name,Municipalidad de Makedonska Kamenica
+base.state_mk_208,name,Municipalidad de Pehčevo
+base.state_mk_209,name,Municipalidad de Probištip
+base.state_mk_210,name,Municipalidad de Češinovo-Obleševo
+base.state_mk_211,name,Municipalidad de Štip
+base.state_mk_301,name,Municipalidad de Vevčani
+base.state_mk_303,name,Municipalidad de Debar
+base.state_mk_304,name,Municipalidad de Debarca
+base.state_mk_307,name,Municipalidad de Kičevo
+base.state_mk_308,name,Municipalidad de Makedonski Brod
+base.state_mk_310,name,Municipalidad de Ohrid
+base.state_mk_311,name,Municipalidad de Plasnica
+base.state_mk_312,name,Municipalidad de Struga
+base.state_mk_313,name,Municipalidad de Centar Župa
+base.state_mk_401,name,Municipalidad de Bogdanci
+base.state_mk_402,name,Municipalidad de Bosilovo
+base.state_mk_403,name,Municipalidad de Valandovo
+base.state_mk_404,name,Municipalidad de Vasilevo
+base.state_mk_405,name,Municipalidad de Gevgelija
+base.state_mk_406,name,Municipalidad de Dojran
+base.state_mk_407,name,Municipalidad de Konče
+base.state_mk_408,name,Municipalidad de Novo Selo
+base.state_mk_409,name,Municipalidad de Radoviš
+base.state_mk_410,name,Municipalidad de Strumica
+base.state_mk_501,name,Municipalidad de Bitola
+base.state_mk_502,name,Municipalidad de Demir Hisar
+base.state_mk_503,name,Municipalidad de Dolneni
+base.state_mk_504,name,Municipalidad de Krivogaštani
+base.state_mk_505,name,Municipalidad de Kruševo
+base.state_mk_506,name,Municipalidad de Mogila
+base.state_mk_507,name,Municipalidad de Novaci
+base.state_mk_508,name,Municipalidad de Prilep
+base.state_mk_509,name,Municipalidad de Resen
+base.state_mk_601,name,Municipalidad de Bogovinje
+base.state_mk_602,name,Municipalidad de Brvenica
+base.state_mk_603,name,Municipalidad de Vrapčište
+base.state_mk_604,name,Municipalidad de Gostivar
+base.state_mk_605,name,Municipalidad de Želino
+base.state_mk_606,name,Municipalidad de Jegunovce
+base.state_mk_607,name,Municipalidad de Mavrovo y Rostuša
+base.state_mk_608,name,Municipalidad de Tearce
+base.state_mk_609,name,Municipalidad de Tetovo
+base.state_mk_702,name,Municipalidad de Kriva Palanka
+base.state_mk_703,name,municipio de Kumanovo
+base.state_mk_704,name,Municipalidad de Lipkovo
+base.state_mk_705,name,Municipalidad de Rankovce
+base.state_mk_706,name,Municipalidad de Staro Nagoričane
+base.state_mk_801,name,Municipalidad de Aerodrom
+base.state_mk_802,name,Municipalidad de Aračinovo
+base.state_mk_803,name,Municipalidad de Butel
+base.state_mk_804,name,Municipalidad de Gazi Baba
+base.state_mk_805,name,Municipalidad de Ǵorče Petrov
+base.state_mk_806,name,Municipalidad de Zelenikovo
+base.state_mk_807,name,Municipalidad de Ilinden
+base.state_mk_808,name,Municipalidad de Karpoš
+base.state_mk_809,name,Municipalidad de Kisela Voda
+base.state_mk_810,name,Municipalidad de Petrovec
+base.state_mk_811,name,Municipalidad de Saraj
+base.state_mk_812,name,Municipalidad de Sopište
+base.state_mk_813,name,Municipalidad de Studeničani
+base.state_mk_814,name,Municipalidad de Centar (Skopje)
+base.state_mk_815,name,Municipalidad de Čair
+base.state_mk_816,name,Municipalidad de Čučer-Sandevo
+base.state_mk_817,name,Municipalidad de Šuto Orizari
+base.state_ml_10,name,Región de Taoudeni
+base.state_ml_2,name,Kulikoró
+base.state_ml_4,name,Segú
+base.state_ml_5,name,Región de Mopti
+base.state_ml_6,name,Tombuctú
+base.state_ml_9,name,Región de Ménaka
+base.state_mm_01,name,División de Sagaing
+base.state_mm_02,name,Bago (Birmania)
+base.state_mm_04,name,Región del Mandalay
+base.state_mm_06,name,Región de Yangon
+base.state_mm_11,name,Estado Kachin
+base.state_mm_15,name,Estado Mon
+base.state_mm_18,name,Territorio de la Unión de Naypyidaw
+base.state_mn_035,name,Orhon
+base.state_mn_037,name,Darhan-Uul
+base.state_mn_039,name,Hentiy
+base.state_mn_041,name,Hövsgöl
+base.state_mn_043,name,Hovd
+base.state_mn_051,name,Sühbaatar
+base.state_mn_055,name,Övörhangay
+base.state_mn_057,name,Zavhan (aymag)
+base.state_mn_065,name,Govi-Altay
+base.state_mn_069,name,Bayanhongor
+base.state_mn_071,name,Bayan-Ölgiy
+base.state_mn_073,name,Arhangay
+base.state_mn_1,name,Ulán Bator
+base.state_mr_01,name,Hod Oriental
+base.state_mr_02,name,Hod Occidental
+base.state_mr_08,name,Dajlet Nuadibú
+base.state_mr_11,name,Tiris Zemmur
+base.state_mt_06,name,Bormla
+base.state_mt_10,name,Fontana (Malta)
+base.state_mt_35,name,Mtarfa
+base.state_mt_48,name,San Julián
+base.state_mt_50,name,San Lawrenz
+base.state_mt_51,name,San Pawl il-Baħar
+base.state_mt_60,name,La Valeta
+base.state_mt_65,name,Żebbuġ
+base.state_mt_66,name,Żebbuġ²
+base.state_mu_ag,name,Islas Agalega
+base.state_mu_bl,name,Distrito de Black River
+base.state_mu_fl,name,Distrito de Flacq
+base.state_mu_gp,name,Distrito de Grand Port
+base.state_mu_mo,name,Distrito de Moka
+base.state_mu_pa,name,Distrito de Pamplemousses
+base.state_mu_pl,name,Distrito de Port Louis
+base.state_mu_pw,name,Distrito de Plaines Wilhems
+base.state_mu_rr,name,Distrito de Rivière du Rempart
+base.state_mu_sa,name,Distrito de Savanne
+base.state_mv_00,name,Atolón Alif Dhaal
+base.state_mv_01,name,Seenu
+base.state_mv_02,name,Atolón Alif Alif
+base.state_mv_03,name,Atolón Lhaviyani
+base.state_mv_04,name,Atolón Vaavu
+base.state_mv_05,name,Atolón Laamu
+base.state_mv_07,name,Atolón Haa Alif
+base.state_mv_08,name,Atolón Thaa
+base.state_mv_12,name,Atolón Meemu
+base.state_mv_13,name,Atolón Raa
+base.state_mv_14,name,Atolón Faafu
+base.state_mv_17,name,Atolón Dhaalu
+base.state_mv_20,name,Atolón Baa
+base.state_mv_23,name,Atolón Haa Dhaalu
+base.state_mv_24,name,Atolón Shaviyani
+base.state_mv_25,name,Atolón Noonu
+base.state_mv_26,name,Atolón Kaafu
+base.state_mv_27,name,Atolón Gaafu Alif
+base.state_mv_28,name,Atolón Gaafu Dhaalu
+base.state_mv_29,name,Atolón Gnaviyani
+base.state_mw_c,name,Región Central
+base.state_mw_n,name,Región del Norte
+base.state_mw_s,name,Región del Sur
+base.state_my_04,name,Malaca
+base.state_mz_g,name,Provincia de Gaza
+base.state_mz_l,name,Provincia de Maputo
+base.state_mz_n,name,Provincia de Nampula
+base.state_mz_t,name,Provincia de Tete
+base.state_na_ca,name,Caprivi
+base.state_na_ke,name,Kavango del Este
+base.state_na_kw,name,Kavango del Oeste
+base.state_ne_1,name,Región de Agadez
+base.state_ne_2,name,Región de Diffa
+base.state_ne_3,name,Región de Dosso
+base.state_ne_4,name,Región de Maradi
+base.state_ne_5,name,Región de Tahoua
+base.state_ne_6,name,Región de Tillabéri
+base.state_ne_7,name,Región de Zinder
+base.state_ng_ab,name,Abia (estado)
+base.state_ng_fc,name,Territorio de la Capital Federal
+base.state_ng_kn,name,Estado de Kano
+base.state_ng_la,name,Estado de Lagos
+base.state_ng_ni,name,Níger
+base.state_ni_an,name,Región Autónoma del Atlántico Norte
+base.state_ni_as,name,Región Autónoma del Atlántico Sur
+base.state_ni_bo,name,Departamento de Boaco
+base.state_ni_ca,name,Departamento de Carazo
+base.state_ni_ci,name,Departamento de Chinandega
+base.state_ni_co,name,Departamento de Chontales
+base.state_ni_es,name,Departamento de Estelí
+base.state_ni_gr,name,Departamento de Granada
+base.state_ni_ji,name,Departamento de Jinotega
+base.state_ni_le,name,Departamento de León
+base.state_ni_md,name,Departamento de Madriz
+base.state_ni_mn,name,Departamento de Managua
+base.state_ni_ms,name,Departamento de Masaya
+base.state_ni_mt,name,Departamento de Matagalpa
+base.state_ni_ri,name,Departamento de Rivas
+base.state_ni_sj,name,Departamento de Río San Juan
+base.state_nl_bq3,name,San Eustaquio
+base.state_nl_dr,name,Drente
+base.state_nl_fr,name,Frisia
+base.state_nl_ge,name,Güeldres
+base.state_nl_gr,name,Provincia de Groninga
+base.state_nl_li,name,Limburgo
+base.state_nl_nb,name,Brabante Septentrional
+base.state_nl_nh,name,Holanda Septentrional
+base.state_nl_ut,name,Provincia de Utrecht
+base.state_nl_ze,name,Zelanda
+base.state_nl_zh,name,Holanda Meridional
+base.state_no_30,name,Provincia de Viken
+base.state_no_38,name,Provincia de Vestfold og Telemark
+base.state_no_42,name,Reino de Agder
+base.state_no_46,name,"Provincia de Vestland"""
+base.state_no_54,name,Troms og Finnmark
+base.state_np_p1,name,Provincia N.º 1
+base.state_np_p2,name,Provincia de Madhesh
+base.state_np_p3,name,Provincia de Bagmati
+base.state_np_p5,name,Provincia de Lumbini
+base.state_np_p6,name,Provincia de Karnali
+base.state_np_p7,name,Provincia de Sudurpashchim
+base.state_nz_auk,name,Región de Auckland
+base.state_nz_cit,name,Islas Chatham
+base.state_nz_mbh,name,Marlborough
+base.state_nz_wgn,name,Región de Wellington
+base.state_om_bj,name,Al Batinah Sur gobernación
+base.state_om_bs,name,Al Batinah Norte gobernación
+base.state_om_bu,name,Buraimi
+base.state_om_da,name,Interior (Omán)
+base.state_om_ma,name,Gobernación Muscat
+base.state_om_sj,name,Ash Sharqiyah Sur Gobernación
+base.state_om_ss,name,Gobernación Norte del Ash Sharqiyah
+base.state_om_wu,name,Central
+base.state_pa_1,name,Provincia de Bocas del Toro
+base.state_pa_10,name,Provincia de Panamá Oeste
+base.state_pa_2,name,Provincia de Coclé
+base.state_pa_3,name,Provincia de Colón
+base.state_pa_4,name,Provincia de Chiriquí
+base.state_pa_5,name,Provincia de Darién
+base.state_pa_6,name,Provincia de Herrera
+base.state_pa_7,name,Provincia de Los Santos
+base.state_pa_8,name,Provincia de Panamá
+base.state_pa_9,name,Provincia de Veraguas
+base.state_pa_em,name,Emberá-Wounaan
+base.state_pa_nb,name,Ngäbe-Buglé
+base.state_pa_nt,name,Comarca Naso Tjër-Di
+base.state_pg_cpk,name,Simbu
+base.state_pg_cpm,name,Provincia Central
+base.state_pg_ebr,name,Nueva Bretaña del Este
+base.state_pg_ehg,name,Tierras Altas Orientales
+base.state_pg_esw,name,Sepik Oriental
+base.state_pg_gpk,name,Provincia del Golfo
+base.state_pg_mba,name,Provincia de Milne Bay
+base.state_pg_mpm,name,Provincia de Madang
+base.state_pg_mrl,name,Provincia de Manus
+base.state_pg_ncd,name,Puerto Moresby
+base.state_pg_nik,name,Provincia de Nueva Irlanda
+base.state_pg_npp,name,Provincia de Oro
+base.state_pg_shm,name,Tierras Altas del Sur
+base.state_pg_wbk,name,Nueva Bretaña del Oeste
+base.state_pg_whm,name,Tierras Altas Occidentales
+base.state_pg_wpd,name,Provincia Occidental
+base.state_ph_00,name,Gran Manila
+base.state_ph_02,name,Valle del Cagayán
+base.state_ph_03,name,Luzón Central
+base.state_ph_05,name,Bicolandia
+base.state_ph_06,name,Bisayas Occidentales
+base.state_ph_07,name,Bisayas Centrales
+base.state_ph_08,name,Bisayas Orientales
+base.state_ph_09,name,Península de Zamboanga
+base.state_ph_10,name,Mindanao del Norte
+base.state_ph_11,name,Región de Davao
+base.state_ph_12,name,Región XII
+base.state_ph_14,name,Mindanao Musulmán
+base.state_ph_15,name,La Cordillera
+base.state_ph_40,name,Región IV-A
+base.state_ph_41,name,Región IV-B
+base.state_pk_ba,name,Baluchistán
+base.state_pk_gb,name,Gilgit-Baltistán
+base.state_pk_jk,name,Azad Cachemira
+base.state_pk_kp,name,Jaiber Pastunjuá
+base.state_pk_pb,name,Punyab
+base.state_pk_sd,name,Sind
+base.state_pl_02,name,Baja Silesia
+base.state_pl_04,name,Cuyavia y Pomerania
+base.state_pl_08,name,Voivodato de Lubusz
+base.state_pl_10,name,Voivodato de Łódź
+base.state_pl_12,name,Voivodato de Pequeña Polonia
+base.state_pl_14,name,Voivodato de Mazovia
+base.state_pl_18,name,Voivodato de Subcarpacia
+base.state_pl_20,name,Voivodato de Podlaquia
+base.state_pl_22,name,Voivodato de Pomerania
+base.state_pl_24,name,Voivodato de Silesia
+base.state_pl_26,name,Voivodato de Santa Cruz
+base.state_pl_28,name,Voivodato de Varmia y Masuria
+base.state_pl_30,name,Voivodato de Gran Polonia
+base.state_pl_32,name,Voivodato de Pomerania Occidental
+base.state_ps_bth,name,Gobernación de Belén
+base.state_ps_deb,name,Gobernación de Deir el-Balah
+base.state_ps_gza,name,Gobernación de Gaza
+base.state_ps_hbn,name,Gobernación de Hebrón
+base.state_ps_jem,name,Gobernación de Jerusalén
+base.state_ps_jen,name,Gobernación de Yenín
+base.state_ps_jrh,name,Gobernación de Jericó
+base.state_ps_kys,name,Gobernación de Jan Yunis
+base.state_ps_nbs,name,Gobernación de Naplusa
+base.state_ps_ngz,name,Gobernación de Gaza del Norte
+base.state_ps_qqa,name,Gobernación de Calquelia
+base.state_ps_rbh,name,Gobernación de Ramala y Al Bireh
+base.state_ps_rfh,name,Gobernación de Rafah
+base.state_ps_slt,name,Gobernación de Salfit
+base.state_ps_tbs,name,Gobernación de Tubas
+base.state_ps_tkm,name,Gobernación de Tulcarem
+base.state_pt_01,name,Distrito de Aveiro
+base.state_pt_02,name,Distrito de Beja
+base.state_pt_03,name,Distrito de Braga
+base.state_pt_04,name,Braganza
+base.state_pt_05,name,Distrito de Castelo Branco
+base.state_pt_06,name,Distrito de Coímbra
+base.state_pt_07,name,Distrito de Évora
+base.state_pt_08,name,Distrito de Faro
+base.state_pt_09,name,Distrito de Guarda
+base.state_pt_10,name,Distrito de Leiria
+base.state_pt_11,name,Distrito de Lisboa
+base.state_pt_12,name,Distrito de Portalegre
+base.state_pt_13,name,Distrito de Oporto
+base.state_pt_14,name,Distrito de Santarém
+base.state_pt_16,name,Distrito de Viana do Castelo
+base.state_pt_17,name,Distrito de Vila Real
+base.state_pt_18,name,Distrito de Viseu
+base.state_pw_370,name,Sonsoral
+base.state_py_11,name,Departamento Central
+base.state_qa_kh,name,Jor
+base.state_qa_ra,name,Rayán
+base.state_qa_sh,name,Municipio de Al Shahaniya
+base.state_ro_b,name,Bucarest
+base.state_ro_bn,name,Bistrița-Năsăud
+base.state_ro_bt,name,Botoșani
+base.state_ro_bv,name,Brașov
+base.state_ro_mm,name,Maramureș
+base.state_ro_ms,name,Mureș
+base.state_ro_nt,name,Neamț
+base.state_rs_00,name,Belgrado
+base.state_rs_08,name,Distrito de Mačva
+base.state_rs_09,name,Distrito de Kolubara
+base.state_rs_10,name,Distrito de Podunavlje
+base.state_rs_11,name,Distrito de Braničevo
+base.state_rs_12,name,Distrito de Šumadija
+base.state_rs_13,name,Distrito de Pomoravlje
+base.state_rs_14,name,Distrito de Bor
+base.state_rs_15,name,Distrito de Zaječar
+base.state_rs_16,name,Distrito de Zlatibor
+base.state_rs_17,name,Distrito de Moravica
+base.state_rs_18,name,Distrito de Raška
+base.state_rs_19,name,Distrito de Rasina
+base.state_rs_20,name,Distrito de Nišava
+base.state_rs_21,name,Distrito de Toplica
+base.state_rs_22,name,Distrito de Pirot
+base.state_rs_23,name,Distrito de Jablanica
+base.state_rs_24,name,Distrito de Pčinja
+base.state_rs_km,name,Provincia Autónoma de Kosovo y Metohija
+base.state_rs_vo,name,Voivodina
+base.state_ru_ad,name,Adigueya
+base.state_ru_al,name,Altái
+base.state_ru_alt,name,Krai de Altái
+base.state_ru_ark,name,Óblast de Arjánguelsk
+base.state_ru_ast,name,Astracán
+base.state_ru_ba,name,Bashkortostán
+base.state_ru_bel,name,Óblast de Bélgorod
+base.state_ru_bry,name,Óblast de Briansk
+base.state_ru_bu,name,Buriatia
+base.state_ru_ce,name,Chechenia
+base.state_ru_che,name,Cheliábinsk
+base.state_ru_chu,name,Chukotka
+base.state_ru_cu,name,Chuvasia
+base.state_ru_da,name,Daguestán
+base.state_ru_in,name,Ingusetia
+base.state_ru_iva,name,Óblast de Ivánovo
+base.state_ru_kam,name,Kamchatka
+base.state_ru_kb,name,Kabardia-Balkaria
+base.state_ru_kc,name,Karacháyevo-Cherkesia
+base.state_ru_kda,name,Krai de Krasnodar
+base.state_ru_kem,name,Kémerovo
+base.state_ru_kgd,name,Óblast de Kaliningrado
+base.state_ru_kgn,name,Kurgán
+base.state_ru_kha,name,Jabárovsk
+base.state_ru_khm,name,Janti-Mansi
+base.state_ru_kir,name,Kírov
+base.state_ru_kk,name,Jakasia
+base.state_ru_kl,name,Kalmukia
+base.state_ru_kos,name,Óblast de Kostromá
+base.state_ru_kr,name,República de Carelia
+base.state_ru_krs,name,óblast de Kursk
+base.state_ru_kya,name,Krasnoyarsk
+base.state_ru_len,name,Óblast de Leningrado
+base.state_ru_lip,name,Óblast de Lípetsk
+base.state_ru_mag,name,Magadán
+base.state_ru_me,name,Mari-El
+base.state_ru_mos,name,Óblast de Moscú
+base.state_ru_mow,name,Moscú
+base.state_ru_mur,name,Óblast de Múrmansk
+base.state_ru_nen,name,Nenetsia
+base.state_ru_ngr,name,Óblast de Nóvgorod
+base.state_ru_niz,name,Óblast de Nizhni Nóvgorod
+base.state_ru_ore,name,Óblast de Oremburgo
+base.state_ru_orl,name,Oriol
+base.state_ru_per,name,Perm
+base.state_ru_pnz,name,Óblast de Penza
+base.state_ru_pri,name,Primorie
+base.state_ru_psk,name,Óblast de Pskov
+base.state_ru_rya,name,Óblast de Riazán
+base.state_ru_sa,name,Sajá
+base.state_ru_sak,name,Sajalín
+base.state_ru_sam,name,Óblast de Samara
+base.state_ru_sar,name,Óblast de Sarátov
+base.state_ru_se,name,Osetia del Norte - Alania
+base.state_ru_spe,name,San Petersburgo
+base.state_ru_sta,name,Stávropol
+base.state_ru_ta,name,Tartaristán
+base.state_ru_tul,name,Óblast de Tula
+base.state_ru_tve,name,Óblast de Tver
+base.state_ru_ty,name,Tuvá
+base.state_ru_tyu,name,Tiumén
+base.state_ru_ud,name,Udmurtia
+base.state_ru_uly,name,Uliánovsk
+base.state_ru_vgg,name,Volgogrado
+base.state_ru_vla,name,Óblast de Vladímir
+base.state_ru_vlg,name,Óblast de Vólogda
+base.state_ru_vor,name,Óblast de Vorónezh
+base.state_ru_yan,name,Yamalia-Nenetsia
+base.state_ru_yar,name,Óblast de Yaroslavl
+base.state_ru_yev,name,Óblast Autónomo Hebreo
+base.state_ru_zab,name,Zabaikalie
+base.state_rw_02,name,Provincia del Este
+base.state_rw_03,name,Provincia Norte
+base.state_rw_04,name,Provincia del Oeste
+base.state_rw_05,name,Provincia Sur
+base.state_sa_01,name,Provincia de Riad
+base.state_sa_02,name,Provincia de La Meca
+base.state_sa_03,name,Provincia de Medina
+base.state_sa_04,name,Provincia Oriental
+base.state_sa_05,name,Casim
+base.state_sa_06,name,Provincia de Haíl
+base.state_sa_07,name,Provincia de Tabuk
+base.state_sa_08,name,Provincia de la Frontera del Norte
+base.state_sa_09,name,Provincia de Jizán
+base.state_sa_10,name,Provincia de Najrán
+base.state_sa_11,name,Provincia de Baha
+base.state_sa_12,name,Provincia de Yauf
+base.state_sa_14,name,Provincia de Asir
+base.state_sb_ce,name,Provincia Central
+base.state_sb_mk,name,Makira
+base.state_sb_rb,name,Rennell y Bellona
+base.state_sb_we,name,Provincia Occidental
+base.state_sc_09,name,Bel Air (Seychelles)
+base.state_sc_13,name,Grand’ Anse
+base.state_sc_14,name,Grand’ Anse (Praslin)
+base.state_sc_16,name,La Riviere Anglaise
+base.state_sd_dc,name,Darfur Central
+base.state_sd_de,name,Darfur del Este
+base.state_sd_dn,name,Darfur del Norte
+base.state_sd_ds,name,Darfur del Sur
+base.state_sd_dw,name,Darfur del Oeste
+base.state_sd_gd,name,Gadarif
+base.state_sd_gk,name,Kordofán del Oeste
+base.state_sd_gz,name,Gezira
+base.state_sd_ka,name,Kasala (estado)
+base.state_sd_kh,name,Jartum
+base.state_sd_kn,name,Kordofán del Norte
+base.state_sd_ks,name,Kordofán del Sur
+base.state_sd_nb,name,Nilo Azul
+base.state_sd_no,name,Norte
+base.state_sd_nr,name,Río Nilo
+base.state_sd_nw,name,Nilo Blanco
+base.state_sd_rs,name,Mar Rojo
+base.state_se_ab,name,provincia de Estocolmo
+base.state_se_ac,name,provincia de Västerbotten
+base.state_se_bd,name,provincia de Norrbotten
+base.state_se_c,name,provincia de Upsala
+base.state_se_d,name,provincia de Södermanland
+base.state_se_e,name,provincia de Östergötland
+base.state_se_f,name,provincia de Jönköping
+base.state_se_g,name,provincia de Kronoberg
+base.state_se_h,name,provincia de Kalmar
+base.state_se_i,name,provincia de Gotland
+base.state_se_k,name,provincia de Blekinge
+base.state_se_m,name,provincia de Escania
+base.state_se_n,name,provincia de Halland
+base.state_se_o,name,provincia de Västra Götaland
+base.state_se_s,name,provincia de Värmland
+base.state_se_t,name,provincia de Örebro
+base.state_se_u,name,provincia de Västmanland
+base.state_se_w,name,provincia de Dalarna
+base.state_se_x,name,provincia de Gävleborg
+base.state_se_y,name,provincia de Västernorrland
+base.state_se_z,name,provincia de Jämtland
+base.state_sg_01,name,Consejo Central (Singapur)
+base.state_sg_02,name,Consejo del Noreste (Singapur)
+base.state_sg_03,name,Consejo del Noroeste (Singapur)
+base.state_sg_04,name,Consejo del Sudeste (Singapur)
+base.state_sg_05,name,Consejo del Sudoeste (Singapur)
+base.state_sh_ac,name,Isla Ascensión
+base.state_sh_hl,name,Isla Santa Elena
+base.state_si_001,name,Municipio de Ajdovščina
+base.state_si_002,name,Municipio de Beltinci
+base.state_si_003,name,Municipalidad del Bled
+base.state_si_004,name,Municipalidad del Cayo
+base.state_si_005,name,Municipalidad del Borovnica
+base.state_si_006,name,Municipalidad del Bovec
+base.state_si_008,name,Municipalidad del Brezovica
+base.state_si_011,name,Ciudad del Celje
+base.state_si_013,name,Municipalidad del Cerknica
+base.state_si_014,name,Municipalidad del Cerkno
+base.state_si_015,name,Municipalidad del Črenšovci
+base.state_si_018,name,Municipalidad del Destrnik
+base.state_si_020,name,Minicipalidad Dobrepolje
+base.state_si_021,name,Dobrova-Polhov Gradec
+base.state_si_023,name,Municipio de Domžale
+base.state_si_024,name,Municipalidad del Dornava
+base.state_si_027,name,Gorenja vas-Poljane
+base.state_si_028,name,Municipalidad del Gorišnica
+base.state_si_030,name,Municipalidad del Gornji Grad
+base.state_si_031,name,Municipalidad del Gornji Petrovci
+base.state_si_032,name,Municipalidad del Grosuplje
+base.state_si_034,name,Municipalidad del Hrastnik
+base.state_si_035,name,Municipalidad del Hrpelje-Kozina
+base.state_si_037,name,Municipalidad del Ig
+base.state_si_038,name,Municipio de Ilirska Bistrica
+base.state_si_039,name,Municipalidad del Ivančna Gorica
+base.state_si_043,name,Municipalidad Kamnik
+base.state_si_044,name,Kanal ob Soči
+base.state_si_045,name,Municipalidad del Kidričevo
+base.state_si_050,name,Municipio de Koper
+base.state_si_052,name,Municipalidad Ciudad de Kranj
+base.state_si_054,name,Municipalidad del Krško
+base.state_si_056,name,Municipalidad del Kuzma
+base.state_si_058,name,Municipalidad del Lenart
+base.state_si_061,name,Municipalidad de la Ciudad de Liubliana
+base.state_si_067,name,Municipalidad del Luce
+base.state_si_069,name,Municipalidad del Majšperk
+base.state_si_070,name,Ciudad Maribor
+base.state_si_075,name,Miren-Kostanjevica
+base.state_si_077,name,Municipalidad del Moravče
+base.state_si_078,name,Municipalidad del Moravske Toplice
+base.state_si_080,name,Ciudad Municipalidad Murska Sobota
+base.state_si_082,name,Municipalidad del Naklo
+base.state_si_083,name,Municipalidad del Nazarje
+base.state_si_085,name,Novo mesto
+base.state_si_088,name,Municipio de Osilnica
+base.state_si_091,name,Municipalidad del Pivka
+base.state_si_094,name,Municipalidad del Postojina
+base.state_si_098,name,Rače-Fram
+base.state_si_101,name,Municipalidad de Radjle del Dravi
+base.state_si_107,name,Municipalidad del Rogatec
+base.state_si_109,name,Municipalidad Semič
+base.state_si_110,name,Municipalidad del Sevnica
+base.state_si_111,name,Municipalidad del Sežana
+base.state_si_117,name,Municipalidad del Šenčur
+base.state_si_119,name,Municipalidad del Šentjernej
+base.state_si_124,name,Municipalidad del Šmarje pri Jelšah
+base.state_si_125,name,Municipalidad Šmartno ob Paki
+base.state_si_130,name,Municipalidad del Trebnje
+base.state_si_136,name,Municipalidad del Vipava
+base.state_si_139,name,Municipalidad del Vojnik
+base.state_si_140,name,Municipalidad del Vrhnika
+base.state_si_144,name,Municipalidad del Zreče
+base.state_si_149,name,Municipio de Bistrica ob Sotli
+base.state_si_150,name,Municipalidad del Bloke
+base.state_si_152,name,Municipalidad del Cankova
+base.state_si_153,name,Municipalidad del Cerkvenjak
+base.state_si_155,name,Občina Dobrna
+base.state_si_157,name,Municipalidad Dolenjske Toplice
+base.state_si_159,name,Municipalidade del Hajdina
+base.state_si_160,name,Hoče-Slivnica
+base.state_si_161,name,Municipalidad Hodoš
+base.state_si_163,name,Municipalidad del Jezersko
+base.state_si_165,name,Municipalidad del Kostel
+base.state_si_166,name,Municipalidad del Križevci
+base.state_si_168,name,Municipalidad del Markovci
+base.state_si_172,name,Municipalidad del Podlehnik
+base.state_si_173,name,Municipalidad del Polzela
+base.state_si_176,name,Municipalidad del Razkrižje
+base.state_si_177,name,Municipalidad Ribnica na Pohorju
+base.state_si_179,name,Municipalidad del Sodražica
+base.state_si_183,name,Šempeter-Vrtojba
+base.state_si_185,name,Trnovska vas
+base.state_si_187,name,Municipalidad de Vekila Polana
+base.state_si_191,name,Minicipalidad del Žetale
+base.state_si_195,name,Municipio de Apače
+base.state_si_199,name,Mokronog-Trebelno
+base.state_sk_bc,name,Región de Banská Bystrica
+base.state_sk_bl,name,Región de Bratislava
+base.state_sk_ki,name,Región de Košice
+base.state_sk_ni,name,Región de Nitra
+base.state_sk_pv,name,Región de Prešov
+base.state_sk_ta,name,Región de Trnava
+base.state_sk_tc,name,Región de Trenčín
+base.state_sk_zi,name,Región de Žilina
+base.state_sl_e,name,Provincia del Este
+base.state_sl_n,name,Provincia del Norte
+base.state_sl_nw,name,Provincia del Noroeste
+base.state_sl_s,name,Provincia del Sur
+base.state_sl_w,name,Área Occidental
+base.state_sn_tc,name,Región de Tambacounda
+base.state_so_bn,name,Benadir
+base.state_so_by,name,Bay (Somalia)
+base.state_so_hi,name,Hiiraan
+base.state_so_jd,name,Jubbada Dhexe
+base.state_so_jh,name,Jubbada Hoose
+base.state_so_nu,name,Nugaal
+base.state_so_sd,name,Shabeellaha Dhexe
+base.state_so_sh,name,Shabeellaha Hoose
+base.state_ss_bn,name,Bahr al-Gazal del Norte
+base.state_ss_bw,name,Bahr al-Gazal Occidental
+base.state_ss_ec,name,Ecuatoria Central
+base.state_ss_ee,name,Ecuatoria Oriental
+base.state_ss_ew,name,Ecuatoria Occidental
+base.state_ss_jg,name,Junqali
+base.state_ss_lk,name,Lagos
+base.state_ss_nu,name,Alto Nilo
+base.state_ss_uy,name,Unidad
+base.state_ss_wr,name,Warab
+base.state_st_01,name,Distrito de Água Grande
+base.state_st_02,name,Distrito de Cantagalo
+base.state_st_03,name,Distrito de Caué
+base.state_st_04,name,Distrito de Lembá
+base.state_st_05,name,Distrito de Lobata
+base.state_st_06,name,Distrito de Mé-Zóchi
+base.state_sv_ah,name,Departamento de Ahuachapán
+base.state_sv_ch,name,Departamento de Chalatenango
+base.state_sv_li,name,Departamento de La Libertad
+base.state_sv_sa,name,Departamento de Santa Ana
+base.state_sy_di,name,Gobernación de Damasco
+base.state_sy_dr,name,Gobernación de Dar’a
+base.state_sy_dy,name,Gobernación de Deir ez-Zor
+base.state_sy_ha,name,Gobernación de Hasaka
+base.state_sy_hi,name,Gobernación de Homs
+base.state_sy_hl,name,Gobernación de Alepo
+base.state_sy_hm,name,Gobernación de Hama
+base.state_sy_id,name,Gobernación de Idlib
+base.state_sy_la,name,Gobernación de Latakia
+base.state_sy_qu,name,Gobernación de Quneitra
+base.state_sy_ra,name,Gobernación de Ar-Raqqa
+base.state_sy_rd,name,Gobernación de la campiña de Damasco
+base.state_sy_su,name,Gobernación de Sueida
+base.state_sy_ta,name,Gobernación de Tartus
+base.state_sz_ma,name,Distrito de Manzini
+base.state_sz_sh,name,Shishelweni
+base.state_td_ba,name,Región de Batha
+base.state_td_bg,name,Región de Barh El Gazel
+base.state_td_bo,name,Región de Borkou
+base.state_td_cb,name,Región de Chari-Baguirmi
+base.state_td_ee,name,Ennedi Est
+base.state_td_eo,name,Ennedi Ouest
+base.state_td_gr,name,Región de Guéra
+base.state_td_hl,name,Región de Hadjer-Lamis
+base.state_td_ka,name,Región de Kanem
+base.state_td_lc,name,Región de Lac
+base.state_td_lo,name,Región de Logone Occidental
+base.state_td_lr,name,Región de Logone Oriental
+base.state_td_ma,name,Región de Mandoul
+base.state_td_mc,name,Región de Moyen-Chari
+base.state_td_me,name,Región de Mayo-Kebbi Este
+base.state_td_mo,name,Región de Mayo-Kebbi Oeste
+base.state_td_nd,name,Yamena
+base.state_td_od,name,Región de Ouaddaï
+base.state_td_sa,name,Región de Salamat
+base.state_td_si,name,Región de Sila
+base.state_td_ta,name,Región de Tandjilé
+base.state_td_ti,name,Región de Tibesti
+base.state_td_wf,name,Región de Wadi Fira
+base.state_tg_c,name,Central
+base.state_tg_m,name,Marítima
+base.state_tg_p,name,Altiplano
+base.state_tg_s,name,Sabana
+base.state_th_11,name,Provincia de Samut Prakan
+base.state_th_12,name,Provincia de Nonthaburi
+base.state_th_13,name,Provincia de Pathum Thani
+base.state_th_14,name,Provincia de Phra Nakhon Si Ayutthaya
+base.state_th_15,name,Provincia de Ang Thong
+base.state_th_16,name,Provincia de Lopburi
+base.state_th_17,name,Provincia de Sing Buri
+base.state_th_18,name,Provincia de Chainat
+base.state_th_19,name,Provincia de Saraburi
+base.state_th_20,name,Provincia de Chon Buri
+base.state_th_22,name,Provincia de Chanthaburi
+base.state_th_24,name,Provincia de Chachoengsao
+base.state_th_25,name,Provincia de Prachinburi
+base.state_th_26,name,Provincia de Nakhon Nayok
+base.state_th_27,name,Provincia de Sa Kaeo
+base.state_th_30,name,Provincia de Nakhon Ratchasima
+base.state_th_31,name,Provincia de Buri Ram
+base.state_th_33,name,Provincia de Sisaket
+base.state_th_34,name,Provincia de Ubon Ratchathani
+base.state_th_35,name,Provincia de Yasothon
+base.state_th_36,name,Provincia de Chaiyaphum
+base.state_th_37,name,Provincia de Amnat Charoen
+base.state_th_39,name,Nongbua Lamphu
+base.state_th_40,name,Provincia de Khon Kaen
+base.state_th_41,name,Provincia de Udon Thani
+base.state_th_42,name,Provincia de Loei
+base.state_th_43,name,Provincia de Nong Khai
+base.state_th_44,name,Provincia de Maha Sarakham
+base.state_th_45,name,Provincia de Roi Et
+base.state_th_46,name,Provincia de Kalasin
+base.state_th_47,name,Provincia de Sakon Nakhon
+base.state_th_48,name,Provincia de Nakhon Phanom
+base.state_th_50,name,Provincia de Chiang Mai
+base.state_th_51,name,Provincia de Lamphun
+base.state_th_52,name,Provincia de Lampang
+base.state_th_53,name,Provincia de Uttaradit
+base.state_th_54,name,Provincia de Phrae
+base.state_th_55,name,Provincia de Nan
+base.state_th_56,name,Provincia de Phayao
+base.state_th_57,name,Provincia de Chiang Rai
+base.state_th_58,name,Provincia de Mae Hong Son
+base.state_th_60,name,Provincia de Nakhon Sawan
+base.state_th_61,name,Provincia de Uthai Thani
+base.state_th_62,name,Provincia de Kamphaeng Phet
+base.state_th_63,name,Provincia de Tak
+base.state_th_64,name,Provincia de Sukhothai
+base.state_th_65,name,Provincia de Phitsanulok
+base.state_th_66,name,Provincia de Phichit
+base.state_th_67,name,Provincia de Phetchabun
+base.state_th_70,name,Provincia de Ratchaburi
+base.state_th_71,name,Provincia de Kanchanaburi
+base.state_th_72,name,Provincia de Suphanburi
+base.state_th_74,name,Provincia de Samut Sakhon
+base.state_th_75,name,Provincia de Samut Songkhram
+base.state_th_76,name,Provincia de Phetchaburi
+base.state_th_77,name,Provincia de Prachuap Khiri Khan
+base.state_th_80,name,Provincia de Nakhon Si Thammarat
+base.state_th_81,name,Provincia de Krabi
+base.state_th_82,name,Provincia de Phang Nga
+base.state_th_83,name,Provincia de Phuket
+base.state_th_84,name,Provincia de Surat Thani
+base.state_th_85,name,Provincia de Ranong
+base.state_th_86,name,Provincia de Chumphon
+base.state_th_90,name,Provincia de Songkhla
+base.state_th_91,name,Provincia de Satun
+base.state_th_92,name,Provincia de Trang
+base.state_th_93,name,Provincia de Phatthalung
+base.state_th_94,name,Provincia de Pattani
+base.state_th_95,name,Provincia de Yala
+base.state_th_96,name,Provincia de Narathiwat
+base.state_tj_du,name,Dusambé
+base.state_tj_gb,name,Provincia de Alto Badajshán
+base.state_tj_kt,name,Provincia de Khatlon
+base.state_tj_ra,name,Región bajo subordinación republicana
+base.state_tj_su,name,Provincia de Sughd
+base.state_tl_al,name,Aileu (distrito)
+base.state_tl_ba,name,Baucau (distrito)
+base.state_tl_co,name,Cova-Lima
+base.state_tl_la,name,Lautem
+base.state_tl_oe,name,Oecussi-Ambeno
+base.state_tm_a,name,Provincia de Ahal
+base.state_tm_b,name,Provincia de Balkan
+base.state_tm_d,name,Provincia de Daşoguz
+base.state_tm_l,name,Provincia de Lebap
+base.state_tm_m,name,Provincia de Mary
+base.state_tm_s,name,Asjabad
+base.state_tn_11,name,Gobernación de Túnez
+base.state_tn_12,name,Gobernación de Ariana
+base.state_tn_13,name,Gobernación de Ben Arous
+base.state_tn_14,name,Gobernación de Manouba
+base.state_tn_21,name,Gobernación de Nabeul
+base.state_tn_22,name,Gobernación de Zaghouan
+base.state_tn_23,name,Gobernación de Bizerta
+base.state_tn_31,name,Gobernación de Béja
+base.state_tn_32,name,Gobernación de Jendouba
+base.state_tn_33,name,Gobernación de Al-Kāf
+base.state_tn_34,name,Gobernación de Siliana
+base.state_tn_41,name,Gobernación de Kairuán
+base.state_tn_42,name,Gobernación de Kasserine
+base.state_tn_43,name,Gobernación de Sidi Bouzid
+base.state_tn_51,name,Gobernación de Susa
+base.state_tn_52,name,Gobernación de Monastir
+base.state_tn_53,name,Gobernación de Mahdia
+base.state_tn_61,name,Gobernación de Sfax
+base.state_tn_71,name,Gobernación de Gafsa
+base.state_tn_72,name,Gobernación de Tozeur
+base.state_tn_73,name,Gobernación de Kebili
+base.state_tn_81,name,Gobernación de Gabès
+base.state_tn_82,name,Gobernación de Medenine
+base.state_tn_83,name,Gobernación de Tataouine
+base.state_to_01,name,‘Eua
+base.state_to_02,name,Grupo Gálvez
+base.state_to_03,name,Grupo Niuas
+base.state_to_05,name,Vava’u
+base.state_tr_01,name,Provincia de Adana
+base.state_tr_02,name,Provincia de Adıyaman
+base.state_tr_03,name,Provincia de Afyonkarahisar
+base.state_tr_04,name,Provincia de Ağrı
+base.state_tr_05,name,Provincia de Amasya
+base.state_tr_07,name,Provincia de Antalya
+base.state_tr_08,name,Provincia de Artvin
+base.state_tr_09,name,Provincia de Aydin
+base.state_tr_10,name,Provincia de Balıkesir
+base.state_tr_11,name,Provincia de Bilecik
+base.state_tr_12,name,Provincia de Bingöl
+base.state_tr_13,name,Provincia de Bitlis
+base.state_tr_14,name,Provincia de Bolu
+base.state_tr_15,name,Provincia de Burdur
+base.state_tr_16,name,Provincia de Bursa
+base.state_tr_17,name,Provincia de Çanakkale
+base.state_tr_18,name,Provincia de Çankırı
+base.state_tr_19,name,Provincia de Çorum
+base.state_tr_20,name,Provincia de Denizli
+base.state_tr_21,name,Provincia de Diyarbakır
+base.state_tr_22,name,Provincia de Edirne
+base.state_tr_23,name,Provincia de Elazığ
+base.state_tr_24,name,Provincia de Erzincan
+base.state_tr_25,name,Provincia de Erzurum
+base.state_tr_26,name,Provincia de Eskişehir
+base.state_tr_27,name,Provincia de Gaziantep
+base.state_tr_28,name,Provincia de Giresun
+base.state_tr_29,name,Provincia de Gümüşhane
+base.state_tr_30,name,Provincia de Hakkâri
+base.state_tr_31,name,Provincia de Hatay
+base.state_tr_32,name,Provincia de Isparta
+base.state_tr_33,name,Provincia de Mersin
+base.state_tr_34,name,Provincia de Estambul
+base.state_tr_35,name,Provincia de Esmirna
+base.state_tr_37,name,Provincia de Kastamonu
+base.state_tr_38,name,Provincia de Kayseri
+base.state_tr_39,name,Provincia de Kırklareli
+base.state_tr_40,name,Provincia de Kırşehir
+base.state_tr_41,name,Provincia de Kocaeli
+base.state_tr_42,name,Provincia de Konya
+base.state_tr_43,name,Provincia de Kütahya
+base.state_tr_44,name,Provincia de Malatya
+base.state_tr_45,name,Provincia de Manisa
+base.state_tr_46,name,Provincia de Kahramanmaraş
+base.state_tr_47,name,Provincia de Mardin
+base.state_tr_48,name,Provincia de Muğla
+base.state_tr_49,name,Provincia de Muş
+base.state_tr_50,name,Provincia de Nevşehir
+base.state_tr_51,name,Provincia de Niğde
+base.state_tr_52,name,Provincia de Ordu
+base.state_tr_53,name,Provincia de Rize
+base.state_tr_54,name,Provincia de Sakarya
+base.state_tr_55,name,Provincia de Samsun
+base.state_tr_56,name,Provincia de Siirt
+base.state_tr_57,name,Provincia de Sinope
+base.state_tr_58,name,Provincia de Sivas
+base.state_tr_59,name,Provincia de Tekirdağ
+base.state_tr_60,name,Provincia de Tokat
+base.state_tr_61,name,Provincia de Trabzon
+base.state_tr_62,name,Provincia de Tunceli
+base.state_tr_63,name,Provincia de Sanliurfa
+base.state_tr_64,name,Provincia de Uşak
+base.state_tr_65,name,Provincia de Van
+base.state_tr_66,name,Provincia de Yozgat
+base.state_tr_67,name,Provincia de Zonguldak
+base.state_tr_68,name,Provincia de Aksaray
+base.state_tr_69,name,Provincia de Bayburt
+base.state_tr_70,name,Provincia de Karaman
+base.state_tr_71,name,Provincia de Kırıkkale
+base.state_tr_72,name,Provincia de Batman
+base.state_tr_73,name,Provincia de Şırnak
+base.state_tr_75,name,Provincia de Ardahan
+base.state_tr_76,name,Provincia de Iğdır
+base.state_tr_77,name,Provincia de Yalova
+base.state_tr_78,name,Provincia de Karabük
+base.state_tr_79,name,Provincia de Kilis
+base.state_tr_80,name,Provincia de Osmaniye
+base.state_tr_81,name,Provincia de Düzce
+base.state_tt_ari,name,Arima (Trinidad y Tobago)
+base.state_tt_mrc,name,Río Claro-Mayaro
+base.state_tt_pos,name,Puerto España
+base.state_tt_prt,name,Princes Town (Trinidad y Tobago)
+base.state_tw_cha,name,Condado de Changhua
+base.state_tw_cyi,name,Condado del Chiayai
+base.state_tw_hsq,name,Condado de Hsinchu
+base.state_tw_hua,name,Condado de Hualien
+base.state_tw_ila,name,Condado de Yilan
+base.state_tw_mia,name,Comté de Miaoli
+base.state_tw_nan,name,Condado del Nantou
+base.state_tw_nwt,name,Nuevo Taipéi
+base.state_tw_pen,name,Islas Pescadores
+base.state_tw_pif,name,Condado de Pingtung
+base.state_tw_tpe,name,Taipéi
+base.state_tw_ttt,name,Condado del Taitung
+base.state_tw_yun,name,Condado de Yunlin
+base.state_tz_01,name,Región de Arusha
+base.state_tz_02,name,Región de Dar es-Salam
+base.state_tz_03,name,Región de Dodoma
+base.state_tz_04,name,Región de Iringa
+base.state_tz_05,name,Región de Kagera
+base.state_tz_06,name,Región de Pemba North
+base.state_tz_07,name,Región de Zanzibar North
+base.state_tz_08,name,Región de Kigoma
+base.state_tz_09,name,Región de Kilimanjaro
+base.state_tz_10,name,Región de Pemba South
+base.state_tz_11,name,Región de Zanzibar Central/South
+base.state_tz_12,name,Región de Lindi
+base.state_tz_13,name,Región de Mara
+base.state_tz_14,name,Región de Mbeya
+base.state_tz_15,name,Región de Zanzibar Urban/West
+base.state_tz_16,name,Región de Morogoro
+base.state_tz_17,name,Región de Mtwara
+base.state_tz_18,name,Región de Mwanza
+base.state_tz_19,name,Región de Pwani
+base.state_tz_20,name,Región de Rukwa
+base.state_tz_21,name,Región de Ruvuma
+base.state_tz_22,name,Región de Shinyanga
+base.state_tz_23,name,Región de Singida
+base.state_tz_24,name,Región de Tabora
+base.state_tz_25,name,Región de Tanga
+base.state_tz_26,name,Región de Manyara
+base.state_tz_27,name,Región Geita
+base.state_tz_28,name,Región del Katavi
+base.state_tz_29,name,Región del Njombe
+base.state_tz_30,name,Región del Simiyu
+base.state_tz_31,name,Región de Songwe
+base.state_ua_05,name,Óblast de Vinnytsia
+base.state_ua_07,name,Óblast de Volyn
+base.state_ua_09,name,Óblast de Lugansk
+base.state_ua_12,name,Óblast de Dnipropetrovsk
+base.state_ua_14,name,Óblast de Donetsk
+base.state_ua_18,name,Óblast de Zhytomyr
+base.state_ua_21,name,Óblast de Zakarpatia
+base.state_ua_23,name,Óblast de Zaporiyia
+base.state_ua_26,name,Óblast de Ivano-Frankivsk
+base.state_ua_30,name,Kiev
+base.state_ua_32,name,Óblast de Kiev
+base.state_ua_35,name,Óblast de Kirovogrado
+base.state_ua_40,name,Sebastopol
+base.state_ua_43,name,República Autónoma de Crimea
+base.state_ua_46,name,Óblast de Leópolis
+base.state_ua_48,name,Óblast de Mykolaiv
+base.state_ua_51,name,Óblast de Odesa
+base.state_ua_53,name,Óblast de Poltava
+base.state_ua_56,name,Óblast de Rivne
+base.state_ua_59,name,Óblast de Sumy
+base.state_ua_61,name,Óblast de Ternópil
+base.state_ua_63,name,Óblast de Járkov
+base.state_ua_65,name,Óblast de Jersón
+base.state_ua_68,name,Óblast de Jmelnitski
+base.state_ua_71,name,Óblast de Cherkasy
+base.state_ua_74,name,Óblast de Chernihiv
+base.state_ua_77,name,Óblast de Chernivtsi
+base.state_ug_e,name,Región Oriental (Uganda)
+base.state_ug_w,name,"Región Occidental, Uganda"
+base.state_um_67,name,Atolón Johnston
+base.state_um_71,name,Islas Midway
+base.state_um_76,name,Isla de Navaza
+base.state_um_79,name,Isla Wake
+base.state_um_81,name,Isla Baker
+base.state_um_84,name,Isla Howland
+base.state_um_86,name,Isla Jarvis
+base.state_um_89,name,Arrecife Kingman
+base.state_um_95,name,Atolón Palmyra
+base.state_uy_ar,name,Departamento de Artigas
+base.state_uy_ca,name,Departamento de Canelones
+base.state_uy_cl,name,Departamento de Cerro Largo
+base.state_uy_co,name,Departamento de Colonia
+base.state_uy_du,name,Departamento de Durazno
+base.state_uy_fd,name,Departamento de Florida
+base.state_uy_fs,name,Departamento de Flores
+base.state_uy_la,name,Departamento de Lavalleja
+base.state_uy_ma,name,Departamento de Maldonado
+base.state_uy_mo,name,Departamento de Montevideo
+base.state_uy_pa,name,Departamento de Paysandú
+base.state_uy_rn,name,Departamento de Río Negro
+base.state_uy_ro,name,Departamento de Rocha
+base.state_uy_rv,name,Departamento de Rivera
+base.state_uy_sa,name,Departamento de Salto
+base.state_uy_sj,name,Departamento de San José
+base.state_uy_so,name,Departamento de Soriano
+base.state_uy_ta,name,Departamento de Tacuarembó
+base.state_uy_tt,name,Departamento de Treinta y Tres
+base.state_uz_an,name,Provincia de Andillán
+base.state_uz_bu,name,Provincia de Bujara
+base.state_uz_fa,name,Provincia de Fergana
+base.state_uz_ji,name,Provincia de Djizaks
+base.state_uz_ng,name,Provincia de Namangán
+base.state_uz_nw,name,Provincia de Navoi
+base.state_uz_qa,name,Provincia de Kashkadar
+base.state_uz_qr,name,Karakalpakia
+base.state_uz_sa,name,Provincia de Samarcanda
+base.state_uz_si,name,Provincia de Sirdarín
+base.state_uz_su,name,Provincia de Surjandarín
+base.state_uz_tk,name,Taskent
+base.state_uz_to,name,Provincia de Taskent
+base.state_uz_xo,name,Provincia de Corasmia
+base.state_vc_01,name,Carlota
+base.state_vc_02,name,San Andrés
+base.state_vc_03,name,San David
+base.state_vc_04,name,San Jorge
+base.state_vc_05,name,San Patricio
+base.state_vc_06,name,Granadinas (San Vicente y las Granadinas)
+base.state_ve_a,name,Distrito Capital
+base.state_ve_w,name,Dependencias Federales Venezolanas
+base.state_vn_18,name,Ninh Binh
+base.state_vn_26,name,Thừa Thiên-Huế
+base.state_vn_43,name,Bà Rịa-Vũng Tàu
+base.state_vn_72,name,Đăk Nông
+base.state_vn_ct,name,Cần Thơ
+base.state_vn_dn,name,Đà Nẵng
+base.state_vn_hn,name,Hanói
+base.state_vn_hp,name,Hải Phòng
+base.state_vn_sg,name,Ciudad Ho Chi Minh
+base.state_ye_ab,name,Gobernación de Abyan
+base.state_ye_ad,name,Gobernación de ‘Adan
+base.state_ye_am,name,Gobernación de ‘Amran
+base.state_ye_ba,name,Gobernación de Al Bayda’
+base.state_ye_da,name,Gobernación de Ad Dali’
+base.state_ye_dh,name,Gobernación de Dhamar
+base.state_ye_hd,name,Gobernación de Hadramaut
+base.state_ye_hj,name,Gobernación de Hajjah
+base.state_ye_hu,name,Gobernación de Al Hudayda
+base.state_ye_ib,name,Gobernación de Ibb
+base.state_ye_ja,name,Gobernación de Yauf
+base.state_ye_la,name,Gobernación de Lahij
+base.state_ye_ma,name,Gobernación de Mareb
+base.state_ye_mr,name,Gobernación de Al Mahrah
+base.state_ye_mw,name,Gobernación de Al Mahwit
+base.state_ye_ra,name,Gobernación de Raymah
+base.state_ye_sa,name,Saná
+base.state_ye_sd,name,Gobernación de Sa’dah
+base.state_ye_sh,name,Gobernación de Shabwah
+base.state_ye_sn,name,Gobernación de Saná
+base.state_ye_su,name,Gobernación de Socotra
+base.state_ye_ta,name,Gobernación de Ta’izz
+base.state_za_ec,name,Provincia Oriental del Cabo
+base.state_za_fs,name,Provincia del Estado Libre
+base.state_za_lp,name,Provincia de Limpopo
+base.state_za_nc,name,Provincia Septentrional del Cabo
+base.state_za_nw,name,Provincia del Noroeste
+base.state_za_wc,name,Provincia Occidental del Cabo
+base.state_zm_01,name,Provincia del Oeste
+base.state_zm_02,name,Provincia Central (Zambia)
+base.state_zm_03,name,Provincia del Este
+base.state_zm_04,name,Provincia de Luapula
+base.state_zm_05,name,Provincia del Norte
+base.state_zm_06,name,Provincia del Noroeste
+base.state_zm_07,name,Provincia del Sur
+base.state_zm_08,name,Provincia de Copperbelt (Zambia)
+base.state_zm_09,name,Provincia de Lusaka
+base.state_zm_10,name,Provincia de Muchinga
+base.state_zw_ma,name,Manicalandia
+base.state_zw_mc,name,Mashonalandia Central
+base.state_zw_me,name,Mashonalandia Oriental
+base.state_zw_mn,name,Matabelelandia Septentrional
+base.state_zw_ms,name,Matabelelandia Meridional
+base.state_zw_mv,name,Provincia de Masvingo
+base.state_zw_mw,name,Mashonalandia Occidental
+base.country_group_european_union,name,Unión Europea
+base.country_group_south_america,name,Sudamérica
+base.country_group_andean_community,name,Comunidad Andina
+base.country_group_pacific_alliance,name,Alianza del Pacífico
+base.country_group_mercosur,name,Mercosur
+base.currency_aed,full_name,dírham de los Emiratos Árabes Unidos
+base.currency_aed,currency_unit_label,Dírhams de los Emiratos Árabes Unidos
+base.currency_afn,full_name,afgani afgano
+base.currency_afn,currency_unit_label,Afganis afganos
+base.currency_all,full_name,lek albanés
+base.currency_all,currency_unit_label,Leks albaneses
+base.currency_amd,full_name,dram armenio
+base.currency_amd,currency_unit_label,Drams armenios
+base.currency_aoa,full_name,kuanza angoleño
+base.currency_aoa,currency_unit_label,Kuanzas angoleños
+base.currency_ars,full_name,peso argentino
+base.currency_ars,currency_unit_label,Pesos argentinos
+base.currency_ars,currency_subunit_label,Centavos
+base.currency_aud,full_name,dólar australiano
+base.currency_aud,currency_unit_label,Dólares australianos
+base.currency_aud,currency_subunit_label,Centavos
+base.currency_awg,full_name,florín arubeño
+base.currency_awg,currency_unit_label,Florines arubeños
+base.currency_azn,full_name,manat azerbaiyano
+base.currency_azn,currency_unit_label,Manats azerbaiyanos
+base.currency_bam,full_name,marco convertible de Bosnia y Herzegovina
+base.currency_bam,currency_unit_label,Marcos convertibles de Bosnia y Herzegovina
+base.currency_bbd,full_name,dólar barbadense
+base.currency_bbd,currency_unit_label,Dólares barbadenses
+base.currency_bdt,full_name,taka bangladesí
+base.currency_bdt,currency_unit_label,Takas bangladesíes
+base.currency_bhd,full_name,dinar bareiní
+base.currency_bhd,currency_unit_label,Dinares bareiníes
+base.currency_bif,full_name,franco burundés
+base.currency_bif,currency_unit_label,Francos burundeses
+base.currency_bmd,full_name,dólar bermudeño
+base.currency_bmd,currency_unit_label,Dólares bermudeños
+base.currency_bnd,full_name,dólar bruneano
+base.currency_bnd,currency_unit_label,Dólares bruneanos
+base.currency_bob,full_name,boliviano
+base.currency_bob,currency_unit_label,Bolivianos
+base.currency_bob,currency_subunit_label,Centavos
+base.currency_brl,full_name,real brasileño
+base.currency_brl,currency_unit_label,Reales brasileños
+base.currency_brl,currency_subunit_label,Centavos
+base.currency_bsd,full_name,dólar bahameño
+base.currency_bsd,currency_unit_label,Dólares bahameños
+base.currency_btn,full_name,gultrum butanés
+base.currency_btn,currency_unit_label,Gultrums butaneses
+base.currency_bwp,full_name,pula botsuano
+base.currency_bwp,currency_unit_label,Pulas botsuanos
+base.currency_byn,full_name,rublo bielorruso
+base.currency_byn,currency_unit_label,Rublos bielorrusos
+base.currency_bzd,full_name,dólar beliceño
+base.currency_bzd,currency_unit_label,Dólares beliceños
+base.currency_cad,full_name,dólar canadiense
+base.currency_cad,currency_unit_label,Dólares canadienses
+base.currency_cad,currency_subunit_label,Centavos
+base.currency_cdf,full_name,franco congoleño
+base.currency_cdf,currency_unit_label,Francos congoleños
+base.currency_chf,full_name,franco suizo
+base.currency_chf,currency_unit_label,Francos suizos
+base.currency_chf,currency_subunit_label,Céntimos
+base.currency_clp,full_name,peso chileno
+base.currency_clp,currency_unit_label,Pesos chilenos
+base.currency_cny,full_name,yuan renminbi
+base.currency_cny,currency_unit_label,Yuanes renminbi
+base.currency_cny,currency_subunit_label,Fen
+base.currency_cop,full_name,peso colombiano
+base.currency_cop,currency_unit_label,Pesos colombianos
+base.currency_cop,currency_subunit_label,Centavos
+base.currency_crc,full_name,colón costarricense
+base.currency_crc,currency_unit_label,Colones costarricenses
+base.currency_crc,currency_subunit_label,Céntimos
+base.currency_cup,full_name,peso cubano
+base.currency_cup,currency_unit_label,Pesos cubanos
+base.currency_cve,full_name,escudo de Cabo Verde
+base.currency_cve,currency_unit_label,Escudos de Cabo Verde
+base.currency_czk,full_name,corona checa
+base.currency_czk,currency_unit_label,Coronas checas
+base.currency_djf,full_name,franco yibutiano
+base.currency_djf,currency_unit_label,Francos yibutianos
+base.currency_dkk,full_name,corona danesa
+base.currency_dkk,currency_unit_label,Coronas danesas
+base.currency_dop,full_name,peso dominicano
+base.currency_dop,currency_unit_label,Pesos dominicanos
+base.currency_dop,currency_subunit_label,Centavos
+base.currency_dzd,full_name,dinar argelino
+base.currency_dzd,currency_unit_label,Dinares argelinos
+base.currency_egp,full_name,libra egipcia
+base.currency_egp,currency_unit_label,Libras egipcias
+base.currency_ern,full_name,nakfa eritreo
+base.currency_ern,currency_unit_label,Nakfas eritreos
+base.currency_etb,full_name,bir etíope
+base.currency_etb,currency_unit_label,Bires etíopes
+base.currency_eur,full_name,euro
+base.currency_eur,currency_unit_label,Euros
+base.currency_eur,currency_subunit_label,Céntimos
+base.currency_fjd,full_name,dólar fiyiano
+base.currency_fjd,currency_unit_label,Dólares fiyianos
+base.currency_fkp,full_name,libra malvinense
+base.currency_fkp,currency_unit_label,Libras malvinenses
+base.currency_gbp,full_name,libra esterlina
+base.currency_gbp,currency_unit_label,Libras esterlinas
+base.currency_gbp,currency_subunit_label,Peniques
+base.currency_gel,full_name,lari georgiano
+base.currency_gel,currency_unit_label,Laris georgianos
+base.currency_ghs,full_name,cedi ghanés
+base.currency_ghs,currency_unit_label,Cedis ghaneses
+base.currency_gip,full_name,libra gibraltareña
+base.currency_gip,currency_unit_label,Libras gibraltareñas
+base.currency_gmd,full_name,dalasi gambiano
+base.currency_gmd,currency_unit_label,Dalasis gambianos
+base.currency_gnf,full_name,franco guineano
+base.currency_gnf,currency_unit_label,Francos guineanos
+base.currency_gtq,full_name,quetzal guatemalteco
+base.currency_gtq,currency_unit_label,Quetzales guatemaltecos
+base.currency_gtq,currency_subunit_label,Centavos
+base.currency_gyd,full_name,dólar guyanés
+base.currency_gyd,currency_unit_label,Dólares guyaneses
+base.currency_hkd,full_name,dólar hongkonés
+base.currency_hkd,currency_unit_label,Dólares hongkoneses
+base.currency_hnl,full_name,lempira hondureño
+base.currency_hnl,currency_unit_label,Lempiras hondureños
+base.currency_hnl,currency_subunit_label,Centavos
+base.currency_htg,full_name,gurde haitiano
+base.currency_htg,currency_unit_label,Gurdes haitianos
+base.currency_huf,full_name,forinto húngaro
+base.currency_huf,currency_unit_label,Forintos húngaros
+base.currency_idr,full_name,rupia indonesia
+base.currency_idr,currency_unit_label,Rupias indonesias
+base.currency_ils,full_name,nuevo séquel israelí
+base.currency_ils,currency_unit_label,Nuevos séqueles israelíes
+base.currency_inr,full_name,rupia india
+base.currency_inr,currency_unit_label,Rupias indias
+base.currency_iqd,full_name,dinar iraquí
+base.currency_iqd,currency_unit_label,Dinares iraquíes
+base.currency_irr,full_name,rial iraní
+base.currency_irr,currency_unit_label,Riales iraníes
+base.currency_isk,full_name,corona islandesa
+base.currency_isk,currency_unit_label,Coronas islandesas
+base.currency_jmd,full_name,dólar jamaicano
+base.currency_jmd,currency_unit_label,Dólares jamaicanos
+base.currency_jod,full_name,dinar jordano
+base.currency_jod,currency_unit_label,Dinares jordanos
+base.currency_jpy,full_name,yen japonés
+base.currency_jpy,currency_unit_label,Yenes japoneses
+base.currency_kes,full_name,chelín keniano
+base.currency_kes,currency_unit_label,Chelines kenianos
+base.currency_kgs,full_name,som kirguís
+base.currency_kgs,currency_unit_label,Soms kirguises
+base.currency_khr,full_name,riel camboyano
+base.currency_khr,currency_unit_label,Rieles camboyanos
+base.currency_kmf,full_name,franco comorense
+base.currency_kmf,currency_unit_label,Francos comorenses
+base.currency_kpw,full_name,won norcoreano
+base.currency_kpw,currency_unit_label,Wons norcoreanos
+base.currency_krw,full_name,won surcoreano
+base.currency_krw,currency_unit_label,Wons surcoreanos
+base.currency_kwd,full_name,dinar kuwaití
+base.currency_kwd,currency_unit_label,Dinares kuwaitíes
+base.currency_kyd,full_name,dólar de las Islas Caimán
+base.currency_kyd,currency_unit_label,Dólares de las Islas Caimán
+base.currency_kzt,full_name,tengue kazajo
+base.currency_kzt,currency_unit_label,Tengues kazajos
+base.currency_lak,full_name,kip laosiano
+base.currency_lak,currency_unit_label,Kips laosianos
+base.currency_lbp,full_name,libra libanesa
+base.currency_lbp,currency_unit_label,Libras libanesas
+base.currency_lkr,full_name,rupia esrilanquesa
+base.currency_lkr,currency_unit_label,Rupias esrilanquesas
+base.currency_lrd,full_name,dólar liberiano
+base.currency_lrd,currency_unit_label,Dólares liberianos
+base.currency_lsl,full_name,loti lesotense
+base.currency_lsl,currency_unit_label,Lotis lesotenses
+base.currency_lyd,full_name,dinar libio
+base.currency_lyd,currency_unit_label,Dinares libios
+base.currency_mad,full_name,dírham marroquí
+base.currency_mad,currency_unit_label,Dírhams marroquíes
+base.currency_mdl,full_name,leu moldavo
+base.currency_mdl,currency_unit_label,Leus moldavos
+base.currency_mga,full_name,ariari malgache
+base.currency_mga,currency_unit_label,Ariaris malgaches
+base.currency_mkd,full_name,dinar macedonio
+base.currency_mkd,currency_unit_label,Dinares macedonios
+base.currency_mmk,full_name,kiat de Myanmar
+base.currency_mmk,currency_unit_label,Kiats de Myanmar
+base.currency_mnt,full_name,tugrik mongol
+base.currency_mnt,currency_unit_label,Tugriks mongoles
+base.currency_mop,full_name,pataca macaense
+base.currency_mop,currency_unit_label,Patacas macaenses
+base.currency_mru,full_name,uguiya mauritano
+base.currency_mru,currency_unit_label,Uguiyas mauritanos
+base.currency_mur,full_name,rupia mauriciana
+base.currency_mur,currency_unit_label,Rupias mauricianas
+base.currency_mvr,full_name,rufiya maldiva
+base.currency_mvr,currency_unit_label,Rufiyas maldivas
+base.currency_mwk,full_name,kuacha malauí
+base.currency_mwk,currency_unit_label,Kuachas malauíes
+base.currency_mxn,full_name,peso mexicano
+base.currency_mxn,currency_unit_label,Pesos mexicanos
+base.currency_mxn,currency_subunit_label,Centavos
+base.currency_myr,full_name,ringit malasio
+base.currency_myr,currency_unit_label,Ringits malasios
+base.currency_mzn,full_name,metical mozambiqueño
+base.currency_mzn,currency_unit_label,Meticales mozambiqueños
+base.currency_nad,full_name,dólar namibio
+base.currency_nad,currency_unit_label,Dólares namibios
+base.currency_ngn,full_name,naira nigeriano
+base.currency_ngn,currency_unit_label,Nairas nigerianos
+base.currency_nio,full_name,córdoba oro
+base.currency_nio,currency_unit_label,Córdobas oro
+base.currency_nio,currency_subunit_label,Centavos
+base.currency_nok,full_name,corona noruega
+base.currency_nok,currency_unit_label,Coronas noruegas
+base.currency_npr,full_name,rupia nepalí
+base.currency_npr,currency_unit_label,Rupias nepalíes
+base.currency_nzd,full_name,dólar neozelandés
+base.currency_nzd,currency_unit_label,Dólares neozelandeses
+base.currency_omr,full_name,rial omaní
+base.currency_omr,currency_unit_label,Riales omaníes
+base.currency_pab,full_name,balboa panameño
+base.currency_pab,currency_unit_label,Balboas panameños
+base.currency_pab,currency_subunit_label,Centésimos
+base.currency_pen,full_name,sol peruano
+base.currency_pen,currency_unit_label,Soles peruanos
+base.currency_pen,currency_subunit_label,Céntimos
+base.currency_pgk,full_name,kina papú
+base.currency_pgk,currency_unit_label,Kinas papúes
+base.currency_php,full_name,peso filipino
+base.currency_php,currency_unit_label,Pesos filipinos
+base.currency_pkr,full_name,rupia pakistaní
+base.currency_pkr,currency_unit_label,Rupias pakistaníes
+base.currency_pln,full_name,esloti polaco
+base.currency_pln,currency_unit_label,Eslotis polacos
+base.currency_pyg,full_name,guaraní paraguayo
+base.currency_pyg,currency_unit_label,Guaraníes paraguayos
+base.currency_qar,full_name,rial catarí
+base.currency_qar,currency_unit_label,Riales cataríes
+base.currency_ron,full_name,leu rumano
+base.currency_ron,currency_unit_label,Leus rumanos
+base.currency_rsd,full_name,dinar serbio
+base.currency_rsd,currency_unit_label,Dinares serbios
+base.currency_rub,full_name,rublo ruso
+base.currency_rub,currency_unit_label,Rublos rusos
+base.currency_rwf,full_name,franco ruandés
+base.currency_rwf,currency_unit_label,Francos ruandeses
+base.currency_sar,full_name,rial saudí
+base.currency_sar,currency_unit_label,Riales saudíes
+base.currency_sbd,full_name,dólar salomonense
+base.currency_sbd,currency_unit_label,Dólares salomonenses
+base.currency_scr,full_name,rupia seychellense
+base.currency_scr,currency_unit_label,Rupias seychellenses
+base.currency_sdg,full_name,libra sudanesa
+base.currency_sdg,currency_unit_label,Libras sudanesas
+base.currency_sek,full_name,corona sueca
+base.currency_sek,currency_unit_label,Coronas suecas
+base.currency_sgd,full_name,dólar singapurense
+base.currency_sgd,currency_unit_label,Dólares singapurenses
+base.currency_shp,full_name,libra de Santa Elena
+base.currency_shp,currency_unit_label,Libras de Santa Elena
+base.currency_sle,full_name,leona sierraleonesa
+base.currency_sle,currency_unit_label,Leonas sierraleonesas
+base.currency_sos,full_name,chelín somalí
+base.currency_sos,currency_unit_label,Chelines somalíes
+base.currency_srd,full_name,dólar surinamés
+base.currency_srd,currency_unit_label,Dólares surinameses
+base.currency_ssp,full_name,libra sursudanesa
+base.currency_ssp,currency_unit_label,Libras sursudanesas
+base.currency_stn,full_name,dobra santotomense
+base.currency_stn,currency_unit_label,Dobras santotomenses
+base.currency_syp,full_name,libra siria
+base.currency_syp,currency_unit_label,Libras sirias
+base.currency_szl,full_name,lilangeni esuatiní
+base.currency_szl,currency_unit_label,Lilangenis esuatiníes
+base.currency_thb,full_name,bat tailandés
+base.currency_thb,currency_unit_label,Bats tailandeses
+base.currency_tjs,full_name,somoni tayiko
+base.currency_tjs,currency_unit_label,Somonis tayikos
+base.currency_tmt,full_name,manat turcomano
+base.currency_tmt,currency_unit_label,Manats turcomanos
+base.currency_tnd,full_name,dinar tunecino
+base.currency_tnd,currency_unit_label,Dinares tunecinos
+base.currency_top,full_name,paanga tongano
+base.currency_top,currency_unit_label,Paangas tonganos
+base.currency_try,full_name,lira turca
+base.currency_try,currency_unit_label,Liras turcas
+base.currency_ttd,full_name,dólar de Trinidad y Tobago
+base.currency_ttd,currency_unit_label,Dólares de Trinidad y Tobago
+base.currency_twd,full_name,nuevo dólar taiwanés
+base.currency_twd,currency_unit_label,Nuevos dólares taiwaneses
+base.currency_tzs,full_name,chelín tanzano
+base.currency_tzs,currency_unit_label,Chelines tanzanos
+base.currency_uah,full_name,grivna ucraniana
+base.currency_uah,currency_unit_label,Grivnas ucranianas
+base.currency_ugx,full_name,chelín ugandés
+base.currency_ugx,currency_unit_label,Chelines ugandeses
+base.currency_usd,full_name,dólar estadounidense
+base.currency_usd,currency_unit_label,Dólares estadounidenses
+base.currency_usd,currency_subunit_label,Centavos
+base.currency_uyu,full_name,peso uruguayo
+base.currency_uyu,currency_unit_label,Pesos uruguayos
+base.currency_uyu,currency_subunit_label,Centésimos
+base.currency_uzs,full_name,sum uzbeko
+base.currency_uzs,currency_unit_label,Sums uzbekos
+base.currency_ves,full_name,bolívar venezolano
+base.currency_ves,currency_unit_label,Bolívares venezolanos
+base.currency_ves,currency_subunit_label,Céntimos
+base.currency_vnd,full_name,dong vietnamita
+base.currency_vnd,currency_unit_label,Dongs vietnamitas
+base.currency_vuv,full_name,vatu vanuatense
+base.currency_vuv,currency_unit_label,Vatus vanuatenses
+base.currency_wst,full_name,tala samoano
+base.currency_wst,currency_unit_label,Talas samoanos
+base.currency_xaf,full_name,franco CFA de África Central
+base.currency_xaf,currency_unit_label,Francos CFA de África Central
+base.currency_xcd,full_name,dólar del Caribe Oriental
+base.currency_xcd,currency_unit_label,Dólares del Caribe Oriental
+base.currency_xcg,full_name,florín caribeño
+base.currency_xcg,currency_unit_label,Florines caribeños
+base.currency_xof,full_name,franco CFA de África Occidental
+base.currency_xof,currency_unit_label,Francos CFA de África Occidental
+base.currency_xpf,full_name,franco CFP
+base.currency_xpf,currency_unit_label,Francos CFP
+base.currency_yer,full_name,rial yemení
+base.currency_yer,currency_unit_label,Riales yemeníes
+base.currency_zar,full_name,rand sudafricano
+base.currency_zar,currency_unit_label,Rands sudafricanos
+base.currency_zmw,full_name,kuacha zambiano
+base.currency_zmw,currency_unit_label,Kuachas zambianos
+base.currency_zwg,full_name,oro zimbabuense
+base.currency_zwg,currency_unit_label,Oro zimbabuense
