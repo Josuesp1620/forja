@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="view_groups_form" model="ir.ui.view">
+        <field name="name">res.groups.form</field>
+        <field name="model">res.groups</field>
+        <field name="arch" type="xml">
+            <form string="Role">
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group>
+                            <field name="privilege_id"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="share"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="users" string="Users">
+                            <field name="user_ids"/>
+                        </page>
+                        <page name="inherited" string="Inherited">
+                            <field name="implied_ids"/>
+                        </page>
+                        <page name="notes" string="Notes">
+                            <field name="comment"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_groups_list" model="ir.ui.view">
+        <field name="name">res.groups.list</field>
+        <field name="model">res.groups</field>
+        <field name="arch" type="xml">
+            <list string="Roles">
+                <field name="privilege_id"/>
+                <field name="name"/>
+                <field name="share"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_privilege_form" model="ir.ui.view">
+        <field name="name">res.groups.privilege.form</field>
+        <field name="model">res.groups.privilege</field>
+        <field name="arch" type="xml">
+            <form string="Privilege">
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group>
+                            <field name="category_id"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="placeholder"/>
+                        </group>
+                    </group>
+                    <field name="description"/>
+                    <notebook>
+                        <page name="groups" string="Roles">
+                            <field name="group_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_privilege_list" model="ir.ui.view">
+        <field name="name">res.groups.privilege.list</field>
+        <field name="model">res.groups.privilege</field>
+        <field name="arch" type="xml">
+            <list string="Privileges">
+                <field name="category_id"/>
+                <field name="name"/>
+                <field name="sequence"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_grant_form" model="ir.ui.view">
+        <field name="name">crisol.grant.form</field>
+        <field name="model">crisol.grant</field>
+        <field name="arch" type="xml">
+            <form string="Permission">
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group name="who">
+                            <field name="effect"/>
+                            <field name="model"/>
+                            <field name="operations"/>
+                            <field name="group_id"/>
+                            <field name="user_id"/>
+                            <field name="active"/>
+                        </group>
+                        <group name="records">
+                            <field name="scope"/>
+                            <field name="related_field" invisible="scope != 'related'" required="scope == 'related'"/>
+                            <field name="domain"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="conditions" string="Conditions">
+                            <field name="condition_ids"/>
+                        </page>
+                        <page name="note" string="Note">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_grant_list" model="ir.ui.view">
+        <field name="name">crisol.grant.list</field>
+        <field name="model">crisol.grant</field>
+        <field name="arch" type="xml">
+            <list string="Permissions">
+                <field name="model"/>
+                <field name="name"/>
+                <field name="effect"/>
+                <field name="group_id"/>
+                <field name="user_id"/>
+                <field name="operations"/>
+                <field name="scope"/>
+                <field name="date_to"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_grant_search" model="ir.ui.view">
+        <field name="name">crisol.grant.search</field>
+        <field name="model">crisol.grant</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="model"/>
+                <field name="name"/>
+                <field name="group_id"/>
+                <field name="user_id"/>
+                <filter name="grants" string="Grants" domain='[["effect", "=", "allow"]]'/>
+                <filter name="restrictions" string="Restrictions" domain='[["effect", "in", ["restrict", "deny"]]]'/>
+                <separator/>
+                <filter name="archived" string="Archived" domain='[["active", "=", false]]'/>
+                <group>
+                    <filter name="group_model" string="Model" group_by="model"/>
+                    <filter name="group_role" string="Role" group_by="group_id"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_condition_form" model="ir.ui.view">
+        <field name="name">crisol.condition.form</field>
+        <field name="model">crisol.condition</field>
+        <field name="arch" type="xml">
+            <form string="Permission condition">
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group>
+                            <field name="grant_id"/>
+                            <field name="operation"/>
+                            <field name="rule"/>
+                        </group>
+                        <group>
+                            <field name="otherwise"/>
+                            <field name="approver_group_id" invisible="otherwise != 'approval'"/>
+                            <field name="approver_user_id" invisible="otherwise != 'approval'"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_condition_list" model="ir.ui.view">
+        <field name="name">crisol.condition.list</field>
+        <field name="model">crisol.condition</field>
+        <field name="arch" type="xml">
+            <list string="Conditions">
+                <field name="name"/>
+                <field name="operation"/>
+                <field name="rule"/>
+                <field name="otherwise"/>
+                <field name="approver_group_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_field_access_list" model="ir.ui.view">
+        <field name="name">crisol.field.access.list</field>
+        <field name="model">crisol.field.access</field>
+        <field name="arch" type="xml">
+            <list string="Field Access">
+                <field name="model"/>
+                <field name="field"/>
+                <field name="group_id"/>
+                <field name="user_id"/>
+                <field name="level"/>
+                <field name="date_to"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_field_access_form" model="ir.ui.view">
+        <field name="name">crisol.field.access.form</field>
+        <field name="model">crisol.field.access</field>
+        <field name="arch" type="xml">
+            <form string="Field access">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="model"/>
+                            <field name="field"/>
+                            <field name="level"/>
+                        </group>
+                        <group>
+                            <field name="group_id"/>
+                            <field name="user_id"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_approval_list" model="ir.ui.view">
+        <field name="name">crisol.approval.list</field>
+        <field name="model">crisol.approval</field>
+        <field name="arch" type="xml">
+            <list string="Approvals">
+                <field name="create_date"/>
+                <field name="name"/>
+                <field name="requested_by"/>
+                <field name="approver_group_id"/>
+                <field name="approver_user_id"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_approval_form" model="ir.ui.view">
+        <field name="name">crisol.approval.form</field>
+        <field name="model">crisol.approval</field>
+        <field name="arch" type="xml">
+            <form string="Approval request">
+                <header>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'pending'"/>
+                    <button name="action_reject" type="object" string="Reject" invisible="state != 'pending'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'pending'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <h1><field name="name" readonly="1"/></h1>
+                    <group>
+                        <group>
+                            <field name="requested_by" readonly="1"/>
+                            <field name="model" readonly="1"/>
+                            <field name="operation" readonly="1"/>
+                            <field name="method" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="approver_group_id" readonly="1"/>
+                            <field name="approver_user_id" readonly="1"/>
+                            <field name="decided_by" readonly="1"/>
+                            <field name="decided_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="reason" readonly="1"/>
+                    <notebook>
+                        <page name="conditions" string="Conditions">
+                            <field name="condition_ids" readonly="1"/>
+                        </page>
+                        <page name="decision" string="Decision">
+                            <field name="decision_note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_approval_search" model="ir.ui.view">
+        <field name="name">crisol.approval.search</field>
+        <field name="model">crisol.approval</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="requested_by"/>
+                <filter name="to_approve" string="To approve" domain='[["state", "=", "pending"]]'/>
+                <filter name="decided" string="Decided" domain='[["state", "in", ["approved", "rejected", "done"]]]'/>
+                <group>
+                    <filter name="group_state" string="Status" group_by="state"/>
+                    <filter name="group_requester" string="Requested by" group_by="requested_by"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_delegation_list" model="ir.ui.view">
+        <field name="name">crisol.delegation.list</field>
+        <field name="model">crisol.delegation</field>
+        <field name="arch" type="xml">
+            <list string="Delegations">
+                <field name="delegator_id"/>
+                <field name="delegate_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="include_approvals"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_delegation_form" model="ir.ui.view">
+        <field name="name">crisol.delegation.form</field>
+        <field name="model">crisol.delegation</field>
+        <field name="arch" type="xml">
+            <form string="Delegation">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="delegator_id"/>
+                            <field name="delegate_id"/>
+                            <field name="include_approvals"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="roles" string="Roles">
+                            <field name="group_ids"/>
+                        </page>
+                        <page name="note" string="Note">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_team_list" model="ir.ui.view">
+        <field name="name">crisol.team.list</field>
+        <field name="model">crisol.team</field>
+        <field name="arch" type="xml">
+            <list string="Teams">
+                <field name="name"/>
+                <field name="leader_id"/>
+                <field name="company_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_team_form" model="ir.ui.view">
+        <field name="name">crisol.team.form</field>
+        <field name="model">crisol.team</field>
+        <field name="arch" type="xml">
+            <form string="Team">
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group>
+                            <field name="leader_id"/>
+                        </group>
+                        <group>
+                            <field name="company_id"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="members" string="Members">
+                            <field name="member_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</crisol>

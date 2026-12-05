@@ -2,12 +2,14 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::HeaderMap;
 use crisol_loader::ViewArchService;
-use crisol_security::Permission;
+use crisol_orm::Operation;
+use crisol_views::XmlElement;
 use serde_json::{Value as JsonValue, json};
 
 use crate::request_scope::RequestScope;
 use crate::serialization::{
-    ArchJsonConverter, DefaultViewBuilder, FieldLabels, FieldMetadata, ViewLocator,
+    ArchAccessFilter, ArchJsonConverter, DefaultViewBuilder, FieldLabels, FieldMetadata,
+    ViewLocator,
 };
 use crate::{ApiError, ServerState};
 
@@ -21,10 +23,13 @@ impl MetadataEndpoints {
         headers: HeaderMap,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        scope.ensure(&model, Permission::Read).await?;
+        scope.ensure(&model, Operation::READ).await?;
         let schema = state.registry.model(&model)?;
-        let labels = FieldLabels::load(&mut scope.environment, schema).await?;
-        let body = FieldMetadata::describe(schema, &labels);
+        let field_access = scope.environment.field_access(&model).await?;
+        scope.environment.enter_sudo();
+        let labels = FieldLabels::load(&mut scope.environment, schema).await;
+        scope.environment.leave_sudo();
+        let body = FieldMetadata::describe(schema, &labels?, field_access.as_deref());
         scope.commit().await?;
         Ok(Json(body))
     }
@@ -35,21 +40,36 @@ impl MetadataEndpoints {
         headers: HeaderMap,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        scope.ensure(&model, Permission::Read).await?;
+        scope.ensure(&model, Operation::READ).await?;
         let schema = state.registry.model(&model)?;
-        let located = ViewLocator::primary(&mut scope.environment, &model, &view_type).await?;
-        let (xml_id, arch) = match located {
-            Some(xml_id) => {
-                let arch = ViewArchService::resolve(&mut scope.environment, &xml_id).await?;
-                (JsonValue::String(xml_id), arch)
-            }
+        scope.environment.enter_sudo();
+        let located = Self::locate(&mut scope, &model, &view_type).await;
+        scope.environment.leave_sudo();
+        let (xml_id, mut arch) = match located? {
+            Some((xml_id, arch)) => (JsonValue::String(xml_id), arch),
             None => (
                 JsonValue::Null,
                 DefaultViewBuilder::build(schema, &view_type),
             ),
         };
+        ArchAccessFilter::apply(&mut scope, &model, &mut arch).await?;
         let body = json!({ "xml_id": xml_id, "arch": ArchJsonConverter::convert(&arch) });
         scope.commit().await?;
         Ok(Json(body))
+    }
+
+    /// The primary view of a type with its extensions, read as the superuser.
+    async fn locate(
+        scope: &mut RequestScope,
+        model: &str,
+        view_type: &str,
+    ) -> Result<Option<(String, XmlElement)>, ApiError> {
+        match ViewLocator::primary(&mut scope.environment, model, view_type).await? {
+            Some(xml_id) => {
+                let arch = ViewArchService::resolve(&mut scope.environment, &xml_id).await?;
+                Ok(Some((xml_id, arch)))
+            }
+            None => Ok(None),
+        }
     }
 }

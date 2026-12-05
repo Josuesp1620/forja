@@ -23,6 +23,7 @@ impl MenuEndpoints {
         headers: HeaderMap,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
+        scope.environment.enter_sudo();
         let menus = scope
             .environment
             .search_read(
@@ -39,14 +40,17 @@ impl MenuEndpoints {
                 ],
                 &SearchOptions::new(),
             )
-            .await?;
+            .await;
+        scope.environment.leave_sudo();
+        let menus = menus?;
         let actions = WindowActionReader::readable(&mut scope).await?;
+        let group_ids = scope.policy.subject().group_ids.clone();
         let visible: Vec<&FieldValues> = menus
             .iter()
             .filter(|menu| match menu.get("group_ids") {
-                Some(Value::Ids(groups)) if !groups.is_empty() => groups
-                    .iter()
-                    .any(|group| scope.user.group_ids.contains(group)),
+                Some(Value::Ids(groups)) if !groups.is_empty() => {
+                    groups.iter().any(|group| group_ids.contains(group))
+                }
                 _ => true,
             })
             .collect();

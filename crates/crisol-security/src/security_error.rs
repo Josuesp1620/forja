@@ -2,8 +2,6 @@ use crisol_core::CrisolError;
 use crisol_orm::OrmError;
 use thiserror::Error;
 
-use crate::Permission;
-
 #[derive(Debug, Error)]
 pub enum SecurityError {
     #[error(transparent)]
@@ -12,13 +10,10 @@ pub enum SecurityError {
     InvalidCredentials,
     #[error("not authenticated")]
     NotAuthenticated,
-    #[error("you may not {} `{model}` records", permission.verb())]
-    AccessDenied {
-        model: String,
-        permission: Permission,
-    },
     #[error("password hashing failed: {0}")]
     Hashing(String),
+    #[error("{0}")]
+    InvalidPermission(String),
 }
 
 impl From<CrisolError> for SecurityError {
@@ -30,5 +25,14 @@ impl From<CrisolError> for SecurityError {
 impl From<sqlx::Error> for SecurityError {
     fn from(error: sqlx::Error) -> Self {
         SecurityError::Orm(OrmError::Database(error))
+    }
+}
+
+impl From<SecurityError> for OrmError {
+    fn from(error: SecurityError) -> Self {
+        match error {
+            SecurityError::Orm(orm) => orm,
+            other => OrmError::Core(CrisolError::Validation(other.to_string())),
+        }
     }
 }

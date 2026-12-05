@@ -507,6 +507,8 @@ dependencies = [
  "argon2",
  "chrono",
  "crisol-core",
+ "crisol-loader",
+ "crisol-module-base",
  "crisol-orm",
  "getrandom 0.4.3",
  "serde",
@@ -514,6 +516,7 @@ dependencies = [
  "sha2",
  "sqlx",
  "thiserror",
+ "tokio",
 ]
 
 [[package]]

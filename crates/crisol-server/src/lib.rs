@@ -1,6 +1,7 @@
 //! HTTP server: the JSON API of `docs/03-api.md` and the web client files.
 
 mod api_error;
+mod approval_requester;
 mod audit_recorder;
 mod crisol_server;
 mod endpoints;

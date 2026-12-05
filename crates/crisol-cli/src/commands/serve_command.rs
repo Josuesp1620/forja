@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use crisol_loader::TranslationCatalog;
 use crisol_orm::RegistryBuilder;
+use crisol_security::PermissionEngine;
 use crisol_server::{CrisolServer, ServerState};
 use sqlx::postgres::PgPoolOptions;
 
@@ -36,6 +37,7 @@ impl ServeCommand {
             registry,
             pool,
             translations,
+            permissions: PermissionEngine::new(),
             secure_cookie,
         };
         let router = CrisolServer::router(state, web_directory);

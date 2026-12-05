@@ -5,8 +5,8 @@ use axum::extract::{Path, State};
 use axum::http::HeaderMap;
 use chrono::{DateTime, Utc};
 use crisol_core::{FieldKind, Value};
+use crisol_orm::Operation;
 use crisol_orm::sql::{JsonValueReader, SqlParameters, SqlStatement};
-use crisol_security::Permission;
 use serde_json::{Value as JsonValue, json};
 use sqlx::Row;
 
@@ -29,7 +29,11 @@ impl HistoryEndpoint {
         Json(request): Json<HistoryRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        scope.ensure(&model, Permission::Read).await?;
+        scope
+            .environment
+            .ensure_operation(&model, Operation::READ, &[request.id])
+            .await?;
+        let field_access = scope.environment.field_access(&model).await?;
         let schema = state.registry.model(&model)?;
         let mut parameters = SqlParameters::new();
         let model_parameter =
@@ -64,6 +68,12 @@ impl HistoryEndpoint {
                     ) else {
                         continue;
                     };
+                    if field_access
+                        .as_ref()
+                        .is_some_and(|access| access.is_hidden(field_name))
+                    {
+                        continue;
+                    }
                     let old = JsonValueReader::read(&field.kind, old).unwrap_or(Value::Null);
                     let new = JsonValueReader::read(&field.kind, new).unwrap_or(Value::Null);
                     if let FieldKind::Many2one { comodel, .. } = &field.kind {

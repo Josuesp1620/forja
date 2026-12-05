@@ -7,7 +7,7 @@ use crisol_core::{Domain, DomainOperator, FieldValues};
 use crisol_loader::{LanguageInstaller, ModuleInstaller, TranslationCatalog, TranslationOverwrite};
 use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, Module, RegistryBuilder, SearchOptions};
-use crisol_security::Authenticator;
+use crisol_security::{Authenticator, PermissionEngine};
 use crisol_server::{CrisolServer, ServerState};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
@@ -80,6 +80,7 @@ impl TestServer {
             registry,
             pool,
             translations,
+            permissions: PermissionEngine::new(),
             secure_cookie: false,
         };
         Self {
@@ -297,7 +298,7 @@ async fn internal_users_get_no_settings_and_no_writes_on_admin_models() {
             "POST",
             &format!("{models}/res.users/create"),
             Some(&admin),
-            json!({ "values": { "name": "Ana", "login": "ana", "lang": "es_PE", "company_id": 1, "company_ids": [1], "group_ids": [1] } }),
+            json!({ "values": { "name": "Ana", "login": "ana", "lang": "es_PE", "company_id": 1, "company_ids": [1], "group_ids": [1, 4] } }),
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{created}");

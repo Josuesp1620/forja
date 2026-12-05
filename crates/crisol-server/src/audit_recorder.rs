@@ -29,7 +29,10 @@ impl AuditRecorder {
         if let Some(method) = method {
             entry = entry.with("method", method);
         }
-        environment.create(Self::MODEL, vec![entry]).await?;
+        environment.enter_sudo();
+        let created = environment.create(Self::MODEL, vec![entry]).await;
+        environment.leave_sudo();
+        created?;
         Ok(())
     }
 

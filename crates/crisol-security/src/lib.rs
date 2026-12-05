@@ -1,19 +1,43 @@
-//! Authentication, sessions and model access rights.
+//! Authentication, sessions and the permission engine (`docs/08-permissions.md`).
 
-mod access_checker;
 mod authenticator;
+mod domain_placeholders;
+mod field_access_loader;
+mod grant_compiler;
+mod grant_condition_row;
+mod grant_loader;
+mod grant_row;
+mod grant_validator;
+mod model_permissions;
 mod password_digest;
-mod permission;
+mod permission_cache;
+mod permission_engine;
+mod permission_policy;
+mod permission_subject;
+mod predicate_algebra;
 mod security_error;
 mod session_token;
+mod subject_loader;
 mod user_context;
 mod user_context_loader;
 
-pub use access_checker::AccessChecker;
 pub use authenticator::Authenticator;
+pub use domain_placeholders::DomainPlaceholders;
+pub use field_access_loader::FieldAccessLoader;
+pub use grant_compiler::GrantCompiler;
+pub use grant_condition_row::GrantConditionRow;
+pub use grant_loader::GrantLoader;
+pub use grant_row::GrantRow;
+pub use grant_validator::GrantValidator;
+pub use model_permissions::ModelPermissions;
 pub use password_digest::PasswordDigest;
-pub use permission::Permission;
+pub use permission_cache::PermissionCache;
+pub use permission_engine::PermissionEngine;
+pub use permission_policy::PermissionPolicy;
+pub use permission_subject::PermissionSubject;
+pub use predicate_algebra::PredicateAlgebra;
 pub use security_error::SecurityError;
 pub use session_token::SessionToken;
+pub use subject_loader::SubjectLoader;
 pub use user_context::UserContext;
 pub use user_context_loader::UserContextLoader;

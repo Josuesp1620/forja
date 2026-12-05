@@ -17,9 +17,54 @@
         <field name="res_model">res.users</field>
     </record>
     <record id="action_groups" model="ir.actions.act_window">
-        <field name="name">Access groups</field>
-        <field name="path">groups</field>
+        <field name="name">Roles</field>
+        <field name="path">roles</field>
         <field name="res_model">res.groups</field>
+    </record>
+    <record id="action_privileges" model="ir.actions.act_window">
+        <field name="name">Privileges</field>
+        <field name="path">privileges</field>
+        <field name="res_model">res.groups.privilege</field>
+    </record>
+    <record id="action_approvals" model="ir.actions.act_window">
+        <field name="name">Approvals</field>
+        <field name="path">approvals</field>
+        <field name="res_model">crisol.approval</field>
+    </record>
+    <record id="action_delegations" model="ir.actions.act_window">
+        <field name="name">Delegations</field>
+        <field name="path">delegations</field>
+        <field name="res_model">crisol.delegation</field>
+    </record>
+    <record id="action_teams" model="ir.actions.act_window">
+        <field name="name">Teams</field>
+        <field name="path">teams</field>
+        <field name="res_model">crisol.team</field>
+    </record>
+    <record id="action_restrictions" model="ir.actions.act_window">
+        <field name="name">Restrictions</field>
+        <field name="path">restrictions</field>
+        <field name="res_model">crisol.grant</field>
+        <field name="domain">[["effect", "in", ["restrict", "deny"]]]</field>
+    </record>
+    <record id="action_field_access" model="ir.actions.act_window">
+        <field name="name">Field Access</field>
+        <field name="path">field-access</field>
+        <field name="res_model">crisol.field.access</field>
+        <field name="view_mode">field_matrix,list,form</field>
+    </record>
+    <record id="action_access_explain" model="ir.actions.act_window">
+        <field name="name">Explain Access</field>
+        <field name="path">access-explain</field>
+        <field name="res_model">crisol.grant</field>
+        <field name="view_mode">access_explain</field>
+    </record>
+    <record id="action_permission_history" model="ir.actions.act_window">
+        <field name="name">Permission History</field>
+        <field name="path">permission-history</field>
+        <field name="res_model">audit.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[["model", "in", ["res.groups", "res.groups.privilege", "res.users", "crisol.grant", "crisol.condition", "crisol.field.access", "crisol.delegation", "crisol.team", "crisol.share"]]]</field>
     </record>
     <record id="action_currencies" model="ir.actions.act_window">
         <field name="name">Currencies</field>
@@ -52,9 +97,10 @@
         <field name="res_model">res.lang</field>
     </record>
     <record id="action_access" model="ir.actions.act_window">
-        <field name="name">Access rights</field>
+        <field name="name">Access Rights</field>
         <field name="path">access-rights</field>
-        <field name="res_model">ir.model.access</field>
+        <field name="res_model">crisol.grant</field>
+        <field name="view_mode">permission_matrix,list,form</field>
     </record>
     <record id="action_sequences" model="ir.actions.act_window">
         <field name="name">Sequences</field>
@@ -128,11 +174,41 @@
         <field name="action_id" ref="action_users"/>
         <field name="sequence" type="int">10</field>
     </record>
-    <record id="menu_groups" model="ir.ui.menu">
-        <field name="name">Access groups</field>
+    <record id="menu_users_companies" model="ir.ui.menu">
+        <field name="name">Users &amp; Companies</field>
         <field name="parent_id" ref="menu_settings_root"/>
+        <field name="sequence" type="int">1</field>
+        <field name="group_ids" refs="group_erp_manager"/>
+    </record>
+    <record id="menu_groups" model="ir.ui.menu">
+        <field name="name">Roles</field>
+        <field name="parent_id" ref="menu_users_companies"/>
         <field name="action_id" ref="action_groups"/>
-        <field name="sequence" type="int">20</field>
+        <field name="sequence" type="int">3</field>
+    </record>
+    <record id="menu_privileges" model="ir.ui.menu">
+        <field name="name">Privileges</field>
+        <field name="parent_id" ref="menu_users_companies"/>
+        <field name="action_id" ref="action_privileges"/>
+        <field name="sequence" type="int">5</field>
+    </record>
+    <record id="menu_approvals" model="ir.ui.menu">
+        <field name="name">Approvals</field>
+        <field name="parent_id" ref="menu_users_companies"/>
+        <field name="action_id" ref="action_approvals"/>
+        <field name="sequence" type="int">7</field>
+    </record>
+    <record id="menu_delegations" model="ir.ui.menu">
+        <field name="name">Delegations</field>
+        <field name="parent_id" ref="menu_users_companies"/>
+        <field name="action_id" ref="action_delegations"/>
+        <field name="sequence" type="int">8</field>
+    </record>
+    <record id="menu_teams" model="ir.ui.menu">
+        <field name="name">Teams</field>
+        <field name="parent_id" ref="menu_users_companies"/>
+        <field name="action_id" ref="action_teams"/>
+        <field name="sequence" type="int">9</field>
     </record>
     <record id="menu_companies" model="ir.ui.menu">
         <field name="name">Companies</field>
@@ -140,11 +216,46 @@
         <field name="action_id" ref="action_companies"/>
         <field name="sequence" type="int">30</field>
     </record>
-    <record id="menu_access" model="ir.ui.menu">
-        <field name="name">Access rights</field>
+    <record id="menu_technical" model="ir.ui.menu">
+        <field name="name">Technical</field>
         <field name="parent_id" ref="menu_settings_root"/>
+        <field name="sequence" type="int">110</field>
+        <field name="group_ids" refs="group_erp_manager"/>
+    </record>
+    <record id="menu_security" model="ir.ui.menu">
+        <field name="name">Security</field>
+        <field name="parent_id" ref="menu_technical"/>
+        <field name="sequence" type="int">25</field>
+    </record>
+    <record id="menu_access" model="ir.ui.menu">
+        <field name="name">Access Rights</field>
+        <field name="parent_id" ref="menu_security"/>
         <field name="action_id" ref="action_access"/>
-        <field name="sequence" type="int">40</field>
+        <field name="sequence" type="int">10</field>
+    </record>
+    <record id="menu_restrictions" model="ir.ui.menu">
+        <field name="name">Restrictions</field>
+        <field name="parent_id" ref="menu_security"/>
+        <field name="action_id" ref="action_restrictions"/>
+        <field name="sequence" type="int">3</field>
+    </record>
+    <record id="menu_field_access" model="ir.ui.menu">
+        <field name="name">Field Access</field>
+        <field name="parent_id" ref="menu_security"/>
+        <field name="action_id" ref="action_field_access"/>
+        <field name="sequence" type="int">15</field>
+    </record>
+    <record id="menu_access_explain" model="ir.ui.menu">
+        <field name="name">Explain Access</field>
+        <field name="parent_id" ref="menu_security"/>
+        <field name="action_id" ref="action_access_explain"/>
+        <field name="sequence" type="int">20</field>
+    </record>
+    <record id="menu_permission_history" model="ir.ui.menu">
+        <field name="name">Permission History</field>
+        <field name="parent_id" ref="menu_security"/>
+        <field name="action_id" ref="action_permission_history"/>
+        <field name="sequence" type="int">30</field>
     </record>
     <record id="menu_sequences" model="ir.ui.menu">
         <field name="name">Sequences</field>

@@ -5,16 +5,6 @@
         <field name="currency_id" ref="currency_usd"/>
     </record>
 
-    <record id="group_user" model="res.groups">
-        <field name="name">Internal user</field>
-        <field name="category">User types</field>
-    </record>
-    <record id="group_system" model="res.groups">
-        <field name="name">Administrator</field>
-        <field name="category">Settings</field>
-        <field name="implied_ids" refs="group_user"/>
-    </record>
-
     <record id="partner_admin" model="res.partner">
         <field name="name">Administrator</field>
         <field name="company_id" ref="main_company"/>

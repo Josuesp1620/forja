@@ -5,7 +5,6 @@ use axum::extract::{Path, State};
 use axum::http::HeaderMap;
 use chrono::{Months, NaiveDate};
 use crisol_core::{DomainParser, FieldKind, Value};
-use crisol_security::Permission;
 use serde_json::{Map, Value as JsonValue, json};
 
 use crate::request_scope::RequestScope;
@@ -25,7 +24,6 @@ impl GroupEndpoint {
         Json(request): Json<ReadGroupRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        scope.ensure(&model, Permission::Read).await?;
         let schema = state.registry.model(&model)?;
         let (field_name, granularity) = request
             .groupby

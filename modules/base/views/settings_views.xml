@@ -21,8 +21,8 @@
                         </group>
                     </group>
                     <notebook>
-                        <page name="groups" string="Access groups">
-                            <field name="group_ids"/>
+                        <page name="access_rights" string="Access Rights">
+                            <field name="group_ids" widget="user_privileges"/>
                         </page>
                     </notebook>
                 </sheet>
@@ -38,37 +38,6 @@
                 <field name="login"/>
                 <field name="company_id"/>
                 <field name="lang"/>
-            </list>
-        </field>
-    </record>
-
-    <record id="view_groups_form" model="ir.ui.view">
-        <field name="name">res.groups.form</field>
-        <field name="model">res.groups</field>
-        <field name="arch" type="xml">
-            <form string="Access group">
-                <sheet>
-                    <h1><field name="name"/></h1>
-                    <group>
-                        <field name="category"/>
-                        <field name="implied_ids"/>
-                    </group>
-                    <notebook>
-                        <page name="users" string="Users">
-                            <field name="user_ids"/>
-                        </page>
-                    </notebook>
-                </sheet>
-            </form>
-        </field>
-    </record>
-    <record id="view_groups_list" model="ir.ui.view">
-        <field name="name">res.groups.list</field>
-        <field name="model">res.groups</field>
-        <field name="arch" type="xml">
-            <list string="Access groups">
-                <field name="category"/>
-                <field name="name"/>
             </list>
         </field>
     </record>
@@ -108,21 +77,6 @@
     </record>
 
 
-    <record id="view_access_list" model="ir.ui.view">
-        <field name="name">ir.model.access.list</field>
-        <field name="model">ir.model.access</field>
-        <field name="arch" type="xml">
-            <list string="Access rights">
-                <field name="name"/>
-                <field name="model"/>
-                <field name="group_id"/>
-                <field name="perm_read"/>
-                <field name="perm_write"/>
-                <field name="perm_create"/>
-                <field name="perm_unlink"/>
-            </list>
-        </field>
-    </record>
     <record id="view_sequence_list" model="ir.ui.view">
         <field name="name">ir.sequence.list</field>
         <field name="model">ir.sequence</field>

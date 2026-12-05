@@ -8,7 +8,8 @@ use super::{Company, Group, Partner};
     name = "res.users",
     description = "User",
     order = "name",
-    unique = "login"
+    unique = "login",
+    owner = "id"
 )]
 pub struct User {
     pub id: i64,

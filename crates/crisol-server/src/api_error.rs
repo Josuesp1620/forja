@@ -13,6 +13,8 @@ pub struct ApiError {
     pub status: StatusCode,
     pub code: &'static str,
     pub message: String,
+    /// Extra members of the error object (`approval_id`).
+    pub details: serde_json::Map<String, serde_json::Value>,
 }
 
 impl ApiError {
@@ -21,7 +23,13 @@ impl ApiError {
             status,
             code,
             message: message.into(),
+            details: serde_json::Map::new(),
         }
+    }
+
+    pub fn with_detail(mut self, key: &str, value: serde_json::Value) -> Self {
+        self.details.insert(key.to_owned(), value);
+        self
     }
 
     pub fn bad_request(message: impl Into<String>) -> Self {
@@ -128,10 +136,9 @@ impl From<SecurityError> for ApiError {
                 error.to_string(),
             ),
             SecurityError::NotAuthenticated => Self::not_authenticated(),
-            SecurityError::AccessDenied { .. } => {
-                Self::new(StatusCode::FORBIDDEN, "access_denied", error.to_string())
+            SecurityError::Hashing(_) | SecurityError::InvalidPermission(_) => {
+                Self::validation(error.to_string())
             }
-            SecurityError::Hashing(_) => Self::validation(error.to_string()),
         }
     }
 }
@@ -160,7 +167,10 @@ impl From<CrisolError> for ApiError {
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        let body = json!({ "error": { "code": self.code, "message": self.message } });
+        let mut error = self.details;
+        error.insert("code".to_owned(), json!(self.code));
+        error.insert("message".to_owned(), json!(self.message));
+        let body = json!({ "error": error });
         (self.status, Json(body)).into_response()
     }
 }

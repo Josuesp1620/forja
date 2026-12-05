@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="grant_partner_user" model="crisol.grant">
+        <field name="name">Contacts for users</field>
+        <field name="model">res.partner</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_partner_manager" model="crisol.grant">
+        <field name="name">Contacts for contact creators</field>
+        <field name="model">res.partner</field>
+        <field name="group_id" ref="group_partner_manager"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_company_user" model="crisol.grant">
+        <field name="name">Companies for users</field>
+        <field name="model">res.company</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_company_system" model="crisol.grant">
+        <field name="name">Companies for administrators</field>
+        <field name="model">res.company</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_currency_user" model="crisol.grant">
+        <field name="name">Currencies for users</field>
+        <field name="model">res.currency</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_currency_system" model="crisol.grant">
+        <field name="name">Currencies for administrators</field>
+        <field name="model">res.currency</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_currency_rate_user" model="crisol.grant">
+        <field name="name">Currency rates for users</field>
+        <field name="model">res.currency.rate</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_currency_rate_system" model="crisol.grant">
+        <field name="name">Currency rates for administrators</field>
+        <field name="model">res.currency.rate</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_country_user" model="crisol.grant">
+        <field name="name">Countries for users</field>
+        <field name="model">res.country</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_country_system" model="crisol.grant">
+        <field name="name">Countries for administrators</field>
+        <field name="model">res.country</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_country_state_user" model="crisol.grant">
+        <field name="name">States for users</field>
+        <field name="model">res.country.state</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_country_state_system" model="crisol.grant">
+        <field name="name">States for administrators</field>
+        <field name="model">res.country.state</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_country_group_user" model="crisol.grant">
+        <field name="name">Country groups for users</field>
+        <field name="model">res.country.group</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_country_group_system" model="crisol.grant">
+        <field name="name">Country groups for administrators</field>
+        <field name="model">res.country.group</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_lang_user" model="crisol.grant">
+        <field name="name">Languages for users</field>
+        <field name="model">res.lang</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_lang_system" model="crisol.grant">
+        <field name="name">Languages for administrators</field>
+        <field name="model">res.lang</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_menu_user" model="crisol.grant">
+        <field name="name">Menus for users</field>
+        <field name="model">ir.ui.menu</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_menu_system" model="crisol.grant">
+        <field name="name">Menus for administrators</field>
+        <field name="model">ir.ui.menu</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_action_user" model="crisol.grant">
+        <field name="name">Actions for users</field>
+        <field name="model">ir.actions.act_window</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_action_system" model="crisol.grant">
+        <field name="name">Actions for administrators</field>
+        <field name="model">ir.actions.act_window</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_view_user" model="crisol.grant">
+        <field name="name">Views for users</field>
+        <field name="model">ir.ui.view</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_view_system" model="crisol.grant">
+        <field name="name">Views for administrators</field>
+        <field name="model">ir.ui.view</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_users_user" model="crisol.grant">
+        <field name="name">Users for users</field>
+        <field name="model">res.users</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_users_own" model="crisol.grant">
+        <field name="name">Own preferences</field>
+        <field name="model">res.users</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">write</field>
+        <field name="scope">own</field>
+    </record>
+    <record id="grant_users_access_rights" model="crisol.grant">
+        <field name="name">Users for access right managers</field>
+        <field name="model">res.users</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_groups_user" model="crisol.grant">
+        <field name="name">Roles for users</field>
+        <field name="model">res.groups</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_groups_access_rights" model="crisol.grant">
+        <field name="name">Roles for access right managers</field>
+        <field name="model">res.groups</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_privilege_user" model="crisol.grant">
+        <field name="name">Privileges for users</field>
+        <field name="model">res.groups.privilege</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_privilege_access_rights" model="crisol.grant">
+        <field name="name">Privileges for access right managers</field>
+        <field name="model">res.groups.privilege</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_category_user" model="crisol.grant">
+        <field name="name">Applications for users</field>
+        <field name="model">ir.module.category</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_category_system" model="crisol.grant">
+        <field name="name">Applications for administrators</field>
+        <field name="model">ir.module.category</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_grant_access_rights" model="crisol.grant">
+        <field name="name">Permissions for access right managers</field>
+        <field name="model">crisol.grant</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_condition_access_rights" model="crisol.grant">
+        <field name="name">Permission conditions for access right managers</field>
+        <field name="model">crisol.condition</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_field_access_access_rights" model="crisol.grant">
+        <field name="name">Field access for access right managers</field>
+        <field name="model">crisol.field.access</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_delegation_own" model="crisol.grant">
+        <field name="name">Own delegations</field>
+        <field name="model">crisol.delegation</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+        <field name="scope">own</field>
+    </record>
+    <record id="grant_delegation_received" model="crisol.grant">
+        <field name="name">Delegations received</field>
+        <field name="model">crisol.delegation</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+        <field name="domain">[["delegate_id", "=", "${user_id}"]]</field>
+    </record>
+    <record id="grant_delegation_access_rights" model="crisol.grant">
+        <field name="name">Delegations for access right managers</field>
+        <field name="model">crisol.delegation</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_approval_own" model="crisol.grant">
+        <field name="name">Own approval requests</field>
+        <field name="model">crisol.approval</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read,cancel</field>
+        <field name="scope">own</field>
+    </record>
+    <record id="grant_approval_approver" model="crisol.grant">
+        <field name="name">Approval requests to approve</field>
+        <field name="model">crisol.approval</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read,approve,reject</field>
+        <field name="domain">["|", ["approver_user_id", "in", "${user_ids}"], ["approver_group_id", "in", "${group_ids}"]]</field>
+    </record>
+    <record id="grant_approval_access_rights" model="crisol.grant">
+        <field name="name">Approval requests for access right managers</field>
+        <field name="model">crisol.approval</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_team_user" model="crisol.grant">
+        <field name="name">Teams for users</field>
+        <field name="model">crisol.team</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_team_access_rights" model="crisol.grant">
+        <field name="name">Teams for access right managers</field>
+        <field name="model">crisol.team</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_share_own" model="crisol.grant">
+        <field name="name">Records the user shared</field>
+        <field name="model">crisol.share</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+        <field name="scope">own</field>
+    </record>
+    <record id="grant_share_received" model="crisol.grant">
+        <field name="name">Records shared with the user</field>
+        <field name="model">crisol.share</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+        <field name="domain">["|", ["user_id", "=", "${user_id}"], ["group_id", "in", "${group_ids}"]]</field>
+    </record>
+    <record id="grant_share_access_rights" model="crisol.grant">
+        <field name="name">Shared records for access right managers</field>
+        <field name="model">crisol.share</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_sequence_system" model="crisol.grant">
+        <field name="name">Sequences for administrators</field>
+        <field name="model">ir.sequence</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
+    <record id="grant_module_system" model="crisol.grant">
+        <field name="name">Modules for administrators</field>
+        <field name="model">ir.module.module</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_ir_model_user" model="crisol.grant">
+        <field name="name">Models for users</field>
+        <field name="model">ir.model</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_ir_model_fields_user" model="crisol.grant">
+        <field name="name">Fields for users</field>
+        <field name="model">ir.model.fields</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_ir_model_fields_selection_user" model="crisol.grant">
+        <field name="name">Field options for users</field>
+        <field name="model">ir.model.fields.selection</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_model_data_system" model="crisol.grant">
+        <field name="name">External identifiers for administrators</field>
+        <field name="model">ir.model.data</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_audit_system" model="crisol.grant">
+        <field name="name">Audit log for administrators</field>
+        <field name="model">audit.log</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_audit_permissions" model="crisol.grant">
+        <field name="name">Permission history for access right managers</field>
+        <field name="model">audit.log</field>
+        <field name="group_id" ref="group_erp_manager"/>
+        <field name="operations">read</field>
+        <field name="domain">[["model", "in", ["res.groups", "res.groups.privilege", "res.users", "crisol.grant", "crisol.condition", "crisol.field.access", "crisol.delegation", "crisol.team", "crisol.share"]]]</field>
+    </record>
+    <record id="grant_export" model="crisol.grant">
+        <field name="name">Export for allowed users</field>
+        <field name="model">*</field>
+        <field name="group_id" ref="group_allow_export"/>
+        <field name="operations">export</field>
+    </record>
+    <record id="grant_print" model="crisol.grant">
+        <field name="name">Print for users</field>
+        <field name="model">*</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">print</field>
+    </record>
+</crisol>

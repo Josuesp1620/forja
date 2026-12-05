@@ -1,0 +1,94 @@
+use crisol_core::{FieldKind, Value};
+use crisol_orm::sql::{ColumnValues, SqlParameters, SqlStatement};
+use crisol_orm::{Environment, Operation};
+use sqlx::Row;
+
+use crate::{GrantConditionRow, GrantRow, PermissionSubject, SecurityError};
+
+/// Reads grants with their conditions in one query.
+pub struct GrantLoader;
+
+impl GrantLoader {
+    /// The active, valid grants of a model (and of every model, `*`) that
+    /// apply to the subject: theirs, their roles' and everyone's.
+    pub async fn for_subject(
+        environment: &mut Environment,
+        model: &str,
+        subject: &PermissionSubject,
+    ) -> Result<Vec<GrantRow>, SecurityError> {
+        let mut parameters = SqlParameters::new();
+        let models = parameters.push_array(ColumnValues::Text(vec![
+            Some(model.to_owned()),
+            Some(Operation::ALL.to_owned()),
+        ]));
+        let day = parameters.push_value(&FieldKind::Date, &Value::Date(subject.today))?;
+        let groups = parameters.push_ids(&subject.group_ids);
+        let users = parameters.push_ids(&subject.user_ids);
+        let filter = format!(
+            "g.\"active\" AND g.\"model\" = ANY({models}) \
+             AND (g.\"date_from\" IS NULL OR g.\"date_from\" <= {day}) \
+             AND (g.\"date_to\" IS NULL OR g.\"date_to\" >= {day}) \
+             AND ((g.\"group_id\" IS NULL AND g.\"user_id\" IS NULL) \
+                  OR g.\"group_id\" = ANY({groups}) OR g.\"user_id\" = ANY({users}))"
+        );
+        Self::load(environment, &filter, parameters).await
+    }
+
+    /// Every active grant of a model and of `*`, whoever it applies to.
+    pub async fn for_model(
+        environment: &mut Environment,
+        model: &str,
+    ) -> Result<Vec<GrantRow>, SecurityError> {
+        let mut parameters = SqlParameters::new();
+        let models = parameters.push_array(ColumnValues::Text(vec![
+            Some(model.to_owned()),
+            Some(Operation::ALL.to_owned()),
+        ]));
+        let filter = format!("g.\"active\" AND g.\"model\" = ANY({models})");
+        Self::load(environment, &filter, parameters).await
+    }
+
+    /// Every active grant.
+    pub async fn active(environment: &mut Environment) -> Result<Vec<GrantRow>, SecurityError> {
+        Self::load(environment, "g.\"active\"", SqlParameters::new()).await
+    }
+
+    async fn load(
+        environment: &mut Environment,
+        filter: &str,
+        parameters: SqlParameters,
+    ) -> Result<Vec<GrantRow>, SecurityError> {
+        let sql = format!(
+            "SELECT g.\"id\", g.\"name\", g.\"model\", g.\"effect\", g.\"group_id\", g.\"user_id\", \
+                    g.\"operations\", g.\"scope\", g.\"related_field\", g.\"domain\", \
+                    COALESCE((SELECT json_agg(json_build_object('id', c.\"id\", 'operation', c.\"operation\", \
+                              'rule', c.\"rule\", 'otherwise', c.\"otherwise\") ORDER BY c.\"id\") \
+                              FROM \"crisol_condition\" c WHERE c.\"grant_id\" = g.\"id\"), '[]')::text \
+             FROM \"crisol_grant\" g WHERE {filter} ORDER BY g.\"id\""
+        );
+        let rows = environment
+            .fetch_all(SqlStatement::new(sql, parameters))
+            .await?;
+        let mut grants = Vec::with_capacity(rows.len());
+        for row in &rows {
+            let conditions: String = row.try_get(10)?;
+            let conditions: Vec<GrantConditionRow> = serde_json::from_str(&conditions)
+                .map_err(|error| SecurityError::InvalidPermission(error.to_string()))?;
+            let operations: String = row.try_get(6)?;
+            grants.push(GrantRow {
+                id: row.try_get(0)?,
+                name: row.try_get(1)?,
+                model: row.try_get(2)?,
+                effect: row.try_get(3)?,
+                group_id: row.try_get(4)?,
+                user_id: row.try_get(5)?,
+                operations: GrantRow::split_operations(&operations),
+                scope: row.try_get(7)?,
+                related_field: row.try_get(8)?,
+                domain: row.try_get(9)?,
+                conditions,
+            });
+        }
+        Ok(grants)
+    }
+}

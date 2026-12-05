@@ -1,8 +1,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
-use crisol_orm::SearchOptions;
-use crisol_security::{AccessChecker, Permission};
+use crisol_orm::{Operation, SearchOptions};
 use serde_json::{Value as JsonValue, json};
 
 use crate::ApiError;
@@ -19,34 +18,14 @@ impl WindowActionReader {
 
     /// Readable actions by id.
     pub async fn readable(scope: &mut RequestScope) -> Result<BTreeMap<i64, JsonValue>, ApiError> {
-        let rows = scope
-            .environment
-            .search_read(
-                Self::ACTION_MODEL,
-                &Domain::all(),
-                &[
-                    "name",
-                    "path",
-                    "res_model",
-                    "view_mode",
-                    "domain",
-                    "context",
-                ],
-                &SearchOptions::new(),
-            )
-            .await?;
-        let xml_ids = Self::xml_ids(scope).await?;
+        scope.environment.enter_sudo();
+        let loaded = Self::load(scope).await;
+        scope.environment.leave_sudo();
+        let (rows, xml_ids) = loaded?;
         let mut actions = BTreeMap::new();
         for row in rows {
             let model = Self::text(&row, "res_model", "");
-            if !AccessChecker::allows(
-                &mut scope.environment,
-                &scope.user,
-                &model,
-                Permission::Read,
-            )
-            .await?
-            {
+            if !scope.may(&model, Operation::READ).await? {
                 continue;
             }
             let id = row
@@ -72,6 +51,31 @@ impl WindowActionReader {
             );
         }
         Ok(actions)
+    }
+
+    /// Every action and the external identifiers, read as the superuser.
+    #[allow(clippy::type_complexity)]
+    async fn load(
+        scope: &mut RequestScope,
+    ) -> Result<(Vec<FieldValues>, HashMap<i64, String>), ApiError> {
+        let rows = scope
+            .environment
+            .search_read(
+                Self::ACTION_MODEL,
+                &Domain::all(),
+                &[
+                    "name",
+                    "path",
+                    "res_model",
+                    "view_mode",
+                    "domain",
+                    "context",
+                ],
+                &SearchOptions::new(),
+            )
+            .await?;
+        let xml_ids = Self::xml_ids(scope).await?;
+        Ok((rows, xml_ids))
     }
 
     /// `module.name` of every action loaded from a data file, by action id.

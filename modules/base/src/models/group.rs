@@ -1,16 +1,39 @@
-use crisol_core::typed::Many2many;
+use crisol_core::typed::{Many2many, Many2one};
 use crisol_macros::model;
 
-use super::User;
+use super::{GroupPrivilege, User};
 
-/// `res.groups`: access groups. A group implies others (Odoo's `implied_ids`).
-#[model(name = "res.groups", description = "Access group", order = "name")]
+/// `res.groups`: roles. A role implies others (Odoo's `implied_ids`) and may
+/// be one option of a privilege of the user form.
+#[model(
+    name = "res.groups",
+    description = "Role",
+    order = "privilege_id, sequence, name"
+)]
 pub struct Group {
     pub id: i64,
-    #[field(help = "Name of the group", required)]
+    #[field(help = "Name of the role", required, translate)]
     pub name: String,
-    #[field(string = "Application", help = "Area the group belongs to")]
-    pub category: Option<String>,
+    #[field(
+        string = "Privilege",
+        help = "Line of the user form this role is an option of",
+        index
+    )]
+    pub privilege_id: Many2one<GroupPrivilege>,
+    #[field(
+        string = "Sequence",
+        help = "Order among the options of the privilege",
+        default = 10
+    )]
+    pub sequence: i64,
+    #[field(string = "Comment", help = "What the role is for", text, translate)]
+    pub comment: Option<String>,
+    #[field(
+        string = "Share Group",
+        help = "Group of external users (portal, public)",
+        default = false
+    )]
+    pub share: bool,
     #[field(
         string = "Implied groups",
         help = "Members also get these groups",

@@ -1,12 +1,17 @@
+use std::sync::Arc;
+
 use crisol_core::{CodeTerm, ModuleManifest};
 use crisol_orm::{Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::models::{
-    AuditEntry, Company, Country, CountryGroup, CountryState, Currency, CurrencyRate,
-    ExternalIdentifier, Group, InstalledModule, Language, Menu, ModelAccess, Partner,
-    ReflectedField, ReflectedModel, ReflectedSelection, Sequence, Session, User, View,
-    WindowAction,
+    ApprovalRequest, AuditEntry, Company, Country, CountryGroup, CountryState, Currency,
+    CurrencyRate, ExternalIdentifier, FieldPermission, Grant, GrantCondition, Group,
+    GroupPrivilege, InstalledModule, Language, Menu, ModuleCategory, Partner, PermissionDelegation,
+    PermissionState, RecordShare, ReflectedField, ReflectedModel, ReflectedSelection, Sequence,
+    Session, Team, User, View, WindowAction,
 };
+
+use crate::services::{ApprovalExecutor, PermissionGeneration};
 
 /// Registers the base models, methods, data, views, menus and translations.
 pub struct BaseModule;
@@ -41,14 +46,25 @@ impl Module for BaseModule {
         registry.model(Language::definition());
         registry.model(Company::definition());
         registry.model(Partner::definition());
+        registry.model(ModuleCategory::definition());
+        registry.model(GroupPrivilege::definition());
         registry.model(Group::definition());
         registry.model(User::definition());
-        registry.model(ModelAccess::definition());
+        registry.model(Grant::definition());
+        registry.model(GrantCondition::definition());
+        registry.model(FieldPermission::definition());
+        registry.model(PermissionDelegation::definition());
+        registry.model(ApprovalRequest::definition());
+        registry.model(Team::definition());
+        registry.model(RecordShare::definition());
+        registry.model(PermissionState::definition());
         registry.model(Session::definition());
         registry.model(Sequence::definition());
         registry.model(AuditEntry::definition());
         Partner::register_methods(registry);
         WindowAction::register_methods(registry);
+        ApprovalRequest::register_methods(registry);
+        registry.change_observer(Arc::new(PermissionGeneration));
     }
 
     fn data_files(&self) -> Vec<ModuleDataFile> {
@@ -73,10 +89,14 @@ impl Module for BaseModule {
                 "data/res_lang_data.xml",
                 include_str!("../data/res_lang_data.xml"),
             ),
+            ModuleDataFile::new(
+                "security/base_groups.xml",
+                include_str!("../security/base_groups.xml"),
+            ),
             ModuleDataFile::new("data/base_data.xml", include_str!("../data/base_data.xml")),
             ModuleDataFile::new(
-                "security/ir.model.access.csv",
-                include_str!("../security/ir.model.access.csv"),
+                "security/base_security.xml",
+                include_str!("../security/base_security.xml"),
             ),
             ModuleDataFile::new(
                 "views/partner_views.xml",
@@ -89,6 +109,10 @@ impl Module for BaseModule {
             ModuleDataFile::new(
                 "views/settings_views.xml",
                 include_str!("../views/settings_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/security_views.xml",
+                include_str!("../views/security_views.xml"),
             ),
             ModuleDataFile::new("data/menus.xml", include_str!("../data/menus.xml")),
         ]
@@ -103,6 +127,8 @@ impl Module for BaseModule {
     }
 
     fn code_terms(&self) -> Vec<CodeTerm> {
-        WindowAction::MESSAGES.to_vec()
+        let mut terms = WindowAction::MESSAGES.to_vec();
+        terms.push(ApprovalExecutor::NOT_PENDING);
+        terms
     }
 }

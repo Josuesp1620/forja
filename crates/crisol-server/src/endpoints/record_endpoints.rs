@@ -3,9 +3,9 @@ use axum::extract::{Path, State};
 use axum::http::HeaderMap;
 use crisol_core::DomainParser;
 use crisol_orm::{MethodExposure, SearchOptions};
-use crisol_security::Permission;
 use serde_json::{Value as JsonValue, json};
 
+use crate::approval_requester::ApprovalRequester;
 use crate::audit_recorder::AuditRecorder;
 use crate::language_activation::LanguageActivation;
 use crate::request_scope::RequestScope;
@@ -16,8 +16,9 @@ use crate::requests::{
 use crate::serialization::{RecordSerializer, ValuesReader};
 use crate::{ApiError, ServerState};
 
-/// CRUD, name search and method calls on any model, with access checks
-/// and an audit entry for every change.
+/// CRUD, name search and method calls on any model. The ORM enforces the
+/// user's permissions; every change gets an audit entry, and operations
+/// that need an approval store an approval request.
 pub struct RecordEndpoints;
 
 impl RecordEndpoints {
@@ -28,7 +29,6 @@ impl RecordEndpoints {
         Json(request): Json<SearchReadRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        scope.ensure(&model, Permission::Read).await?;
         let schema = state.registry.model(&model)?;
         let domain = DomainParser::parse(&request.domain)?;
         let mut options = SearchOptions::new().limit(
@@ -61,7 +61,6 @@ impl RecordEndpoints {
         Json(request): Json<ReadRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        scope.ensure(&model, Permission::Read).await?;
         let schema = state.registry.model(&model)?;
         let fields: Vec<&str> = request.fields.iter().map(String::as_str).collect();
         let records = scope
@@ -81,15 +80,16 @@ impl RecordEndpoints {
         Json(request): Json<CreateRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        scope.ensure(&model, Permission::Create).await?;
         let values = ValuesReader::read(state.registry.model(&model)?, &request.values)?;
-        let created = scope
-            .environment
-            .create(&model, vec![values])
-            .await
-            .map_err(|error| {
-                ApiError::from(error).localized(&state.translations, &scope.user.lang)
-            })?;
+        let created = match scope.environment.create(&model, vec![values]).await {
+            Ok(created) => created,
+            Err(error) => {
+                let payload = JsonValue::Object(request.values);
+                return Err(
+                    ApprovalRequester::answer(&state, &scope.user, error, None, payload).await,
+                );
+            }
+        };
         AuditRecorder::record(
             &mut scope.environment,
             &model,
@@ -110,7 +110,6 @@ impl RecordEndpoints {
         Json(request): Json<WriteRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        scope.ensure(&model, Permission::Write).await?;
         let values = ValuesReader::read(state.registry.model(&model)?, &request.values)?;
         let written_fields: Vec<&str> = values.field_names().collect();
         let records = scope.environment.browse(&model, request.ids.clone());
@@ -120,12 +119,10 @@ impl RecordEndpoints {
         let activated =
             LanguageActivation::activated_by(&mut scope.environment, &model, &request.ids, &values)
                 .await?;
-        records
-            .write(&mut scope.environment, values.clone())
-            .await
-            .map_err(|error| {
-                ApiError::from(error).localized(&state.translations, &scope.user.lang)
-            })?;
+        if let Err(error) = records.write(&mut scope.environment, values.clone()).await {
+            let payload = JsonValue::Object(request.values);
+            return Err(ApprovalRequester::answer(&state, &scope.user, error, None, payload).await);
+        }
         LanguageActivation::load_terms(&mut scope.environment, &state, &activated).await?;
         AuditRecorder::record_changes(&mut scope.environment, &model, &previous, &values).await?;
         scope.commit().await?;
@@ -139,9 +136,17 @@ impl RecordEndpoints {
         Json(request): Json<IdsRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        scope.ensure(&model, Permission::Unlink).await?;
         let records = scope.environment.browse(&model, request.ids.clone());
-        records.unlink(&mut scope.environment).await?;
+        if let Err(error) = records.unlink(&mut scope.environment).await {
+            return Err(ApprovalRequester::answer(
+                &state,
+                &scope.user,
+                error,
+                None,
+                JsonValue::Null,
+            )
+            .await);
+        }
         AuditRecorder::record(
             &mut scope.environment,
             &model,
@@ -162,7 +167,6 @@ impl RecordEndpoints {
         Json(request): Json<NameSearchRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        scope.ensure(&model, Permission::Read).await?;
         let limit = request
             .limit
             .unwrap_or(NameSearchRequest::DEFAULT_LIMIT)
@@ -187,24 +191,30 @@ impl RecordEndpoints {
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
         let chain = state.registry.method(&model, &method)?;
-        let permission = match chain.exposure {
-            MethodExposure::Private => {
-                return Err(ApiError::not_found(format!(
-                    "`{model}.{method}` is not exposed"
-                )));
-            }
-            MethodExposure::Read => Permission::Read,
-            MethodExposure::Write => Permission::Write,
-        };
-        scope.ensure(&model, permission).await?;
+        if chain.exposure == MethodExposure::Private {
+            return Err(ApiError::not_found(format!(
+                "`{model}.{method}` is not exposed"
+            )));
+        }
+        let changes = chain.exposure == MethodExposure::Write;
         let records = scope.environment.browse(&model, request.ids.clone());
-        let result = records
+        let result = match records
             .call(&mut scope.environment, &method, request.arguments.clone())
             .await
-            .map_err(|error| {
-                ApiError::from(error).localized(&state.translations, &scope.user.lang)
-            })?;
-        if permission == Permission::Write {
+        {
+            Ok(result) => result,
+            Err(error) => {
+                return Err(ApprovalRequester::answer(
+                    &state,
+                    &scope.user,
+                    error,
+                    Some(&method),
+                    request.arguments,
+                )
+                .await);
+            }
+        };
+        if changes {
             AuditRecorder::record(
                 &mut scope.environment,
                 &model,
