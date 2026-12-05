@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { queryOptions } from '@tanstack/angular-query';
 import { ApiClient } from './apiClient';
-import type { MenuItem } from './types/menuItem';
+import type { MenuItem, WindowAction } from './types/menuItem';
 
 @Injectable({ providedIn: 'root' })
 export class MenuApi {
@@ -11,6 +11,14 @@ export class MenuApi {
     return queryOptions({
       queryKey: ['menus'] as const,
       queryFn: () => this.client.get<MenuItem[]>('/menus'),
+      staleTime: Infinity,
+    });
+  }
+
+  actionsQuery() {
+    return queryOptions({
+      queryKey: ['actions'] as const,
+      queryFn: () => this.client.get<WindowAction[]>('/actions'),
       staleTime: Infinity,
     });
   }
