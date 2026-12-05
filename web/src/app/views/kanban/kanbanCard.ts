@@ -14,7 +14,7 @@ export interface CardField {
 
 /** Kanban card as in the mockups: portrait column, name, contact lines with icons and badges. */
 @Component({
-  selector: 'fj-kanban-card',
+  selector: 'crisol-kanban-card',
   imports: [Badge, Icon],
   template: `
     <button type="button" class="flex h-full min-h-28 w-full items-stretch text-left" (click)="opened.emit()">
@@ -30,7 +30,7 @@ export interface CardField {
         @for (line of lines(); track line.name) {
           <span class="flex min-w-0 items-center gap-1.5 text-sm text-muted">
             @if (line.icon; as icon) {
-              <fj-icon [name]="icon" [size]="14" />
+              <crisol-icon [name]="icon" [size]="14" />
             }
             <span class="truncate">{{ line.text }}</span>
           </span>
@@ -38,7 +38,7 @@ export interface CardField {
         @if (badges().length > 0) {
           <span class="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
             @for (badge of badges(); track $index) {
-              <fj-badge>{{ badge }}</fj-badge>
+              <crisol-badge>{{ badge }}</crisol-badge>
             }
           </span>
         }

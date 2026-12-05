@@ -6,10 +6,10 @@ export type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger
 export type ButtonSize = 'md' | 'lg';
 
 @Component({
-  selector: 'button[fj-button], a[fj-button]',
+  selector: 'button[crisol-button], a[crisol-button]',
   imports: [Icon],
   template: `@if (icon(); as name) {
-      <fj-icon [name]="name" [size]="16" />
+      <crisol-icon [name]="name" [size]="16" />
     }
     <ng-content />`,
   host: { '[class]': 'classes()' },

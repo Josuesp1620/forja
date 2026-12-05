@@ -4,7 +4,7 @@ import { Icon } from '../icon/icon';
 export type SortDirection = 'asc' | 'desc' | null;
 
 @Component({
-  selector: 'th[fj-sort-header]',
+  selector: 'th[crisol-sort-header]',
   imports: [Icon],
   template: `
     <button
@@ -15,7 +15,7 @@ export type SortDirection = 'asc' | 'desc' | null;
     >
       <span class="truncate">{{ label() }}</span>
       @if (direction(); as current) {
-        <fj-icon [name]="current === 'asc' ? 'chevronUp' : 'chevronDown'" [size]="14" />
+        <crisol-icon [name]="current === 'asc' ? 'chevronUp' : 'chevronDown'" [size]="14" />
       }
     </button>
   `,

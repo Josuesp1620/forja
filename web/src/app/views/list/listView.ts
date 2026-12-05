@@ -19,7 +19,7 @@ export interface RecordOpening {
 
 /** Desktop list: sortable columns, selection, optional columns, groups with totals and a footer total. */
 @Component({
-  selector: 'fj-list-view',
+  selector: 'crisol-list-view',
   imports: [Checkbox, ListGroup, ListRow, OptionalColumns, SortHeader, TranslocoPipe],
   templateUrl: './listView.html',
   host: { class: 'block' },

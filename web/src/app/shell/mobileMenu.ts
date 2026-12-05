@@ -9,7 +9,7 @@ import type { NavigationEntry } from './navigationEntry';
 
 /** Phone drawer with the menus the desktop navbar shows as links and dropdowns. */
 @Component({
-  selector: 'fj-mobile-menu',
+  selector: 'crisol-mobile-menu',
   imports: [CdkTrapFocus, Icon, IconButton, RouterLink, TranslocoPipe],
   template: `
     <button
@@ -32,7 +32,7 @@ import type { NavigationEntry } from './navigationEntry';
           <span class="text-xl font-semibold">{{ currentApp.name }}</span>
         }
         <button
-          fj-icon-button
+          crisol-icon-button
           type="button"
           icon="close"
           variant="ghost"
@@ -46,7 +46,7 @@ import type { NavigationEntry } from './navigationEntry';
         class="flex h-11 items-center gap-2.5 rounded-lg px-2.5 font-medium hover:bg-sunken"
         (click)="closed.emit()"
       >
-        <fj-icon name="apps" />{{ 'shell.home' | transloco }}
+        <crisol-icon name="apps" />{{ 'shell.home' | transloco }}
       </a>
       @for (entry of entries(); track entry.label) {
         @if (entry.kind === 'link') {

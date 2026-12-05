@@ -1,12 +1,12 @@
-<fj-control-panel>
+<crisol-control-panel>
   <div panelStart class="flex min-w-0 items-center gap-2.5">
-    <fj-breadcrumbs [crumbs]="[{ label: 'settings.title' | transloco, url: null }]" />
+    <crisol-breadcrumbs [crumbs]="[{ label: 'settings.title' | transloco, url: null }]" />
   </div>
   <div panelCenter>
     <label
       class="flex h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-2.5 focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft"
     >
-      <fj-icon name="search" class="text-subtle" />
+      <crisol-icon name="search" class="text-subtle" />
       <input
         class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-subtle"
         type="search"
@@ -17,7 +17,7 @@
     </label>
   </div>
   <div panelEnd></div>
-</fj-control-panel>
+</crisol-control-panel>
 
 @if (viewport.isPhone()) {
   <nav
@@ -49,7 +49,7 @@
           [attr.aria-current]="app.id === selectedAppId() ? 'page' : null"
           (click)="selectedAppId.set(app.id)"
         >
-          <fj-app-tile size="xs" [icon]="app.icon" [color]="app.color" />
+          <crisol-app-tile size="xs" [icon]="app.icon" [color]="app.color" />
           {{ app.label }}
         </button>
       }
@@ -57,7 +57,7 @@
   }
   <main class="overflow-y-auto bg-surface md:bg-canvas">
     @if (selectedAppId() !== generalKey) {
-      <fj-empty-state
+      <crisol-empty-state
         icon="gear"
         [title]="'settings.noAppSettings' | transloco"
         [description]="'settings.noAppSettingsHint' | transloco"
@@ -67,17 +67,17 @@
         <h2 class="border-b border-line bg-sunken px-4 py-2.25 text-lg font-semibold md:px-8">{{ section.title }}</h2>
         <div class="grid gap-x-12 gap-y-1 px-4 pt-3.5 pb-4 md:grid-cols-2 md:px-8 md:pt-5 md:pb-6.5">
           @for (block of section.blocks; track block.key) {
-            <fj-settings-block [title]="block.title" [description]="block.description">
+            <crisol-settings-block [title]="block.title" [description]="block.description">
               @switch (block.key) {
                 @case ('invite') {
                   <div class="flex items-center gap-2">
-                    <input fjInput type="email" disabled [placeholder]="'settings.invitePlaceholder' | transloco" />
+                    <input crisolInput type="email" disabled [placeholder]="'settings.invitePlaceholder' | transloco" />
                     <button
-                      fj-button
+                      crisol-button
                       type="button"
                       variant="primary"
                       disabled
-                      [fjTooltip]="'common.comingSoon' | transloco"
+                      [crisolTooltip]="'common.comingSoon' | transloco"
                     >
                       {{ 'settings.invite' | transloco }}
                     </button>
@@ -90,12 +90,12 @@
                       class="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
                       [routerLink]="url"
                     >
-                      <fj-icon name="arrowRight" [size]="15" />{{ 'settings.manageUsers' | transloco }}
+                      <crisol-icon name="arrowRight" [size]="15" />{{ 'settings.manageUsers' | transloco }}
                     </a>
                   }
                 }
                 @case ('languages') {
-                  <fj-select
+                  <crisol-select
                     class="max-w-60"
                     [ariaLabel]="'settings.uiLanguage' | transloco"
                     [options]="languageOptions"
@@ -109,7 +109,7 @@
                       class="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
                       [routerLink]="url"
                     >
-                      <fj-icon name="arrowRight" [size]="15" />{{ 'settings.updateCompany' | transloco }}
+                      <crisol-icon name="arrowRight" [size]="15" />{{ 'settings.updateCompany' | transloco }}
                     </a>
                   }
                 }
@@ -119,14 +119,14 @@
                       class="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
                       [routerLink]="url"
                     >
-                      <fj-icon name="arrowRight" [size]="15" />{{ 'settings.manageCompanies' | transloco }}
+                      <crisol-icon name="arrowRight" [size]="15" />{{ 'settings.manageCompanies' | transloco }}
                     </a>
                   }
                 }
                 @case ('developer') {
                   <button
                     blockToggle
-                    fj-toggle
+                    crisol-toggle
                     [checked]="developerMode.enabled()"
                     [attr.aria-label]="block.title"
                     (checkedChange)="developerMode.set($event)"
@@ -138,16 +138,16 @@
                       class="inline-flex items-center gap-1.5 font-medium text-accent hover:underline"
                       [routerLink]="url"
                     >
-                      <fj-icon name="arrowRight" [size]="15" />{{ 'settings.openAudit' | transloco }}
+                      <crisol-icon name="arrowRight" [size]="15" />{{ 'settings.openAudit' | transloco }}
                     </a>
                   }
                 }
               }
-            </fj-settings-block>
+            </crisol-settings-block>
           }
         </div>
       } @empty {
-        <fj-empty-state icon="search" [title]="'settings.noMatches' | transloco" />
+        <crisol-empty-state icon="search" [title]="'settings.noMatches' | transloco" />
       }
     }
   </main>

@@ -4,7 +4,7 @@ import { Icon } from '../../design/icon/icon';
 import type { CollectionViewType } from './collectionState';
 
 @Component({
-  selector: 'fj-view-switcher',
+  selector: 'crisol-view-switcher',
   imports: [Icon, TranslocoPipe],
   template: `
     @for (viewType of viewTypes(); track viewType) {
@@ -18,7 +18,7 @@ import type { CollectionViewType } from './collectionState';
         [attr.title]="'views.' + viewType | transloco"
         (click)="selected.emit(viewType)"
       >
-        <fj-icon [name]="viewType" />
+        <crisol-icon [name]="viewType" />
       </button>
     }
   `,

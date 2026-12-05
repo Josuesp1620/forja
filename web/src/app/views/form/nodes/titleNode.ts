@@ -7,18 +7,18 @@ import { FieldNode } from './fieldNode';
 
 /** `<h1>` of the sheet: the record portrait next to the name in large type. */
 @Component({
-  selector: 'fj-title-node',
+  selector: 'crisol-title-node',
   imports: [Avatar, FieldNode],
   template: `
     @if (portraitName(); as name) {
-      <fj-avatar class="max-md:hidden" size="portraitLarge" [name]="name" />
-      <fj-avatar class="md:hidden" size="portraitMedium" [name]="name" />
+      <crisol-avatar class="max-md:hidden" size="portraitLarge" [name]="name" />
+      <crisol-avatar class="md:hidden" size="portraitMedium" [name]="name" />
     } @else {
       <span class="size-14 rounded-3xl bg-sunken md:size-22" aria-hidden="true"></span>
     }
     <h1 class="min-w-0 self-center">
       @for (element of fields(); track $index) {
-        <fj-field-node [node]="element" display="title" />
+        <crisol-field-node [node]="element" display="title" />
       }
     </h1>
   `,

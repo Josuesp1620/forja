@@ -1,10 +1,10 @@
 <div
   class="flex h-9 items-center gap-1.5 overflow-hidden rounded-lg border border-line-strong bg-surface pl-2.5 focus-within:border-accent focus-within:ring-3 focus-within:ring-accent-soft"
 >
-  <fj-icon name="search" class="text-subtle" />
+  <crisol-icon name="search" class="text-subtle" />
   <div class="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
     @for (facet of facets(); track facet.key) {
-      <fj-facet-chip [facet]="facet" (removed)="state().removeFacet(facet.key, arch())" />
+      <crisol-facet-chip [facet]="facet" (removed)="state().removeFacet(facet.key, arch())" />
     }
     <input
       class="h-full min-w-24 flex-1 bg-transparent outline-none placeholder:text-subtle"
@@ -31,7 +31,7 @@
     [attr.aria-label]="'search.toggleMenu' | transloco"
     (click)="menuOpen.set(!menuOpen())"
   >
-    <fj-icon [name]="menuOpen() ? 'chevronUp' : 'chevronDown'" />
+    <crisol-icon [name]="menuOpen() ? 'chevronUp' : 'chevronDown'" />
   </button>
 </div>
 
@@ -60,5 +60,5 @@
 }
 
 @if (menuOpen()) {
-  <fj-search-menu [state]="state()" [arch]="arch()" [groupableFields]="groupableFields()" />
+  <crisol-search-menu [state]="state()" [arch]="arch()" [groupableFields]="groupableFields()" />
 }

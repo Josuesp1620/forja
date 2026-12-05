@@ -9,7 +9,7 @@ import { SearchMenu } from './searchMenu';
 
 /** Facet chips, free text that becomes a field search, and the toggle of the search menu. */
 @Component({
-  selector: 'fj-search-bar',
+  selector: 'crisol-search-bar',
   imports: [FacetChip, Icon, SearchMenu, TranslocoPipe],
   templateUrl: './searchBar.html',
   host: {

@@ -6,10 +6,10 @@ import { Avatar } from '../../design/avatar/avatar';
 
 /** One audit entry: who, when, and each tracked change as old → new. */
 @Component({
-  selector: 'fj-history-entry-item',
+  selector: 'crisol-history-entry-item',
   imports: [Avatar, TranslocoPipe],
   template: `
-    <fj-avatar size="entry" [name]="userName()" />
+    <crisol-avatar size="entry" [name]="userName()" />
     <div class="min-w-0">
       <p>
         <b class="font-semibold">{{ userName() }}</b>

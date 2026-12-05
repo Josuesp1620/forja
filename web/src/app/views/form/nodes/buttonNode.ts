@@ -5,11 +5,11 @@ import { FormContext } from '../formContext';
 
 /** `<button type="object">`: saves the record if needed, then calls the method. */
 @Component({
-  selector: 'fj-button-node',
+  selector: 'crisol-button-node',
   imports: [Button],
   template: `
     <button
-      fj-button
+      crisol-button
       type="button"
       [variant]="highlighted() ? 'primary' : 'soft'"
       [disabled]="form.busy()"

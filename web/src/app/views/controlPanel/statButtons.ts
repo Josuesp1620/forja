@@ -7,7 +7,7 @@ import { FormContext } from '../form/formContext';
 
 /** Smart buttons of `<div name="button_box">`: a figure (the button's field) over its label. */
 @Component({
-  selector: 'fj-stat-buttons',
+  selector: 'crisol-stat-buttons',
   template: `
     @for (button of buttons(); track $index) {
       <button

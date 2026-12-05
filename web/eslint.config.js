@@ -20,9 +20,9 @@ export default defineConfig(
     rules: {
       '@angular-eslint/component-selector': [
         'error',
-        { type: ['element', 'attribute'], prefix: 'fj', style: 'kebab-case' },
+        { type: ['element', 'attribute'], prefix: 'crisol', style: 'kebab-case' },
       ],
-      '@angular-eslint/directive-selector': ['error', { type: 'attribute', prefix: 'fj', style: 'camelCase' }],
+      '@angular-eslint/directive-selector': ['error', { type: 'attribute', prefix: 'crisol', style: 'camelCase' }],
       '@angular-eslint/prefer-on-push-component-change-detection': 'error',
       '@angular-eslint/prefer-signals': 'error',
       '@angular-eslint/no-host-metadata-property': 'off',

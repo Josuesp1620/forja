@@ -6,7 +6,7 @@ export type AppTileSize = 'lg' | 'md' | 'sm' | 'xs';
 
 /** App icon: a Lucide glyph in white on the app color, as root menus describe it. */
 @Component({
-  selector: 'fj-app-tile',
+  selector: 'crisol-app-tile',
   imports: [LucideDynamicIcon],
   template: `<svg
     [lucideIcon]="glyph()"

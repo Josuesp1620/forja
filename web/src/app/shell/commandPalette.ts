@@ -10,11 +10,11 @@ import type { MenuDestination } from './navigationEntry';
 
 /** Ctrl K: jump to any app or menu by name. */
 @Component({
-  selector: 'fj-command-palette',
+  selector: 'crisol-command-palette',
   imports: [AppTile, Icon, TranslocoPipe],
   template: `
     <div class="flex h-13 items-center gap-2.5 border-b border-line px-4">
-      <fj-icon name="search" class="text-muted" />
+      <crisol-icon name="search" class="text-muted" />
       <input
         class="min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-subtle"
         type="text"
@@ -49,7 +49,7 @@ import type { MenuDestination } from './navigationEntry';
           (click)="open(destination)"
           (keydown.enter)="open(destination)"
         >
-          <fj-app-tile size="xs" [icon]="destination.icon" [color]="destination.color" />
+          <crisol-app-tile size="xs" [icon]="destination.icon" [color]="destination.color" />
           <span class="font-medium">{{ destination.label }}</span>
           <span class="truncate text-sm text-subtle">{{ destination.path }}</span>
         </li>

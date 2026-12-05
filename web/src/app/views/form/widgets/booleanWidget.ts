@@ -3,10 +3,10 @@ import { Checkbox } from '../../../design/checkbox/checkbox';
 import { FieldWidget } from './fieldWidget';
 
 @Component({
-  selector: 'fj-boolean-widget',
+  selector: 'crisol-boolean-widget',
   imports: [Checkbox],
   template: `
-    <fj-checkbox
+    <crisol-checkbox
       [inputId]="inputId()"
       [checked]="value() === true"
       [disabled]="readonly()"

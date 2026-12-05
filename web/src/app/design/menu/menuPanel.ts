@@ -8,7 +8,7 @@ export type MenuPanelAlign = 'start' | 'end';
  * @angular/aria. Place it next to its `ngMenuTrigger` inside a `relative` wrapper.
  */
 @Component({
-  selector: 'fj-menu-panel',
+  selector: 'crisol-menu-panel',
   template: `<ng-content />`,
   hostDirectives: [{ directive: Menu, outputs: ['itemSelected'] }],
   host: {

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, model } from '@angular/core';
 
 @Component({
-  selector: 'button[fj-toggle]',
+  selector: 'button[crisol-toggle]',
   template: `<span
     class="absolute top-0.75 size-3.5 rounded-full bg-surface transition-[left]"
     [class]="checked() ? 'left-4.25' : 'left-0.75'"

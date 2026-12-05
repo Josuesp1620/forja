@@ -7,9 +7,9 @@ export type IconButtonSize = 'sm' | 'md' | 'lg';
 
 /** Square icon-only button; `label` is its accessible name and tooltip. */
 @Component({
-  selector: 'button[fj-icon-button], a[fj-icon-button]',
+  selector: 'button[crisol-icon-button], a[crisol-icon-button]',
   imports: [Icon],
-  template: `<fj-icon [name]="icon()" [size]="iconSize()" />`,
+  template: `<crisol-icon [name]="icon()" [size]="iconSize()" />`,
   host: {
     '[class]': 'classes()',
     '[attr.aria-label]': 'label()',

@@ -11,17 +11,17 @@ import { HistoryEntryItem } from './historyEntryItem';
 
 /** The record's history from the audit trail. Messages, notes and activities come later. */
 @Component({
-  selector: 'fj-chatter-panel',
+  selector: 'crisol-chatter-panel',
   imports: [Button, HistoryEntryItem, Skeleton, Tooltip, TranslocoPipe],
   template: `
     <div class="mb-3 flex flex-wrap items-center gap-1.5">
-      <button fj-button type="button" variant="primary" disabled [fjTooltip]="'common.comingSoon' | transloco">
+      <button crisol-button type="button" variant="primary" disabled [crisolTooltip]="'common.comingSoon' | transloco">
         {{ 'chatter.sendMessage' | transloco }}
       </button>
-      <button fj-button type="button" variant="soft" disabled [fjTooltip]="'common.comingSoon' | transloco">
+      <button crisol-button type="button" variant="soft" disabled [crisolTooltip]="'common.comingSoon' | transloco">
         {{ 'chatter.logNote' | transloco }}
       </button>
-      <button fj-button type="button" variant="soft" disabled [fjTooltip]="'common.comingSoon' | transloco">
+      <button crisol-button type="button" variant="soft" disabled [crisolTooltip]="'common.comingSoon' | transloco">
         {{ 'chatter.activity' | transloco }}
       </button>
     </div>
@@ -30,9 +30,9 @@ import { HistoryEntryItem } from './historyEntryItem';
     } @else if (history.isPending()) {
       @for (placeholder of [1, 2, 3]; track placeholder) {
         <div class="grid grid-cols-[32px_minmax(0,1fr)] gap-2.5 py-2">
-          <fj-skeleton class="size-8 rounded-lg" />
+          <crisol-skeleton class="size-8 rounded-lg" />
           <div class="flex flex-col gap-1.5">
-            <fj-skeleton class="h-3.5 w-1/3" /><fj-skeleton class="h-3.5 w-2/3" />
+            <crisol-skeleton class="h-3.5 w-1/3" /><crisol-skeleton class="h-3.5 w-2/3" />
           </div>
         </div>
       }
@@ -49,7 +49,7 @@ import { HistoryEntryItem } from './historyEntryItem';
             </p>
             <ol>
               @for (entry of day.entries; track entry.id) {
-                <li><fj-history-entry-item [entry]="entry" /></li>
+                <li><crisol-history-entry-item [entry]="entry" /></li>
               }
             </ol>
           </li>

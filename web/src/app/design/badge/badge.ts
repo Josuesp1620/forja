@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 export type BadgeTone = 'neutral' | 'accent' | 'warning' | 'success' | 'danger';
 
 @Component({
-  selector: 'fj-badge',
+  selector: 'crisol-badge',
   template: `<ng-content />`,
   host: { '[class]': 'classes()' },
   changeDetection: ChangeDetectionStrategy.OnPush,

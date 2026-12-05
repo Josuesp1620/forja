@@ -1,20 +1,20 @@
 @if (resolved(); as current) {
-  <fj-control-panel centerWidth="auto">
+  <crisol-control-panel centerWidth="auto">
     <div panelStart class="flex min-w-0 items-center gap-2.5">
       @if (viewport.isPhone()) {
-        <a fj-icon-button icon="chevronLeft" [routerLink]="actionUrl()" [label]="current.action.name"></a>
+        <a crisol-icon-button icon="chevronLeft" [routerLink]="actionUrl()" [label]="current.action.name"></a>
       } @else {
-        <button fj-button type="button" [disabled]="busy()" (click)="createRecord()">
+        <button crisol-button type="button" [disabled]="busy()" (click)="createRecord()">
           {{ 'common.new' | transloco }}
         </button>
       }
-      <fj-breadcrumbs [crumbs]="breadcrumbs()">
+      <crisol-breadcrumbs [crumbs]="breadcrumbs()">
         @if (!viewport.isPhone()) {
-          <fj-gear-menu [actions]="gearActions()" (selected)="runGearAction($event)" />
+          <crisol-gear-menu [actions]="gearActions()" (selected)="runGearAction($event)" />
         }
         @if (form.state.dirty() || isNew()) {
           <button
-            fj-icon-button
+            crisol-icon-button
             type="button"
             icon="save"
             variant="accent"
@@ -23,7 +23,7 @@
             (click)="save()"
           ></button>
           <button
-            fj-icon-button
+            crisol-icon-button
             type="button"
             icon="undo"
             variant="ghost"
@@ -32,18 +32,18 @@
             (click)="discard()"
           ></button>
         }
-      </fj-breadcrumbs>
+      </crisol-breadcrumbs>
     </div>
     <div panelCenter>
       @if (layout().buttonBox; as box) {
-        <fj-stat-buttons [box]="box" />
+        <crisol-stat-buttons [box]="box" />
       }
     </div>
     <div panelEnd class="flex items-center gap-2">
       @if (viewport.isPhone()) {
-        <fj-gear-menu [actions]="gearActions()" [boxed]="true" (selected)="runGearAction($event)" />
+        <crisol-gear-menu [actions]="gearActions()" [boxed]="true" (selected)="runGearAction($event)" />
       } @else if (position() >= 0) {
-        <fj-pager
+        <crisol-pager
           [label]="position() + 1 + ' / ' + recordIds().length"
           [hasPrevious]="position() > 0"
           [hasNext]="position() < recordIds().length - 1"
@@ -52,7 +52,7 @@
         />
       }
     </div>
-  </fj-control-panel>
+  </crisol-control-panel>
 
   <div class="min-h-0 flex-1 overflow-auto bg-surface md:bg-canvas md:p-4 xl:overflow-hidden">
     <div class="grid gap-4 xl:h-full xl:grid-cols-[minmax(0,1fr)_440px]">
@@ -60,10 +60,10 @@
         @if (layout().headerButtons.length > 0 || layout().statusbarFields.length > 0) {
           <div class="flex flex-wrap items-center gap-1.5 px-3 pt-3 md:mb-2.5 md:px-0 md:pt-0">
             @for (element of layout().headerButtons; track $index) {
-              <fj-form-node [node]="element" />
+              <crisol-form-node [node]="element" />
             }
             @for (element of layout().statusbarFields; track $index) {
-              <fj-statusbar class="ml-auto max-md:overflow-x-auto" [node]="element" />
+              <crisol-statusbar class="ml-auto max-md:overflow-x-auto" [node]="element" />
             }
           </div>
         }
@@ -72,7 +72,7 @@
             class="mx-3 mt-3 flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-danger md:mx-0 md:mt-0 md:mb-2.5"
             role="alert"
           >
-            <fj-icon name="error" [size]="16" class="mt-0.5" />{{ message }}
+            <crisol-icon name="error" [size]="16" class="mt-0.5" />{{ message }}
           </p>
         }
         @if (missingLabels().length > 0) {
@@ -80,7 +80,7 @@
             class="mx-3 mt-3 flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-danger md:mx-0 md:mt-0 md:mb-2.5"
             role="alert"
           >
-            <fj-icon name="error" [size]="16" class="mt-0.5" />{{
+            <crisol-icon name="error" [size]="16" class="mt-0.5" />{{
               'form.missingRequired' | transloco: { fields: missingLabels().join(', ') }
             }}
           </p>
@@ -89,28 +89,28 @@
           class="relative flex-1 bg-surface p-3 md:rounded-xl md:border md:border-line md:px-7 md:py-6 xl:overflow-auto"
         >
           @if (setupError(); as error) {
-            <fj-empty-state
+            <crisol-empty-state
               icon="error"
               tone="danger"
               [title]="'errors.recordTitle' | transloco"
               [description]="describe(error)"
             >
-              <button fj-button type="button" (click)="retry()">{{ 'common.retry' | transloco }}</button>
-            </fj-empty-state>
+              <button crisol-button type="button" (click)="retry()">{{ 'common.retry' | transloco }}</button>
+            </crisol-empty-state>
           } @else if (notFound()) {
-            <fj-empty-state [title]="'form.notFound' | transloco" [description]="'form.notFoundHint' | transloco">
-              <a fj-button [routerLink]="actionUrl()">{{ current.action.name }}</a>
-            </fj-empty-state>
+            <crisol-empty-state [title]="'form.notFound' | transloco" [description]="'form.notFoundHint' | transloco">
+              <a crisol-button [routerLink]="actionUrl()">{{ current.action.name }}</a>
+            </crisol-empty-state>
           } @else if (loading()) {
-            <fj-form-skeleton />
+            <crisol-form-skeleton />
           } @else {
             @for (element of layout().sheetNodes; track $index) {
-              <fj-form-node [node]="element" />
+              <crisol-form-node [node]="element" />
             }
           }
         </div>
       </div>
-      <fj-chatter-panel
+      <crisol-chatter-panel
         class="border-t border-line bg-surface p-3 md:rounded-xl md:border md:p-4 xl:overflow-auto xl:border-0 xl:bg-transparent xl:p-0"
         [model]="current.action.model"
         [recordId]="recordId()"
@@ -120,10 +120,18 @@
 
   @if (viewport.isPhone() && form.state.dirty()) {
     <div class="sticky bottom-0 z-20 flex gap-2 border-t border-line bg-surface p-3">
-      <button fj-button type="button" variant="primary" size="lg" class="flex-1" [disabled]="busy()" (click)="save()">
+      <button
+        crisol-button
+        type="button"
+        variant="primary"
+        size="lg"
+        class="flex-1"
+        [disabled]="busy()"
+        (click)="save()"
+      >
         {{ 'form.save' | transloco }}
       </button>
-      <button fj-button type="button" size="lg" class="flex-1" [disabled]="busy()" (click)="discard()">
+      <button crisol-button type="button" size="lg" class="flex-1" [disabled]="busy()" (click)="discard()">
         {{ 'form.discard' | transloco }}
       </button>
     </div>

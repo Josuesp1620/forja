@@ -1,13 +1,15 @@
 @if (resolved(); as current) {
-  <fj-control-panel>
+  <crisol-control-panel>
     <div panelStart class="flex min-w-0 items-center gap-2.5">
-      <button fj-button type="button" variant="primary" (click)="createRecord()">{{ 'common.new' | transloco }}</button>
+      <button crisol-button type="button" variant="primary" (click)="createRecord()">
+        {{ 'common.new' | transloco }}
+      </button>
       @if (viewport.isPhone()) {
-        <fj-gear-menu [actions]="bulkActions.actions()" [boxed]="true" (selected)="bulkActions.run($event)" />
+        <crisol-gear-menu [actions]="bulkActions.actions()" [boxed]="true" (selected)="bulkActions.run($event)" />
       } @else {
-        <fj-breadcrumbs [crumbs]="[{ label: current.action.name, url: null }]">
-          <fj-gear-menu [actions]="bulkActions.actions()" (selected)="bulkActions.run($event)" />
-        </fj-breadcrumbs>
+        <crisol-breadcrumbs [crumbs]="[{ label: current.action.name, url: null }]">
+          <crisol-gear-menu [actions]="bulkActions.actions()" (selected)="bulkActions.run($event)" />
+        </crisol-breadcrumbs>
       }
       @if (selection.count() > 0) {
         <span
@@ -15,7 +17,7 @@
         >
           {{ selectionLabel() }}
           <button
-            fj-icon-button
+            crisol-icon-button
             type="button"
             icon="close"
             variant="accent"
@@ -29,11 +31,11 @@
     </div>
     <div panelCenter>
       @if (!viewport.isPhone()) {
-        <fj-search-bar [state]="state()" [arch]="searchArch()" [groupableFields]="groupableFields()" />
+        <crisol-search-bar [state]="state()" [arch]="searchArch()" [groupableFields]="groupableFields()" />
       }
     </div>
     <div panelEnd class="flex items-center gap-2">
-      <fj-pager
+      <crisol-pager
         [label]="pagerLabel()"
         [hasPrevious]="state().offset() > 0"
         [hasNext]="!grouping() && state().offset() + pageSize < total()"
@@ -43,19 +45,23 @@
       @if (viewTypes().length > 1) {
         @if (viewport.isPhone()) {
           <button
-            fj-icon-button
+            crisol-icon-button
             type="button"
             [icon]="otherViewType()"
             [label]="'views.' + otherViewType() | transloco"
             (click)="state().viewType.set(otherViewType())"
           ></button>
         } @else {
-          <fj-view-switcher [viewTypes]="viewTypes()" [active]="viewType()" (selected)="state().viewType.set($event)" />
+          <crisol-view-switcher
+            [viewTypes]="viewTypes()"
+            [active]="viewType()"
+            (selected)="state().viewType.set($event)"
+          />
         }
       }
       @if (viewport.isPhone()) {
         <button
-          fj-icon-button
+          crisol-icon-button
           type="button"
           icon="search"
           [label]="'search.label' | transloco"
@@ -64,62 +70,62 @@
         ></button>
       }
     </div>
-  </fj-control-panel>
+  </crisol-control-panel>
 
   @if (
     viewport.isPhone() &&
     (phoneSearchOpen() || state().fieldSearches().length + state().activeFilters().length > 0 || state().groupBy())
   ) {
     <div class="border-b border-line bg-surface px-3 py-2.5">
-      <fj-search-bar [state]="state()" [arch]="searchArch()" [groupableFields]="groupableFields()" />
+      <crisol-search-bar [state]="state()" [arch]="searchArch()" [groupableFields]="groupableFields()" />
     </div>
   }
 
   <div class="min-h-0 flex-1 overflow-auto md:p-4" [class.p-2.5]="viewType() === 'kanban'">
     @if (setupError(); as error) {
-      <fj-empty-state
+      <crisol-empty-state
         icon="error"
         tone="danger"
         [title]="'errors.viewTitle' | transloco"
         [description]="describe(error)"
       >
-        <button fj-button type="button" (click)="retrySetup()">{{ 'common.retry' | transloco }}</button>
-      </fj-empty-state>
+        <button crisol-button type="button" (click)="retrySetup()">{{ 'common.retry' | transloco }}</button>
+      </crisol-empty-state>
     } @else if (loading()) {
       @if (viewType() === 'kanban') {
-        <fj-kanban-skeleton />
+        <crisol-kanban-skeleton />
       } @else {
-        <fj-list-skeleton [columnCount]="skeletonColumnCount()" />
+        <crisol-list-skeleton [columnCount]="skeletonColumnCount()" />
       }
     } @else if (recordsQuery.isError() && !grouping()) {
-      <fj-empty-state
+      <crisol-empty-state
         icon="error"
         tone="danger"
         [title]="'errors.recordsTitle' | transloco"
         [description]="describe(recordsQuery.error())"
       >
-        <button fj-button type="button" (click)="recordsQuery.refetch()">{{ 'common.retry' | transloco }}</button>
-      </fj-empty-state>
+        <button crisol-button type="button" (click)="recordsQuery.refetch()">{{ 'common.retry' | transloco }}</button>
+      </crisol-empty-state>
     } @else if (isEmpty()) {
       @if (hasFacets()) {
-        <fj-empty-state
+        <crisol-empty-state
           icon="search"
           [title]="'collection.noResults' | transloco"
           [description]="'collection.noResultsHint' | transloco"
         >
-          <button fj-button type="button" (click)="state().clearSearch()">
+          <button crisol-button type="button" (click)="state().clearSearch()">
             {{ 'collection.clearSearch' | transloco }}
           </button>
-        </fj-empty-state>
+        </crisol-empty-state>
       } @else {
-        <fj-empty-state [title]="'collection.empty' | transloco" [description]="'collection.emptyHint' | transloco">
-          <button fj-button type="button" variant="primary" icon="plus" (click)="createRecord()">
+        <crisol-empty-state [title]="'collection.empty' | transloco" [description]="'collection.emptyHint' | transloco">
+          <button crisol-button type="button" variant="primary" icon="plus" (click)="createRecord()">
             {{ 'common.new' | transloco }}
           </button>
-        </fj-empty-state>
+        </crisol-empty-state>
       }
     } @else if (viewType() === 'kanban') {
-      <fj-kanban-view
+      <crisol-kanban-view
         [model]="current.action.model"
         [domain]="domain()"
         [fields]="cardFields()"
@@ -133,7 +139,7 @@
       <div>
         @if (grouping(); as groupResult) {
           @for (group of groupResult.groups; track group.label) {
-            <fj-mobile-list-group
+            <crisol-mobile-list-group
               [model]="current.action.model"
               [baseDomain]="domain()"
               [group]="group"
@@ -144,7 +150,7 @@
           }
         } @else {
           @for (record of records(); track record.id) {
-            <fj-mobile-record-row
+            <crisol-mobile-record-row
               [record]="record"
               [columns]="columns()"
               (opened)="openRecord({ recordId: record.id, recordIds: recordIds() })"
@@ -153,7 +159,7 @@
         }
       </div>
     } @else {
-      <fj-list-view
+      <crisol-list-view
         [model]="current.action.model"
         [domain]="domain()"
         [columns]="columns()"
@@ -171,13 +177,13 @@
     }
   </div>
 } @else if (menuStore.isPending()) {
-  <fj-list-skeleton class="m-4" />
+  <crisol-list-skeleton class="m-4" />
 } @else {
-  <fj-empty-state
+  <crisol-empty-state
     icon="error"
     [title]="'action.notFound' | transloco"
     [description]="'action.notFoundHint' | transloco"
   >
-    <a fj-button routerLink="/">{{ 'notFound.home' | transloco }}</a>
-  </fj-empty-state>
+    <a crisol-button routerLink="/">{{ 'notFound.home' | transloco }}</a>
+  </crisol-empty-state>
 }

@@ -8,7 +8,7 @@ import { MenuPanel } from '../design/menu/menuPanel';
 import type { NavigationSection } from './navigationEntry';
 
 @Component({
-  selector: 'fj-navbar-dropdown',
+  selector: 'crisol-navbar-dropdown',
   imports: [Icon, MenuHeading, MenuItem, MenuPanel, MenuTrigger],
   template: `
     <button
@@ -21,18 +21,18 @@ import type { NavigationSection } from './navigationEntry';
       [menu]="panel.menu"
     >
       {{ label() }}
-      <fj-icon name="chevronDown" [size]="14" />
+      <crisol-icon name="chevronDown" [size]="14" />
     </button>
-    <fj-menu-panel #panel width="w-70" (itemSelected)="open($event)">
+    <crisol-menu-panel #panel width="w-70" (itemSelected)="open($event)">
       @for (section of sections(); track $index) {
         @if (section.heading; as heading) {
-          <fj-menu-heading>{{ heading }}</fj-menu-heading>
+          <crisol-menu-heading>{{ heading }}</crisol-menu-heading>
         }
         @for (link of section.links; track link.url) {
-          <fj-menu-item [value]="link.url">{{ link.label }}</fj-menu-item>
+          <crisol-menu-item [value]="link.url">{{ link.label }}</crisol-menu-item>
         }
       }
-    </fj-menu-panel>
+    </crisol-menu-panel>
   `,
   host: { class: 'relative' },
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -2,19 +2,19 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { Skeleton } from '../../design/skeleton/skeleton';
 
 @Component({
-  selector: 'fj-list-skeleton',
+  selector: 'crisol-list-skeleton',
   imports: [Skeleton],
   template: `
     <div class="flex h-9.5 items-center gap-6 border-b border-line px-3.5">
       @for (column of columnSlots(); track $index) {
-        <fj-skeleton class="h-3 flex-1" />
+        <crisol-skeleton class="h-3 flex-1" />
       }
     </div>
     @for (row of rows; track row) {
       <div class="flex h-10 items-center gap-6 border-b border-line px-3.5 last:border-b-0">
-        <fj-skeleton class="size-4" />
+        <crisol-skeleton class="size-4" />
         @for (column of columnSlots(); track $index) {
-          <fj-skeleton class="h-3.5 flex-1" />
+          <crisol-skeleton class="h-3.5 flex-1" />
         }
       </div>
     }

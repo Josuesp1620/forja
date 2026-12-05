@@ -11,7 +11,7 @@ import { MenuSeparator } from '../design/menu/menuSeparator';
 import { MenuStore } from './menuStore';
 
 @Component({
-  selector: 'fj-systray',
+  selector: 'crisol-systray',
   imports: [Avatar, Icon, MenuItem, MenuPanel, MenuSeparator, MenuTrigger, TranslocoPipe],
   template: `
     @if (sessionStore.company(); as company) {
@@ -26,23 +26,23 @@ import { MenuStore } from './menuStore';
           [menu]="panel.menu"
           [attr.aria-label]="'shell.userMenu' | transloco"
         >
-          <fj-avatar [name]="user.name" />
+          <crisol-avatar [name]="user.name" />
         </button>
-        <fj-menu-panel #panel align="end" (itemSelected)="choose($event)">
+        <crisol-menu-panel #panel align="end" (itemSelected)="choose($event)">
           <div class="px-2.5 pt-1 pb-2">
             <p class="font-semibold">{{ user.name }}</p>
             <p class="text-sm text-muted">{{ user.login }}</p>
           </div>
-          <fj-menu-separator />
+          <crisol-menu-separator />
           @if (settingsUrl(); as url) {
-            <fj-menu-item [value]="url"
-              ><fj-icon name="gear" [size]="16" />{{ 'shell.settings' | transloco }}</fj-menu-item
+            <crisol-menu-item [value]="url"
+              ><crisol-icon name="gear" [size]="16" />{{ 'shell.settings' | transloco }}</crisol-menu-item
             >
           }
-          <fj-menu-item value="logout"
-            ><fj-icon name="logout" [size]="16" />{{ 'shell.logout' | transloco }}</fj-menu-item
+          <crisol-menu-item value="logout"
+            ><crisol-icon name="logout" [size]="16" />{{ 'shell.logout' | transloco }}</crisol-menu-item
           >
-        </fj-menu-panel>
+        </crisol-menu-panel>
       </div>
     }
   `,

@@ -3,11 +3,11 @@ import { Input } from '../../../design/input/input';
 import { FieldWidget } from './fieldWidget';
 
 @Component({
-  selector: 'fj-char-widget',
+  selector: 'crisol-char-widget',
   imports: [Input],
   template: `
     <input
-      fjInput
+      crisolInput
       type="text"
       [appearance]="display() === 'title' ? 'title' : 'inline'"
       [id]="inputId()"

@@ -3,14 +3,14 @@ import { Icon } from '../icon/icon';
 import type { IconName } from '../icon/iconSet';
 
 @Component({
-  selector: 'fj-empty-state',
+  selector: 'crisol-empty-state',
   imports: [Icon],
   template: `
     <span
       class="grid size-12 place-items-center rounded-2xl"
       [class]="tone() === 'danger' ? 'bg-danger-soft text-danger' : 'bg-accent-soft text-accent'"
     >
-      <fj-icon [name]="icon()" [size]="22" />
+      <crisol-icon [name]="icon()" [size]="22" />
     </span>
     <p class="mt-3 text-xl font-semibold">{{ title() }}</p>
     @if (description(); as text) {

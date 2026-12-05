@@ -9,7 +9,7 @@ export interface Breadcrumb {
 
 /** Parent links on a small line and the current screen in bold, followed by projected controls (gear, save). */
 @Component({
-  selector: 'fj-breadcrumbs',
+  selector: 'crisol-breadcrumbs',
   imports: [RouterLink, TranslocoPipe],
   template: `
     <nav class="flex min-w-0 flex-col leading-tight" [attr.aria-label]="'shell.breadcrumbs' | transloco">

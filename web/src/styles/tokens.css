@@ -1,4 +1,4 @@
-/* Design tokens of the approved Forja product proposal. Tailwind's defaults are removed so only these exist. */
+/* Design tokens of the approved Crisol product proposal. Tailwind's defaults are removed so only these exist. */
 @theme static {
   --color-*: initial;
   --color-canvas: #f5f6f8;

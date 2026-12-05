@@ -15,22 +15,22 @@ import { TitleNode } from './titleNode';
  * instead of importing this component, which keeps the recursion in one place.
  */
 @Component({
-  selector: 'fj-form-node',
+  selector: 'crisol-form-node',
   imports: [ButtonNode, FieldNode, GroupNode, NotebookNode, TitleNode],
   template: `
     @if (!invisible()) {
       @switch (node().tag) {
         @case ('field') {
-          <fj-field-node [node]="node()" [display]="display()" />
+          <crisol-field-node [node]="node()" [display]="display()" />
         }
         @case ('group') {
-          <fj-group-node [node]="node()" [childTemplate]="childTemplate" />
+          <crisol-group-node [node]="node()" [childTemplate]="childTemplate" />
         }
         @case ('notebook') {
-          <fj-notebook-node [node]="node()" [childTemplate]="childTemplate" />
+          <crisol-notebook-node [node]="node()" [childTemplate]="childTemplate" />
         }
         @case ('h1') {
-          <fj-title-node [node]="node()" />
+          <crisol-title-node [node]="node()" />
         }
         @case ('separator') {
           <h3 class="mt-5 mb-1 border-b border-line pb-1 text-sm font-semibold text-muted">
@@ -41,19 +41,19 @@ import { TitleNode } from './titleNode';
           <span class="text-muted">{{ node().attrs['string'] ?? text() }}</span>
         }
         @case ('button') {
-          <fj-button-node [node]="node()" />
+          <crisol-button-node [node]="node()" />
         }
         @case ('newline') {}
         @default {
           @for (child of children(); track $index) {
-            <fj-form-node [node]="child" [display]="display()" />
+            <crisol-form-node [node]="child" [display]="display()" />
           }
         }
       }
     }
 
     <ng-template #childTemplate let-element let-display="display">
-      <fj-form-node [node]="element" [display]="display" />
+      <crisol-form-node [node]="element" [display]="display" />
     </ng-template>
   `,
   host: { '[class]': "node().tag === 'field' || node().tag === 'group' ? 'contents' : 'block'" },

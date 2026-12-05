@@ -11,7 +11,7 @@ export type UiLanguage = 'es' | 'en';
  */
 @Injectable({ providedIn: 'root' })
 export class LocaleStore {
-  static readonly storageKey = 'forja.uiLanguage';
+  static readonly storageKey = 'crisol.uiLanguage';
   private readonly transloco = inject(TranslocoService);
   private readonly sessionApi = inject(SessionApi);
   // Reads the session the guard loads; it never fetches it itself, so the login page makes no extra request.

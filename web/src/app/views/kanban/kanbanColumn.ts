@@ -8,7 +8,7 @@ import { KanbanCard, type CardField } from './kanbanCard';
 
 /** A column of a grouped kanban: one group of read_group and its cards. */
 @Component({
-  selector: 'fj-kanban-column',
+  selector: 'crisol-kanban-column',
   imports: [KanbanCard, Skeleton],
   template: `
     <h3 class="flex items-center justify-between px-1 pb-2 font-semibold">
@@ -17,10 +17,10 @@ import { KanbanCard, type CardField } from './kanbanCard';
     </h3>
     <div class="flex flex-col gap-2.5">
       @if (groupRecords.query.isPending()) {
-        <fj-skeleton class="h-28 rounded-xl" />
+        <crisol-skeleton class="h-28 rounded-xl" />
       }
       @for (record of groupRecords.records(); track record.id) {
-        <fj-kanban-card
+        <crisol-kanban-card
           [record]="record"
           [fields]="fields()"
           (opened)="opened.emit({ recordId: record.id, recordIds: recordIds() })"

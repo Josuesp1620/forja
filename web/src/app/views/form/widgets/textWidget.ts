@@ -3,11 +3,11 @@ import { Input } from '../../../design/input/input';
 import { FieldWidget } from './fieldWidget';
 
 @Component({
-  selector: 'fj-text-widget',
+  selector: 'crisol-text-widget',
   imports: [Input],
   template: `
     <textarea
-      fjInput
+      crisolInput
       appearance="inline"
       rows="3"
       class="h-auto! py-1"

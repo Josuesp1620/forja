@@ -3,11 +3,11 @@ import { Input } from '../../../design/input/input';
 import { FieldWidget } from './fieldWidget';
 
 @Component({
-  selector: 'fj-date-widget',
+  selector: 'crisol-date-widget',
   imports: [Input],
   template: `
     <input
-      fjInput
+      crisolInput
       appearance="inline"
       type="date"
       [id]="inputId()"

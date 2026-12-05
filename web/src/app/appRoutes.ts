@@ -6,13 +6,13 @@ import { NotFoundPage } from './pages/notFound/notFoundPage';
 import { unsavedChangesGuard } from './views/form/unsavedChangesGuard';
 
 export const appRoutes: Routes = [
-  { path: 'login', component: LoginPage, title: 'Forja' },
-  { path: '', component: HomePage, canActivate: [sessionGuard], title: 'Forja' },
+  { path: 'login', component: LoginPage, title: 'Crisol' },
+  { path: '', component: HomePage, canActivate: [sessionGuard], title: 'Crisol' },
   {
     path: 'app/:menuId',
     loadComponent: () => import('./shell/appShell').then((module) => module.AppShell),
     canActivate: [sessionGuard],
-    title: 'Forja',
+    title: 'Crisol',
     children: [
       {
         path: 'action/:actionId',

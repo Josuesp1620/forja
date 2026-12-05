@@ -5,7 +5,7 @@ export type AvatarSize = 'initial' | 'user' | 'entry' | 'portraitSmall' | 'portr
 
 /** Initials on a color that is stable per name: people, companies and record portraits. */
 @Component({
-  selector: 'fj-avatar',
+  selector: 'crisol-avatar',
   template: `{{ text() }}`,
   host: {
     '[class]': 'classes()',

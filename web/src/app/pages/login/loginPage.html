@@ -3,7 +3,7 @@
 >
   <div class="flex items-center gap-2">
     <span class="grid size-10 place-items-center rounded-xl bg-accent text-lg font-bold">F</span>
-    <b class="text-lg">Forja</b>
+    <b class="text-lg">Crisol</b>
   </div>
   <p class="max-w-[12ch] text-4xl leading-[1.08] font-semibold tracking-tight md:text-5xl">
     {{ 'login.claim' | transloco }}
@@ -26,13 +26,13 @@
 
     @if (errorMessage(); as message) {
       <p class="mb-4 flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-danger" role="alert">
-        <fj-icon name="error" [size]="16" class="mt-0.5" />{{ message }}
+        <crisol-icon name="error" [size]="16" class="mt-0.5" />{{ message }}
       </p>
     }
 
     <label class="mb-1.5 block text-md font-medium" for="login">{{ 'login.login' | transloco }}</label>
     <input
-      fjInput
+      crisolInput
       id="login"
       name="login"
       autocomplete="username"
@@ -44,7 +44,7 @@
     />
     <label class="mb-1.5 block text-md font-medium" for="password">{{ 'login.password' | transloco }}</label>
     <input
-      fjInput
+      crisolInput
       id="password"
       name="password"
       type="password"
@@ -55,7 +55,7 @@
       [invalid]="errorMessage() !== null"
       (input)="password.set(inputValue($event))"
     />
-    <button fj-button type="submit" variant="primary" size="lg" class="w-full" [disabled]="submitting()">
+    <button crisol-button type="submit" variant="primary" size="lg" class="w-full" [disabled]="submitting()">
       {{ (submitting() ? 'login.submitting' : 'login.submit') | transloco }}
     </button>
   </form>

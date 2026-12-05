@@ -2,18 +2,18 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Skeleton } from '../../design/skeleton/skeleton';
 
 @Component({
-  selector: 'fj-kanban-skeleton',
+  selector: 'crisol-kanban-skeleton',
   imports: [Skeleton],
   template: `
     @for (card of cards; track card) {
       <div
         class="grid min-h-28 grid-cols-[76px_minmax(0,1fr)] overflow-hidden rounded-xl border border-line bg-surface"
       >
-        <fj-skeleton class="h-full rounded-none" />
+        <crisol-skeleton class="h-full rounded-none" />
         <div class="flex flex-col gap-2 p-3">
-          <fj-skeleton class="h-4 w-3/4" />
-          <fj-skeleton class="h-3 w-1/2" />
-          <fj-skeleton class="h-3 w-2/3" />
+          <crisol-skeleton class="h-4 w-3/4" />
+          <crisol-skeleton class="h-3 w-1/2" />
+          <crisol-skeleton class="h-3 w-2/3" />
         </div>
       </div>
     }

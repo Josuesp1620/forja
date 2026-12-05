@@ -7,11 +7,11 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "forja": {
+    "crisol": {
       "projectType": "application",
       "root": "",
       "sourceRoot": "src",
-      "prefix": "fj",
+      "prefix": "crisol",
       "schematics": {
         "@schematics/angular:component": {
           "style": "none",
@@ -47,8 +47,8 @@
             "proxyConfig": "proxy.conf.mjs"
           },
           "configurations": {
-            "production": { "buildTarget": "forja:build:production" },
-            "development": { "buildTarget": "forja:build:development" }
+            "production": { "buildTarget": "crisol:build:production" },
+            "development": { "buildTarget": "crisol:build:development" }
           },
           "defaultConfiguration": "development"
         },

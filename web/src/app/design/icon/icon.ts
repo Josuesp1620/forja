@@ -3,7 +3,7 @@ import { LucideDynamicIcon } from '@lucide/angular';
 import { uiIcons, type IconName } from './iconSet';
 
 @Component({
-  selector: 'fj-icon',
+  selector: 'crisol-icon',
   imports: [LucideDynamicIcon],
   template: `<svg [lucideIcon]="icon()" [size]="size()" [strokeWidth]="1.75" aria-hidden="true"></svg>`,
   host: { class: 'inline-flex shrink-0' },

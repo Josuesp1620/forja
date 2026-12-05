@@ -9,7 +9,7 @@ import { FieldWidget } from './fieldWidget';
 
 /** Tags: the related records' names as chips, removable, plus an autocomplete to add one. */
 @Component({
-  selector: 'fj-many2many-widget',
+  selector: 'crisol-many2many-widget',
   imports: [Icon, RecordAutocomplete, TranslocoPipe],
   template: `
     <div
@@ -28,13 +28,13 @@ import { FieldWidget } from './fieldWidget';
               [attr.aria-label]="'many2many.remove' | transloco: { name: tag[1] }"
               (click)="remove(tag[0])"
             >
-              <fj-icon name="close" [size]="12" />
+              <crisol-icon name="close" [size]="12" />
             </button>
           }
         </span>
       }
       @if (!readonly()) {
-        <fj-record-autocomplete
+        <crisol-record-autocomplete
           class="min-w-32 flex-1"
           [relation]="field().relation ?? ''"
           [inputId]="inputId()"

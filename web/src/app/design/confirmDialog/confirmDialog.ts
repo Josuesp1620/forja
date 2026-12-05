@@ -12,15 +12,15 @@ export interface ConfirmDialogData {
 }
 
 @Component({
-  selector: 'fj-confirm-dialog',
+  selector: 'crisol-confirm-dialog',
   imports: [Button, Dialog],
   template: `
-    <fj-dialog [title]="data.title">
+    <crisol-dialog [title]="data.title">
       {{ data.message }}
       <ng-container dialogActions>
-        <button fj-button type="button" (click)="dialogRef.close(false)">{{ data.cancelLabel }}</button>
+        <button crisol-button type="button" (click)="dialogRef.close(false)">{{ data.cancelLabel }}</button>
         <button
-          fj-button
+          crisol-button
           type="button"
           cdkFocusInitial
           [variant]="data.danger ? 'danger' : 'primary'"
@@ -29,7 +29,7 @@ export interface ConfirmDialogData {
           {{ data.confirmLabel }}
         </button>
       </ng-container>
-    </fj-dialog>
+    </crisol-dialog>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

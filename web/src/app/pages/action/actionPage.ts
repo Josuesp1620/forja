@@ -45,7 +45,7 @@ import { fieldElements } from '../../views/shared/archQueries';
 
 /** A window action shown as a list or kanban, with its control panel. */
 @Component({
-  selector: 'fj-action-page',
+  selector: 'crisol-action-page',
   imports: [
     Breadcrumbs,
     Button,

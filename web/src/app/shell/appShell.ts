@@ -5,10 +5,10 @@ import { MenuStore } from './menuStore';
 
 /** Layout of everything inside an app: its navbar on top and the routed screen below. */
 @Component({
-  selector: 'fj-app-shell',
+  selector: 'crisol-app-shell',
   imports: [Navbar, RouterOutlet],
   template: `
-    <fj-navbar [app]="app()" />
+    <crisol-navbar [app]="app()" />
     <main class="flex min-h-0 flex-1 flex-col"><router-outlet /></main>
   `,
   host: { class: 'flex h-dvh flex-col' },

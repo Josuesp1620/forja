@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
  * pager and view switcher. On phones the zones wrap into rows.
  */
 @Component({
-  selector: 'fj-control-panel',
+  selector: 'crisol-control-panel',
   template: `
     <div class="flex min-w-0 items-center gap-2"><ng-content select="[panelStart]" /></div>
     <div class="hidden min-w-0 md:block md:empty:hidden"><ng-content select="[panelCenter]" /></div>

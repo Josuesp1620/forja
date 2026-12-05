@@ -3,10 +3,10 @@ import { RecordAutocomplete } from './recordAutocomplete';
 import { FieldWidget } from './fieldWidget';
 
 @Component({
-  selector: 'fj-many2one-widget',
+  selector: 'crisol-many2one-widget',
   imports: [RecordAutocomplete],
   template: `
-    <fj-record-autocomplete
+    <crisol-record-autocomplete
       [relation]="field().relation ?? ''"
       [inputId]="inputId()"
       [displayText]="displayText()"

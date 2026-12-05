@@ -5,24 +5,24 @@ import { FieldWidget } from './fieldWidget';
 
 /** A select, or radios with `widget="radio"`. */
 @Component({
-  selector: 'fj-selection-widget',
+  selector: 'crisol-selection-widget',
   imports: [Radio, Select],
   template: `
     @if (node().attrs['widget'] === 'radio') {
       <div class="flex min-h-7.5 flex-wrap items-center gap-x-4" role="radiogroup">
         @for (option of options(); track option.value) {
-          <fj-radio
+          <crisol-radio
             [name]="inputId()"
             [checked]="option.value === selected()"
             [disabled]="readonly()"
             (selected)="choose(option.value)"
           >
             {{ option.label }}
-          </fj-radio>
+          </crisol-radio>
         }
       </div>
     } @else {
-      <fj-select
+      <crisol-select
         [selectId]="inputId()"
         [inline]="true"
         [options]="options()"

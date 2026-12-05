@@ -8,7 +8,7 @@ import type { RecordOpening } from './listView';
 import { MobileRecordRow } from './mobileRecordRow';
 
 @Component({
-  selector: 'fj-mobile-list-group',
+  selector: 'crisol-mobile-list-group',
   imports: [Icon, MobileRecordRow],
   template: `
     <button
@@ -17,12 +17,12 @@ import { MobileRecordRow } from './mobileRecordRow';
       [attr.aria-expanded]="expanded()"
       (click)="expanded.set(!expanded())"
     >
-      <fj-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="14" />
+      <crisol-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="14" />
       {{ group().label }} ({{ group().count }})
     </button>
     @if (expanded()) {
       @for (record of groupRecords.records(); track record.id) {
-        <fj-mobile-record-row
+        <crisol-mobile-record-row
           [record]="record"
           [columns]="columns()"
           (opened)="opened.emit({ recordId: record.id, recordIds: recordIds() })"

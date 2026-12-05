@@ -8,7 +8,7 @@ import type { SearchArch } from './searchArch';
 
 /** Filters, Group by and Favorites, opened from the search bar toggle. */
 @Component({
-  selector: 'fj-search-menu',
+  selector: 'crisol-search-menu',
   imports: [Icon, Select, Tooltip, TranslocoPipe],
   templateUrl: './searchMenu.html',
   host: {

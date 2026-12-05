@@ -7,7 +7,7 @@ export type InputAppearance = 'boxed' | 'inline' | 'title';
  * when read-only.
  */
 @Directive({
-  selector: 'input[fjInput], textarea[fjInput]',
+  selector: 'input[crisolInput], textarea[crisolInput]',
   host: {
     '[class]': 'classes()',
     '[attr.aria-invalid]': 'invalid() || null',

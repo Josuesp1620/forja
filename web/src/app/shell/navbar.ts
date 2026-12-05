@@ -10,7 +10,7 @@ import { NavbarDropdown } from './navbarDropdown';
 import { Systray } from './systray';
 
 @Component({
-  selector: 'fj-navbar',
+  selector: 'crisol-navbar',
   imports: [IconButton, MobileMenu, NavbarDropdown, RouterLink, RouterLinkActive, Systray, TranslocoPipe],
   templateUrl: './navbar.html',
   host: { class: 'block shrink-0' },

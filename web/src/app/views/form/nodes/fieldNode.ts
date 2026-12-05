@@ -10,7 +10,7 @@ import { widgetRegistry } from '../widgets/widgetRegistry';
 
 /** A field with its label (in groups) and the widget of its type; read-only simple values render as text. */
 @Component({
-  selector: 'fj-field-node',
+  selector: 'crisol-field-node',
   imports: [NgComponentOutlet],
   template: `
     @if (field(); as currentField) {

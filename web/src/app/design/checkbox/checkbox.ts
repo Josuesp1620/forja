@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, model } from '@angular/core'
 import { Icon } from '../icon/icon';
 
 @Component({
-  selector: 'fj-checkbox',
+  selector: 'crisol-checkbox',
   imports: [Icon],
   template: `
     <input
@@ -19,9 +19,9 @@ import { Icon } from '../icon/icon';
       (change)="toggle($event)"
     />
     @if (indeterminate()) {
-      <fj-icon name="minus" [size]="12" class="pointer-events-none absolute text-on-accent" />
+      <crisol-icon name="minus" [size]="12" class="pointer-events-none absolute text-on-accent" />
     } @else if (checked()) {
-      <fj-icon name="check" [size]="12" class="pointer-events-none absolute text-on-accent" />
+      <crisol-icon name="check" [size]="12" class="pointer-events-none absolute text-on-accent" />
     }
   `,
   host: { class: 'relative inline-grid size-4 shrink-0 place-items-center align-middle' },

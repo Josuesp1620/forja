@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MenuItem as AriaMenuItem } from '@angular/aria/menu';
 
 @Component({
-  selector: 'fj-menu-item',
+  selector: 'crisol-menu-item',
   template: `<ng-content />`,
   hostDirectives: [{ directive: AriaMenuItem, inputs: ['value', 'disabled'] }],
   host: {

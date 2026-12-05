@@ -25,7 +25,7 @@ import type { SettingsSection } from './settingsSection';
 
 /** General settings: apps on the left, sections of two-column blocks on the right, filtered by the search box. */
 @Component({
-  selector: 'fj-settings-view',
+  selector: 'crisol-settings-view',
   imports: [
     AppTile,
     Breadcrumbs,

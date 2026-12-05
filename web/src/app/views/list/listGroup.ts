@@ -12,7 +12,7 @@ import type { ListSelection } from './listSelection';
 
 /** A group of a grouped list: a collapsible header with count and totals, then its rows. */
 @Component({
-  selector: 'tbody[fj-list-group]',
+  selector: 'tbody[crisol-list-group]',
   imports: [Checkbox, Icon, ListRow, Skeleton],
   template: `
     <tr
@@ -21,7 +21,7 @@ import type { ListSelection } from './listSelection';
       (click)="expanded.set(!expanded())"
     >
       <td class="h-9 w-11 border-b border-line pl-3.5" (click)="$event.stopPropagation()">
-        <fj-checkbox
+        <crisol-checkbox
           [checked]="selection().allSelected(recordIds())"
           [indeterminate]="!selection().allSelected(recordIds()) && selection().someSelected(recordIds())"
           [disabled]="recordIds().length === 0"
@@ -31,7 +31,7 @@ import type { ListSelection } from './listSelection';
       </td>
       <td class="h-9 border-b border-line px-3" [attr.colspan]="labelSpan()">
         <span class="inline-flex items-center gap-1">
-          <fj-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="14" />
+          <crisol-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="14" />
           {{ group().label }} ({{ group().count }})
         </span>
       </td>
@@ -46,13 +46,13 @@ import type { ListSelection } from './listSelection';
       @if (groupRecords.query.isPending()) {
         <tr>
           <td class="border-b border-line px-3 py-3" [attr.colspan]="columns().length + 2">
-            <fj-skeleton class="h-4 w-1/3" />
+            <crisol-skeleton class="h-4 w-1/3" />
           </td>
         </tr>
       }
       @for (record of groupRecords.records(); track record.id) {
         <tr
-          fj-list-row
+          crisol-list-row
           [record]="record"
           [columns]="columns()"
           [selected]="selection().has(record.id)"

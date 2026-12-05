@@ -5,14 +5,14 @@ import type { ListColumn } from './listColumn';
 import { ListCell } from './listCell';
 
 @Component({
-  selector: 'tr[fj-list-row]',
+  selector: 'tr[crisol-list-row]',
   imports: [Checkbox, ListCell],
   template: `
     <td class="h-10 w-11 border-b border-line pl-3.5" (click)="$event.stopPropagation()">
-      <fj-checkbox [checked]="selected()" [label]="recordName()" (checkedChange)="toggled.emit($event)" />
+      <crisol-checkbox [checked]="selected()" [label]="recordName()" (checkedChange)="toggled.emit($event)" />
     </td>
     @for (column of columns(); track column.name) {
-      <td fj-list-cell [column]="column" [record]="record()"></td>
+      <td crisol-list-cell [column]="column" [record]="record()"></td>
     }
     <td class="border-b border-line"></td>
   `,

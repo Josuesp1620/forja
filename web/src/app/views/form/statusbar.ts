@@ -4,7 +4,7 @@ import { FormContext } from './formContext';
 
 /** `<field widget="statusbar">` in the header: the selection as arrow steps, clickable with `clickable="1"`. */
 @Component({
-  selector: 'fj-statusbar',
+  selector: 'crisol-statusbar',
   template: `
     @for (step of steps(); track step.value; let first = $first) {
       <button

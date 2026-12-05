@@ -12,11 +12,11 @@ import { Skeleton } from '../../../design/skeleton/skeleton';
  * `ngCombobox` because its options come from the server on every keystroke.
  */
 @Component({
-  selector: 'fj-record-autocomplete',
+  selector: 'crisol-record-autocomplete',
   imports: [Icon, Input, Skeleton, TranslocoPipe],
   template: `
     <input
-      fjInput
+      crisolInput
       appearance="inline"
       role="combobox"
       autocomplete="off"
@@ -43,7 +43,7 @@ import { Skeleton } from '../../../design/skeleton/skeleton';
         (mousedown)="$event.preventDefault()"
         (click)="cleared.emit()"
       >
-        <fj-icon name="close" [size]="14" />
+        <crisol-icon name="close" [size]="14" />
       </button>
     }
     @if (open()) {
@@ -54,8 +54,8 @@ import { Skeleton } from '../../../design/skeleton/skeleton';
       >
         @if (search.isPending()) {
           <li class="flex flex-col gap-2 px-2.5 py-2" aria-busy="true">
-            <fj-skeleton class="h-3.5 w-3/4" />
-            <fj-skeleton class="h-3.5 w-1/2" />
+            <crisol-skeleton class="h-3.5 w-3/4" />
+            <crisol-skeleton class="h-3.5 w-1/2" />
           </li>
         } @else if (search.isError()) {
           <li class="px-2.5 py-2 text-danger">{{ 'autocomplete.error' | transloco }}</li>

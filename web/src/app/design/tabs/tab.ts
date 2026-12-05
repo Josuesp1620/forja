@@ -3,7 +3,7 @@ import { Tab as AriaTab } from '@angular/aria/tabs';
 
 /** A tab of an `ngTabs` / `ngTabList` set (@angular/aria handles roles, selection and arrow keys). */
 @Component({
-  selector: 'fj-tab',
+  selector: 'crisol-tab',
   template: `<ng-content />`,
   hostDirectives: [{ directive: AriaTab, inputs: ['value', 'disabled'] }],
   host: {

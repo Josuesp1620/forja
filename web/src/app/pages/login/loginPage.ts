@@ -9,7 +9,7 @@ import { Icon } from '../../design/icon/icon';
 import { Input } from '../../design/input/input';
 
 @Component({
-  selector: 'fj-login-page',
+  selector: 'crisol-login-page',
   imports: [Button, Icon, Input, TranslocoPipe],
   templateUrl: './loginPage.html',
   host: { class: 'grid min-h-dvh bg-surface md:grid-cols-2' },

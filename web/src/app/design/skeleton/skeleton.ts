@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
-  selector: 'fj-skeleton',
+  selector: 'crisol-skeleton',
   template: '',
   host: { class: 'block animate-pulse rounded-sm bg-sunken', 'aria-hidden': 'true' },
   changeDetection: ChangeDetectionStrategy.OnPush,

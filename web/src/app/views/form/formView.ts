@@ -31,7 +31,7 @@ import type { LeaveConfirmation } from './unsavedChangesGuard';
 
 /** A record of a window action in its form view, with control panel, header, sheet and history. */
 @Component({
-  selector: 'fj-form-view',
+  selector: 'crisol-form-view',
   imports: [
     Breadcrumbs,
     Button,

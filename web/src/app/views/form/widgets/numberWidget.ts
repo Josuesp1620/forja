@@ -4,11 +4,11 @@ import { FieldWidget } from './fieldWidget';
 
 /** Integer, float and monetary. Monetary arrives as a decimal string and is sent back as a number. */
 @Component({
-  selector: 'fj-number-widget',
+  selector: 'crisol-number-widget',
   imports: [Input],
   template: `
     <input
-      fjInput
+      crisolInput
       appearance="inline"
       type="number"
       class="tabular-nums"

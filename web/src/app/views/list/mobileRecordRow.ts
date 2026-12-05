@@ -7,7 +7,7 @@ import type { ListColumn } from './listColumn';
 
 /** Phone row of a list: portrait, name, the first selection as a badge and up to two lines of the other columns. */
 @Component({
-  selector: 'fj-mobile-record-row',
+  selector: 'crisol-mobile-record-row',
   imports: [Avatar, Badge],
   template: `
     <button
@@ -15,11 +15,11 @@ import type { ListColumn } from './listColumn';
       class="grid w-full grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 p-3 text-left"
       (click)="opened.emit()"
     >
-      <fj-avatar class="row-span-3" size="portraitSmall" [name]="title()" />
+      <crisol-avatar class="row-span-3" size="portraitSmall" [name]="title()" />
       <b class="truncate font-semibold">{{ title() }}</b>
       <span>
         @if (badge(); as badgeText) {
-          <fj-badge>{{ badgeText }}</fj-badge>
+          <crisol-badge>{{ badgeText }}</crisol-badge>
         }
       </span>
       @for (line of lines(); track $index) {

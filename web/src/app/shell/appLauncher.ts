@@ -19,7 +19,7 @@ import { MenuStore } from './menuStore';
 
 /** Home grid of apps. Typing anywhere on the page starts a search over apps and their menus. */
 @Component({
-  selector: 'fj-app-launcher',
+  selector: 'crisol-app-launcher',
   imports: [AppTile, EmptyState, Icon, RouterLink, Skeleton, TranslocoPipe],
   templateUrl: './appLauncher.html',
   host: { class: 'block', '(document:keydown)': 'focusSearchOnTyping($event)' },

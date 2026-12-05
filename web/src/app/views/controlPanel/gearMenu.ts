@@ -16,7 +16,7 @@ export interface GearAction {
 
 /** The gear next to the title: actions on the current record or selection. */
 @Component({
-  selector: 'fj-gear-menu',
+  selector: 'crisol-gear-menu',
   imports: [Icon, MenuItem, MenuPanel, MenuTrigger, TranslocoPipe],
   template: `
     <button
@@ -31,15 +31,15 @@ export interface GearAction {
       [attr.aria-label]="'controlPanel.actions' | transloco"
       [attr.title]="'controlPanel.actions' | transloco"
     >
-      <fj-icon name="gear" [size]="boxed() ? 18 : 15" />
+      <crisol-icon name="gear" [size]="boxed() ? 18 : 15" />
     </button>
-    <fj-menu-panel #panel width="w-56" [align]="boxed() ? 'end' : 'start'" (itemSelected)="choose($event)">
+    <crisol-menu-panel #panel width="w-56" [align]="boxed() ? 'end' : 'start'" (itemSelected)="choose($event)">
       @for (action of actions(); track action.value) {
-        <fj-menu-item [value]="action.value" [disabled]="action.disabled" [attr.title]="action.hint ?? null">
-          <fj-icon [name]="action.icon" [size]="16" />{{ action.label }}
-        </fj-menu-item>
+        <crisol-menu-item [value]="action.value" [disabled]="action.disabled" [attr.title]="action.hint ?? null">
+          <crisol-icon [name]="action.icon" [size]="16" />{{ action.label }}
+        </crisol-menu-item>
       }
-    </fj-menu-panel>
+    </crisol-menu-panel>
   `,
   host: { class: 'relative' },
   changeDetection: ChangeDetectionStrategy.OnPush,

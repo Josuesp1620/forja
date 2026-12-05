@@ -8,7 +8,7 @@ export interface SelectOption {
 
 /** Native select (best on phones and for screen readers) with the shared field look. */
 @Component({
-  selector: 'fj-select',
+  selector: 'crisol-select',
   imports: [Icon],
   template: `
     <select
@@ -27,7 +27,7 @@ export interface SelectOption {
         <option [value]="option.value" [selected]="option.value === value()">{{ option.label }}</option>
       }
     </select>
-    <fj-icon name="chevronDown" [size]="14" class="pointer-events-none absolute right-2 text-muted" />
+    <crisol-icon name="chevronDown" [size]="14" class="pointer-events-none absolute right-2 text-muted" />
   `,
   host: { class: 'relative flex items-center' },
   changeDetection: ChangeDetectionStrategy.OnPush,

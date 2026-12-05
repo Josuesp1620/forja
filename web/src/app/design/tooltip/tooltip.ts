@@ -5,12 +5,12 @@ import { Directive, input } from '@angular/core';
  * is enough for the few disabled "coming soon" controls that need one.
  */
 @Directive({
-  selector: '[fjTooltip]',
+  selector: '[crisolTooltip]',
   host: {
-    '[attr.title]': 'fjTooltip()',
-    '[attr.aria-description]': 'fjTooltip()',
+    '[attr.title]': 'crisolTooltip()',
+    '[attr.aria-description]': 'crisolTooltip()',
   },
 })
 export class Tooltip {
-  readonly fjTooltip = input.required<string>();
+  readonly crisolTooltip = input.required<string>();
 }

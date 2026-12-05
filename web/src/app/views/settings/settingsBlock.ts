@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
-  selector: 'fj-settings-block',
+  selector: 'crisol-settings-block',
   template: `
     <div class="flex items-center gap-2.5">
       <ng-content select="[blockToggle]" />

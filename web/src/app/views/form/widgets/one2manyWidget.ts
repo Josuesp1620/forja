@@ -10,11 +10,11 @@ import { FieldWidget } from './fieldWidget';
 
 /** Read-only lines of a one2many, with the columns of the related model's list view. */
 @Component({
-  selector: 'fj-one2many-widget',
+  selector: 'crisol-one2many-widget',
   imports: [ListCell, Skeleton, TranslocoPipe],
   template: `
     @if (lines.isPending() && ids().length > 0) {
-      <fj-skeleton class="my-3 h-4 w-1/2" />
+      <crisol-skeleton class="my-3 h-4 w-1/2" />
     } @else if (ids().length === 0) {
       <p class="px-3 py-4 text-muted">{{ 'values.none' | transloco }}</p>
     } @else {
@@ -37,7 +37,7 @@ import { FieldWidget } from './fieldWidget';
             @for (record of lines.data() ?? []; track record.id) {
               <tr>
                 @for (column of columns(); track column.name) {
-                  <td fj-list-cell [column]="column" [record]="record"></td>
+                  <td crisol-list-cell [column]="column" [record]="record"></td>
                 }
               </tr>
             }

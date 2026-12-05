@@ -16,13 +16,13 @@ import { childElements } from '../../shared/archQueries';
 import { FormContext } from '../formContext';
 
 @Component({
-  selector: 'fj-notebook-node',
+  selector: 'crisol-notebook-node',
   imports: [NgTemplateOutlet, Tab, TabContent, TabList, TabPanel, Tabs],
   template: `
     <div ngTabs>
       <div ngTabList class="mt-5.5 flex gap-0.5 overflow-x-auto border-b border-line" [(selectedTab)]="selectedPage">
         @for (page of pages(); track page.key) {
-          <fj-tab [value]="page.key">{{ page.label }}</fj-tab>
+          <crisol-tab [value]="page.key">{{ page.label }}</crisol-tab>
         }
       </div>
       @for (page of pages(); track page.key) {

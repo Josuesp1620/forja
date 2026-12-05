@@ -4,11 +4,11 @@ import { Icon } from '../../design/icon/icon';
 import type { SearchFacet } from './searchFacet';
 
 @Component({
-  selector: 'fj-facet-chip',
+  selector: 'crisol-facet-chip',
   imports: [Icon, TranslocoPipe],
   template: `
     @if (facet().icon; as icon) {
-      <fj-icon [name]="icon" [size]="13" />
+      <crisol-icon [name]="icon" [size]="13" />
     }
     @if (facet().label; as label) {
       <span class="rounded-xs bg-accent px-1.25 py-px text-2xs text-on-accent">{{ label }}</span>

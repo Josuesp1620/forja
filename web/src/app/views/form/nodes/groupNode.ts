@@ -5,7 +5,7 @@ import { childElements } from '../../shared/archQueries';
 
 /** `<group>`: nested groups become columns; fields inside get a label column. */
 @Component({
-  selector: 'fj-group-node',
+  selector: 'crisol-group-node',
   imports: [NgTemplateOutlet],
   template: `
     <div [class]="hasColumns() ? 'grid gap-x-9 md:grid-cols-2' : 'flex flex-col'">

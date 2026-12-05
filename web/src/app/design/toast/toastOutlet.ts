@@ -4,7 +4,7 @@ import { Icon } from '../icon/icon';
 import { ToastStore } from './toastStore';
 
 @Component({
-  selector: 'fj-toast-outlet',
+  selector: 'crisol-toast-outlet',
   imports: [Icon, TranslocoPipe],
   template: `
     @for (toast of toastStore.toasts(); track toast.id) {
@@ -18,7 +18,7 @@ import { ToastStore } from './toastStore';
           [class.text-danger]="toast.tone === 'danger'"
           [class.text-accent]="toast.tone === 'neutral'"
         >
-          <fj-icon [name]="toast.tone === 'danger' ? 'error' : 'check'" [size]="16" />
+          <crisol-icon [name]="toast.tone === 'danger' ? 'error' : 'check'" [size]="16" />
         </span>
         <p class="flex-1">{{ toast.message }}</p>
         <button
@@ -27,7 +27,7 @@ import { ToastStore } from './toastStore';
           [attr.aria-label]="'common.dismiss' | transloco"
           (click)="toastStore.dismiss(toast.id)"
         >
-          <fj-icon name="close" [size]="16" />
+          <crisol-icon name="close" [size]="16" />
         </button>
       </div>
     }

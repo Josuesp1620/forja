@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { SettingsView } from '../../views/settings/settingsView';
 
 @Component({
-  selector: 'fj-settings-page',
+  selector: 'crisol-settings-page',
   imports: [SettingsView],
-  template: `<fj-settings-view />`,
+  template: `<crisol-settings-view />`,
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

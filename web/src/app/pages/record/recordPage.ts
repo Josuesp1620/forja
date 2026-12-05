@@ -4,9 +4,9 @@ import type { LeaveConfirmation } from '../../views/form/unsavedChangesGuard';
 
 /** `/app/:menuId/action/:actionId/:recordId`, where `recordId` is a number or `new`. */
 @Component({
-  selector: 'fj-record-page',
+  selector: 'crisol-record-page',
   imports: [FormView],
-  template: `<fj-form-view [menuId]="menuId()" [actionId]="actionId()" [recordId]="recordNumber()" />`,
+  template: `<crisol-form-view [menuId]="menuId()" [actionId]="actionId()" [recordId]="recordNumber()" />`,
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

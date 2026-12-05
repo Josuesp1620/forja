@@ -4,11 +4,11 @@ import { FieldWidget } from './fieldWidget';
 
 /** Datetimes travel as RFC 3339 UTC and are edited in the browser's local time. */
 @Component({
-  selector: 'fj-datetime-widget',
+  selector: 'crisol-datetime-widget',
   imports: [Input],
   template: `
     <input
-      fjInput
+      crisolInput
       appearance="inline"
       type="datetime-local"
       [id]="inputId()"

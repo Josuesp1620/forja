@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 @Component({
-  selector: 'fj-radio',
+  selector: 'crisol-radio',
   template: `
     <label class="inline-flex cursor-pointer items-center gap-1.5" [class.text-ink]="checked()">
       <input

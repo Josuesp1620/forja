@@ -3,12 +3,12 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { IconButton } from '../../design/iconButton/iconButton';
 
 @Component({
-  selector: 'fj-pager',
+  selector: 'crisol-pager',
   imports: [IconButton, TranslocoPipe],
   template: `
     <span class="hidden text-md whitespace-nowrap text-muted sm:inline" aria-live="polite">{{ label() }}</span>
     <button
-      fj-icon-button
+      crisol-icon-button
       type="button"
       icon="chevronLeft"
       [label]="'pager.previous' | transloco"
@@ -16,7 +16,7 @@ import { IconButton } from '../../design/iconButton/iconButton';
       (click)="previous.emit()"
     ></button>
     <button
-      fj-icon-button
+      crisol-icon-button
       type="button"
       icon="chevronRight"
       [label]="'pager.next' | transloco"

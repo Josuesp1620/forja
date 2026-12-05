@@ -7,16 +7,16 @@ import type { ListColumn } from './listColumn';
 
 /** One cell: the record name gets its initial, selections show as badges, the rest as formatted text. */
 @Component({
-  selector: 'td[fj-list-cell]',
+  selector: 'td[crisol-list-cell]',
   imports: [Avatar, Badge],
   template: `
     @if (column().name === 'name' && text()) {
       <span class="flex items-center gap-2.5 font-medium">
-        <fj-avatar size="initial" [name]="text()" />
+        <crisol-avatar size="initial" [name]="text()" />
         <span class="truncate">{{ text() }}</span>
       </span>
     } @else if (column().field.type === 'selection' && text()) {
-      <fj-badge>{{ text() }}</fj-badge>
+      <crisol-badge>{{ text() }}</crisol-badge>
     } @else {
       {{ text() }}
     }

@@ -5,9 +5,9 @@ import { ToastOutlet } from './design/toast/toastOutlet';
 import { CommandPaletteLauncher } from './shell/commandPaletteLauncher';
 
 @Component({
-  selector: 'fj-root',
+  selector: 'crisol-root',
   imports: [RouterOutlet, ToastOutlet],
-  template: `<router-outlet /><fj-toast-outlet />`,
+  template: `<router-outlet /><crisol-toast-outlet />`,
   host: { '(document:keydown)': 'openPaletteOnShortcut($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
