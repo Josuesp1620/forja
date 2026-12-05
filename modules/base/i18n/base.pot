@@ -32,6 +32,11 @@ msgid "'new' is reserved, and can not be used as path."
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_A
+msgid "A - AGRICULTURE, FORESTRY AND FISHING"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__required
 msgid "A value is mandatory"
 msgstr ""
@@ -175,6 +180,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_currency__active
 #: model:ir.model.fields,field_description:base.field_res_lang__active
 #: model:ir.model.fields,field_description:base.field_res_partner__active
+#: model:ir.model.fields,field_description:base.field_res_partner_category__active
+#: model:ir.model.fields,field_description:base.field_res_partner_industry__active
 #: model:ir.model.fields,field_description:base.field_res_users__active
 msgid "Active"
 msgstr ""
@@ -235,6 +242,11 @@ msgstr ""
 #: model:ir.model.fields,help:base.field_res_country_state__name
 msgid ""
 "Administrative divisions of a country. E.g. Fed. State, Department, Canton"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_N
+msgid "Administrative/Utilities"
 msgstr ""
 
 #. module: base
@@ -321,6 +333,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_agc
 msgid "Aghjabadi"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_A
+msgid "Agriculture"
 msgstr ""
 
 #. module: base
@@ -1131,6 +1148,8 @@ msgid "Arch Blob"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_partner_category_view_search
+#: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_search
 #: model_terms:ir.ui.view,arch_db:base.view_currency_search
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
@@ -1140,6 +1159,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner__active
 msgid "Archived contacts are hidden"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_industry__active
+msgid "Archived industries are hidden"
 msgstr ""
 
 #. module: base
@@ -1331,6 +1355,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_in_as
 msgid "Assam"
+msgstr ""
+
+#. module: base
+#: model:ir.actions.act_window,help:base.action_partner_category_form
+msgid "Assign tags to your contacts to organize, filter and track them."
 msgstr ""
 
 #. module: base
@@ -1610,6 +1639,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ws_aa
 msgid "A’ana"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_B
+msgid "B - MINING AND QUARRYING"
 msgstr ""
 
 #. module: base
@@ -3137,6 +3171,11 @@ msgid "Bến Tre"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_C
+msgid "C - MANUFACTURING"
+msgstr ""
+
+#. module: base
 #: model:res.currency,full_name:base.currency_xpf
 msgid "CFP Franc"
 msgstr ""
@@ -3490,6 +3529,9 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__category_id
+#: model:ir.model.fields,field_description:base.field_res_partner_category__parent_id
+#: model_terms:ir.ui.view,arch_db:base.res_partner_category_view_search
+#: model_terms:ir.ui.view,arch_db:base.view_partner_category_list
 msgid "Category"
 msgstr ""
 
@@ -3932,6 +3974,11 @@ msgid "Chihuahua"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_partner_category__child_ids
+msgid "Child Tags"
+msgstr ""
+
+#. module: base
 #: model:res.country,name:base.country_cl
 msgid "Chile"
 msgstr ""
@@ -4251,6 +4298,17 @@ msgid "Colonia"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_partner_category__color
+#: model_terms:ir.ui.view,arch_db:base.res_partner_category_view_search
+msgid "Color"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_category__color
+msgid "Color index of the tag"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_us_co
 msgid "Colorado"
 msgstr ""
@@ -4434,6 +4492,11 @@ msgid "Constanța"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_F
+msgid "Construction"
+msgstr ""
+
+#. module: base
 #: model:ir.model,name:base.model_res_partner
 #: model:res.groups.privilege,name:base.res_groups_privilege_contact
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -4441,8 +4504,30 @@ msgid "Contact"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_category_form
+msgid "Contact Tag"
+msgstr ""
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_partner_category_form
+#: model:ir.ui.menu,name:base.menu_partner_category_form
+#: model_terms:ir.ui.view,arch_db:base.view_partner_category_list
+msgid "Contact Tags"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_users__partner_id
 msgid "Contact holding the user's address and email"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_partner_category_manager
+msgid "Contact tags for contact creators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_partner_category_user
+msgid "Contact tags for users"
 msgstr ""
 
 #. module: base
@@ -4463,6 +4548,11 @@ msgstr ""
 #. module: base
 #: model:crisol.grant,name:base.grant_partner_user
 msgid "Contacts for users"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_category__partner_ids
+msgid "Contacts with this tag"
 msgstr ""
 
 #. module: base
@@ -4700,6 +4790,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__create_uid
 #: model:ir.model.fields,field_description:base.field_res_lang__create_uid
 #: model:ir.model.fields,field_description:base.field_res_partner__create_uid
+#: model:ir.model.fields,field_description:base.field_res_partner_category__create_uid
+#: model:ir.model.fields,field_description:base.field_res_partner_industry__create_uid
 #: model:ir.model.fields,field_description:base.field_res_users__create_uid
 msgid "Created by"
 msgstr ""
@@ -4731,6 +4823,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__create_date
 #: model:ir.model.fields,field_description:base.field_res_lang__create_date
 #: model:ir.model.fields,field_description:base.field_res_partner__create_date
+#: model:ir.model.fields,field_description:base.field_res_partner_category__create_date
+#: model:ir.model.fields,field_description:base.field_res_partner_industry__create_date
 #: model:ir.model.fields,field_description:base.field_res_users__create_date
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
 msgid "Created on"
@@ -5002,6 +5096,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lv_022
 msgid "Cēsis"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_D
+msgid "D - ELECTRICITY, GAS, STEAM AND AIR CONDITIONING SUPPLY"
 msgstr ""
 
 #. module: base
@@ -5674,6 +5773,12 @@ msgid "Dādra and Nagar Haveli and Damān and Diu"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_E
+msgid ""
+"E - WATER SUPPLY; SEWERAGE, WASTE MANAGEMENT AND REMEDIATION ACTIVITIES"
+msgstr ""
+
+#. module: base
 #: model:res.country,vat_label:base.country_us
 msgid "EIN"
 msgstr ""
@@ -5794,6 +5899,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ng_ed
 msgid "Edo"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_P
+msgid "Education"
 msgstr ""
 
 #. module: base
@@ -5932,6 +6042,11 @@ msgid "Encamp"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_D
+msgid "Energy supply"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_pg_epw
 msgid "Enga"
 msgstr ""
@@ -5959,6 +6074,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_do_38
 msgid "Enriquillo"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_R
+msgid "Entertainment"
 msgstr ""
 
 #. module: base
@@ -6158,6 +6278,11 @@ msgid "External identifiers for administrators"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_U
+msgid "Extraterritorial"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_es_ex
 msgid "Extremadura"
 msgstr ""
@@ -6165,6 +6290,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_bs_ex
 msgid "Exuma"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_F
+msgid "F - CONSTRUCTION"
 msgstr ""
 
 #. module: base
@@ -6411,6 +6541,11 @@ msgid "File name of the attachment"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_K
+msgid "Finance/Insurance"
+msgstr ""
+
+#. module: base
 #: model:res.country,name:base.country_fi
 msgid "Finland"
 msgstr ""
@@ -6484,6 +6619,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_mc_fo
 msgid "Fontvieille"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_I
+msgid "Food/Hospitality"
 msgstr ""
 
 #. module: base
@@ -6584,6 +6724,11 @@ msgid "Fukushima"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_partner_industry__full_name
+msgid "Full Name"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_currency__full_name
 msgid "Full name of the currency, e.g. US Dollar"
 msgstr ""
@@ -6606,6 +6751,12 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_md_fa
 msgid "Fălești"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_G
+msgid ""
+"G - WHOLESALE AND RETAIL TRADE; REPAIR OF MOTOR VEHICLES AND MOTORCYCLES"
 msgstr ""
 
 #. module: base
@@ -7553,6 +7704,11 @@ msgid "Gżira"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_H
+msgid "H - TRANSPORTATION AND STORAGE"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_bt_13
 msgid "Haa"
 msgstr ""
@@ -7780,6 +7936,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_sa_06
 msgid "Ha’il"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_Q
+msgid "Health/Social"
 msgstr ""
 
 #. module: base
@@ -8015,6 +8176,11 @@ msgid "Houaphanh"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_T
+msgid "Households"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_um_84
 msgid "Howland Island"
 msgstr ""
@@ -8165,6 +8331,11 @@ msgid "Hậu Giang"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_I
+msgid "I - ACCOMMODATION AND FOOD SERVICE ACTIVITIES"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__id
 #: model:ir.model.fields,field_description:base.field_auth_session__id
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__id
@@ -8191,6 +8362,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__id
 #: model:ir.model.fields,field_description:base.field_res_lang__id
 #: model:ir.model.fields,field_description:base.field_res_partner__id
+#: model:ir.model.fields,field_description:base.field_res_partner_category__id
+#: model:ir.model.fields,field_description:base.field_res_partner_industry__id
 #: model:ir.model.fields,field_description:base.field_res_users__id
 msgid "ID"
 msgstr ""
@@ -8218,6 +8391,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_lang__iso_code
 msgid "ISO code"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_J
+msgid "IT/Communication"
 msgstr ""
 
 #. module: base
@@ -8493,6 +8671,29 @@ msgstr ""
 #. module: base
 #: model:res.currency,currency_unit_label:base.currency_idr
 msgid "Indonesian rupiahs"
+msgstr ""
+
+#. module: base
+#: model:ir.actions.act_window,name:base.res_partner_industry_action
+#: model:ir.ui.menu,name:base.res_partner_industry_menu
+msgid "Industries"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_partner_industry_system
+msgid "Industries for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_partner_industry_user
+msgid "Industries for users"
+msgstr ""
+
+#. module: base
+#: model:ir.model,name:base.model_res_partner_industry
+#: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_form
+#: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_tree
+msgid "Industry"
 msgstr ""
 
 #. module: base
@@ -8773,6 +8974,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_tr_76
 msgid "Iğdır"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_J
+msgid "J - INFORMATION AND COMMUNICATION"
 msgstr ""
 
 #. module: base
@@ -9131,6 +9337,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lv_jur
 msgid "Jūrmala"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_K
+msgid "K - FINANCIAL AND INSURANCE ACTIVITIES"
 msgstr ""
 
 #. module: base
@@ -10405,6 +10616,11 @@ msgid "Kōchi"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_L
+msgid "L - REAL ESTATE ACTIVITIES"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_mc_cl
 msgid "La Colle"
 msgstr ""
@@ -10704,6 +10920,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__write_uid
 #: model:ir.model.fields,field_description:base.field_res_lang__write_uid
 #: model:ir.model.fields,field_description:base.field_res_partner__write_uid
+#: model:ir.model.fields,field_description:base.field_res_partner_category__write_uid
+#: model:ir.model.fields,field_description:base.field_res_partner_industry__write_uid
 #: model:ir.model.fields,field_description:base.field_res_users__write_uid
 msgid "Last updated by"
 msgstr ""
@@ -10735,6 +10953,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__write_date
 #: model:ir.model.fields,field_description:base.field_res_lang__write_date
 #: model:ir.model.fields,field_description:base.field_res_partner__write_date
+#: model:ir.model.fields,field_description:base.field_res_partner_category__write_date
+#: model:ir.model.fields,field_description:base.field_res_partner_industry__write_date
 #: model:ir.model.fields,field_description:base.field_res_users__write_date
 msgid "Last updated on"
 msgstr ""
@@ -11443,6 +11663,11 @@ msgid "Lạng Sơn"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_M
+msgid "M - PROFESSIONAL, SCIENTIFIC AND TECHNICAL ACTIVITIES"
+msgstr ""
+
+#. module: base
 #: model:res.currency,full_name:base.currency_mop
 msgid "Macanese Pataca"
 msgstr ""
@@ -11875,6 +12100,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_tn_14
 msgid "Manouba"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_C
+msgid "Manufacturing"
 msgstr ""
 
 #. module: base
@@ -12514,6 +12744,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_az_mi
 msgid "Mingachevir"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_B
+msgid "Mining"
 msgstr ""
 
 #. module: base
@@ -13235,6 +13470,11 @@ msgid "M’Sila"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_N
+msgid "N - ADMINISTRATIVE AND SUPPORT SERVICE ACTIVITIES"
+msgstr ""
+
+#. module: base
 #: model:res.country,vat_label:base.country_es
 #: model:res.country,vat_label:base.country_pt
 msgid "NIF"
@@ -13386,7 +13626,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__name
 #: model:ir.model.fields,field_description:base.field_res_lang__name
 #: model:ir.model.fields,field_description:base.field_res_partner__name
+#: model:ir.model.fields,field_description:base.field_res_partner_category__name
+#: model:ir.model.fields,field_description:base.field_res_partner_industry__name
 #: model:ir.model.fields,field_description:base.field_res_users__name
+#: model_terms:ir.ui.view,arch_db:base.res_partner_category_view_search
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "Name"
@@ -13409,6 +13652,11 @@ msgid "Name of the hundredth part, used to write amounts in words"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_partner_industry__full_name
+msgid "Name of the industry in the classification"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_partner__name
 msgid "Name of the person or organization"
 msgstr ""
@@ -13416,6 +13664,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence__name
 msgid "Name of the sequence"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_category__name
+msgid "Name of the tag"
 msgstr ""
 
 #. module: base
@@ -14516,6 +14769,11 @@ msgid "N’Djamena"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_O
+msgid "O - PUBLIC ADMINISTRATION AND DEFENCE; COMPULSORY SOCIAL SECURITY"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_mx_oax
 msgid "Oaxaca"
 msgstr ""
@@ -14918,6 +15176,11 @@ msgid "Otago"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_S
+msgid "Other Services"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_gh_ot
 msgid "Oti"
 msgstr ""
@@ -15005,6 +15268,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_do_40
 msgid "Ozama"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_P
+msgid "P - EDUCATION"
 msgstr ""
 
 #. module: base
@@ -15203,8 +15471,23 @@ msgid "Parent menu"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_partner_category__parent_path
+msgid "Parent path"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_bt_11
 msgid "Paro"
+msgstr ""
+
+#. module: base
+#: model:ir.model,name:base.model_res_partner_category
+msgid "Partner Tags"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_partner_category__partner_ids
+msgid "Partners"
 msgstr ""
 
 #. module: base
@@ -16054,6 +16337,11 @@ msgid "Public"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_O
+msgid "Public Administration"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_attachment__public
 msgid "Public attachments can be read by anyone, without access to the record"
 msgstr ""
@@ -16155,6 +16443,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_rs_24
 msgid "Pčinja"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_Q
+msgid "Q - HUMAN HEALTH AND SOCIAL WORK ACTIVITIES"
 msgstr ""
 
 #. module: base
@@ -16345,6 +16638,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_kz_43
 msgid "Qyzylorda oblysy"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_R
+msgid "R - ARTS, ENTERTAINMENT AND RECREATION"
 msgstr ""
 
 #. module: base
@@ -16576,6 +16874,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__readonly
 msgid "Readonly"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_L
+msgid "Real Estate"
 msgstr ""
 
 #. module: base
@@ -17030,6 +17333,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_lv_077
 msgid "Rēzekne Municipality"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_S
+msgid "S - OTHER SERVICE ACTIVITIES"
 msgstr ""
 
 #. module: base
@@ -17808,6 +18116,11 @@ msgid "Schwyz"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_M
+msgid "Scientific"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_grant__scope
 msgid "Scope"
 msgstr ""
@@ -17815,6 +18128,16 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_gb_sct
 msgid "Scotland"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_partner_category_view_search
+msgid "Search Partner Category"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_search
+msgid "Search Partner Industry"
 msgstr ""
 
 #. module: base
@@ -18138,6 +18461,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_country_group__code
 msgid "Short code of the group, e.g. EU"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_industry__name
+msgid "Short name of the industry"
 msgstr ""
 
 #. module: base
@@ -18882,6 +19210,11 @@ msgid "Spanish Wells"
 msgstr ""
 
 #. module: base
+#: model:ir.actions.act_window,help:base.res_partner_industry_action
+msgid "Specify industries to classify your contacts and draw up reports."
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_hr_17
 msgid "Split-Dalmatia"
 msgstr ""
@@ -19498,6 +19831,13 @@ msgid "Sơn La"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_T
+msgid ""
+"T - ACTIVITIES OF HOUSEHOLDS AS EMPLOYERS; UNDIFFERENTIATED GOODS- AND "
+"SERVICES-PRODUCING ACTIVITIES OF HOUSEHOLDS FOR OWN USE"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_mx_tab
 msgid "Tabasco"
 msgstr ""
@@ -19548,8 +19888,18 @@ msgid "Tafilah"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_partner_category__parent_id
+msgid "Tag this one belongs to"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_mr_09
 msgid "Tagant"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_category__child_ids
+msgid "Tags inside this one"
 msgstr ""
 
 #. module: base
@@ -20029,6 +20379,11 @@ msgid ""
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_partner_category__active
+msgid "The active field allows you to hide the category without removing it."
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_attachment__res_field
 msgid "The binary or image field whose content this is"
 msgstr ""
@@ -20461,6 +20816,11 @@ msgid "Transnistria"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_H
+msgid "Transportation/Logistics"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_mr_06
 msgid "Trarza"
 msgstr ""
@@ -20810,6 +21170,11 @@ msgstr ""
 #. module: base
 #: model:res.country,name:base.country_tr
 msgid "Türkiye"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,full_name:base.res_partner_industry_U
+msgid "U - ACTIVITIES OF EXTRATERRITORIAL ORGANISATIONS AND BODIES"
 msgstr ""
 
 #. module: base
@@ -21937,6 +22302,11 @@ msgid "Wasit"
 msgstr ""
 
 #. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_E
+msgid "Water supply"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__week_start__3
 msgid "Wednesday"
 msgstr ""
@@ -22142,6 +22512,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_audit_log__user_id
 msgid "Who did it"
+msgstr ""
+
+#. module: base
+#: model:res.partner.industry,name:base.res_partner_industry_G
+msgid "Wholesale/Retail"
 msgstr ""
 
 #. module: base
@@ -22708,6 +23083,16 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__ttype
 msgid "char, many2one, selection, ..."
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_category_form
+msgid "e.g. \"Consulting Services\""
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_category_list
+msgid "e.g. \"Roadshow\""
 msgstr ""
 
 #. module: base

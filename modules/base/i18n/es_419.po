@@ -15,6 +15,11 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_partner_industry__active
+msgid "Archived industries are hidden"
+msgstr "Las industrias archivadas se ocultan"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__company_id
 msgid "Company using the rate; empty means every company"
 msgstr "Compañía que usa la tasa; vacío significa todas las compañías"
@@ -48,6 +53,29 @@ msgid "Exchange rates by date and company"
 msgstr "Tasas de cambio por fecha y compañía"
 
 #. module: base
+#: model:ir.actions.act_window,name:base.res_partner_industry_action
+#: model:ir.ui.menu,name:base.res_partner_industry_menu
+msgid "Industries"
+msgstr "Industrias"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_partner_industry_system
+msgid "Industries for administrators"
+msgstr "Industrias para administradores"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_partner_industry_user
+msgid "Industries for users"
+msgstr "Industrias para usuarios"
+
+#. module: base
+#: model:ir.model,name:base.model_res_partner_industry
+#: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_form
+#: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_tree
+msgid "Industry"
+msgstr "Industria"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__inverse_company_rate
 msgid "Inverse Company Rate"
 msgstr "Tasa inversa de la compañía"
@@ -58,10 +86,31 @@ msgid "Layout in Reports"
 msgstr "Diseño en los reportes"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_partner_industry__full_name
+msgid "Name of the industry in the classification"
+msgstr "Nombre de la industria en la clasificación"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_currency__rate_ids
 #: model_terms:ir.ui.view,arch_db:base.view_currency_form
 msgid "Rates"
 msgstr "Tasas"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_search
+msgid "Search Partner Industry"
+msgstr "Buscar industria del contacto"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_partner_industry__name
+msgid "Short name of the industry"
+msgstr "Nombre corto de la industria"
+
+#. module: base
+#: model:ir.actions.act_window,help:base.res_partner_industry_action
+msgid "Specify industries to classify your contacts and draw up reports."
+msgstr ""
+"Especifique industrias para clasificar sus contactos y elaborar reportes."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__vat

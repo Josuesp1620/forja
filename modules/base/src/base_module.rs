@@ -6,8 +6,9 @@ use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, 
 use crate::models::{
     Attachment, AuditEntry, Company, Country, CountryGroup, CountryState, Currency, CurrencyRate,
     ExternalIdentifier, FieldPermission, Grant, Group, GroupPrivilege, InstalledModule, Language,
-    Menu, ModuleCategory, Partner, PermissionState, ReflectedField, ReflectedModel,
-    ReflectedSelection, Sequence, Session, User, View, WindowAction,
+    Menu, ModuleCategory, Partner, PartnerCategory, PartnerIndustry, PermissionState,
+    ReflectedField, ReflectedModel, ReflectedSelection, Sequence, Session, User, View,
+    WindowAction,
 };
 
 use crate::services::PermissionGeneration;
@@ -46,6 +47,8 @@ impl Module for BaseModule {
         registry.model(Company::definition());
         registry.model(Attachment::definition());
         registry.model(Partner::definition());
+        registry.model(PartnerCategory::definition());
+        registry.model(PartnerIndustry::definition());
         registry.model(ModuleCategory::definition());
         registry.model(GroupPrivilege::definition());
         registry.model(Group::definition());
@@ -88,6 +91,10 @@ impl Module for BaseModule {
                 include_str!("../security/base_groups.xml"),
             ),
             ModuleDataFile::new("data/base_data.xml", include_str!("../data/base_data.xml")),
+            ModuleDataFile::new(
+                "data/res_partner_data.xml",
+                include_str!("../data/res_partner_data.xml"),
+            ),
             ModuleDataFile::new(
                 "security/base_security.xml",
                 include_str!("../security/base_security.xml"),

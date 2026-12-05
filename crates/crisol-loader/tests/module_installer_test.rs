@@ -1,13 +1,14 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use crisol_core::FieldKind;
+use crisol_core::{Domain, DomainOperator, FieldKind};
 use crisol_loader::{
     AddonsDirectory, ExternalIdentifier, ExternalIdentifierStore, ModuleInstaller, ViewArchService,
 };
 use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, Module, RegistryBuilder};
 use crisol_views::XmlDocumentWriter;
+use serde_json::json;
 use sqlx::postgres::{PgPool, PgPoolOptions};
 use sqlx::{AssertSqlSafe, Executor};
 
@@ -72,9 +73,20 @@ async fn xml_module_extends_model_and_view_and_reinstall_updates() {
     let again = ModuleInstaller::install(&mut environment, &modules)
         .await
         .unwrap();
+    let protected = environment
+        .search_count(
+            "ir.model.data",
+            &Domain::condition("noupdate", DomainOperator::Equal, json!(true)),
+        )
+        .await
+        .unwrap();
     assert_eq!(
         (again.records_created, again.records_updated),
-        (0, report.records_created)
+        (
+            0,
+            report.records_created - usize::try_from(protected).unwrap()
+        ),
+        "updates write every record but the noupdate ones"
     );
     assert!(again.schema.is_unchanged());
 

@@ -6,6 +6,20 @@
         <field name="res_model">res.partner</field>
         <field name="view_mode">kanban,list,form</field>
     </record>
+    <record id="action_partner_category_form" model="ir.actions.act_window">
+        <field name="name">Contact Tags</field>
+        <field name="path">contact-tags</field>
+        <field name="res_model">res.partner.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Assign tags to your contacts to organize, filter and track them.</field>
+    </record>
+    <record id="res_partner_industry_action" model="ir.actions.act_window">
+        <field name="name">Industries</field>
+        <field name="path">industries</field>
+        <field name="res_model">res.partner.industry</field>
+        <field name="view_mode">list,form</field>
+        <field name="help">Specify industries to classify your contacts and draw up reports.</field>
+    </record>
     <record id="action_companies" model="ir.actions.act_window">
         <field name="name">Companies</field>
         <field name="path">companies</field>
@@ -130,6 +144,18 @@
         <field name="parent_id" ref="menu_contacts_root"/>
         <field name="sequence" type="int">35</field>
         <field name="group_ids" refs="group_system"/>
+    </record>
+    <record id="menu_partner_category_form" model="ir.ui.menu">
+        <field name="name">Contact Tags</field>
+        <field name="parent_id" ref="menu_contacts_configuration"/>
+        <field name="action_id" ref="action_partner_category_form"/>
+        <field name="sequence" type="int">1</field>
+    </record>
+    <record id="res_partner_industry_menu" model="ir.ui.menu">
+        <field name="name">Industries</field>
+        <field name="parent_id" ref="menu_contacts_configuration"/>
+        <field name="action_id" ref="res_partner_industry_action"/>
+        <field name="sequence" type="int">4</field>
     </record>
     <record id="menu_localisation" model="ir.ui.menu">
         <field name="name">Localization</field>
