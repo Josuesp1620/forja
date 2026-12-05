@@ -247,7 +247,7 @@
     "restricted": "Restricted",
     "saved": "Permissions saved",
     "noSubjects": "No role has permissions on this model.",
-    "matrixHint": "Click a cell to give or take the operation. * marks an extra domain; open the permission for its validity and domain.",
+    "matrixHint": "Click a cell to give or take the operation. * marks an extra domain; open the permission for its domain.",
     "fieldMatrixHint": "A user's own entry wins over their roles', and a role's over everyone's. “Default” changes nothing.",
     "addRole": "Add a role column",
     "chooseRole": "Choose a role",

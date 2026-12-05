@@ -21,7 +21,6 @@ impl FieldAccessLoader {
     ) -> Result<FieldAccess, SecurityError> {
         let mut parameters = SqlParameters::new();
         let model_parameter = parameters.push_text(model);
-        let day = parameters.push_value(&FieldKind::Date, &Value::Date(subject.today))?;
         let groups = parameters.push_ids(&subject.group_ids);
         let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user_id))?;
         let sql = format!(
@@ -29,8 +28,6 @@ impl FieldAccessLoader {
                     CASE WHEN f.\"user_id\" IS NOT NULL THEN 2 WHEN f.\"group_id\" IS NOT NULL THEN 1 ELSE 0 END \
              FROM \"crisol_field_access\" f \
              WHERE f.\"active\" AND f.\"model\" = {model_parameter} \
-               AND (f.\"date_from\" IS NULL OR f.\"date_from\" <= {day}) \
-               AND (f.\"date_to\" IS NULL OR f.\"date_to\" >= {day}) \
                AND ((f.\"group_id\" IS NULL AND f.\"user_id\" IS NULL) \
                     OR f.\"group_id\" = ANY({groups}) OR f.\"user_id\" = {user})"
         );

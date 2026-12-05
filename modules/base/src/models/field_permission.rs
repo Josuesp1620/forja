@@ -1,4 +1,3 @@
-use chrono::NaiveDate;
 use crisol_core::typed::Many2one;
 use crisol_macros::model;
 
@@ -48,8 +47,4 @@ pub struct FieldPermission {
         default = "hidden"
     )]
     pub level: String,
-    #[field(string = "Valid from", help = "First day the entry applies")]
-    pub date_from: Option<NaiveDate>,
-    #[field(string = "Valid until", help = "Last day the entry applies")]
-    pub date_to: Option<NaiveDate>,
 }

@@ -247,7 +247,7 @@
     "restricted": "Restringido",
     "saved": "Permisos guardados",
     "noSubjects": "Ningún rol tiene permisos en este modelo.",
-    "matrixHint": "Haz clic en una celda para dar o quitar la operación. * indica un dominio adicional; abre el permiso para ver vigencia y dominio.",
+    "matrixHint": "Haz clic en una celda para dar o quitar la operación. * indica un dominio adicional; abre el permiso para ver su dominio.",
     "fieldMatrixHint": "El permiso del usuario gana sobre el de sus roles, y el de un rol sobre el de todos. «Por defecto» no cambia nada.",
     "addRole": "Agregar columna de rol",
     "chooseRole": "Elige un rol",

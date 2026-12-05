@@ -11,20 +11,9 @@ export interface GrantRecord {
   operations: string[];
   scope: string;
   hasDomain: boolean;
-  dateTo: string | null;
 }
 
-export const grantFields = [
-  'name',
-  'model',
-  'effect',
-  'group_id',
-  'user_id',
-  'operations',
-  'scope',
-  'domain',
-  'date_to',
-];
+export const grantFields = ['name', 'model', 'effect', 'group_id', 'user_id', 'operations', 'scope', 'domain'];
 
 export function toGrantRecord(record: ServerRecord): GrantRecord {
   const link = (value: unknown): number | null =>
@@ -44,7 +33,6 @@ export function toGrantRecord(record: ServerRecord): GrantRecord {
       .filter((operation) => operation !== ''),
     scope: text(record['scope']) || 'all',
     hasDomain: !['', '[]'].includes(text(record['domain']).trim()),
-    dateTo: text(record['date_to']) || null,
   };
 }
 

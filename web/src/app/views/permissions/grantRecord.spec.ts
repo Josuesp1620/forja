@@ -14,7 +14,6 @@ describe('grantRecord', () => {
       operations: 'read, write ,confirm',
       scope: 'own',
       domain: '[["state", "=", "draft"]]',
-      date_to: false,
     });
     expect(grant).toEqual({
       id: 4,
@@ -26,7 +25,6 @@ describe('grantRecord', () => {
       operations: ['read', 'write', 'confirm'],
       scope: 'own',
       hasDomain: true,
-      dateTo: null,
     });
     expect(grantCovers(grant, 'confirm')).toBe(true);
     expect(grantCovers(grant, 'unlink')).toBe(false);

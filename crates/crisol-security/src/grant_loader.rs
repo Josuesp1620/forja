@@ -9,7 +9,7 @@ use crate::{GrantRow, PermissionSubject, SecurityError};
 pub struct GrantLoader;
 
 impl GrantLoader {
-    /// The active, valid grants of a model (and of every model, `*`) that
+    /// The active grants of a model (and of every model, `*`) that
     /// apply to the subject: theirs, their roles' and everyone's.
     pub async fn for_subject(
         environment: &mut Environment,
@@ -21,13 +21,10 @@ impl GrantLoader {
             Some(model.to_owned()),
             Some(Operation::ALL.to_owned()),
         ]));
-        let day = parameters.push_value(&FieldKind::Date, &Value::Date(subject.today))?;
         let groups = parameters.push_ids(&subject.group_ids);
         let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user_id))?;
         let filter = format!(
             "g.\"active\" AND g.\"model\" = ANY({models}) \
-             AND (g.\"date_from\" IS NULL OR g.\"date_from\" <= {day}) \
-             AND (g.\"date_to\" IS NULL OR g.\"date_to\" >= {day}) \
              AND ((g.\"group_id\" IS NULL AND g.\"user_id\" IS NULL) \
                   OR g.\"group_id\" = ANY({groups}) OR g.\"user_id\" = {user})"
         );

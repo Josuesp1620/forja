@@ -1,6 +1,5 @@
 mod support;
 
-use chrono::{Duration, Utc};
 use crisol_core::{Domain, FieldValues, Value};
 use crisol_orm::{OrmError, SearchOptions};
 use support::{PartnerReview, PermissionFixture};
@@ -426,55 +425,6 @@ async fn named_actions_need_their_own_operation() {
         .await
         .unwrap();
     assert_eq!(reviewed, serde_json::json!(1));
-}
-
-#[tokio::test]
-async fn validity_windows() {
-    let fixture = PermissionFixture::create("permissions_validity").await;
-    let mut admin = fixture.superuser().await;
-    let auditor = fixture.role(&mut admin, "Auditor").await;
-    let ana = fixture.user(&mut admin, "ana", vec![auditor]).await;
-    let partners = fixture.partners(&mut admin, &["Lima"]).await;
-    let today = Utc::now().date_naive();
-    let grant = fixture
-        .grant(
-            &mut admin,
-            FieldValues::new()
-                .with("model", "res.partner")
-                .with("group_id", auditor)
-                .with("operations", "read")
-                .with("date_to", Value::Date(today - Duration::days(1))),
-        )
-        .await;
-    admin.commit().await.unwrap();
-    let mut environment = fixture.as_user(ana).await;
-    assert!(
-        matches!(
-            environment
-                .search("res.partner", &Domain::all(), &SearchOptions::new())
-                .await,
-            Err(OrmError::OperationDenied { .. })
-        ),
-        "an expired permission gives nothing"
-    );
-    drop(environment);
-
-    let mut admin = fixture.superuser().await;
-    admin
-        .browse("crisol.grant", vec![grant])
-        .write(
-            &mut admin,
-            FieldValues::new().with("date_to", Value::Date(today)),
-        )
-        .await
-        .unwrap();
-    admin.commit().await.unwrap();
-    let mut environment = fixture.as_user(ana).await;
-    assert_eq!(
-        fixture.visible_partners(&mut environment, &partners).await,
-        partners,
-        "a permission is valid through its last day"
-    );
 }
 
 #[tokio::test]

@@ -6535,16 +6535,6 @@ msgid "First Day of Week"
 msgstr "Primer día de la semana"
 
 #. module: base
-#: model:ir.model.fields,help:base.field_crisol_field_access__date_from
-msgid "First day the entry applies"
-msgstr "Primer día en que se aplica"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_grant__date_from
-msgid "First day the permission applies"
-msgstr "Primer día en que se aplica el permiso"
-
-#. module: base
 #: model:res.country.state,name:base.state_az_fuz
 msgid "Fizuli"
 msgstr "Füzuli"
@@ -10794,16 +10784,6 @@ msgstr "Provincia de Las Tunas"
 #: model:ir.model.fields,help:base.field_crisol_share__date_to
 msgid "Last day of the share"
 msgstr "Último día en que se comparte"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_field_access__date_to
-msgid "Last day the entry applies"
-msgstr "Último día en que se aplica"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_grant__date_to
-msgid "Last day the permission applies"
-msgstr "Último día en que se aplica el permiso"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__write_uid
@@ -21721,14 +21701,6 @@ msgid "Valgamaa"
 msgstr "condado de Valga"
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_field_access__date_from
-#: model:ir.model.fields,field_description:base.field_crisol_grant__date_from
-msgid "Valid from"
-msgstr "Válido desde"
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_field_access__date_to
-#: model:ir.model.fields,field_description:base.field_crisol_grant__date_to
 #: model:ir.model.fields,field_description:base.field_crisol_share__date_to
 msgid "Valid until"
 msgstr "Válido hasta"

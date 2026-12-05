@@ -1,4 +1,3 @@
-use chrono::NaiveDate;
 use crisol_core::typed::Many2one;
 use crisol_macros::model;
 
@@ -88,10 +87,6 @@ pub struct Grant {
         text
     )]
     pub domain: Option<String>,
-    #[field(string = "Valid from", help = "First day the permission applies")]
-    pub date_from: Option<NaiveDate>,
-    #[field(string = "Valid until", help = "Last day the permission applies")]
-    pub date_to: Option<NaiveDate>,
     #[field(string = "Note", help = "Why the permission exists", text)]
     pub note: Option<String>,
 }

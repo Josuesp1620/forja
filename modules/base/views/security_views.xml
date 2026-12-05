@@ -101,8 +101,6 @@
                             <field name="scope"/>
                             <field name="related_field" invisible="scope != 'related'" required="scope == 'related'"/>
                             <field name="domain"/>
-                            <field name="date_from"/>
-                            <field name="date_to"/>
                         </group>
                     </group>
                     <notebook>
@@ -126,7 +124,6 @@
                 <field name="user_id"/>
                 <field name="operations"/>
                 <field name="scope"/>
-                <field name="date_to"/>
                 <field name="active"/>
             </list>
         </field>
@@ -162,7 +159,6 @@
                 <field name="group_id"/>
                 <field name="user_id"/>
                 <field name="level"/>
-                <field name="date_to"/>
                 <field name="active"/>
             </list>
         </field>
@@ -182,8 +178,6 @@
                         <group>
                             <field name="group_id"/>
                             <field name="user_id"/>
-                            <field name="date_from"/>
-                            <field name="date_to"/>
                             <field name="active"/>
                         </group>
                     </group>
