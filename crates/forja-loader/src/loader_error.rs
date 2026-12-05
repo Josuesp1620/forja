@@ -14,6 +14,8 @@ pub enum LoaderError {
     File { path: String, reason: String },
     #[error("invalid manifest `{path}`: {reason}")]
     Manifest { path: String, reason: String },
+    #[error("unknown language `{0}`")]
+    UnknownLanguage(String),
     #[error("unknown external identifier `{0}`")]
     UnknownExternalIdentifier(String),
     #[error("{path}:{line}: {reason}")]

@@ -4,10 +4,15 @@ use forja_core::{DomainParser, FieldValues};
 use forja_orm::{Environment, Module, SchemaSynchronizer, SearchOptions};
 use serde_json::json;
 
-use crate::{DataFileLoader, InstallReport, LoaderError};
+use crate::{
+    DataFileLoader, InstallReport, LanguageInstaller, LoaderError, TranslationCatalog,
+    TranslationOverwrite,
+};
 
 /// Installs or updates the registry's modules in one transaction: schema,
-/// `ir.module.module` rows, then every data file in dependency order.
+/// `ir.module.module` rows, then for each module in dependency order its
+/// data files and its terms in every active language. A language a module
+/// activates also gets the terms of the modules loaded before it.
 pub struct ModuleInstaller;
 
 impl ModuleInstaller {
@@ -25,6 +30,8 @@ impl ModuleInstaller {
             .iter()
             .map(|module| (module.manifest().name, *module))
             .collect();
+        let catalog = TranslationCatalog::from_modules(available)?;
+        let mut languages = LanguageInstaller::active_codes(environment).await?;
         let order = environment.registry().module_order().to_vec();
         for name in order {
             let module = modules
@@ -36,6 +43,29 @@ impl ModuleInstaller {
                 report.records_created += created;
                 report.records_updated += updated;
             }
+            let active = LanguageInstaller::active_codes(environment).await?;
+            let activated: Vec<String> = active
+                .iter()
+                .filter(|code| !languages.contains(code))
+                .cloned()
+                .collect();
+            LanguageInstaller::load_terms(
+                environment,
+                &catalog,
+                &report.modules,
+                &activated,
+                TranslationOverwrite::UpdatableRecords,
+            )
+            .await?;
+            LanguageInstaller::load_terms(
+                environment,
+                &catalog,
+                std::slice::from_ref(&name),
+                &active,
+                TranslationOverwrite::UpdatableRecords,
+            )
+            .await?;
+            languages = active;
             report.modules.push(name);
         }
         Ok(report)
