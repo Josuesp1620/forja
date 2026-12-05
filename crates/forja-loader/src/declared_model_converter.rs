@@ -31,6 +31,7 @@ impl DeclaredModelConverter {
         let mut field = match declared.field_type.as_str() {
             "char" => FieldDefinition::char(name),
             "text" => FieldDefinition::text(name),
+            "html" => FieldDefinition::html(name),
             "boolean" => FieldDefinition::boolean(name),
             "integer" => FieldDefinition::integer(name),
             "float" => FieldDefinition::float(name),

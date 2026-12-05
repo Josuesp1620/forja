@@ -7,7 +7,7 @@ impl ColumnType {
     pub fn of(kind: &FieldKind) -> Option<&'static str> {
         Some(match kind {
             FieldKind::Char | FieldKind::Selection(_) => "character varying",
-            FieldKind::Text => "text",
+            FieldKind::Text | FieldKind::Html => "text",
             FieldKind::Boolean => "boolean",
             FieldKind::Integer | FieldKind::Many2one { .. } => "bigint",
             FieldKind::Float => "double precision",

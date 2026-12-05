@@ -35,7 +35,7 @@ impl DataValueConverter {
             (DataValue::References(_), _) => {
                 return Err(invalid("`refs` is only valid on many2many fields").into());
             }
-            (DataValue::Xml(element), FieldKind::Text | FieldKind::Char) => {
+            (DataValue::Xml(element), FieldKind::Text | FieldKind::Char | FieldKind::Html) => {
                 Value::Text(XmlDocumentWriter::write(element))
             }
             (DataValue::Xml(_), _) => return Err(invalid("XML content needs a text field").into()),
@@ -49,7 +49,7 @@ impl DataValueConverter {
 
     fn text(text: &str, kind: &FieldKind) -> Option<Value> {
         Some(match kind {
-            FieldKind::Char | FieldKind::Text | FieldKind::Selection(_) => {
+            FieldKind::Char | FieldKind::Text | FieldKind::Html | FieldKind::Selection(_) => {
                 Value::Text(text.to_owned())
             }
             FieldKind::Monetary | FieldKind::Date | FieldKind::DateTime => {

@@ -5,7 +5,9 @@ use std::pin::Pin;
 use forja_core::{FieldComputation, FieldDefinition, FieldKind, FieldValues, ForjaError, Value};
 use sqlx::Row;
 
-use super::{ChangePropagator, ConstraintChecker, DefaultResolver, ValuesValidator};
+use super::{
+    ChangePropagator, ConstraintChecker, DefaultResolver, ValuesNormalizer, ValuesValidator,
+};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
@@ -35,9 +37,11 @@ impl CreateExecutor {
             let registry = environment.registry().clone();
             let schema = registry.model(model)?;
             let defaults = DefaultResolver::prepare(environment, model).await?;
+            let normalizer = ValuesNormalizer::new();
             let mut prepared = Vec::with_capacity(rows.len());
             let mut relational = Vec::with_capacity(rows.len());
-            for row in rows {
+            for mut row in rows {
+                normalizer.normalize(environment, schema, &mut row).await?;
                 let (row, relations) = Self::prepare(schema, &defaults, row)?;
                 prepared.push(row);
                 relational.push(relations);

@@ -23,7 +23,7 @@ pub enum ColumnValues {
 impl ColumnValues {
     pub fn for_kind(kind: &FieldKind) -> Result<Self, OrmError> {
         Ok(match kind {
-            FieldKind::Char | FieldKind::Text | FieldKind::Selection(_) => {
+            FieldKind::Char | FieldKind::Text | FieldKind::Html | FieldKind::Selection(_) => {
                 ColumnValues::Text(Vec::new())
             }
             FieldKind::Boolean => ColumnValues::Boolean(Vec::new()),

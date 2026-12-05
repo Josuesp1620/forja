@@ -16,7 +16,7 @@ pub use method::{
     NextMethod,
 };
 pub use module::{Module, ModuleDataFile, ModuleTranslationFile};
-pub use records::{DateGranularity, GroupRow, RecordSet};
+pub use records::{DateGranularity, GroupRow, HtmlSanitizer, RecordSet};
 pub use registry::{
     AggregateTrigger, DefaultsFuture, DefaultsProvider, ModelSchema, Registry, RegistryBuilder,
 };

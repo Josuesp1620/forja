@@ -55,6 +55,11 @@ impl FieldDefinition {
         Self::new(name, FieldKind::Text)
     }
 
+    /// Rich text; written values are sanitized (see the ORM's `HtmlSanitizer`).
+    pub fn html(name: &str) -> Self {
+        Self::new(name, FieldKind::Html)
+    }
+
     pub fn boolean(name: &str) -> Self {
         Self::new(name, FieldKind::Boolean)
     }

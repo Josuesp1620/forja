@@ -28,6 +28,8 @@ pub enum FieldKind {
         comodel_column: String,
     },
     Json,
+    /// Rich text, stored as `text` and sanitized against an allow-list on write.
+    Html,
 }
 
 impl FieldKind {
@@ -55,7 +57,7 @@ impl FieldKind {
     pub fn is_textual(&self) -> bool {
         matches!(
             self,
-            FieldKind::Char | FieldKind::Text | FieldKind::Selection(_)
+            FieldKind::Char | FieldKind::Text | FieldKind::Html | FieldKind::Selection(_)
         )
     }
 
@@ -75,6 +77,7 @@ impl FieldKind {
             FieldKind::One2many { .. } => "one2many",
             FieldKind::Many2many { .. } => "many2many",
             FieldKind::Json => "json",
+            FieldKind::Html => "html",
         }
     }
 }

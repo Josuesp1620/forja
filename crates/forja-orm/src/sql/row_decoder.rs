@@ -12,7 +12,7 @@ pub struct RowDecoder;
 impl RowDecoder {
     pub fn decode(row: &PgRow, index: usize, kind: &FieldKind) -> Result<Value, OrmError> {
         Ok(match kind {
-            FieldKind::Char | FieldKind::Text | FieldKind::Selection(_) => {
+            FieldKind::Char | FieldKind::Text | FieldKind::Html | FieldKind::Selection(_) => {
                 Self::wrap(row.try_get::<Option<String>, _>(index)?, Value::Text)
             }
             FieldKind::Boolean => {

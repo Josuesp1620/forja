@@ -14,7 +14,9 @@ impl JsonValueReader {
             (FieldKind::Boolean, Json::Bool(flag)) => Value::Boolean(*flag),
             (FieldKind::Boolean, Json::Null) => Value::Boolean(false),
             (_, Json::Null) | (_, Json::Bool(false)) => Value::Null,
-            (FieldKind::Char | FieldKind::Text, Json::String(text)) => Value::Text(text.clone()),
+            (FieldKind::Char | FieldKind::Text | FieldKind::Html, Json::String(text)) => {
+                Value::Text(text.clone())
+            }
             (FieldKind::Selection(options), Json::String(text)) => {
                 if !options.iter().any(|option| &option.value == text) {
                     return Err(ForjaError::Validation(format!(

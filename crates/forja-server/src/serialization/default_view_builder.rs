@@ -54,6 +54,7 @@ impl DefaultViewBuilder {
                     FieldKind::One2many { .. }
                         | FieldKind::Many2many { .. }
                         | FieldKind::Text
+                        | FieldKind::Html
                         | FieldKind::Json
                 )
             })

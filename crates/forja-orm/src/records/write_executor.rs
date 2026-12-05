@@ -2,7 +2,10 @@ use std::collections::{BTreeSet, HashMap};
 
 use forja_core::{FieldKind, FieldValues, ForjaError, Value};
 
-use super::{ChangePropagator, CompanyRule, ConstraintChecker, CreateExecutor, ValuesValidator};
+use super::{
+    ChangePropagator, CompanyRule, ConstraintChecker, CreateExecutor, ValuesNormalizer,
+    ValuesValidator,
+};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
@@ -24,6 +27,9 @@ impl WriteExecutor {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         ValuesValidator::check_writable(schema, &values)?;
+        ValuesNormalizer::new()
+            .normalize(environment, schema, &mut values)
+            .await?;
         let changed: BTreeSet<String> = values.field_names().map(str::to_owned).collect();
         let mut previous_parents = HashMap::new();
         for trigger in registry.aggregate_triggers(model) {
