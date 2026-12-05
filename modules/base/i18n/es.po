@@ -109,6 +109,11 @@ msgid "Abyan"
 msgstr "Gobernación de Abyan"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__user_ids
+msgid "Accepted Users"
+msgstr "Usuarios aceptados"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__level
 msgid "Access"
 msgstr "Acceso"
@@ -231,6 +236,7 @@ msgstr "Acciones para usuarios"
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__active
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__active
 #: model:ir.model.fields,field_description:base.field_res_bank__active
+#: model:ir.model.fields,field_description:base.field_res_company__active
 #: model:ir.model.fields,field_description:base.field_res_currency__active
 #: model:ir.model.fields,field_description:base.field_res_lang__active
 #: model:ir.model.fields,field_description:base.field_res_partner__active
@@ -269,6 +275,7 @@ msgid "Addis Ababa"
 msgstr "Adís Abeba"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__type
 #: model:ir.model.fields,field_description:base.field_res_partner__type
 #: model:ir.model.fields,field_description:base.field_res_users__type
 msgid "Address Type"
@@ -757,6 +764,7 @@ msgid "All records"
 msgstr "Todos los registros"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__lang
 #: model:ir.model.fields,help:base.field_res_partner__lang
 #: model:ir.model.fields,help:base.field_res_users__lang
 msgid ""
@@ -1272,6 +1280,7 @@ msgstr "Arquitectura"
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_partner_bank_search
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
+#: model_terms:ir.ui.view,arch_db:base.view_res_company_search
 #: model_terms:ir.ui.view,arch_db:base.view_sequence_search
 msgid "Archived"
 msgstr "Archivados"
@@ -1285,6 +1294,11 @@ msgstr "Las cuentas archivadas se ocultan"
 #: model:ir.model.fields,help:base.field_res_bank__active
 msgid "Archived banks are hidden"
 msgstr "Los bancos archivados se ocultan"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__active
+msgid "Archived companies are hidden"
+msgstr "Las compañías archivadas se ocultan"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner__active
@@ -1827,6 +1841,16 @@ msgid "Babylon"
 msgstr "Babilonia"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__layout_background_image
+msgid "Background Image"
+msgstr "Imagen de fondo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__layout_background
+msgid "Background of the printed documents"
+msgstr "Fondo de los documentos impresos"
+
+#. module: base
 #: model:res.country.state,name:base.state_ro_bc
 msgid "Bacău"
 msgstr ""
@@ -2060,6 +2084,7 @@ msgstr "Banco"
 #: model:ir.model,name:base.model_res_partner_bank
 #: model:ir.ui.menu,name:base.menu_action_res_partner_bank_form
 #: model:ir.ui.menu,name:base.menu_config_bank_accounts
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_bank_search
 #: model_terms:ir.ui.view,arch_db:base.view_partner_bank_tree
 msgid "Bank Accounts"
@@ -2098,6 +2123,7 @@ msgid "Bank accounts for users"
 msgstr "Cuentas bancarias para usuarios"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__bank_ids
 #: model:ir.model.fields,help:base.field_res_partner__bank_ids
 #: model:ir.model.fields,help:base.field_res_users__bank_ids
 msgid "Bank accounts of the contact"
@@ -2110,6 +2136,7 @@ msgstr "Banco donde está la cuenta"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_res_bank_form
+#: model:ir.model.fields,field_description:base.field_res_company__bank_ids
 #: model:ir.model.fields,field_description:base.field_res_partner__bank_ids
 #: model:ir.model.fields,field_description:base.field_res_users__bank_ids
 #: model:ir.ui.menu,name:base.menu_action_res_bank_form
@@ -2753,6 +2780,11 @@ msgid "Blagoevgrad"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_company__layout_background__blank
+msgid "Blank"
+msgstr "En blanco"
+
+#. module: base
 #: model:res.country.state,name:base.state_si_003
 msgid "Bled"
 msgstr "Municipalidad del Bled"
@@ -3029,6 +3061,17 @@ msgstr "Braganza"
 #: model:res.country.state,name:base.state_mr_05
 msgid "Brakna"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__child_ids
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
+msgid "Branches"
+msgstr "Sucursales"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__child_ids
+msgid "Branches of the company"
+msgstr "Sucursales de la compañía"
 
 #. module: base
 #: model:res.country.state,name:base.state_de_bb
@@ -4274,6 +4317,7 @@ msgid "Chechen"
 msgstr "Chechenia"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__is_company
 #: model:ir.model.fields,help:base.field_res_partner__is_company
 #: model:ir.model.fields,help:base.field_res_users__is_company
 msgid "Check if the contact is a company, otherwise it is a person"
@@ -4578,16 +4622,19 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_bank__city
+#: model:ir.model.fields,field_description:base.field_res_company__city
 #: model:ir.model.fields,field_description:base.field_res_device__city
 #: model:ir.model.fields,field_description:base.field_res_device_log__city
 #: model:ir.model.fields,field_description:base.field_res_partner__city
 #: model:ir.model.fields,field_description:base.field_res_users__city
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
 msgid "City"
 msgstr "Ciudad"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__city
 #: model:ir.model.fields,help:base.field_res_device__city
 #: model:ir.model.fields,help:base.field_res_device_log__city
 #: model:ir.model.fields,help:base.field_res_partner__city
@@ -4713,6 +4760,7 @@ msgid "Color"
 msgstr "Color"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__color
 #: model:ir.model.fields,field_description:base.field_res_partner__color
 #: model:ir.model.fields,field_description:base.field_res_users__color
 msgid "Color Index"
@@ -4724,6 +4772,7 @@ msgid "Color index of the tag"
 msgstr "Índice de color de la etiqueta"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__color
 #: model:ir.model.fields,help:base.field_res_partner__color
 #: model:ir.model.fields,help:base.field_res_users__color
 msgid "Color of the contact's card"
@@ -4790,6 +4839,7 @@ msgid "Comment"
 msgstr "Comentario"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__commercial_partner_id
 #: model:ir.model.fields,field_description:base.field_res_partner__commercial_partner_id
 #: model:ir.model.fields,field_description:base.field_res_users__commercial_partner_id
 msgid "Commercial Entity"
@@ -4827,6 +4877,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_companies
+#: model:ir.model,name:base.model_res_company
 #: model:ir.model.fields,field_description:base.field_res_users__company_ids
 #: model:ir.ui.menu,name:base.menu_companies
 #: model_terms:ir.ui.view,arch_db:base.view_company_list
@@ -4851,9 +4902,9 @@ msgid "Companies whose records the user may see"
 msgstr "Compañías cuyos registros puede ver el usuario"
 
 #. module: base
-#: model:ir.model,name:base.model_res_company
 #: model:ir.model.fields,field_description:base.field_ir_attachment__company_id
 #: model:ir.model.fields,field_description:base.field_ir_sequence__company_id
+#: model:ir.model.fields,field_description:base.field_res_company__company_id
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__company_id
 #: model:ir.model.fields,field_description:base.field_res_partner__company_id
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__company_id
@@ -4862,11 +4913,18 @@ msgstr "Compañías cuyos registros puede ver el usuario"
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
+#: model_terms:ir.ui.view,arch_db:base.view_res_company_search
 #: model_terms:ir.ui.view,arch_db:base.view_users_search
 msgid "Company"
 msgstr "Compañía"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__company_details
+msgid "Company Details"
+msgstr "Datos de la compañía"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__company_registry
 #: model:ir.model.fields,field_description:base.field_res_partner__company_registry
 #: model:ir.model.fields,field_description:base.field_res_users__company_registry
 msgid "Company ID"
@@ -4878,12 +4936,14 @@ msgid "Company Logo"
 msgstr "Logo de la empresa"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__company_name
 #: model:ir.model.fields,field_description:base.field_res_partner__company_name
 #: model:ir.model.fields,field_description:base.field_res_users__company_name
 msgid "Company Name"
 msgstr "Nombre de la compañía"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__commercial_company_name
 #: model:ir.model.fields,field_description:base.field_res_partner__commercial_company_name
 #: model:ir.model.fields,field_description:base.field_res_users__commercial_company_name
 msgid "Company Name Entity"
@@ -4895,20 +4955,36 @@ msgid "Company Name..."
 msgstr "Nombre de la compañía..."
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_res_company__name
-msgid "Company name"
-msgstr "Nombre de la compañía"
+#: model:ir.model.fields,field_description:base.field_res_company__report_header
+msgid "Company Tagline"
+msgstr "Eslogan de la compañía"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__report_header
+msgid ""
+"Company tagline, which is included in a printed document's header or footer "
+"(depending on the selected layout)."
+msgstr ""
+"Eslogan de la compañía, que se incluye en el encabezado o pie de página de "
+"los documentos impresos (según el diseño elegido)."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__company_id
 #: model:ir.model.fields,help:base.field_res_partner__company_id
 msgid "Company that owns the contact; empty means shared by all companies"
 msgstr "Compañía dueña del contacto; vacío significa compartido por todas"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__commercial_partner_id
 #: model:ir.model.fields,help:base.field_res_partner__commercial_partner_id
 #: model:ir.model.fields,help:base.field_res_users__commercial_partner_id
 msgid "Company the contact belongs to, or the contact itself"
 msgstr "Compañía a la que pertenece el contacto, o el contacto mismo"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__parent_id
+msgid "Company this branch belongs to"
+msgstr "Compañía a la que pertenece esta sucursal"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__company_id
@@ -4922,6 +4998,7 @@ msgid "Company using the sequence; empty means every company"
 msgstr "Compañía que usa la secuencia; vacío significa todas"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__complete_name
 #: model:ir.model.fields,field_description:base.field_res_partner__complete_name
 #: model:ir.model.fields,field_description:base.field_res_users__complete_name
 msgid "Complete Name"
@@ -5003,9 +5080,11 @@ msgstr "Construcción"
 #: model:ir.model,name:base.model_res_partner
 #: model:ir.model.fields,field_description:base.field_res_partner__child_ids
 #: model:ir.model.fields,field_description:base.field_res_users__child_ids
+#: model:ir.model.fields.selection,name:base.selection__res_company__type__contact
 #: model:ir.model.fields.selection,name:base.selection__res_partner__type__contact
 #: model:ir.model.fields.selection,name:base.selection__res_users__type__contact
 #: model:res.groups.privilege,name:base.res_groups_privilege_contact
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
 msgid "Contact"
 msgstr "Contacto"
 
@@ -5020,6 +5099,11 @@ msgstr "Etiqueta de contacto"
 #: model_terms:ir.ui.view,arch_db:base.view_partner_category_list
 msgid "Contact Tags"
 msgstr "Etiquetas de contacto"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__partner_id
+msgid "Contact holding the company's data"
+msgstr "Contacto que guarda los datos de la compañía"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner_bank__partner_id
@@ -5178,6 +5262,7 @@ msgstr "Países del grupo"
 #: model:ir.model.fields,field_description:base.field_res_device_log__country
 #: model:ir.model.fields,field_description:base.field_res_partner__country_id
 #: model:ir.model.fields,field_description:base.field_res_users__country_id
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_country_state_search
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
@@ -5230,6 +5315,7 @@ msgid "Country name"
 msgstr "Nombre del país"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__country_id
 #: model:ir.model.fields,help:base.field_res_device__country
 #: model:ir.model.fields,help:base.field_res_device_log__country
 #: model:ir.model.fields,help:base.field_res_partner__country_id
@@ -5241,11 +5327,6 @@ msgstr "País de la dirección"
 #: model:ir.model.fields,help:base.field_res_bank__country
 msgid "Country of the bank's address"
 msgstr "País de la dirección del banco"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_res_company__country_id
-msgid "Country of the company"
-msgstr "País de la compañía"
 
 #. module: base
 #: model:ir.model,name:base.model_res_country_state
@@ -5578,6 +5659,7 @@ msgid "Cusco"
 msgstr "Departamento de Cuzco"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_company__layout_background__custom
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
 #: model_terms:ir.ui.view,arch_db:base.view_model_search
 msgid "Custom"
@@ -5592,6 +5674,11 @@ msgstr "Campo personalizado"
 #: model:ir.model.fields.selection,name:base.selection__ir_model__state__manual
 msgid "Custom Object"
 msgstr "Objeto personalizado"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__layout_background_image
+msgid "Custom background of the printed documents"
+msgstr "Fondo personalizado de los documentos impresos"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_country__name_position
@@ -5909,6 +5996,7 @@ msgid "Delhi"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_company__type__delivery
 #: model:ir.model.fields.selection,name:base.selection__res_partner__type__delivery
 #: model:ir.model.fields.selection,name:base.selection__res_users__type__delivery
 msgid "Delivery"
@@ -5943,6 +6031,11 @@ msgstr "Municipalidad de Demir Hisar"
 #: model:res.country.state,name:base.state_mk_103
 msgid "Demir Kapija"
 msgstr "Municipalidad de Demir Kapija"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_company__layout_background__demo_logo
+msgid "Demo logo"
+msgstr "Logo de demostración"
 
 #. module: base
 #: model:res.country.state,name:base.state_ci_dn
@@ -6235,6 +6328,16 @@ msgstr "Dobrova-Polhov Gradec"
 #: model:res.country.state,name:base.state_si_156
 msgid "Dobrovnik"
 msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
+msgid "Document Layout"
+msgstr "Diseño de documentos"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__external_report_layout_id
+msgid "Document Template"
+msgstr "Plantilla de documento"
 
 #. module: base
 #: model:res.country.state,name:base.state_tz_03
@@ -6695,6 +6798,7 @@ msgstr "Condado de Elgeyo-Marakwet"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_bank__email
+#: model:ir.model.fields,field_description:base.field_res_company__email
 #: model:ir.model.fields,field_description:base.field_res_partner__email
 #: model:ir.model.fields,field_description:base.field_res_users__email
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -7322,6 +7426,11 @@ msgid "Fiorentino"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_company__font__fira_mono
+msgid "Fira Mono"
+msgstr "Fira Mono"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_device__first_activity
 #: model:ir.model.fields,field_description:base.field_res_device_log__first_activity
 msgid "First Activity"
@@ -7394,6 +7503,16 @@ msgid "Following a related document"
 msgstr "Según el documento relacionado"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__font
+msgid "Font"
+msgstr "Fuente"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__font
+msgid "Font of the printed documents"
+msgstr "Fuente de los documentos impresos"
+
+#. module: base
 #: model:res.country.state,name:base.state_mt_10
 msgid "Fontana"
 msgstr "Fontana (Malta)"
@@ -7407,6 +7526,11 @@ msgstr ""
 #: model:res.partner.industry,name:base.res_partner_industry_I
 msgid "Food/Hospitality"
 msgstr "Alimentación/Hostelería"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__report_footer
+msgid "Footer text displayed at the bottom of all reports."
+msgstr "Texto del pie de página que aparece al final de todos los informes."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__relation_field
@@ -7786,6 +7910,11 @@ msgstr "Región Geita"
 #: model:res.country.state,name:base.state_nl_ge
 msgid "Gelderland"
 msgstr "Güeldres"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
+msgid "General Information"
+msgstr "Información general"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_window_action_form
@@ -8781,6 +8910,11 @@ msgid "Ha’il"
 msgstr "Provincia de Haíl"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__company_details
+msgid "Header text displayed at the top of all reports."
+msgstr "Texto del encabezado que aparece al inicio de todos los informes."
+
+#. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_Q
 msgid "Health/Social"
 msgstr "Salud/Servicios sociales"
@@ -8938,11 +9072,6 @@ msgstr "Municipalidad Hodoš"
 #: model:res.country.state,name:base.state_jp_01
 msgid "Hokkaidō"
 msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_res_company__parent_id
-msgid "Holding company, if any"
-msgstr "Compañía matriz, si existe"
 
 #. module: base
 #: model:res.country.state,name:base.state_cu_11
@@ -9461,30 +9590,35 @@ msgid "Ilocos"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__image_1920
 #: model:ir.model.fields,field_description:base.field_res_partner__image_1920
 #: model:ir.model.fields,field_description:base.field_res_users__image_1920
 msgid "Image"
 msgstr "Imagen"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__image_1024
 #: model:ir.model.fields,field_description:base.field_res_partner__image_1024
 #: model:ir.model.fields,field_description:base.field_res_users__image_1024
 msgid "Image 1024"
 msgstr "Imagen 1024"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__image_128
 #: model:ir.model.fields,field_description:base.field_res_partner__image_128
 #: model:ir.model.fields,field_description:base.field_res_users__image_128
 msgid "Image 128"
 msgstr "Imagen 128"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__image_256
 #: model:ir.model.fields,field_description:base.field_res_partner__image_256
 #: model:ir.model.fields,field_description:base.field_res_users__image_256
 msgid "Image 256"
 msgstr "Imagen 256"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__image_512
 #: model:ir.model.fields,field_description:base.field_res_partner__image_512
 #: model:ir.model.fields,field_description:base.field_res_users__image_512
 msgid "Image 512"
@@ -9640,6 +9774,7 @@ msgstr "Sectores para usuarios"
 
 #. module: base
 #: model:ir.model,name:base.model_res_partner_industry
+#: model:ir.model.fields,field_description:base.field_res_company__industry_id
 #: model:ir.model.fields,field_description:base.field_res_partner__industry_id
 #: model:ir.model.fields,field_description:base.field_res_users__industry_id
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_form
@@ -9724,6 +9859,7 @@ msgid "Internal notes about the account"
 msgstr "Notas internas sobre la cuenta"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__comment
 #: model:ir.model.fields,help:base.field_res_partner__comment
 #: model:ir.model.fields,help:base.field_res_users__comment
 msgid "Internal notes about the contact"
@@ -9736,6 +9872,7 @@ msgid "Internal notes..."
 msgstr "Notas internas..."
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__ref
 #: model:ir.model.fields,help:base.field_res_partner__ref
 #: model:ir.model.fields,help:base.field_res_users__ref
 msgid "Internal reference of the contact"
@@ -9768,6 +9905,7 @@ msgid "Inverse Company Rate"
 msgstr "Tipo de cambio inverso de la compañía"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_company__type__invoice
 #: model:ir.model.fields.selection,name:base.selection__res_partner__type__invoice
 #: model:ir.model.fields.selection,name:base.selection__res_users__type__invoice
 msgid "Invoice"
@@ -9834,6 +9972,7 @@ msgid "Irkutsk"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__is_company
 #: model:ir.model.fields,field_description:base.field_res_partner__is_company
 #: model:ir.model.fields,field_description:base.field_res_users__is_company
 msgid "Is a Company"
@@ -10240,6 +10379,7 @@ msgid "Jizzakh"
 msgstr "Provincia de Djizaks"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__function
 #: model:ir.model.fields,field_description:base.field_res_partner__function
 #: model:ir.model.fields,field_description:base.field_res_users__function
 msgid "Job Position"
@@ -11862,6 +12002,7 @@ msgid "Lamu"
 msgstr "Condado de Lamu"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__lang
 #: model:ir.model.fields,field_description:base.field_res_partner__lang
 #: model:ir.model.fields,field_description:base.field_res_users__lang
 msgid "Language"
@@ -12045,6 +12186,11 @@ msgid "Latest Login"
 msgstr "Último inicio de sesión"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_company__font__lato
+msgid "Lato"
+msgstr "Lato"
+
+#. module: base
 #: model:res.country,name:base.country_lv
 msgid "Latvia"
 msgstr "Letonia"
@@ -12060,9 +12206,19 @@ msgid "Lavalleja"
 msgstr "Departamento de Lavalleja"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__layout_background
+msgid "Layout Background"
+msgstr "Fondo del diseño"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_country__address_format
 msgid "Layout in Reports"
 msgstr "Diseño en los informes"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__external_report_layout_id
+msgid "Layout of the printed documents"
+msgstr "Diseño de los documentos impresos"
 
 #. module: base
 #: model:res.country.state,name:base.state_it_62
@@ -12098,11 +12254,6 @@ msgstr "Provincia de Lebap"
 #: model:ir.model.fields.selection,name:base.selection__res_lang__direction__ltr
 msgid "Left-to-Right"
 msgstr "De izquierda a derecha"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_res_company__name
-msgid "Legal name of the company"
-msgstr "Razón social de la compañía"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.sequence_view
@@ -12967,17 +13118,24 @@ msgid "Main Sequence"
 msgstr "Secuencia principal"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__primary_color
+msgid "Main color of the printed documents"
+msgstr "Color principal de los documentos impresos"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_country__currency_id
 msgid "Main currency of the country"
 msgstr "Moneda principal del país"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__email
 #: model:ir.model.fields,help:base.field_res_partner__email
 #: model:ir.model.fields,help:base.field_res_users__email
 msgid "Main email address"
 msgstr "Correo principal"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__phone
 #: model:ir.model.fields,help:base.field_res_partner__phone
 #: model:ir.model.fields,help:base.field_res_users__phone
 msgid "Main phone number"
@@ -14330,6 +14488,7 @@ msgid "Montserrado"
 msgstr "Condado de Montserrado"
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_company__font__montserrat
 #: model:res.country,name:base.country_ms
 msgid "Montserrat"
 msgstr "Montserrat"
@@ -14852,6 +15011,7 @@ msgstr "Provincia de Namangán"
 #: model:ir.model.fields,field_description:base.field_ir_module_module_dependency__name
 #: model:ir.model.fields,field_description:base.field_ir_sequence__name
 #: model:ir.model.fields,field_description:base.field_res_bank__name
+#: model:ir.model.fields,field_description:base.field_res_company__name
 #: model:ir.model.fields,field_description:base.field_res_country_group__name
 #: model:ir.model.fields,field_description:base.field_res_currency__full_name
 #: model:ir.model.fields,field_description:base.field_res_groups__name
@@ -14879,6 +15039,7 @@ msgid "Name of the bank"
 msgstr "Nombre del banco"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__company_name
 #: model:ir.model.fields,help:base.field_res_partner__company_name
 #: model:ir.model.fields,help:base.field_res_users__company_name
 msgid "Name of the company of a person not linked to a company contact"
@@ -14886,6 +15047,7 @@ msgstr ""
 "Nombre de la compañía de una persona no vinculada a un contacto de compañía"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__commercial_company_name
 #: model:ir.model.fields,help:base.field_res_partner__commercial_company_name
 #: model:ir.model.fields,help:base.field_res_users__commercial_company_name
 msgid "Name of the company the contact belongs to"
@@ -14908,6 +15070,7 @@ msgid "Name of the industry in the classification"
 msgstr "Nombre del sector en la clasificación"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__name
 #: model:ir.model.fields,help:base.field_res_partner__name
 #: model:ir.model.fields,help:base.field_res_users__name
 msgid "Name of the person or organization"
@@ -14939,6 +15102,7 @@ msgid "Name shown in the Apps screen"
 msgstr "Nombre que se muestra en la pantalla de aplicaciones"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__complete_name
 #: model:ir.model.fields,help:base.field_res_partner__complete_name
 #: model:ir.model.fields,help:base.field_res_users__complete_name
 msgid "Name with its company, e.g. Acme, John Smith"
@@ -15958,6 +16122,7 @@ msgid "Note"
 msgstr "Nota"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__comment
 #: model:ir.model.fields,field_description:base.field_res_partner__comment
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__note
 #: model:ir.model.fields,field_description:base.field_res_users__comment
@@ -16382,6 +16547,11 @@ msgid "Ontario"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_company__font__open_sans
+msgid "Open Sans"
+msgstr "Open Sans"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_window_action_tree
 msgid "Open Window"
 msgstr "Abrir ventana"
@@ -16599,11 +16769,17 @@ msgid "Osun"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_company__font__oswald
+msgid "Oswald"
+msgstr "Oswald"
+
+#. module: base
 #: model:res.country.state,name:base.state_nz_ota
 msgid "Otago"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_company__type__other
 #: model:ir.model.fields.selection,name:base.selection__res_partner__type__other
 #: model:ir.model.fields.selection,name:base.selection__res_users__type__other
 msgid "Other"
@@ -16920,14 +17096,14 @@ msgid "Parent Application"
 msgstr "Aplicación padre"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__parent_id
+msgid "Parent Company"
+msgstr "Compañía matriz"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.edit_menu_access_search
 msgid "Parent Menu"
 msgstr "Menú padre"
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_res_company__parent_id
-msgid "Parent company"
-msgstr "Compañía matriz"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__parent_id
@@ -16935,23 +17111,27 @@ msgid "Parent menu"
 msgstr "Menú padre"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__parent_name
 #: model:ir.model.fields,field_description:base.field_res_partner__parent_name
 #: model:ir.model.fields,field_description:base.field_res_users__parent_name
 msgid "Parent name"
 msgstr "Nombre del padre"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__parent_path
 #: model:ir.model.fields,field_description:base.field_res_partner_category__parent_path
 msgid "Parent path"
 msgstr "Ruta del padre"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__parent_commercial_partner_id
 #: model:ir.model.fields,field_description:base.field_res_partner__parent_commercial_partner_id
 #: model:ir.model.fields,field_description:base.field_res_users__parent_commercial_partner_id
 msgid "Parent's Commercial Entity"
 msgstr "Entidad comercial del padre"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__parent_commercial_company_name
 #: model:ir.model.fields,field_description:base.field_res_partner__parent_commercial_company_name
 #: model:ir.model.fields,field_description:base.field_res_users__parent_commercial_company_name
 msgid "Parent's Company Name Entity"
@@ -16961,6 +17141,11 @@ msgstr "Entidad del nombre de la compañía del padre"
 #: model:res.country.state,name:base.state_bt_11
 msgid "Paro"
 msgstr "Distrito de Paro"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__partner_id
+msgid "Partner"
+msgstr "Contacto"
 
 #. module: base
 #: model:ir.model,name:base.model_res_partner_category
@@ -17278,6 +17463,7 @@ msgstr "Islas Fénix"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_bank__phone
+#: model:ir.model.fields,field_description:base.field_res_company__phone
 #: model:ir.model.fields,field_description:base.field_res_partner__phone
 #: model:ir.model.fields,field_description:base.field_res_users__phone
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -17296,6 +17482,7 @@ msgid "Phongsaly"
 msgstr "Provincia de Phongsali"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__image_1920
 #: model:ir.model.fields,help:base.field_res_partner__image_1920
 #: model:ir.model.fields,help:base.field_res_users__image_1920
 msgid "Photo or logo, scaled to 1920 pixels at most"
@@ -17639,12 +17826,14 @@ msgid "Position among the options"
 msgstr "Posición entre las opciones"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__function
 #: model:ir.model.fields,help:base.field_res_partner__function
 #: model:ir.model.fields,help:base.field_res_users__function
 msgid "Position of the person in its company"
 msgstr "Puesto de la persona en su compañía"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__zip
 #: model:ir.model.fields,help:base.field_res_partner__zip
 #: model:ir.model.fields,help:base.field_res_users__zip
 msgid "Postal code of the address"
@@ -17759,6 +17948,11 @@ msgstr "Precisión del precio"
 #: model:res.country.state,name:base.state_mk_508
 msgid "Prilep"
 msgstr "Municipalidad de Prilep"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__primary_color
+msgid "Primary Color"
+msgstr "Color primario"
 
 #. module: base
 #: model:res.country.state,name:base.state_hr_08
@@ -18293,6 +18487,11 @@ msgid "Rakhine"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_company__font__raleway
+msgid "Raleway"
+msgstr "Raleway"
+
+#. module: base
 #: model:res.country.state,name:base.state_mh_l
 msgid "Ralik Chain"
 msgstr "Ralik Cadena"
@@ -18456,6 +18655,7 @@ msgid "Redonda"
 msgstr "Isla Redonda"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__ref
 #: model:ir.model.fields,field_description:base.field_res_partner__ref
 #: model:ir.model.fields,field_description:base.field_res_users__ref
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -18517,6 +18717,11 @@ msgstr "Rennell y Bellona"
 #: model:res.country.state,name:base.state_si_201
 msgid "Renče–Vogrsko"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__report_footer
+msgid "Report Footer"
+msgstr "Pie de página del informe"
 
 #. module: base
 #: model:res.country.state,name:base.state_ba_srp
@@ -18698,6 +18903,11 @@ msgstr "Provincia de Riad"
 #: model:res.country.state,name:base.state_tr_53
 msgid "Rize"
 msgstr "Provincia de Rize"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_company__font__roboto
+msgid "Roboto"
+msgstr "Roboto"
 
 #. module: base
 #: model:res.country.state,name:base.state_uy_ro
@@ -19779,6 +19989,11 @@ msgid "Search Bank"
 msgstr "Buscar banco"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_res_company_search
+msgid "Search Company"
+msgstr "Buscar compañía"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
 msgid "Search Partner"
 msgstr "Buscar contacto"
@@ -19799,6 +20014,12 @@ msgid "Search modules"
 msgstr "Buscar módulos"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__secondary_color
+msgid "Second color of the printed documents"
+msgstr "Segundo color de los documentos impresos"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__street2
 #: model:ir.model.fields,help:base.field_res_partner__street2
 #: model:ir.model.fields,help:base.field_res_users__street2
 msgid "Second line of the address"
@@ -19815,6 +20036,12 @@ msgid "Second: %(sec)s"
 msgstr "Segundo: %(sec)s"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__secondary_color
+msgid "Secondary Color"
+msgstr "Color secundario"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__industry_id
 #: model:ir.model.fields,help:base.field_res_partner__industry_id
 #: model:ir.model.fields,help:base.field_res_users__industry_id
 msgid "Sector the company works in"
@@ -19920,6 +20147,7 @@ msgstr "Formato de separador"
 #: model:ir.model.fields,field_description:base.field_ir_module_module__sequence
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__sequence
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__priority
+#: model:ir.model.fields,field_description:base.field_res_company__sequence
 #: model:ir.model.fields,field_description:base.field_res_groups__sequence
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__sequence
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__sequence
@@ -21127,8 +21355,10 @@ msgid "Starše"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__state_id
 #: model:ir.model.fields,field_description:base.field_res_partner__state_id
 #: model:ir.model.fields,field_description:base.field_res_users__state_id
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_country_state_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
@@ -21152,6 +21382,7 @@ msgid "State Required"
 msgstr "Estado requerido"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__state_id
 #: model:ir.model.fields,help:base.field_res_partner__state_id
 #: model:ir.model.fields,help:base.field_res_users__state_id
 msgid "State of the address"
@@ -21222,18 +21453,21 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_bank__street
+#: model:ir.model.fields,field_description:base.field_res_company__street
 #: model:ir.model.fields,field_description:base.field_res_partner__street
 #: model:ir.model.fields,field_description:base.field_res_users__street
 msgid "Street"
 msgstr "Calle"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
 msgid "Street 2..."
 msgstr "Calle 2..."
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__street
 #: model:ir.model.fields,help:base.field_res_partner__street
 #: model:ir.model.fields,help:base.field_res_users__street
 msgid "Street of the address"
@@ -21245,6 +21479,7 @@ msgid "Street of the bank's address"
 msgstr "Calle de la dirección del banco"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
 msgid "Street..."
@@ -21252,6 +21487,7 @@ msgstr "Calle..."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_bank__street2
+#: model:ir.model.fields,field_description:base.field_res_company__street2
 #: model:ir.model.fields,field_description:base.field_res_partner__street2
 #: model:ir.model.fields,field_description:base.field_res_users__street2
 msgid "Street2"
@@ -21774,6 +22010,7 @@ msgid "Tagant"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__category_id
 #: model:ir.model.fields,field_description:base.field_res_partner__category_id
 #: model:ir.model.fields,field_description:base.field_res_users__category_id
 msgid "Tags"
@@ -21785,6 +22022,7 @@ msgid "Tags inside this one"
 msgstr "Etiquetas dentro de esta"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__category_id
 #: model:ir.model.fields,help:base.field_res_partner__category_id
 #: model:ir.model.fields,help:base.field_res_users__category_id
 msgid "Tags to classify the contact"
@@ -21835,6 +22073,11 @@ msgstr "Provincia de Taiwán"
 #: model:res.country.state,name:base.state_ye_ta
 msgid "Taiz"
 msgstr "Gobernación de Ta’izz"
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__res_company__font__tajawal
+msgid "Tajawal"
+msgstr "Tajawal"
 
 #. module: base
 #: model:res.country,name:base.country_tj
@@ -22067,11 +22310,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_users__vat
 msgid "Tax ID"
 msgstr "NIF"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_res_company__vat
-msgid "Tax identification number"
-msgstr "Número de identificación tributaria"
 
 #. module: base
 #: model:res.country.state,name:base.state_ma_03
@@ -22362,6 +22600,7 @@ msgid "The record id this is attached to."
 msgstr "El ID del registro al que está adjunto."
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__company_registry
 #: model:ir.model.fields,help:base.field_res_partner__company_registry
 #: model:ir.model.fields,help:base.field_res_users__company_registry
 msgid ""
@@ -22508,6 +22747,7 @@ msgid "Time Format"
 msgstr "Formato de hora"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__tz
 #: model:ir.model.fields,field_description:base.field_res_partner__tz
 #: model:ir.model.fields,field_description:base.field_res_users__tz
 msgid "Timezone"
@@ -23466,6 +23706,7 @@ msgid "Uruguayan pesos"
 msgstr "Pesos uruguayos"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__type
 #: model:ir.model.fields,help:base.field_res_partner__type
 #: model:ir.model.fields,help:base.field_res_users__type
 msgid "Use of the address: the contact itself, invoicing, deliveries or other"
@@ -23488,6 +23729,11 @@ msgstr ""
 #: model:ir.model.fields,help:base.field_res_users__login
 msgid "Used to log into the system"
 msgstr "Se usa para iniciar sesión en el sistema"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__sequence
+msgid "Used to order Companies in the company switcher"
+msgstr "Se usa para ordenar las compañías en el selector de compañías"
 
 #. module: base
 #: model:ir.model,name:base.model_res_users
@@ -23597,6 +23843,11 @@ msgstr "Usuarios para usuarios"
 #: model:ir.model.fields,help:base.field_res_users__user_ids
 msgid "Users linked to the contact"
 msgstr "Usuarios vinculados al contacto"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__user_ids
+msgid "Users who may work in the company"
+msgstr "Usuarios que pueden trabajar en la compañía"
 
 #. module: base
 #: model:res.country.state,name:base.state_sv_us
@@ -24443,17 +24694,20 @@ msgstr "Suministro de agua"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_module_module__website
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "Website"
 msgstr "Sitio web"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__website
 #: model:ir.model.fields,field_description:base.field_res_partner__website
 #: model:ir.model.fields,field_description:base.field_res_users__website
 msgid "Website Link"
 msgstr "Enlace al sitio web"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__website
 #: model:ir.model.fields,help:base.field_res_partner__website
 #: model:ir.model.fields,help:base.field_res_users__website
 msgid "Website of the contact"
@@ -24703,6 +24957,7 @@ msgid "What the privilege gives"
 msgstr "Qué da el privilegio"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__tz
 #: model:ir.model.fields,help:base.field_res_partner__tz
 #: model:ir.model.fields,help:base.field_res_users__tz
 msgid ""
@@ -25038,6 +25293,7 @@ msgstr ""
 "internet a su archivo."
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__vat
 #: model:ir.model.fields,help:base.field_res_partner__vat
 #: model:ir.model.fields,help:base.field_res_users__vat
 msgid "You can use '/' to indicate that the customer has no Tax ID."
@@ -25080,6 +25336,7 @@ msgid "Yên Bái"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_res_bank_form
 msgid "ZIP"
@@ -25332,6 +25589,7 @@ msgstr "Región de Zinder"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_bank__zip
+#: model:ir.model.fields,field_description:base.field_res_company__zip
 #: model:ir.model.fields,field_description:base.field_res_partner__zip
 #: model:ir.model.fields,field_description:base.field_res_users__zip
 msgid "Zip"
@@ -25434,11 +25692,17 @@ msgid "e.g. Lumber Inc"
 msgstr "p. ej., Maderas S.A."
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
+msgid "e.g. My Company"
+msgstr "p. ej., Mi compañía"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "e.g. Sales Director"
 msgstr "p. ej., Director de ventas"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 msgid "e.g. https://www.example.com"
 msgstr "p. ej., https://www.example.com"

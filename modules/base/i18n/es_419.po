@@ -53,6 +53,16 @@ msgid "Exchange rates by date and company"
 msgstr "Tasas de cambio por fecha y compañía"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__report_footer
+msgid "Footer text displayed at the bottom of all reports."
+msgstr "Texto del pie de página que aparece al final de todos los reportes."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_company__company_details
+msgid "Header text displayed at the top of all reports."
+msgstr "Texto del encabezado que aparece al inicio de todos los reportes."
+
+#. module: base
 #: model:ir.actions.act_window,name:base.res_partner_industry_action
 #: model:ir.ui.menu,name:base.res_partner_industry_menu
 msgid "Industries"
@@ -70,6 +80,7 @@ msgstr "Industrias para usuarios"
 
 #. module: base
 #: model:ir.model,name:base.model_res_partner_industry
+#: model:ir.model.fields,field_description:base.field_res_company__industry_id
 #: model:ir.model.fields,field_description:base.field_res_partner__industry_id
 #: model:ir.model.fields,field_description:base.field_res_users__industry_id
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_form
@@ -99,11 +110,17 @@ msgid "Rates"
 msgstr "Tasas"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_company__report_footer
+msgid "Report Footer"
+msgstr "Pie de página del reporte"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_search
 msgid "Search Partner Industry"
 msgstr "Buscar industria del contacto"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_company__industry_id
 #: model:ir.model.fields,help:base.field_res_partner__industry_id
 #: model:ir.model.fields,help:base.field_res_users__industry_id
 msgid "Sector the company works in"
