@@ -5,7 +5,7 @@ use std::pin::Pin;
 use forja_core::{FieldKind, FieldValues, ForjaError, Value};
 
 use super::{
-    ChangePropagator, CompanyRule, ConstraintChecker, CreateExecutor, RelatedValues,
+    ChangeOrigin, ChangePropagator, CompanyRule, ConstraintChecker, CreateExecutor, RelatedValues,
     ValuesNormalizer, ValuesValidator,
 };
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
@@ -76,7 +76,7 @@ impl WriteExecutor {
             ids,
             changed.clone(),
             previous_parents,
-            true,
+            ChangeOrigin::Write,
         )
         .await?;
         ConstraintChecker::check(environment, model, ids, Some(&changed)).await

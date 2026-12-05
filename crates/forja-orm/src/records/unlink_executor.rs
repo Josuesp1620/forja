@@ -1,6 +1,6 @@
 use std::collections::{BTreeSet, HashMap};
 
-use super::{ChangePropagator, CompanyRule};
+use super::{ChangeOrigin, ChangePropagator, CompanyRule};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, OrmError};
 
@@ -37,6 +37,14 @@ impl UnlinkExecutor {
         environment
             .execute(SqlStatement::new(sql, parameters))
             .await?;
-        ChangePropagator::propagate(environment, model, &[], changed, previous_parents, false).await
+        ChangePropagator::propagate(
+            environment,
+            model,
+            &[],
+            changed,
+            previous_parents,
+            ChangeOrigin::Unlink,
+        )
+        .await
     }
 }

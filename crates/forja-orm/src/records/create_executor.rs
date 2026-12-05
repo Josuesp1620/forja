@@ -6,8 +6,8 @@ use forja_core::{FieldComputation, FieldDefinition, FieldKind, FieldValues, Forj
 use sqlx::Row;
 
 use super::{
-    ChangePropagator, ConstraintChecker, DefaultResolver, RelatedValues, ValuesNormalizer,
-    ValuesValidator, WriteExecutor,
+    ChangeOrigin, ChangePropagator, ConstraintChecker, DefaultResolver, RelatedValues,
+    ValuesNormalizer, ValuesValidator, WriteExecutor,
 };
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, ModelSchema, OrmError};
@@ -65,8 +65,15 @@ impl CreateExecutor {
                 .iter()
                 .map(|field| field.name.clone())
                 .collect();
-            ChangePropagator::propagate(environment, model, &ids, changed, HashMap::new(), false)
-                .await?;
+            ChangePropagator::propagate(
+                environment,
+                model,
+                &ids,
+                changed,
+                HashMap::new(),
+                ChangeOrigin::Create,
+            )
+            .await?;
             ConstraintChecker::check(environment, model, &ids, None).await?;
             Ok(ids)
         })

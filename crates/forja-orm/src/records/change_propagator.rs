@@ -4,13 +4,15 @@ use std::pin::Pin;
 
 use sqlx::Row;
 
-use super::{AggregateRefresher, SameRecordRecomputer};
+use super::{AggregateRefresher, ChangeOrigin, RelatedRefresher, SameRecordRecomputer};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{AggregateTrigger, Environment, OrmError};
 
 /// After a change, recomputes what depends on it, explicitly and set-based:
-/// same-record fields first, then the parents' aggregates, then whatever
-/// depends on those aggregates. Every step is declared in the registry.
+/// stored related fields of the changed records, same-record fields, stored
+/// related fields of other records copying them, then the parents'
+/// aggregates and whatever depends on those. Every step is declared in the
+/// registry.
 pub struct ChangePropagator;
 
 impl ChangePropagator {
@@ -22,16 +24,23 @@ impl ChangePropagator {
         ids: &'a [i64],
         changed: BTreeSet<String>,
         previous_parents: HashMap<String, Vec<i64>>,
-        recompute_same_record: bool,
+        origin: ChangeOrigin,
     ) -> Pin<Box<dyn Future<Output = Result<(), OrmError>> + Send + 'a>> {
         Box::pin(async move {
             let mut changed = changed;
-            if recompute_same_record {
+            let registry = environment.registry().clone();
+            for trigger in registry.related_triggers(model) {
+                if trigger.hop == 0 && changed.contains(&trigger.watched_field) {
+                    RelatedRefresher::refresh(environment, trigger, ids).await?;
+                    changed.insert(trigger.field.clone());
+                }
+            }
+            if origin == ChangeOrigin::Write {
                 changed.extend(
                     SameRecordRecomputer::recompute(environment, model, ids, &changed).await?,
                 );
+                Self::refresh_dependents(environment, model, ids, &changed).await?;
             }
-            let registry = environment.registry().clone();
             let mut groups: BTreeMap<(&str, &str), Vec<&AggregateTrigger>> = BTreeMap::new();
             for trigger in registry
                 .aggregate_triggers(model)
@@ -68,12 +77,41 @@ impl ChangePropagator {
                     &parents,
                     parent_changed,
                     HashMap::new(),
-                    true,
+                    ChangeOrigin::Write,
                 )
                 .await?;
             }
             Ok(())
         })
+    }
+
+    /// Stored related fields of other records that copy a changed field of
+    /// these records: refreshed, then propagated from the records that changed.
+    async fn refresh_dependents(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+        changed: &BTreeSet<String>,
+    ) -> Result<(), OrmError> {
+        let registry = environment.registry().clone();
+        for trigger in registry.related_triggers(model) {
+            if trigger.hop == 0 || !changed.contains(&trigger.watched_field) {
+                continue;
+            }
+            let refreshed = RelatedRefresher::refresh(environment, trigger, ids).await?;
+            if !refreshed.is_empty() {
+                Self::propagate(
+                    environment,
+                    &trigger.model,
+                    &refreshed,
+                    BTreeSet::from([trigger.field.clone()]),
+                    HashMap::new(),
+                    ChangeOrigin::Write,
+                )
+                .await?;
+            }
+        }
+        Ok(())
     }
 
     /// Distinct values of a many2one column for the given records.

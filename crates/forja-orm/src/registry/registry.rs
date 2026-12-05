@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use forja_core::ForjaError;
 
-use super::{AggregateTrigger, DefaultsProvider, ModelSchema};
+use super::{AggregateTrigger, DefaultsProvider, ModelSchema, RelatedTrigger};
 use crate::MethodChain;
 
 /// Every model, method chain and trigger of one set of installed modules.
@@ -13,6 +13,8 @@ pub struct Registry {
     pub(crate) methods: HashMap<(String, String), MethodChain>,
     pub(crate) aggregate_triggers: HashMap<String, Vec<AggregateTrigger>>,
     /// Message of each SQL check, by its constraint name in the database.
+    /// Stored related fields to refresh, by the model whose change they copy.
+    pub(crate) related_triggers: HashMap<String, Vec<RelatedTrigger>>,
     pub(crate) check_messages: HashMap<String, String>,
     pub(crate) defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
     pub(crate) module_order: Vec<String>,
@@ -48,6 +50,14 @@ impl Registry {
     pub fn aggregate_triggers(&self, child_model: &str) -> &[AggregateTrigger] {
         self.aggregate_triggers
             .get(child_model)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    }
+
+    /// Stored related fields that copy a field of this model.
+    pub fn related_triggers(&self, watched_model: &str) -> &[RelatedTrigger] {
+        self.related_triggers
+            .get(watched_model)
             .map(Vec::as_slice)
             .unwrap_or(&[])
     }

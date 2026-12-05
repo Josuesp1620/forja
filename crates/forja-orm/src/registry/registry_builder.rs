@@ -6,7 +6,9 @@ use forja_core::{
     ModuleGraph,
 };
 
-use super::{AggregateTrigger, DefaultsProvider, ModelSchema, Registry, RelatedResolver};
+use super::{
+    AggregateTrigger, DefaultsProvider, ModelSchema, Registry, RelatedResolver, RelatedTrigger,
+};
 use crate::sql::{ConstraintName, SqlIdentifier};
 use crate::{MethodChain, MethodDefinition, MethodHandler, MethodLink, Module};
 
@@ -104,11 +106,13 @@ impl RegistryBuilder {
         Self::validate_constraints(&self.models)?;
         let check_messages = Self::check_messages(&self.models)?;
         let aggregate_triggers = Self::aggregate_triggers(&self.models)?;
+        let related_triggers = Self::related_triggers(&self.models)?;
         let methods = self.method_chains()?;
         Ok(Registry {
             models: self.models,
             methods,
             aggregate_triggers,
+            related_triggers,
             check_messages,
             defaults_providers: self.defaults_providers,
             module_order: order,
@@ -284,6 +288,39 @@ impl RegistryBuilder {
                         function: aggregate.function,
                         target_field: aggregate.target_field.clone(),
                     });
+            }
+        }
+        Ok(triggers)
+    }
+
+    /// For every stored related field, one trigger per hop of its path.
+    fn related_triggers(
+        models: &BTreeMap<String, ModelSchema>,
+    ) -> Result<HashMap<String, Vec<RelatedTrigger>>, ForjaError> {
+        let mut triggers: HashMap<String, Vec<RelatedTrigger>> = HashMap::new();
+        for schema in models.values() {
+            for field in schema.fields() {
+                let Some(related) = field.related.as_ref().filter(|related| related.stored) else {
+                    continue;
+                };
+                let mut current = schema;
+                for (hop, watched_field) in related.path.iter().enumerate() {
+                    triggers
+                        .entry(current.name.clone())
+                        .or_default()
+                        .push(RelatedTrigger {
+                            watched_model: current.name.clone(),
+                            watched_field: watched_field.clone(),
+                            model: schema.name.clone(),
+                            field: field.name.clone(),
+                            hop,
+                        });
+                    if let Some(comodel) = current.field(watched_field)?.kind.comodel() {
+                        current = models
+                            .get(comodel)
+                            .ok_or_else(|| ForjaError::UnknownModel(comodel.to_owned()))?;
+                    }
+                }
             }
         }
         Ok(triggers)
