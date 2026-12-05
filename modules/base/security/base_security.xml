@@ -284,6 +284,24 @@
         <field name="group_id" ref="group_erp_manager"/>
         <field name="operations">read,write,archive,create,import,unlink</field>
     </record>
+    <record id="grant_sequence_user" model="crisol.grant">
+        <field name="name">Sequences for users</field>
+        <field name="model">ir.sequence</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_sequence_date_range_user" model="crisol.grant">
+        <field name="name">Sequence date ranges for users</field>
+        <field name="model">ir.sequence.date_range</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
+    <record id="grant_sequence_date_range_system" model="crisol.grant">
+        <field name="name">Sequence date ranges for administrators</field>
+        <field name="model">ir.sequence.date_range</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
     <record id="grant_sequence_system" model="crisol.grant">
         <field name="name">Sequences for administrators</field>
         <field name="model">ir.sequence</field>

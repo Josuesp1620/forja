@@ -80,16 +80,104 @@
     </record>
 
 
+    <record id="sequence_view" model="ir.ui.view">
+        <field name="name">ir.sequence.form</field>
+        <field name="model">ir.sequence</field>
+        <field name="arch" type="xml">
+            <form string="Sequences">
+                <sheet>
+                    <group>
+                        <group name="identity">
+                            <field name="name"/>
+                            <field name="implementation"/>
+                        </group>
+                        <group name="usage">
+                            <field name="code"/>
+                            <field name="active" widget="boolean_toggle"/>
+                            <field name="company_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Sequence" name="sequence">
+                            <group>
+                                <group name="affixes">
+                                    <field name="prefix"/>
+                                    <field name="suffix"/>
+                                    <field name="use_date_range"/>
+                                </group>
+                                <group name="numbers">
+                                    <field name="padding"/>
+                                    <field name="number_increment"/>
+                                    <field name="number_next" invisible="use_date_range"/>
+                                </group>
+                            </group>
+                            <field name="date_range_ids" invisible="not use_date_range"/>
+                            <group string="Legend (for prefix, suffix)">
+                                <group name="legend_date">
+                                    <label string="Current Year with Century: %(year)s"/>
+                                    <label string="Current Year without Century: %(y)s"/>
+                                    <label string="Month: %(month)s"/>
+                                    <label string="Day: %(day)s"/>
+                                    <label string="Day of the Year: %(doy)s"/>
+                                    <label string="Week of the Year: %(woy)s"/>
+                                    <label string="Day of the Week (0:Monday): %(weekday)s"/>
+                                </group>
+                                <group name="legend_time">
+                                    <label string="Hour 00->24: %(h24)s"/>
+                                    <label string="Hour 00->12: %(h12)s"/>
+                                    <label string="Minute: %(min)s"/>
+                                    <label string="Second: %(sec)s"/>
+                                    <label string="ISO 8601 Week Year with Century: %(isoyear)s"/>
+                                    <label string="ISO 8601 Week Year without Century: %(isoy)s"/>
+                                    <label string="ISO 8601 Week Number: %(isoweek)s"/>
+                                </group>
+                            </group>
+                            <group invisible="not use_date_range">
+                                <label string="When subsequences per date range are used, you can prefix variables with 'range_' to use the beginning of the range instead of the current date, e.g. %(range_year)s instead of %(year)s."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
     <record id="view_sequence_list" model="ir.ui.view">
         <field name="name">ir.sequence.list</field>
         <field name="model">ir.sequence</field>
         <field name="arch" type="xml">
             <list string="Sequences">
-                <field name="name"/>
                 <field name="code"/>
+                <field name="name"/>
                 <field name="prefix"/>
                 <field name="padding"/>
-                <field name="number_next"/>
+                <field name="company_id"/>
+                <field name="number_next" string="Next Number"/>
+                <field name="number_increment"/>
+                <field name="implementation"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_sequence_search" model="ir.ui.view">
+        <field name="name">ir.sequence.search</field>
+        <field name="model">ir.sequence</field>
+        <field name="arch" type="xml">
+            <search string="Sequences">
+                <field name="name" string="Sequence"/>
+                <field name="code"/>
+                <field name="company_id"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain='[["active", "=", false]]'/>
+            </search>
+        </field>
+    </record>
+    <record id="view_sequence_date_range_list" model="ir.ui.view">
+        <field name="name">ir.sequence.date_range.list</field>
+        <field name="model">ir.sequence.date_range</field>
+        <field name="arch" type="xml">
+            <list string="Sequences" editable="top">
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="number_next" string="Next Number"/>
             </list>
         </field>
     </record>

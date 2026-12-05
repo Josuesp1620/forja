@@ -205,6 +205,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__active
 #: model:ir.model.fields,field_description:base.field_crisol_grant__active
+#: model:ir.model.fields,field_description:base.field_ir_sequence__active
 #: model:ir.model.fields,field_description:base.field_res_bank__active
 #: model:ir.model.fields,field_description:base.field_res_currency__active
 #: model:ir.model.fields,field_description:base.field_res_lang__active
@@ -1197,6 +1198,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:base.view_grant_search
 #: model_terms:ir.ui.view,arch_db:base.view_partner_bank_search
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
+#: model_terms:ir.ui.view,arch_db:base.view_sequence_search
 msgid "Archived"
 msgstr ""
 
@@ -1218,6 +1220,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner_industry__active
 msgid "Archived industries are hidden"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_sequence__active
+msgid "Archived sequences give no numbers"
 msgstr ""
 
 #. module: base
@@ -4413,7 +4420,6 @@ msgid "Cocos (Keeling) Islands"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_ir_sequence__code
 #: model:ir.model.fields,field_description:base.field_res_country_group__code
 #: model:ir.model.fields,field_description:base.field_res_currency__name
 msgid "Code"
@@ -5010,6 +5016,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_module_category__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_module_module__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_sequence__create_uid
+#: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__create_uid
 #: model:ir.model.fields,field_description:base.field_res_bank__create_uid
@@ -5045,6 +5052,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_module_category__create_date
 #: model:ir.model.fields,field_description:base.field_ir_module_module__create_date
 #: model:ir.model.fields,field_description:base.field_ir_sequence__create_date
+#: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__create_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__create_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__create_date
 #: model:ir.model.fields,field_description:base.field_res_bank__create_date
@@ -5083,6 +5091,13 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ua_43
 msgid "Crimea"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_sequence__padding
+msgid ""
+"Crisol will automatically adds some '0' on the left of the 'Next Number' to "
+"get the required padding size."
 msgstr ""
 
 #. module: base
@@ -5237,6 +5252,16 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__currency_id
 msgid "Currency the rate is for"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid "Current Year with Century: %(year)s"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid "Current Year without Century: %(y)s"
 msgstr ""
 
 #. module: base
@@ -5456,6 +5481,11 @@ msgid "Date Format"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_sequence__date_range_ids
+msgid "Date ranges with their own numbering"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_lv_dgv
 msgid "Daugavpils"
 msgstr ""
@@ -5466,6 +5496,16 @@ msgid "Davao"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid "Day of the Week (0:Monday): %(weekday)s"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid "Day of the Year: %(doy)s"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__name
 msgid "Day the rate applies from"
 msgstr ""
@@ -5473,6 +5513,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_lang__week_start
 msgid "Day weeks start on in calendars"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid "Day: %(day)s"
 msgstr ""
 
 #. module: base
@@ -5691,11 +5736,6 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ne_2
 msgid "Diffa"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_ir_sequence__padding
-msgid "Digits of the number, padded with zeros"
 msgstr ""
 
 #. module: base
@@ -6819,6 +6859,11 @@ msgid "First Day of Week"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_sequence_date_range__date_from
+msgid "First day of the range"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_az_fuz
 msgid "Fizuli"
 msgstr ""
@@ -6954,6 +6999,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_it_36
 msgid "Friuli–Venezia Giulia"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__date_from
+msgid "From"
 msgstr ""
 
 #. module: base
@@ -8440,6 +8490,16 @@ msgid "Houaphanh"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid "Hour 00->12: %(h12)s"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid "Hour 00->24: %(h24)s"
+msgstr ""
+
+#. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_T
 msgid "Households"
 msgstr ""
@@ -8614,6 +8674,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_module_category__id
 #: model:ir.model.fields,field_description:base.field_ir_module_module__id
 #: model:ir.model.fields,field_description:base.field_ir_sequence__id
+#: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__id
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__id
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__id
 #: model:ir.model.fields,field_description:base.field_res_bank__id
@@ -8652,6 +8713,21 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency__iso_numeric
 msgid "ISO 4217 numeric code, e.g. 840"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid "ISO 8601 Week Number: %(isoweek)s"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid "ISO 8601 Week Year with Century: %(isoyear)s"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid "ISO 8601 Week Year without Century: %(isoy)s"
 msgstr ""
 
 #. module: base
@@ -8852,6 +8928,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ng_im
 msgid "Imo"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_sequence__implementation
+msgid "Implementation"
 msgstr ""
 
 #. module: base
@@ -9057,6 +9138,12 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_hn_in
 msgid "Intibucá"
+msgstr ""
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/models/sequence.rs:0
+msgid "Invalid prefix or suffix for the sequence"
 msgstr ""
 
 #. module: base
@@ -11193,6 +11280,11 @@ msgid "Las Tunas"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_sequence_date_range__date_to
+msgid "Last day of the range"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__write_uid
 #: model:ir.model.fields,field_description:base.field_auth_session__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__write_uid
@@ -11207,6 +11299,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_module_category__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_module_module__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_sequence__write_uid
+#: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__write_uid
 #: model:ir.model.fields,field_description:base.field_res_bank__write_uid
@@ -11242,6 +11335,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_module_category__write_date
 #: model:ir.model.fields,field_description:base.field_ir_module_module__write_date
 #: model:ir.model.fields,field_description:base.field_ir_sequence__write_date
+#: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__write_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__write_date
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__write_date
 #: model:ir.model.fields,field_description:base.field_res_bank__write_date
@@ -11325,6 +11419,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_company__name
 msgid "Legal name of the company"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid "Legend (for prefix, suffix)"
 msgstr ""
 
 #. module: base
@@ -12133,6 +12232,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_af_war
 msgid "Maidan Wardak"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__sequence_id
+msgid "Main Sequence"
 msgstr ""
 
 #. module: base
@@ -13070,6 +13174,11 @@ msgid "Minsk Region"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid "Minute: %(min)s"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_eg_mn
 msgid "Minya"
 msgstr ""
@@ -13400,6 +13509,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_uy_mo
 msgid "Montevideo"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid "Month: %(month)s"
 msgstr ""
 
 #. module: base
@@ -14329,7 +14443,16 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_sequence__number_next
-msgid "Next number"
+#: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__number_next
+#: model_terms:ir.ui.view,arch_db:base.view_sequence_date_range_list
+#: model_terms:ir.ui.view,arch_db:base.view_sequence_list
+msgid "Next Number"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_sequence__number_next
+#: model:ir.model.fields,help:base.field_ir_sequence_date_range__number_next
+msgid "Next number of this sequence"
 msgstr ""
 
 #. module: base
@@ -14552,6 +14675,11 @@ msgstr ""
 #. odoo-python
 #: code:crates/crisol-server/src/serialization/value_labeler.rs:0
 msgid "No"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_sequence__implementation__no_gap
+msgid "No gap"
 msgstr ""
 
 #. module: base
@@ -15038,13 +15166,13 @@ msgid "Nukulaelae"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,help:base.field_res_partner_bank__acc_number
-msgid "Number of the account, as the bank writes it"
+#: model:ir.model.fields,help:base.field_ir_sequence__use_date_range
+msgid "Number every date range apart, a year by default"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,help:base.field_ir_sequence__number_next
-msgid "Number the next document gets"
+#: model:ir.model.fields,help:base.field_res_partner_bank__acc_number
+msgid "Number of the account, as the bank writes it"
 msgstr ""
 
 #. module: base
@@ -15627,11 +15755,6 @@ msgstr ""
 #. module: base
 #: model:res.country.group,name:base.country_group_pacific_alliance
 msgid "Pacific Alliance"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_ir_sequence__padding
-msgid "Padding"
 msgstr ""
 
 #. module: base
@@ -16566,6 +16689,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_sequence__prefix
 msgid "Prefix"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_sequence__prefix
+msgid "Prefix value of the record for the sequence"
 msgstr ""
 
 #. module: base
@@ -18559,6 +18687,11 @@ msgid "Second line of the bank's address"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid "Second: %(sec)s"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_partner__industry_id
 msgid "Sector the company works in"
 msgstr ""
@@ -18656,13 +18789,48 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_res_groups__sequence
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__sequence
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__sequence
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+#: model_terms:ir.ui.view,arch_db:base.view_sequence_search
 msgid "Sequence"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_sequence__code
+msgid "Sequence Code"
+msgstr ""
+
+#. module: base
+#: model:ir.model,name:base.model_ir_sequence_date_range
+msgid "Sequence Date Range"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_sequence__padding
+msgid "Sequence Size"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_sequence_date_range_system
+msgid "Sequence date ranges for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_sequence_date_range_user
+msgid "Sequence date ranges for users"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_sequence_date_range__sequence_id
+msgid "Sequence the range belongs to"
 msgstr ""
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_sequences
 #: model:ir.ui.menu,name:base.menu_sequences
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+#: model_terms:ir.ui.view,arch_db:base.view_sequence_date_range_list
 #: model_terms:ir.ui.view,arch_db:base.view_sequence_list
+#: model_terms:ir.ui.view,arch_db:base.view_sequence_search
 msgid "Sequences"
 msgstr ""
 
@@ -18674,6 +18842,11 @@ msgstr ""
 #. module: base
 #: model:crisol.grant,name:base.grant_sequence_system
 msgid "Sequences for administrators"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_sequence_user
+msgid "Sequences for users"
 msgstr ""
 
 #. module: base
@@ -19742,6 +19915,11 @@ msgid "St. Vincent & Grenadines"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields.selection,name:base.selection__ir_sequence__implementation__standard
+msgid "Standard"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_bz_sc
 msgid "Stann Creek"
 msgstr ""
@@ -19819,6 +19997,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_ru_sta
 msgid "Stavropol Krai"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_sequence__number_increment
+msgid "Step"
 msgstr ""
 
 #. module: base
@@ -19926,6 +20109,11 @@ msgid "Subdivisions of the country"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_sequence__date_range_ids
+msgid "Subsequences"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_ro_sv
 msgid "Suceava"
 msgstr ""
@@ -19984,6 +20172,16 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_eg_suz
 msgid "Suez"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_sequence__suffix
+msgid "Suffix"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_sequence__suffix
+msgid "Suffix value of the record for the sequence"
 msgstr ""
 
 #. module: base
@@ -20812,11 +21010,6 @@ msgid "Texas"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,help:base.field_ir_sequence__prefix
-msgid "Text before the number"
-msgstr ""
-
-#. module: base
 #: model:ir.model.fields,help:base.field_res_groups_privilege__placeholder
 msgid "Text of the empty option in the user form"
 msgstr ""
@@ -20881,6 +21074,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_attachment__res_model
 msgid "The database object this attachment will be attached to."
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_sequence__number_increment
+msgid "The next number of the sequence will be incremented by this number"
 msgstr ""
 
 #. module: base
@@ -21116,6 +21314,11 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_dz_13
 msgid "Tlemcen"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__date_to
+msgid "To"
 msgstr ""
 
 #. module: base
@@ -21952,6 +22155,11 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner__type
 msgid "Use of the address: the contact itself, invoicing, deliveries or other"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_ir_sequence__use_date_range
+msgid "Use subsequences per date_range"
 msgstr ""
 
 #. module: base
@@ -22841,6 +23049,11 @@ msgid "Wednesday"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid "Week of the Year: %(woy)s"
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_nz_wgn
 msgid "Wellington"
 msgstr ""
@@ -23032,6 +23245,14 @@ msgid ""
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.sequence_view
+msgid ""
+"When subsequences per date range are used, you can prefix variables with "
+"'range_' to use the beginning of the range instead of the current date, e.g."
+" %(range_year)s instead of %(year)s."
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_country__name_position
 msgid "Whether the name goes before or after the address"
 msgstr ""
@@ -23039,6 +23260,16 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency__position
 msgid "Whether the symbol goes before or after the amount"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_sequence__implementation
+msgid ""
+"While assigning a sequence number to a record, the 'no gap' sequence "
+"implementation ensures that each previous sequence number has been assigned "
+"already. While this sequence implementation will not skip any sequence "
+"number upon assignment, there can still be gaps in the sequence if records "
+"are deleted. The 'no gap' implementation is slower than the standard one."
 msgstr ""
 
 #. module: base

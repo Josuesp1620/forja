@@ -8,7 +8,7 @@ use crate::models::{
     CurrencyRate, ExternalIdentifier, FieldPermission, Grant, Group, GroupPrivilege,
     InstalledModule, Language, Menu, ModuleCategory, Partner, PartnerBank, PartnerCategory,
     PartnerIndustry, PermissionState, ReflectedField, ReflectedModel, ReflectedSelection, Sequence,
-    Session, User, View, WindowAction,
+    SequenceDateRange, Session, User, View, WindowAction,
 };
 
 use crate::services::PermissionGeneration;
@@ -60,9 +60,11 @@ impl Module for BaseModule {
         registry.model(PermissionState::definition());
         registry.model(Session::definition());
         registry.model(Sequence::definition());
+        registry.model(SequenceDateRange::definition());
         registry.model(AuditEntry::definition());
         Partner::register_methods(registry);
         WindowAction::register_methods(registry);
+        Sequence::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
     }
 
@@ -140,6 +142,7 @@ impl Module for BaseModule {
     fn code_terms(&self) -> Vec<CodeTerm> {
         let mut terms = WindowAction::MESSAGES.to_vec();
         terms.extend(ImageProcessor::MESSAGES);
+        terms.extend(Sequence::MESSAGES);
         terms
     }
 }
