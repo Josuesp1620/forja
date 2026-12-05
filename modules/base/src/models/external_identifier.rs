@@ -1,0 +1,21 @@
+use forja_macros::model;
+
+/// `ir.model.data`: external identifiers (`module.name`) of records loaded
+/// from data files, so updates find the same record again.
+#[model(
+    name = "ir.model.data",
+    description = "External identifier",
+    order = "module, name",
+    unique = "module, name"
+)]
+pub struct ExternalIdentifier {
+    pub id: i64,
+    #[field(help = "Module that owns the identifier", required)]
+    pub module: String,
+    #[field(help = "Identifier inside the module", required)]
+    pub name: String,
+    #[field(help = "Model of the record", required)]
+    pub model: String,
+    #[field(string = "Record ID", help = "Id of the record", required)]
+    pub res_id: i64,
+}

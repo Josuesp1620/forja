@@ -1,7 +1,6 @@
-//! The `base` module: companies and contacts. Users, groups, currencies and
-//! sequences arrive in phase 1.
+//! The `base` module: companies, contacts and the system models that every
+//! Forja database needs (installed modules, external identifiers, views).
 
-pub mod methods;
 pub mod models;
 
 mod base_module;

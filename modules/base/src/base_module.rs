@@ -1,12 +1,9 @@
-use std::sync::Arc;
-
 use forja_core::ModuleManifest;
-use forja_orm::{MethodDefinition, MethodExposure, Module, RegistryBuilder};
+use forja_orm::{Module, ModuleDataFile, RegistryBuilder};
 
-use crate::methods::ArchivePartners;
-use crate::models::{CompanyModel, PartnerModel};
+use crate::models::{Company, ExternalIdentifier, InstalledModule, Partner, View};
 
-/// Registers the base models and methods.
+/// Registers the base models, methods and views.
 pub struct BaseModule;
 
 impl BaseModule {
@@ -18,21 +15,23 @@ impl Module for BaseModule {
         ModuleManifest::new(
             Self::NAME,
             env!("CARGO_PKG_VERSION"),
-            "Companies and contacts",
+            "Companies, contacts and system models",
         )
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {
-        registry.model(CompanyModel::definition());
-        registry.model(PartnerModel::definition());
-        registry.method(
-            PartnerModel::NAME,
-            ArchivePartners::NAME,
-            MethodDefinition::new(
-                Arc::new(ArchivePartners),
-                MethodExposure::Write,
-                "Archive the contacts",
-            ),
-        );
+        registry.model(InstalledModule::definition());
+        registry.model(ExternalIdentifier::definition());
+        registry.model(View::definition());
+        registry.model(Company::definition());
+        registry.model(Partner::definition());
+        Partner::register_methods(registry);
+    }
+
+    fn data_files(&self) -> Vec<ModuleDataFile> {
+        vec![ModuleDataFile::new(
+            "views/partner_views.xml",
+            include_str!("../views/partner_views.xml"),
+        )]
     }
 }

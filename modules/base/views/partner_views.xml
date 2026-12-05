@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<forja>
+    <record id="view_partner_form" model="ir.ui.view">
+        <field name="name">res.partner.form</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <form string="Contact">
+                <sheet>
+                    <group name="main">
+                        <group name="identity">
+                            <field name="name"/>
+                            <field name="is_company"/>
+                            <field name="parent_id" invisible="is_company"/>
+                            <field name="vat"/>
+                        </group>
+                        <group name="contact">
+                            <field name="email"/>
+                            <field name="phone"/>
+                            <field name="city"/>
+                            <field name="company_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="contacts" string="Contacts" invisible="not is_company">
+                            <field name="child_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_partner_list" model="ir.ui.view">
+        <field name="name">res.partner.list</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Contacts">
+                <field name="name"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="city"/>
+            </list>
+        </field>
+    </record>
+</forja>
