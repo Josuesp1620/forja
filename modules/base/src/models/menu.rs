@@ -20,6 +20,16 @@ pub struct Menu {
     #[field(string = "Action", help = "Action opened by the menu")]
     pub action_id: Many2one<WindowAction>,
     #[field(
+        string = "App icon",
+        help = "Lucide icon name shown on the home screen for root menus"
+    )]
+    pub web_icon: Option<String>,
+    #[field(
+        string = "App color",
+        help = "Hex color of the app tile on the home screen"
+    )]
+    pub web_icon_color: Option<String>,
+    #[field(
         string = "Groups",
         help = "Only these groups see the menu; empty means everyone",
         relation = "ir_ui_menu_group_rel",

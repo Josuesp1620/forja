@@ -45,6 +45,8 @@
 
     <record id="menu_contacts_root" model="ir.ui.menu">
         <field name="name">Contacts</field>
+        <field name="web_icon">users</field>
+        <field name="web_icon_color">#0d7680</field>
         <field name="sequence" type="int">10</field>
     </record>
     <record id="menu_contacts" model="ir.ui.menu">
@@ -68,6 +70,8 @@
 
     <record id="menu_settings_root" model="ir.ui.menu">
         <field name="name">Settings</field>
+        <field name="web_icon">sliders-horizontal</field>
+        <field name="web_icon_color">#52606b</field>
         <field name="sequence" type="int">100</field>
         <field name="group_ids" refs="group_system"/>
     </record>

@@ -71,6 +71,18 @@
                 <field name="name"/>
                 <field name="email"/>
                 <field name="vat"/>
+                <filter name="people" string="People" domain='[["is_company", "=", false]]'/>
+                <filter name="companies" string="Companies" domain='[["is_company", "=", true]]'/>
+                <separator/>
+                <filter name="with_email" string="With email" domain='[["email", "!=", false]]'/>
+                <separator/>
+                <filter name="archived" string="Archived" domain='[["active", "=", false]]'/>
+                <group>
+                    <filter name="group_city" string="City" group_by="city"/>
+                    <filter name="group_country" string="Country" group_by="country_id"/>
+                    <filter name="group_company" string="Company" group_by="company_id"/>
+                    <filter name="group_created" string="Created on" group_by="create_date:month"/>
+                </group>
             </search>
         </field>
     </record>

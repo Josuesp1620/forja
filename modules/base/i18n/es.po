@@ -534,3 +534,33 @@ msgstr "Escribir"
 
 msgid "XML of the view or of the extension"
 msgstr "XML de la vista o de la extensión"
+
+msgid "App icon"
+msgstr "Ícono de la app"
+
+msgid "Lucide icon name shown on the home screen for root menus"
+msgstr "Nombre del ícono Lucide que se muestra en el inicio para los menús raíz"
+
+msgid "App color"
+msgstr "Color de la app"
+
+msgid "Hex color of the app tile on the home screen"
+msgstr "Color hexadecimal de la ficha de la app en el inicio"
+
+msgid "People"
+msgstr "Personas"
+
+msgid "With email"
+msgstr "Con correo"
+
+msgid "Archived"
+msgstr "Archivados"
+
+msgid "None"
+msgstr "Sin valor"
+
+msgid "Yes"
+msgstr "Sí"
+
+msgid "No"
+msgstr "No"
