@@ -74,19 +74,19 @@ export class ImageWidget extends FieldWidget {
   private readonly localPreview = signal<{ checksum: string; url: string } | null>(null);
 
   protected readonly hasImage = computed(() => typeof this.value() === 'string');
+  /** The picked file, the saved image, or the server's initial avatar of a saved record without one. */
   protected readonly previewUrl = computed(() => {
     const value = this.value();
-    if (typeof value !== 'string') {
-      return null;
-    }
     const local = this.localPreview();
-    if (local?.checksum === value) {
+    if (typeof value === 'string' && local?.checksum === value) {
       return local.url;
     }
     const recordId = this.form.recordId();
-    return recordId === null || this.changed()
-      ? null
-      : this.contentUrls.image(this.form.model(), recordId, this.fieldName(), 256, value);
+    if (recordId === null || this.changed()) {
+      return null;
+    }
+    const unique = typeof value === 'string' ? value : undefined;
+    return this.contentUrls.image(this.form.model(), recordId, this.fieldName(), 256, unique);
   });
 
   constructor() {
