@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { queryOptions } from '@tanstack/angular-query';
+import { DeveloperModeStore } from '../preferences/developerModeStore';
 import { ApiClient } from './apiClient';
 import type { FieldDescriptions } from './types/fieldDescription';
 import type { ViewDescription, ViewType } from './types/viewArch';
@@ -8,6 +9,7 @@ import type { ViewDescription, ViewType } from './types/viewArch';
 @Injectable({ providedIn: 'root' })
 export class ModelApi {
   private readonly client = inject(ApiClient);
+  private readonly developerMode = inject(DeveloperModeStore);
 
   fieldsQuery(model: string) {
     return queryOptions({
@@ -19,7 +21,7 @@ export class ModelApi {
 
   viewQuery(model: string, viewType: ViewType) {
     return queryOptions({
-      queryKey: ['view', model, viewType] as const,
+      queryKey: ['view', model, viewType, this.developerMode.enabled()] as const,
       queryFn: () => this.client.get<ViewDescription>(`/models/${model}/views/${viewType}`),
       staleTime: Infinity,
     });

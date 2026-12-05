@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { DeveloperModeStore } from '../preferences/developerModeStore';
 import { SimulationStore } from '../session/simulationStore';
 import { ApiError } from './apiError';
 import { isRecordObject, trustServerJson } from './narrow';
@@ -8,6 +9,7 @@ import { isRecordObject, trustServerJson } from './narrow';
 export class ApiClient {
   private readonly router = inject(Router);
   private readonly simulation = inject(SimulationStore);
+  private readonly developerMode = inject(DeveloperModeStore);
 
   get<Result>(path: string): Promise<Result> {
     return this.request<Result>('GET', path);
@@ -38,6 +40,9 @@ export class ApiClient {
     const simulated = this.simulation.user();
     if (simulated) {
       headers[SimulationStore.header] = String(simulated.id);
+    }
+    if (this.developerMode.enabled()) {
+      headers[DeveloperModeStore.header] = DeveloperModeStore.headerValue;
     }
     try {
       response = await fetch(`/api/v1${path}`, {

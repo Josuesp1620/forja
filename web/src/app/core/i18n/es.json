@@ -27,8 +27,7 @@
     "userMenu": "Menú del usuario",
     "settings": "Ajustes",
     "logout": "Cerrar sesión",
-    "breadcrumbs": "Ruta de navegación",
-    "technical": "Técnico"
+    "breadcrumbs": "Ruta de navegación"
   },
   "home": {
     "search": "Buscar apps y menús…",

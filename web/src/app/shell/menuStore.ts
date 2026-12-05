@@ -3,7 +3,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { injectQuery } from '@tanstack/angular-query';
 import { MenuApi } from '../core/api/menuApi';
 import type { MenuItem, WindowAction } from '../core/api/types/menuItem';
-import { DeveloperModeStore } from '../core/preferences/developerModeStore';
 import type { MenuDestination, NavigationEntry, NavigationLink, NavigationSection } from './navigationEntry';
 import { ActionStack } from './router/actionStack';
 import { CrisolUrl } from './router/crisolUrl';
@@ -13,7 +12,6 @@ import { CrisolUrl } from './router/crisolUrl';
 export class MenuStore {
   static readonly settingsPath = 'settings';
 
-  private readonly developerMode = inject(DeveloperModeStore);
   private readonly transloco = inject(TranslocoService);
   private readonly menuApi = inject(MenuApi);
   private readonly crisolUrl = inject(CrisolUrl);
@@ -27,15 +25,13 @@ export class MenuStore {
   readonly destinations = computed<MenuDestination[]>(() =>
     this.apps().flatMap((app) => [
       { label: app.name, path: '', url: this.appUrl(app), icon: app.icon ?? null, color: app.color ?? null },
-      ...this.leaves(app)
-        .filter((leaf) => this.isVisible(leaf.menu))
-        .map((leaf) => ({
-          label: leaf.menu.name,
-          path: [app.name, ...leaf.parents].join(' / '),
-          url: this.actionUrl(leaf.action),
-          icon: app.icon ?? null,
-          color: app.color ?? null,
-        })),
+      ...this.leaves(app).map((leaf) => ({
+        label: leaf.menu.name,
+        path: [app.name, ...leaf.parents].join(' / '),
+        url: this.actionUrl(leaf.action),
+        icon: app.icon ?? null,
+        color: app.color ?? null,
+      })),
     ]),
   );
 
@@ -71,7 +67,7 @@ export class MenuStore {
     if (this.isSettingsApp(app)) {
       return this.settingsUrl();
     }
-    const first = this.leaves(app).find((leaf) => this.isVisible(leaf.menu));
+    const first = this.leaves(app)[0];
     return first ? this.actionUrl(first.action) : CrisolUrl.root;
   }
 
@@ -96,7 +92,7 @@ export class MenuStore {
     }
     for (const child of app.children) {
       if (child.children.length === 0) {
-        if (child.action && !this.isTechnical(child)) {
+        if (child.action) {
           entries.push({ kind: 'link', label: child.name, url: this.actionUrl(child.action) });
         }
         continue;
@@ -106,15 +102,6 @@ export class MenuStore {
         entries.push({ kind: 'dropdown', label: child.name, sections });
       }
     }
-    const technical = this.leaves(app).filter((leaf) => this.isTechnical(leaf.menu));
-    if (this.developerMode.enabled() && technical.length > 0) {
-      const links = technical.map((leaf) => ({ label: leaf.menu.name, url: this.actionUrl(leaf.action) }));
-      entries.push({
-        kind: 'dropdown',
-        label: this.transloco.translate('shell.technical'),
-        sections: [{ heading: null, links }],
-      });
-    }
     return entries;
   }
 
@@ -123,13 +110,11 @@ export class MenuStore {
     const nested: NavigationSection[] = [];
     for (const child of submenu.children) {
       if (child.children.length > 0) {
-        const links = this.leaves(child)
-          .filter((leaf) => !this.isTechnical(leaf.menu))
-          .map((leaf) => ({ label: leaf.menu.name, url: this.actionUrl(leaf.action) }));
+        const links = this.leaves(child).map((leaf) => ({ label: leaf.menu.name, url: this.actionUrl(leaf.action) }));
         if (links.length > 0) {
           nested.push({ heading: child.name, links });
         }
-      } else if (child.action && !this.isTechnical(child)) {
+      } else if (child.action) {
         directLinks.push({ label: child.name, url: this.actionUrl(child.action) });
       }
     }
@@ -144,14 +129,5 @@ export class MenuStore {
       const own = child.action ? [{ menu: child, action: child.action, parents }] : [];
       return [...own, ...this.leaves(child, child.children.length > 0 ? [...parents, child.name] : parents)];
     });
-  }
-
-  /** Technical menus (models of the `ir.` namespace, as in Odoo) only show in developer mode. */
-  private isTechnical(menu: MenuItem): boolean {
-    return menu.action?.model.startsWith('ir.') ?? false;
-  }
-
-  private isVisible(menu: MenuItem): boolean {
-    return !this.isTechnical(menu) || this.developerMode.enabled();
   }
 }
