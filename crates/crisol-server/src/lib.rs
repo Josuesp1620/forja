@@ -1,8 +1,10 @@
-//! HTTP server: the JSON API of `docs/03-api.md` and the web client files.
+//! HTTP server: the JSON API of `docs/03-api.md`, file contents and images,
+//! and the web client files.
 
 mod api_error;
 mod approval_requester;
 mod audit_recorder;
+mod content;
 mod crisol_server;
 mod endpoints;
 mod language_activation;

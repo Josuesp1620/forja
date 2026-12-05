@@ -57,6 +57,10 @@ impl ApiError {
         self
     }
 
+    pub fn payload_too_large(message: impl Into<String>) -> Self {
+        Self::new(StatusCode::PAYLOAD_TOO_LARGE, "payload_too_large", message)
+    }
+
     pub fn not_authenticated() -> Self {
         Self::new(
             StatusCode::UNAUTHORIZED,

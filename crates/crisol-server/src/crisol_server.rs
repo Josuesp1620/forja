@@ -2,12 +2,14 @@ use std::net::SocketAddr;
 use std::path::Path;
 
 use axum::Router;
+use axum::extract::DefaultBodyLimit;
 use axum::routing::{get, post};
 use tower_http::services::{ServeDir, ServeFile};
 
 use crate::endpoints::{
-    ActionEndpoints, GroupEndpoint, HistoryEndpoint, MenuEndpoints, MetadataEndpoints,
-    OpenApiEndpoint, PermissionEndpoints, RecordEndpoints, SessionEndpoints,
+    ActionEndpoints, AttachmentEndpoints, ContentEndpoints, GroupEndpoint, HistoryEndpoint,
+    ImageEndpoint, MenuEndpoints, MetadataEndpoints, OpenApiEndpoint, PermissionEndpoints,
+    RecordEndpoints, SessionEndpoints,
 };
 use crate::{ApiError, ServerState};
 
@@ -15,7 +17,11 @@ use crate::{ApiError, ServerState};
 pub struct CrisolServer;
 
 impl CrisolServer {
+    /// Room for the multipart framing around the largest accepted file.
+    pub const MULTIPART_OVERHEAD: usize = 64 * 1024;
+
     pub fn router(state: ServerState, web_directory: Option<&Path>) -> Router {
+        let upload_limit = state.max_upload_bytes + Self::MULTIPART_OVERHEAD;
         let api = Router::new()
             .route("/session/login", post(SessionEndpoints::login))
             .route("/session/logout", post(SessionEndpoints::logout))
@@ -61,6 +67,27 @@ impl CrisolServer {
                 get(PermissionEndpoints::privileges),
             )
             .route("/models/{model}/call/{method}", post(RecordEndpoints::call))
+            .route(
+                "/attachments",
+                post(AttachmentEndpoints::upload).layer(DefaultBodyLimit::max(upload_limit)),
+            )
+            .route(
+                "/attachments/{id}/content",
+                get(AttachmentEndpoints::content),
+            )
+            .route(
+                "/content",
+                post(ContentEndpoints::upload).layer(DefaultBodyLimit::max(upload_limit)),
+            )
+            .route(
+                "/content/{model}/{id}/{field}",
+                get(ContentEndpoints::download),
+            )
+            .route("/image/{model}/{id}/{field}", get(ImageEndpoint::original))
+            .route(
+                "/image/{model}/{id}/{field}/{size}",
+                get(ImageEndpoint::sized),
+            )
             .fallback(|| async { ApiError::not_found("unknown endpoint") });
         let router = Router::new()
             .nest("/api/v1", api)

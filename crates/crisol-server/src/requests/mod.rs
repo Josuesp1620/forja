@@ -1,4 +1,5 @@
 mod call_request;
+mod content_query;
 mod create_request;
 mod explain_request;
 mod export_request;
@@ -14,6 +15,7 @@ mod simulate_request;
 mod write_request;
 
 pub use call_request::CallRequest;
+pub use content_query::ContentQuery;
 pub use create_request::CreateRequest;
 pub use explain_request::ExplainRequest;
 pub use export_request::ExportRequest;
