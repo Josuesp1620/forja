@@ -28,7 +28,15 @@ impl MenuEndpoints {
             .search_read(
                 Self::MENU_MODEL,
                 &Domain::all(),
-                &["name", "parent_id", "sequence", "action_id", "group_ids"],
+                &[
+                    "name",
+                    "parent_id",
+                    "sequence",
+                    "action_id",
+                    "group_ids",
+                    "web_icon",
+                    "web_icon_color",
+                ],
                 &SearchOptions::new(),
             )
             .await?;
@@ -148,6 +156,8 @@ impl MenuEndpoints {
                     "id": id,
                     "name": state.translator.translate(language, name),
                     "sequence": sequence,
+                    "icon": Self::root_only(parent, menu.get("web_icon")),
+                    "color": Self::root_only(parent, menu.get("web_icon_color")),
                     "action": action.unwrap_or(JsonValue::Null),
                     "children": grandchildren,
                 }),
@@ -155,5 +165,13 @@ impl MenuEndpoints {
         }
         children.sort_by_key(|(sequence, _)| *sequence);
         children.into_iter().map(|(_, menu)| menu).collect()
+    }
+
+    /// App icon and color only make sense on root menus (the home screen apps).
+    fn root_only(parent: Option<i64>, value: Option<&Value>) -> JsonValue {
+        match (parent, value.and_then(Value::as_text)) {
+            (None, Some(text)) => JsonValue::String(text.to_owned()),
+            _ => JsonValue::Null,
+        }
     }
 }

@@ -38,11 +38,11 @@ Any failure answers with a status code and:
 
 ## Menus and actions
 
-`GET /api/v1/menus` → the menu tree the user may see, translated:
+`GET /api/v1/menus` → the menu tree the user may see, translated. Root menus are the apps of the home screen and carry `icon` (a Lucide icon name, e.g. `users`) and `color` (hex); children have both `null`:
 
 ```json
 [
-  { "id": 1, "name": "Contacts", "sequence": 10, "action": null, "children": [
+  { "id": 1, "name": "Contacts", "sequence": 10, "icon": "users", "color": "#0d7680", "action": null, "children": [
       { "id": 2, "name": "Contacts", "sequence": 10, "children": [],
         "action": { "id": 5, "name": "Contacts", "model": "res.partner", "view_modes": ["kanban", "list", "form"], "domain": [], "context": {} } }
   ]}
@@ -105,6 +105,61 @@ Value encoding in requests: `false` clears a field; many2one takes an id; many2m
 `/api/v1/models/{model}/name_search` `{ "query": "ac", "limit": 8 }` → `{ "results": [[7, "Acme"]] }` (for many2one inputs).
 
 `/api/v1/models/{model}/call/{method}` `{ "ids": [7], "arguments": {} }` → `{ "result": ... }`. Only methods exposed with `#[api(read)]` or `#[api(write)]`; form buttons `<button name="archive" type="object"/>` use it.
+
+## Grouping
+
+`/api/v1/models/{model}/read_group`
+
+```json
+{ "domain": [], "groupby": "x_industry", "aggregates": ["x_employees"] }
+```
+→
+```json
+{
+  "groups": [
+    { "value": "manufacturing", "label": "Manufacturing", "count": 4, "aggregates": { "x_employees": 697 },
+      "domain": [["x_industry", "=", "manufacturing"]] },
+    { "value": false, "label": "None", "count": 2, "aggregates": { "x_employees": 0 }, "domain": [["x_industry", "=", false]] }
+  ],
+  "totals": { "count": 23, "aggregates": { "x_employees": 954 } }
+}
+```
+
+`groupby` accepts char, selection, boolean, many2one (value `[id, "name"]`) and date fields (`"date_order:month"`, value `"2026-12"`). `aggregates` lists integer, float and monetary fields; they are summed. Each group's `domain` lists its records when combined with the request domain. Groups are ordered by label, empty values last.
+
+## History
+
+`/api/v1/models/{model}/history` `{ "id": 7 }` → the audit trail of one record, newest first:
+
+```json
+{ "entries": [
+  { "id": 31, "date": "2026-12-05T15:02:11Z", "user": [1, "Administrator"], "operation": "write", "method": false,
+    "changes": [ { "field": "city", "label": "City", "old": "Lima", "new": "Arequipa" } ] },
+  { "id": 12, "date": "2026-12-05T14:58:03Z", "user": [1, "Administrator"], "operation": "create", "method": false, "changes": [] }
+] }
+```
+
+`old` and `new` are display strings (selection labels, many2one names, formatted numbers), `false` when empty. Labels are translated.
+
+## Search views
+
+Besides `<field>`, the search arch may contain predefined filters and groupings, rendered in the search menu:
+
+```xml
+<search>
+    <field name="name"/>
+    <filter name="companies" string="Companies" domain='[["is_company", "=", true]]'/>
+    <filter name="people" string="People" domain='[["is_company", "=", false]]'/>
+    <separator/>
+    <filter name="archived" string="Archived" domain='[["active", "=", false]]'/>
+    <group>
+        <filter name="group_city" string="City" group_by="city"/>
+        <filter name="group_country" string="Country" group_by="country_id"/>
+    </group>
+</search>
+```
+
+`domain` is JSON (not Python). Filters between two separators are OR-combined, groups of filters are AND-combined (Odoo semantics). `group_by` filters live in `<group>`.
 
 ## Access
 

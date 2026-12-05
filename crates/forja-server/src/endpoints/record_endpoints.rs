@@ -105,17 +105,15 @@ impl RecordEndpoints {
         let mut scope = RequestScope::open(&state, &headers).await?;
         scope.ensure(&model, Permission::Write).await?;
         let values = ValuesReader::read(state.registry.model(&model)?, &request.values)?;
+        let written_fields: Vec<&str> = values.field_names().collect();
         let records = scope.environment.browse(&model, request.ids.clone());
-        records.write(&mut scope.environment, values).await?;
-        AuditRecorder::record(
-            &mut scope.environment,
-            &model,
-            &request.ids,
-            "write",
-            None,
-            JsonValue::Object(request.values),
-        )
-        .await?;
+        let previous = records
+            .read(&mut scope.environment, &written_fields)
+            .await?;
+        records
+            .write(&mut scope.environment, values.clone())
+            .await?;
+        AuditRecorder::record_changes(&mut scope.environment, &model, &previous, &values).await?;
         scope.commit().await?;
         Ok(Json(json!({ "ok": true })))
     }

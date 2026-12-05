@@ -343,3 +343,131 @@ async fn views_are_resolved_or_generated() {
         .await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
+
+#[tokio::test]
+async fn read_group_and_history_with_old_and_new_values() {
+    let server = TestServer::start("api_group_history").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let models = "/api/v1/models";
+    for (name, city) in [
+        ("Acme", "Lima"),
+        ("Beta", "Lima"),
+        ("Gamma", "Cusco"),
+        ("Delta", ""),
+    ] {
+        let mut values = json!({ "name": name, "country_id": 1 });
+        if !city.is_empty() {
+            values["city"] = json!(city);
+        }
+        server
+            .call(
+                "POST",
+                &format!("{models}/res.partner/create"),
+                Some(&cookie),
+                json!({ "values": values }),
+            )
+            .await;
+    }
+    let (status, grouped, _) = server
+        .call("POST", &format!("{models}/res.partner/read_group"), Some(&cookie), json!({ "domain": [["name", "in", ["Acme", "Beta", "Gamma", "Delta"]]], "groupby": "city" }))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{grouped}");
+    let labels: Vec<(&str, i64)> = grouped["groups"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|group| {
+            (
+                group["label"].as_str().unwrap(),
+                group["count"].as_i64().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(labels, [("Cusco", 1), ("Lima", 2), ("Sin valor", 1)]);
+    assert_eq!(
+        grouped["groups"][1]["domain"],
+        json!([["city", "=", "Lima"]])
+    );
+    assert_eq!(grouped["totals"]["count"], 4);
+    let (_, by_country, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/read_group"),
+            Some(&cookie),
+            json!({ "domain": [["name", "=", "Acme"]], "groupby": "country_id" }),
+        )
+        .await;
+    assert_eq!(by_country["groups"][0]["value"], json!([1, "Peru"]));
+
+    let (_, found, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/search_read"),
+            Some(&cookie),
+            json!({ "domain": [["name", "=", "Acme"]], "fields": ["name"] }),
+        )
+        .await;
+    let id = found["records"][0]["id"].as_i64().unwrap();
+    server.call("POST", &format!("{models}/res.partner/write"), Some(&cookie), json!({ "ids": [id], "values": { "city": "Arequipa", "country_id": 2, "is_company": true } })).await;
+    server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/write"),
+            Some(&cookie),
+            json!({ "ids": [id], "values": { "city": "Arequipa" } }),
+        )
+        .await;
+    let (status, history, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/history"),
+            Some(&cookie),
+            json!({ "id": id }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{history}");
+    let entries = history["entries"].as_array().unwrap();
+    assert_eq!(
+        entries.len(),
+        2,
+        "the second write changed nothing and is not recorded: {history}"
+    );
+    assert_eq!(entries[0]["operation"], "write");
+    assert_eq!(entries[0]["user"], json!([1, "Administrator"]));
+    let changes = entries[0]["changes"].as_array().unwrap();
+    let city = changes
+        .iter()
+        .find(|change| change["field"] == "city")
+        .unwrap();
+    assert_eq!(
+        (
+            city["label"].as_str(),
+            city["old"].as_str(),
+            city["new"].as_str()
+        ),
+        (Some("Ciudad"), Some("Lima"), Some("Arequipa"))
+    );
+    let country = changes
+        .iter()
+        .find(|change| change["field"] == "country_id")
+        .unwrap();
+    assert_eq!(
+        (country["old"].as_str(), country["new"].as_str()),
+        (Some("Peru"), Some("United States"))
+    );
+    let company = changes
+        .iter()
+        .find(|change| change["field"] == "is_company")
+        .unwrap();
+    assert_eq!(
+        (company["old"].as_str(), company["new"].as_str()),
+        (Some("No"), Some("Sí"))
+    );
+    assert_eq!(entries[1]["operation"], "create");
+
+    let (_, menus, _) = server
+        .call("GET", "/api/v1/menus", Some(&cookie), json!(null))
+        .await;
+    assert_eq!(menus[0]["icon"], "users");
+    assert_eq!(menus[0]["children"][0]["icon"], Value::Null);
+}

@@ -124,6 +124,12 @@ impl From<LoaderError> for ApiError {
     }
 }
 
+impl From<sqlx::Error> for ApiError {
+    fn from(error: sqlx::Error) -> Self {
+        OrmError::Database(error).into()
+    }
+}
+
 impl From<ForjaError> for ApiError {
     fn from(error: ForjaError) -> Self {
         Self::from_core(&error)

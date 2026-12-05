@@ -6,7 +6,8 @@ use axum::routing::{get, post};
 use tower_http::services::{ServeDir, ServeFile};
 
 use crate::endpoints::{
-    MenuEndpoints, MetadataEndpoints, OpenApiEndpoint, RecordEndpoints, SessionEndpoints,
+    GroupEndpoint, HistoryEndpoint, MenuEndpoints, MetadataEndpoints, OpenApiEndpoint,
+    RecordEndpoints, SessionEndpoints,
 };
 use crate::{ApiError, ServerState};
 
@@ -37,6 +38,11 @@ impl ForjaServer {
                 "/models/{model}/name_search",
                 post(RecordEndpoints::name_search),
             )
+            .route(
+                "/models/{model}/read_group",
+                post(GroupEndpoint::read_group),
+            )
+            .route("/models/{model}/history", post(HistoryEndpoint::history))
             .route("/models/{model}/call/{method}", post(RecordEndpoints::call))
             .fallback(|| async { ApiError::not_found("unknown endpoint") });
         let router = Router::new()

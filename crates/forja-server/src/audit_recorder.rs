@@ -32,4 +32,40 @@ impl AuditRecorder {
         environment.create(Self::MODEL, vec![entry]).await?;
         Ok(())
     }
+
+    /// One entry per record with `{ field: { "old": ..., "new": ... } }` for
+    /// every field whose value really changed, so the history can show both.
+    pub async fn record_changes(
+        environment: &mut Environment,
+        model: &str,
+        previous_records: &[FieldValues],
+        written: &FieldValues,
+    ) -> Result<(), ApiError> {
+        for previous in previous_records {
+            let mut changes = serde_json::Map::new();
+            for (field_name, new_value) in written.iter() {
+                let old_value = previous.get(field_name).unwrap_or(&Value::Null);
+                if old_value != new_value {
+                    changes.insert(field_name.to_owned(), serde_json::json!({ "old": old_value.to_json(), "new": new_value.to_json() }));
+                }
+            }
+            if changes.is_empty() {
+                continue;
+            }
+            let record_id = previous
+                .get("id")
+                .and_then(Value::as_integer)
+                .unwrap_or_default();
+            Self::record(
+                environment,
+                model,
+                &[record_id],
+                "write",
+                None,
+                Json::Object(changes),
+            )
+            .await?;
+        }
+        Ok(())
+    }
 }
