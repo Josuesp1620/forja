@@ -1,0 +1,42 @@
+# Every Rust command runs inside Docker; nothing is installed on the host.
+RUST_IMAGE ?= rust:1-slim-bookworm
+HOST_UID ?= $(shell id -u)
+HOST_GID ?= $(shell id -g)
+DATABASE_URL ?= postgres://forja:forja@127.0.0.1:55432/forja
+DEV_DATABASE_CONTAINER ?= forja-dev-postgres
+
+DOCKER_RUN = docker run --rm --network host \
+	-u $(HOST_UID):$(HOST_GID) \
+	-e CARGO_HOME=/workspace/.cargo-home \
+	-e DATABASE_URL=$(DATABASE_URL) \
+	-v $(CURDIR):/workspace -w /workspace \
+	$(RUST_IMAGE)
+
+.PHONY: build test lint fmt bench cargo db-up db-down
+
+build:
+	$(DOCKER_RUN) cargo build --workspace
+
+test:
+	$(DOCKER_RUN) cargo test --workspace -- --test-threads=1
+
+lint:
+	$(DOCKER_RUN) sh -c "rustup component add clippy rustfmt >/dev/null 2>&1; cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings"
+
+fmt:
+	$(DOCKER_RUN) sh -c "rustup component add rustfmt >/dev/null 2>&1; cargo fmt --all"
+
+bench:
+	$(DOCKER_RUN) cargo run --release -p forja-cli -- bench --records $(or $(RECORDS),1000000)
+
+# Pass any cargo command: make cargo ARGS="add -p forja-core serde"
+cargo:
+	$(DOCKER_RUN) cargo $(ARGS)
+
+db-up:
+	docker start $(DEV_DATABASE_CONTAINER) >/dev/null 2>&1 || docker run -d --name $(DEV_DATABASE_CONTAINER) \
+		-e POSTGRES_USER=forja -e POSTGRES_PASSWORD=forja -e POSTGRES_DB=forja \
+		-p 127.0.0.1:55432:5432 postgres:17 -c shared_buffers=1GB -c max_wal_size=4GB
+
+db-down:
+	docker stop $(DEV_DATABASE_CONTAINER)

@@ -1,0 +1,30 @@
+# Forja — working rules
+
+Forja is an open source ERP in Rust: modular and inheritable like Odoo, with predictable SQL. The design lives in `docs/` (start with `docs/01-arquitectura.md` and `docs/02-fase-0.md`).
+
+## Toolchain
+
+- Everything runs in Docker through the Makefile; nothing is installed on the host.
+  - `make build`, `make test`, `make lint`, `make fmt`, `make bench RECORDS=1000000`
+  - `make cargo ARGS="..."` for any other cargo command.
+  - `make db-up` starts the dev PostgreSQL (`forja-dev-postgres`, 127.0.0.1:55432). Never point tests at another database.
+- Rust edition 2024, latest stable toolchain from the `rust:1-slim-bookworm` image.
+
+## Code style
+
+- Everything in English: code, comments, messages, docs inside crates. Spanish goes to `.po` files.
+- Object oriented: one type (struct, enum or trait) per file, file named after the type in snake_case. `mod.rs`/`lib.rs` only declare and re-export.
+- Behaviour lives in `impl` blocks; no free functions outside `main.rs` and tests.
+- Descriptive names: `context`, `record`, `field_name`, never `ctx`, `r`, `k`, `v`, `fn`.
+- Constants are associated constants of the type that owns them, never loose module constants.
+- One responsibility per file, type and method. No over-engineering, no dead code.
+- Errors: one error enum per crate (`thiserror`), no `unwrap()` outside tests.
+- SQL: identifiers always go through the quoting helper; values are always bound parameters, never formatted into SQL.
+
+## Dependencies
+
+No new dependency without the lead's approval. Before proposing one, vet it: years in use, downloads, maintainers or organization, recent release, security advisories. Use the latest maintained version.
+
+## Commits
+
+Granular commits, authored by the user only. Never add Co-Authored-By or AI attribution.

@@ -1,0 +1,6 @@
+/target
+/.cargo-home
+*.log
+
+# Internal design page with production measurements; published as a private artifact only
+/docs/diseno.html
