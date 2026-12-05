@@ -2,7 +2,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use forja_core::{FieldKind, FieldValues, ForjaError, Value};
 
-use super::{ChangePropagator, CreateExecutor, ValuesValidator};
+use super::{ChangePropagator, CompanyRule, CreateExecutor, ValuesValidator};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
@@ -20,6 +20,7 @@ impl WriteExecutor {
         if ids.is_empty() || values.is_empty() {
             return Ok(());
         }
+        CompanyRule::ensure_allowed(environment, model, ids).await?;
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         ValuesValidator::check_writable(schema, &values)?;

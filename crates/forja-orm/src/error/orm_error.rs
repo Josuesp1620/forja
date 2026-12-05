@@ -12,6 +12,8 @@ pub enum OrmError {
     Binding(String),
     #[error("records not found in `{model}`: {ids:?}")]
     MissingRecords { model: String, ids: Vec<i64> },
+    #[error("access denied to `{model}` records {ids:?} for the current companies")]
+    AccessDenied { model: String, ids: Vec<i64> },
     #[error("`{model}.{method}` has no parent implementation to call")]
     NoParentMethod { model: String, method: String },
 }

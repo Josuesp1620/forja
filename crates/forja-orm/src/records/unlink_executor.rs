@@ -1,6 +1,6 @@
 use std::collections::{BTreeSet, HashMap};
 
-use super::ChangePropagator;
+use super::{ChangePropagator, CompanyRule};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, OrmError};
 
@@ -16,6 +16,7 @@ impl UnlinkExecutor {
         if ids.is_empty() {
             return Ok(());
         }
+        CompanyRule::ensure_allowed(environment, model, ids).await?;
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         let mut previous_parents = HashMap::new();

@@ -30,7 +30,8 @@ impl SameRecordRecomputer {
             }
         }
         let dependencies: Vec<&str> = dependencies.into_iter().collect();
-        let mut records = ReadExecutor::read(environment, model, ids, &dependencies).await?;
+        let mut records =
+            ReadExecutor::read_unchecked(environment, model, ids, &dependencies).await?;
         let mut columns = targets
             .iter()
             .map(|field| ColumnValues::for_kind(&field.kind))

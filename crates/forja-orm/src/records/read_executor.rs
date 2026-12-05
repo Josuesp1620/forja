@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use forja_core::{FieldDefinition, FieldKind, FieldValues, Value};
 use sqlx::Row;
 
+use super::CompanyRule;
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
@@ -11,7 +12,19 @@ use crate::{Environment, ModelSchema, OrmError};
 pub struct ReadExecutor;
 
 impl ReadExecutor {
+    /// Reads with the company rule applied, as the public API does.
     pub async fn read(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+        field_names: &[&str],
+    ) -> Result<Vec<FieldValues>, OrmError> {
+        CompanyRule::ensure_allowed(environment, model, ids).await?;
+        Self::read_unchecked(environment, model, ids, field_names).await
+    }
+
+    /// Reads without record rules, for the ORM's own recomputations.
+    pub async fn read_unchecked(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
