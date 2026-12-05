@@ -23,8 +23,8 @@
                             <field name="public"/>
                         </group>
                     </group>
-                    <group name="notes" string="Description">
-                        <field name="description" nolabel="1"/>
+                    <group name="notes">
+                        <field name="description"/>
                     </group>
                 </sheet>
             </form>
