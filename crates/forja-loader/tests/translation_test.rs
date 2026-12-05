@@ -330,8 +330,10 @@ fn export_lists_labels_records_view_terms_and_code_messages() {
     assert_eq!(
         translated,
         [
+            ("Contact", "Contacto"),
             ("Internal note", "Nota interna"),
-            ("Short note for the team", "Nota breve para el equipo")
+            ("Short note for the team", "Nota breve para el equipo"),
+            ("Write a note", "Escriba una nota")
         ]
     );
 
