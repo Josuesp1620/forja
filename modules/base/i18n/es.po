@@ -6653,6 +6653,8 @@ msgid "Fijian dollars"
 msgstr "Dólares fiyianos"
 
 #. module: base
+#. odoo-python
+#: code:crates/crisol-server/src/serialization/value_labeler.rs:0
 #: model:ir.model.fields.selection,name:base.selection__ir_attachment__type__binary
 msgid "File"
 msgstr "Archivo"

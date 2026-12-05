@@ -7,5 +7,10 @@ use crate::serialization::ValueLabeler;
 pub struct ServerMessages;
 
 impl ServerMessages {
-    pub const ALL: [CodeTerm; 3] = [ValueLabeler::EMPTY, ValueLabeler::YES, ValueLabeler::NO];
+    pub const ALL: [CodeTerm; 4] = [
+        ValueLabeler::EMPTY,
+        ValueLabeler::YES,
+        ValueLabeler::NO,
+        ValueLabeler::FILE,
+    ];
 }

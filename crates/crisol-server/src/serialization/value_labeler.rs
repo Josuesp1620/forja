@@ -5,8 +5,8 @@ use crisol_loader::{CodeTerm, TranslationCatalog};
 
 use super::FieldLabels;
 
-/// Human text for a field value: option labels, record names, Yes/No, or
-/// "None" for empty values, in the user's language.
+/// Human text for a field value: option labels, record names, Yes/No, "File"
+/// for contents, or "None" for empty values, in the user's language.
 pub struct ValueLabeler<'a> {
     pub translations: &'a TranslationCatalog,
     pub language: &'a str,
@@ -19,6 +19,8 @@ impl ValueLabeler<'_> {
     pub const EMPTY: CodeTerm = CodeTerm::new("base", "None", file!());
     pub const YES: CodeTerm = CodeTerm::new("base", "Yes", file!());
     pub const NO: CodeTerm = CodeTerm::new("base", "No", file!());
+    /// A binary or image value: its checksum means nothing to a reader.
+    pub const FILE: CodeTerm = CodeTerm::new("base", "File", file!());
 
     pub fn label(&self, field: &FieldDefinition, value: &Value) -> String {
         match (&field.kind, value) {
@@ -37,6 +39,7 @@ impl ValueLabeler<'_> {
                             .to_owned()
                     },
                 ),
+            (kind, Value::Text(_)) if kind.is_binary() => self.message(&Self::FILE),
             (FieldKind::Many2one { .. }, Value::Integer(id)) => self
                 .names
                 .get(id)
