@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use forja_core::{FieldDefinition, FieldKind, Value};
-use forja_loader::Translator;
+use forja_loader::{CodeTerm, Translator};
 
 /// Human text for a field value: option labels, record names, Yes/No, or
 /// the translated "None" for empty values.
@@ -13,14 +13,18 @@ pub struct ValueLabeler<'a> {
 }
 
 impl ValueLabeler<'_> {
-    pub const EMPTY: &'static str = "None";
+    pub const EMPTY: CodeTerm = CodeTerm::new("base", "None", file!());
+    pub const YES: CodeTerm = CodeTerm::new("base", "Yes", file!());
+    pub const NO: CodeTerm = CodeTerm::new("base", "No", file!());
 
     pub fn label(&self, field: &FieldDefinition, value: &Value) -> String {
         match (&field.kind, value) {
-            (_, Value::Null) => self.translate(Self::EMPTY),
-            (FieldKind::Boolean, Value::Boolean(flag)) => {
-                self.translate(if *flag { "Yes" } else { "No" })
-            }
+            (_, Value::Null) => self.translate(Self::EMPTY.source),
+            (FieldKind::Boolean, Value::Boolean(flag)) => self.translate(if *flag {
+                Self::YES.source
+            } else {
+                Self::NO.source
+            }),
             (FieldKind::Selection(options), Value::Text(text)) => options
                 .iter()
                 .find(|option| &option.value == text)

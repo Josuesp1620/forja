@@ -1,90 +1,285 @@
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 
 use forja_core::FieldKind;
 use forja_orm::{Module, Registry};
-use forja_views::{DataFileParser, DataValue, XmlElement, XmlNode};
+use forja_views::{ArchTerms, DataFileParser, DataValue};
 
-use crate::{CsvDataReader, LoaderError};
+use crate::{
+    CodeTerm, CsvDataReader, DataFileLoader, ExportedRecord, ExternalIdentifier, LoaderError,
+    ModelReflector, PoEntry, PoFile, PoReader, PoReference, TranslationFileChain,
+};
 
-/// Collects the translatable texts of a module into a `.pot` template: field
-/// labels, help and options of its models, menu and action names, and view texts.
+/// Builds the `.pot` template of a module, or its `.po` file for one
+/// language, in Odoo's format: one entry per source text with every
+/// reference to it, sorted by source.
+///
+/// - `model:` references: the labels of the models and fields the module
+///   declares or extends (`ir.model`, `ir.model.fields`,
+///   `ir.model.fields.selection`), and the translatable values of the
+///   records its data files create or write (menus, actions, countries...);
+/// - `model_terms:` references: the terms of its views;
+/// - `code:` references: the server messages declared for the module.
+///
+/// A `.po` takes its translations from the module's current files of that
+/// language (`i18n/<lang>.po`, then `i18n_extra/<lang>.po`), by source text.
 pub struct TranslationExporter;
 
 impl TranslationExporter {
-    pub const NAMED_MODELS: [&'static str; 2] = ["ir.ui.menu", "ir.actions.act_window"];
-    pub const VIEW_ATTRIBUTES: [&'static str; 4] = ["string", "placeholder", "help", "confirm"];
+    pub const PROJECT: &'static str = "Forja";
 
-    pub fn export(registry: &Registry, module: &dyn Module) -> Result<String, LoaderError> {
-        let name = module.manifest().name;
-        let mut terms = BTreeSet::new();
-        for schema in registry
-            .models()
-            .filter(|schema| schema.modules.contains(&name))
-        {
-            terms.insert(schema.description.clone());
-            for field in schema.fields() {
-                terms.insert(field.string.clone());
-                terms.insert(field.help.clone());
-                if let FieldKind::Selection(options) = &field.kind {
-                    terms.extend(options.iter().map(|option| option.label.clone()));
-                }
+    pub fn export(
+        registry: &Registry,
+        modules: &[&dyn Module],
+        module_name: &str,
+        code_terms: &[CodeTerm],
+        language: Option<&str>,
+    ) -> Result<String, LoaderError> {
+        let mut entries: BTreeMap<String, PoEntry> = BTreeMap::new();
+        Self::reflection_entries(registry, module_name, &mut entries);
+        for (xml_id, record) in Self::records(registry, modules)? {
+            if record.modules.contains(module_name) {
+                Self::record_entries(registry, &xml_id, &record, &mut entries);
             }
         }
-        for file in module
-            .data_files()
-            .iter()
-            .filter(|file| !CsvDataReader::is_csv(&file.path))
-        {
-            for record in DataFileParser::parse(&file.content)?.records {
-                for field in &record.fields {
-                    match (&field.value, field.name.as_str()) {
-                        (DataValue::Text(text), "name")
-                            if Self::NAMED_MODELS.contains(&record.model.as_str()) =>
-                        {
-                            terms.insert(text.clone());
-                        }
-                        (DataValue::Xml(arch), _) => Self::collect_view(arch, &mut terms),
-                        _ => {}
+        for term in code_terms.iter().filter(|term| term.module == module_name) {
+            let entry = Self::entry(&mut entries, term.source);
+            entry.references.push(PoReference::code(term.path));
+            entry.comments.push(PoEntry::SERVER_CODE_COMMENT.to_owned());
+        }
+        let translations = match language {
+            Some(language) => Self::translations(modules, module_name, language)?,
+            None => BTreeMap::new(),
+        };
+        let mut file = PoFile {
+            header_comments: vec![
+                format!("Translation of {}.", Self::PROJECT),
+                "This file contains the translation of the following modules:".to_owned(),
+                format!("\t* {module_name}"),
+                String::new(),
+            ],
+            metadata: Self::metadata(language),
+            entries: Vec::with_capacity(entries.len()),
+        };
+        for (source, mut entry) in entries {
+            if source.trim().is_empty() {
+                continue;
+            }
+            entry.modules = vec![module_name.to_owned()];
+            entry.references.sort();
+            entry.references.dedup();
+            entry.comments.sort();
+            entry.comments.dedup();
+            entry.translation = translations.get(&source).cloned().unwrap_or_default();
+            file.entries.push(entry);
+        }
+        Ok(crate::PoWriter::write(&file))
+    }
+
+    fn metadata(language: Option<&str>) -> Vec<(String, String)> {
+        let mut metadata = vec![
+            ("Project-Id-Version".to_owned(), Self::PROJECT.to_owned()),
+            ("Report-Msgid-Bugs-To".to_owned(), String::new()),
+            ("Last-Translator".to_owned(), String::new()),
+            ("Language-Team".to_owned(), String::new()),
+        ];
+        if let Some(language) = language {
+            metadata.push(("Language".to_owned(), language.to_owned()));
+        }
+        metadata.extend([
+            ("MIME-Version".to_owned(), "1.0".to_owned()),
+            (
+                "Content-Type".to_owned(),
+                "text/plain; charset=UTF-8".to_owned(),
+            ),
+            ("Content-Transfer-Encoding".to_owned(), String::new()),
+            ("Plural-Forms".to_owned(), String::new()),
+        ]);
+        metadata
+    }
+
+    fn entry<'a>(entries: &'a mut BTreeMap<String, PoEntry>, source: &str) -> &'a mut PoEntry {
+        entries
+            .entry(source.to_owned())
+            .or_insert_with(|| PoEntry::new(source, ""))
+    }
+
+    /// Labels of the models and fields the module declares or extends.
+    fn reflection_entries(
+        registry: &Registry,
+        module_name: &str,
+        entries: &mut BTreeMap<String, PoEntry>,
+    ) {
+        for schema in registry.models() {
+            if schema.modules.iter().any(|module| module == module_name) {
+                let xml_id = format!(
+                    "{module_name}.{}",
+                    ModelReflector::model_xml_name(&schema.name)
+                );
+                Self::entry(entries, &schema.description)
+                    .references
+                    .push(PoReference::model(
+                        ModelReflector::MODEL_MODEL,
+                        "name",
+                        &xml_id,
+                    ));
+            }
+            for field in schema.fields() {
+                if !schema
+                    .field_modules(&field.name)
+                    .iter()
+                    .any(|module| module == module_name)
+                {
+                    continue;
+                }
+                let xml_id = format!(
+                    "{module_name}.{}",
+                    ModelReflector::field_xml_name(&schema.name, &field.name)
+                );
+                Self::entry(entries, &field.string)
+                    .references
+                    .push(PoReference::model(
+                        ModelReflector::FIELD_MODEL,
+                        "field_description",
+                        &xml_id,
+                    ));
+                if !field.help.is_empty() {
+                    Self::entry(entries, &field.help)
+                        .references
+                        .push(PoReference::model(
+                            ModelReflector::FIELD_MODEL,
+                            "help",
+                            &xml_id,
+                        ));
+                }
+                if let FieldKind::Selection(options) = &field.kind {
+                    for option in options {
+                        let xml_id = format!(
+                            "{module_name}.{}",
+                            ModelReflector::selection_xml_name(
+                                &schema.name,
+                                &field.name,
+                                &option.value
+                            )
+                        );
+                        Self::entry(entries, &option.label)
+                            .references
+                            .push(PoReference::model(
+                                ModelReflector::SELECTION_MODEL,
+                                "name",
+                                &xml_id,
+                            ));
                     }
                 }
             }
         }
-        terms.retain(|term| !term.trim().is_empty());
-        Ok(Self::render(&name, &terms))
     }
 
-    fn collect_view(element: &XmlElement, terms: &mut BTreeSet<String>) {
-        for attribute in &element.attributes {
-            if Self::VIEW_ATTRIBUTES.contains(&attribute.name.as_str()) {
-                terms.insert(attribute.value.clone());
+    /// The translatable values of a record: whole values and view terms.
+    fn record_entries(
+        registry: &Registry,
+        xml_id: &str,
+        record: &ExportedRecord,
+        entries: &mut BTreeMap<String, PoEntry>,
+    ) {
+        let Ok(schema) = registry.model(&record.model) else {
+            return;
+        };
+        for (field_name, value) in &record.values {
+            let Ok(field) = schema.field(field_name) else {
+                continue;
+            };
+            match value {
+                DataValue::Xml(arch) if field.translate_terms => {
+                    for term in ArchTerms::extract(arch) {
+                        Self::entry(entries, &term)
+                            .references
+                            .push(PoReference::model_terms(&record.model, field_name, xml_id));
+                    }
+                }
+                DataValue::Text(text) if field.translate && !field.translate_terms => {
+                    Self::entry(entries, text)
+                        .references
+                        .push(PoReference::model(&record.model, field_name, xml_id));
+                }
+                _ => {}
             }
         }
-        for child in &element.children {
-            match child {
-                XmlNode::Element(child) => Self::collect_view(child, terms),
-                XmlNode::Text(text) => {
-                    terms.insert(text.trim().to_owned());
+    }
+
+    /// Every data record of the installed modules, with the translatable
+    /// values the last data file that writes them leaves.
+    fn records(
+        registry: &Registry,
+        modules: &[&dyn Module],
+    ) -> Result<BTreeMap<String, ExportedRecord>, LoaderError> {
+        let mut records: BTreeMap<String, ExportedRecord> = BTreeMap::new();
+        for name in registry.module_order() {
+            let Some(module) = modules
+                .iter()
+                .find(|module| &module.manifest().name == name)
+            else {
+                continue;
+            };
+            for file in module.data_files() {
+                let parsed = if CsvDataReader::is_csv(&file.path) {
+                    CsvDataReader::read(&file.path, &file.content)?
+                } else {
+                    DataFileParser::parse(&file.content)?.records
+                };
+                for data_record in parsed {
+                    let Ok(schema) = registry.model(&data_record.model) else {
+                        continue;
+                    };
+                    let xml_id = ExternalIdentifier::parse(&data_record.xml_id, name)?.to_string();
+                    let record = records.entry(xml_id).or_default();
+                    record.model = data_record.model.clone();
+                    record.modules.insert(name.clone());
+                    for data_field in data_record
+                        .fields
+                        .iter()
+                        .filter(|data_field| data_field.language.is_none())
+                    {
+                        let field_name =
+                            DataFileLoader::stored_field(&data_record.model, &data_field.name);
+                        if schema.field(field_name).is_ok_and(|field| field.translate) {
+                            record
+                                .values
+                                .insert(field_name.to_owned(), data_field.value.clone());
+                        }
+                    }
                 }
             }
         }
+        Ok(records)
     }
 
-    fn render(module: &str, terms: &BTreeSet<String>) -> String {
-        let mut template = format!(
-            "# Translation template of the `{module}` module.\nmsgid \"\"\nmsgstr \"\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n"
-        );
-        for term in terms {
-            template.push_str(&format!(
-                "\nmsgid \"{}\"\nmsgstr \"\"\n",
-                Self::escape(term)
-            ));
+    /// Source → translation from the module's files of exactly `language`.
+    fn translations(
+        modules: &[&dyn Module],
+        module_name: &str,
+        language: &str,
+    ) -> Result<BTreeMap<String, String>, LoaderError> {
+        let mut translations = BTreeMap::new();
+        let Some(module) = modules
+            .iter()
+            .find(|module| module.manifest().name == module_name)
+        else {
+            return Ok(translations);
+        };
+        let files = module.translation_files();
+        for folder in TranslationFileChain::FOLDERS {
+            for file in files
+                .iter()
+                .filter(|file| file.folder() == folder && file.language() == Some(language))
+            {
+                let path = format!("{module_name}/{}", file.path);
+                for entry in PoReader::read(&path, &file.content)?.entries {
+                    if entry.is_translated() {
+                        translations.insert(entry.source, entry.translation);
+                    }
+                }
+            }
         }
-        template
-    }
-
-    fn escape(text: &str) -> String {
-        text.replace('\\', "\\\\")
-            .replace('"', "\\\"")
-            .replace('\n', "\\n")
+        Ok(translations)
     }
 }

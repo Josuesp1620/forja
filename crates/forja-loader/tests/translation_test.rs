@@ -1,9 +1,11 @@
 use std::path::Path;
 
 use forja_loader::{
-    DeclarativeModule, PoEntry, PoFile, PoReader, PoReference, PoWriter, TranslationFileChain,
+    AddonsDirectory, CodeTerm, DeclarativeModule, PoEntry, PoFile, PoReader, PoReference, PoWriter,
+    TranslationExporter, TranslationFileChain,
 };
-use forja_orm::{Module, ModuleTranslationFile};
+use forja_module_base::BaseModule;
+use forja_orm::{Module, ModuleTranslationFile, RegistryBuilder};
 
 const SPANISH: &str = r#"# Translation of Forja.
 # This file contains the translation of the following modules:
@@ -237,4 +239,120 @@ fn xml_only_modules_ship_i18n_and_i18n_extra() {
         .map(|file| file.path.as_str())
         .collect();
     assert_eq!(chain, ["i18n/es.po", "i18n_extra/es_PE.po"]);
+}
+
+#[test]
+fn export_lists_labels_records_view_terms_and_code_messages() {
+    let addons =
+        AddonsDirectory::scan(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/addons"))
+            .unwrap();
+    let mut modules: Vec<&dyn Module> = vec![&BaseModule];
+    modules.extend(addons.iter().map(|module| module as &dyn Module));
+    let registry = RegistryBuilder::build(&modules, &["partner_note".to_owned()]).unwrap();
+    let code_terms = [
+        CodeTerm::new("partner_note", "Note saved", "addons/partner_note/note.rs"),
+        CodeTerm::new("base", "Not mine", "crates/x.rs"),
+    ];
+    let template =
+        TranslationExporter::export(&registry, &modules, "partner_note", &code_terms, None)
+            .unwrap();
+    let parsed = PoReader::read("partner_note.pot", &template).unwrap();
+    let entry = |source: &str| {
+        parsed
+            .entries
+            .iter()
+            .find(|entry| entry.source == source)
+            .unwrap_or_else(|| panic!("no `{source}` in {template}"))
+            .clone()
+    };
+    assert_eq!(
+        entry("Contact").references,
+        [PoReference::model(
+            "ir.model",
+            "name",
+            "partner_note.model_res_partner"
+        )]
+    );
+    assert_eq!(
+        entry("Internal note").references,
+        [PoReference::model(
+            "ir.model.fields",
+            "field_description",
+            "partner_note.field_res_partner__x_note"
+        )]
+    );
+    assert_eq!(
+        entry("Write a note").references,
+        [PoReference::model_terms(
+            "ir.ui.view",
+            "arch_db",
+            "partner_note.view_partner_form_note"
+        )]
+    );
+    let code = entry("Note saved");
+    assert_eq!(
+        code.references,
+        [PoReference::code("addons/partner_note/note.rs")]
+    );
+    assert!(code.has_comment(PoEntry::SERVER_CODE_COMMENT));
+    assert!(
+        parsed
+            .entries
+            .iter()
+            .all(|entry| entry.modules == ["partner_note"] && !entry.is_translated())
+    );
+    assert!(
+        !template.contains("Not mine") && !template.contains("City"),
+        "{template}"
+    );
+    assert!(template.contains("#: model:ir.model.fields,field_description:partner_note.field_res_partner__x_note\nmsgid \"Internal note\"\nmsgstr \"\"\n"));
+
+    let spanish =
+        TranslationExporter::export(&registry, &modules, "partner_note", &code_terms, Some("es"))
+            .unwrap();
+    let parsed = PoReader::read("es.po", &spanish).unwrap();
+    assert_eq!(parsed.metadata_value("Language"), Some("es"));
+    let translated: Vec<(&str, &str)> = parsed
+        .entries
+        .iter()
+        .filter(|entry| entry.is_translated())
+        .map(|entry| (entry.source.as_str(), entry.translation.as_str()))
+        .collect();
+    assert_eq!(
+        translated,
+        [
+            ("Internal note", "Nota interna"),
+            ("Short note for the team", "Nota breve para el equipo")
+        ]
+    );
+
+    let base_template =
+        TranslationExporter::export(&registry, &modules, "base", &code_terms, None).unwrap();
+    let base = PoReader::read("base.pot", &base_template).unwrap();
+    let city = base
+        .entries
+        .iter()
+        .find(|entry| entry.source == "City")
+        .unwrap();
+    assert!(city.references.contains(&PoReference::model(
+        "ir.model.fields",
+        "field_description",
+        "base.field_res_partner__city"
+    )));
+    assert!(city.references.iter().any(|reference| matches!(reference, PoReference::ModelTerms { xml_id, .. } if xml_id == "base.view_partner_search")), "{:?}", city.references);
+    let contacts = base
+        .entries
+        .iter()
+        .find(|entry| entry.source == "Contacts")
+        .unwrap();
+    assert!(contacts.references.contains(&PoReference::model(
+        "ir.ui.menu",
+        "name",
+        "base.menu_contacts"
+    )));
+    assert!(contacts.references.contains(&PoReference::model(
+        "ir.actions.act_window",
+        "name",
+        "base.action_partners"
+    )));
 }

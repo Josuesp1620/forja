@@ -1,23 +1,38 @@
 use forja_loader::TranslationExporter;
 use forja_orm::RegistryBuilder;
+use forja_server::ServerMessages;
 
 use crate::module_catalog::ModuleCatalog;
 
-/// `forja i18n-export base`: prints the `.pot` template of a module.
+/// `forja i18n-export base [--lang es]`: prints the `.pot` template of a
+/// module, or its `.po` file for a language, in Odoo's format.
 pub struct TranslationExportCommand;
 
 impl TranslationExportCommand {
     pub fn run(
         catalog: &ModuleCatalog,
         module_name: &str,
+        language: Option<&str>,
     ) -> Result<(), Box<dyn std::error::Error>> {
         let modules = catalog.modules();
         let registry = RegistryBuilder::build(&modules, &[module_name.to_owned()])?;
-        let module = modules
+        if !registry
+            .module_order()
             .iter()
-            .find(|module| module.manifest().name == module_name)
-            .ok_or_else(|| format!("unknown module `{module_name}`"))?;
-        print!("{}", TranslationExporter::export(&registry, *module)?);
+            .any(|name| name == module_name)
+        {
+            return Err(format!("unknown module `{module_name}`").into());
+        }
+        print!(
+            "{}",
+            TranslationExporter::export(
+                &registry,
+                &modules,
+                module_name,
+                &ServerMessages::ALL,
+                language
+            )?
+        );
         Ok(())
     }
 }

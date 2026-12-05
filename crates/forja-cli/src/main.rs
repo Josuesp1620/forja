@@ -38,8 +38,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             )
             .await?
         }
-        CliCommand::I18nExport { module } => {
-            commands::TranslationExportCommand::run(&catalog, &module)?
+        CliCommand::I18nExport { module, lang } => {
+            commands::TranslationExportCommand::run(&catalog, &module, lang.as_deref())?
         }
         CliCommand::LanguageInstall { codes, overwrite } => {
             commands::LanguageInstallCommand::run(database_url, &catalog, &codes, overwrite).await?

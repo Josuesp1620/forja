@@ -44,8 +44,14 @@ pub enum CliCommand {
         #[arg(long)]
         secure_cookie: bool,
     },
-    /// Print the translation template (.pot) of a module.
-    I18nExport { module: String },
+    /// Print the translation template (.pot) of a module, or with `--lang` its .po file.
+    I18nExport {
+        module: String,
+        /// Language of the .po file (`es`, `es_419`, `es_PE`); its translations
+        /// come from the module's current files of that language.
+        #[arg(long)]
+        lang: Option<String>,
+    },
     /// Activate languages (`es_PE,pt_BR`) and load every installed module's terms for them.
     LanguageInstall {
         #[arg(value_delimiter = ',', required = true)]

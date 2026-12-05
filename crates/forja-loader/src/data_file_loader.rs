@@ -110,7 +110,8 @@ impl DataFileLoader {
         Ok(outcome)
     }
 
-    fn stored_field<'a>(model: &str, name: &'a str) -> &'a str {
+    /// The stored field a data file names, after `FIELD_ALIASES`.
+    pub fn stored_field<'a>(model: &str, name: &'a str) -> &'a str {
         Self::FIELD_ALIASES
             .iter()
             .find(|(alias_model, alias, _)| *alias_model == model && *alias == name)

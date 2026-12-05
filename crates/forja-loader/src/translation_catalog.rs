@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use forja_orm::Module;
 
-use crate::{LoaderError, ModuleTranslations};
+use crate::{CodeTerm, LoaderError, ModuleTranslations};
 
 /// The translation files of every available module, parsed once: the
 /// source of record translations loaded into the database and of the
@@ -27,12 +27,12 @@ impl TranslationCatalog {
         self.modules.get(name)
     }
 
-    /// A server message of a module in a language; the source text when untranslated.
-    pub fn code_message(&self, module: &str, language: &str, source: &str) -> String {
+    /// A server message in a language; the source text when untranslated.
+    pub fn code_message(&self, term: &CodeTerm, language: &str) -> String {
         self.modules
-            .get(module)
-            .and_then(|translations| translations.code_message(language, source))
-            .unwrap_or(source)
+            .get(term.module)
+            .and_then(|translations| translations.code_message(language, term.source))
+            .unwrap_or(term.source)
             .to_owned()
     }
 }

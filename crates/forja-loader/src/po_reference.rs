@@ -6,8 +6,13 @@ use std::fmt;
 /// - `model_terms:ir.ui.view,arch_db:base.view_partner_form`: one term inside a field translated
 ///   term by term (view architectures);
 /// - `code:crates/forja-server/src/serialization/value_labeler.rs:0`: a message of the source code.
+///
+/// Sorted like Odoo's export: code, then model, then model terms.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum PoReference {
+    Code {
+        path: String,
+    },
     Model {
         model: String,
         field: String,
@@ -17,9 +22,6 @@ pub enum PoReference {
         model: String,
         field: String,
         xml_id: String,
-    },
-    Code {
-        path: String,
     },
 }
 

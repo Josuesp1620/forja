@@ -2,11 +2,13 @@
 //! files with external identifiers, installation and view resolution.
 
 mod addons_directory;
+mod code_term;
 mod csv_data_reader;
 mod data_file_loader;
 mod data_value_converter;
 mod declarative_module;
 mod declared_model_converter;
+mod exported_record;
 mod external_identifier;
 mod external_identifier_store;
 mod install_report;
@@ -36,11 +38,13 @@ mod translator;
 mod view_arch_service;
 
 pub use addons_directory::AddonsDirectory;
+pub use code_term::CodeTerm;
 pub use csv_data_reader::CsvDataReader;
 pub use data_file_loader::DataFileLoader;
 pub use data_value_converter::DataValueConverter;
 pub use declarative_module::DeclarativeModule;
 pub use declared_model_converter::DeclaredModelConverter;
+pub use exported_record::ExportedRecord;
 pub use external_identifier::ExternalIdentifier;
 pub use external_identifier_store::ExternalIdentifierStore;
 pub use install_report::InstallReport;
