@@ -1,0 +1,66 @@
+use std::net::SocketAddr;
+use std::path::Path;
+
+use axum::Router;
+use axum::routing::{get, post};
+use tower_http::services::{ServeDir, ServeFile};
+
+use crate::endpoints::{
+    MenuEndpoints, MetadataEndpoints, OpenApiEndpoint, RecordEndpoints, SessionEndpoints,
+};
+use crate::{ApiError, ServerState};
+
+/// Builds the router and serves it.
+pub struct ForjaServer;
+
+impl ForjaServer {
+    pub fn router(state: ServerState, web_directory: Option<&Path>) -> Router {
+        let api = Router::new()
+            .route("/session/login", post(SessionEndpoints::login))
+            .route("/session/logout", post(SessionEndpoints::logout))
+            .route("/session", get(SessionEndpoints::current))
+            .route("/menus", get(MenuEndpoints::list))
+            .route("/models/{model}/fields", get(MetadataEndpoints::fields))
+            .route(
+                "/models/{model}/views/{view_type}",
+                get(MetadataEndpoints::view),
+            )
+            .route(
+                "/models/{model}/search_read",
+                post(RecordEndpoints::search_read),
+            )
+            .route("/models/{model}/read", post(RecordEndpoints::read))
+            .route("/models/{model}/create", post(RecordEndpoints::create))
+            .route("/models/{model}/write", post(RecordEndpoints::write))
+            .route("/models/{model}/unlink", post(RecordEndpoints::unlink))
+            .route(
+                "/models/{model}/name_search",
+                post(RecordEndpoints::name_search),
+            )
+            .route("/models/{model}/call/{method}", post(RecordEndpoints::call))
+            .fallback(|| async { ApiError::not_found("unknown endpoint") });
+        let router = Router::new()
+            .nest("/api/v1", api)
+            .route("/api/openapi.json", get(OpenApiEndpoint::document))
+            .with_state(state);
+        match web_directory {
+            Some(directory) => {
+                let index = ServeFile::new(directory.join("index.html"));
+                router.fallback_service(ServeDir::new(directory).fallback(index))
+            }
+            None => router,
+        }
+    }
+
+    pub async fn serve(router: Router, address: SocketAddr) -> std::io::Result<()> {
+        let listener = tokio::net::TcpListener::bind(address).await?;
+        tracing::info!(%address, "forja is listening");
+        axum::serve(listener, router)
+            .with_graceful_shutdown(Self::shutdown_signal())
+            .await
+    }
+
+    async fn shutdown_signal() {
+        let _ = tokio::signal::ctrl_c().await;
+    }
+}

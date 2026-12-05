@@ -1,0 +1,115 @@
+# 03 · API v1
+
+JSON over HTTP, served by `forja serve` (crate `forja-server`). One database per server process in phase 1. Every endpoint except login and the OpenAPI document needs the session cookie `forja_session` (HttpOnly, SameSite=Lax), set by login.
+
+## Errors
+
+Any failure answers with a status code and:
+
+```json
+{ "error": { "code": "access_denied", "message": "You may not write res.partner" } }
+```
+
+| Status | `code` |
+|---|---|
+| 400 | `bad_request` (malformed JSON, invalid domain) |
+| 401 | `not_authenticated` |
+| 403 | `access_denied` |
+| 404 | `not_found` (unknown model, method, view or record) |
+| 422 | `validation` (required field, bad selection, computed field written) |
+| 500 | `internal` |
+
+## Session
+
+`POST /api/v1/session/login` with `{ "login": "admin", "password": "..." }` → 200 + cookie, body = session info (below). Wrong credentials → 401.
+
+`POST /api/v1/session/logout` → 204, cookie cleared.
+
+`GET /api/v1/session` → session info:
+
+```json
+{
+  "user": { "id": 2, "name": "Administrator", "login": "admin", "lang": "es_PE" },
+  "company": { "id": 1, "name": "My Company" },
+  "companies": [{ "id": 1, "name": "My Company" }],
+  "groups": ["base.group_user", "base.group_system"]
+}
+```
+
+## Menus and actions
+
+`GET /api/v1/menus` → the menu tree the user may see, translated:
+
+```json
+[
+  { "id": 1, "name": "Contacts", "sequence": 10, "action": null, "children": [
+      { "id": 2, "name": "Contacts", "sequence": 10, "children": [],
+        "action": { "id": 5, "name": "Contacts", "model": "res.partner", "view_modes": ["kanban", "list", "form"], "domain": [], "context": {} } }
+  ]}
+]
+```
+
+## Model metadata
+
+`GET /api/v1/models/{model}/fields` → every field the user may read (sensitive fields are never listed):
+
+```json
+{
+  "name":       { "type": "char", "string": "Name", "help": "...", "required": true, "readonly": false },
+  "state":      { "type": "selection", "string": "Status", "selection": [["draft", "Quotation"], ["sale", "Sales order"]], ... },
+  "partner_id": { "type": "many2one", "string": "Customer", "relation": "res.partner", ... },
+  "order_line": { "type": "one2many", "string": "Lines", "relation": "sale.order.line", ... }
+}
+```
+
+`GET /api/v1/models/{model}/views/{type}` with `type` in `list`, `form`, `kanban`, `search` → the primary view of that type (lowest priority, no `inherit_id`) with every extension applied, as a JSON tree:
+
+```json
+{ "xml_id": "base.view_partner_form", "arch": { "tag": "form", "attrs": { "string": "Contact" }, "children": [ { "tag": "field", "attrs": { "name": "name" }, "children": [] } ] } }
+```
+
+Text nodes appear as `{ "text": "..." }`. Attributes `invisible`, `readonly`, `required` and `column_invisible` hold a compiled expression as a JSON string:
+
+- `{"field":"is_company"}` — value of a field of the record
+- `{"value":false}` — literal (string, number, boolean, null)
+- `{"list":["draft","sent"]}` — list literal
+- `{"op":"not","operand":E}`
+- `{"op":"and"|"or","left":E,"right":E}`
+- `{"op":"=="|"!="|"<"|"<="|">"|">="|"in"|"not in","left":E,"right":E}`
+
+Truthiness follows Python: `false`, `null`, `0`, `""` and `[]` are false. A many2one value counts by its id. When there is no view of a type, a default one is generated from the fields (`name` first).
+
+## Records
+
+All record endpoints are `POST` with a JSON body.
+
+`/api/v1/models/{model}/search_read`
+
+```json
+{ "domain": [["name", "ilike", "acme"]], "fields": ["name", "partner_id"], "order": "name", "limit": 80, "offset": 0 }
+```
+→ `{ "records": [ { "id": 7, "name": "Acme", "partner_id": [3, "Beta"] } ], "total": 1 }`
+
+Value encoding in responses: empty values are `false` (Odoo style); many2one is `[id, "display name"]`; one2many and many2many are id lists; monetary is a decimal string (`"590.00"`); date `"2026-12-05"`; datetime RFC 3339 UTC.
+
+`/api/v1/models/{model}/read` `{ "ids": [7], "fields": [] }` → `{ "records": [...] }` (empty `fields` = every readable field).
+
+`/api/v1/models/{model}/create` `{ "values": { "name": "Acme" } }` → `{ "id": 8 }`
+
+`/api/v1/models/{model}/write` `{ "ids": [8], "values": { "city": "Lima" } }` → `{ "ok": true }`
+
+`/api/v1/models/{model}/unlink` `{ "ids": [8] }` → `{ "ok": true }`
+
+Value encoding in requests: `false` clears a field; many2one takes an id; many2many takes the full list of ids; monetary accepts a number or a decimal string.
+
+`/api/v1/models/{model}/name_search` `{ "query": "ac", "limit": 8 }` → `{ "results": [[7, "Acme"]] }` (for many2one inputs).
+
+`/api/v1/models/{model}/call/{method}` `{ "ids": [7], "arguments": {} }` → `{ "result": ... }`. Only methods exposed with `#[api(read)]` or `#[api(write)]`; form buttons `<button name="archive" type="object"/>` use it.
+
+## Access
+
+Model permissions come from `security/access.csv` of each module (`ir.model.access`): read, write, create and unlink per group. Record rules: the multi-company rule. Every create, write, unlink and method call through the API is written to `audit.log`.
+
+## OpenAPI
+
+`GET /api/openapi.json` describes these endpoints.
