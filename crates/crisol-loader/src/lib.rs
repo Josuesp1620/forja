@@ -2,7 +2,6 @@
 //! files with external identifiers, installation and view resolution.
 
 mod addons_directory;
-mod code_term;
 mod csv_data_reader;
 mod data_file_loader;
 mod data_value_converter;
@@ -38,7 +37,7 @@ mod translation_overwrite;
 mod view_arch_service;
 
 pub use addons_directory::AddonsDirectory;
-pub use code_term::CodeTerm;
+pub use crisol_core::CodeTerm;
 pub use csv_data_reader::CsvDataReader;
 pub use data_file_loader::DataFileLoader;
 pub use data_value_converter::DataValueConverter;

@@ -62,7 +62,7 @@ Every Spanish but Spain's and `es_419` itself reads `es_419.po` after `es.po`. F
 
 - **Record values** (`model:`): translatable fields (`FieldDefinition::translate()`, `#[field(translate)]`) are `jsonb` columns keyed by the full code of each active language: `{"en_US": "Peru", "es_PE": "Perú"}`. `en_US` is the source. Reads fall back from the language to its base, then `en_US` (`docs/06-orm-reference.md`).
 - **Terms** (`model_terms:`): fields translated by terms (`translate_terms()`, `#[field(translate = "terms")]`), today `ir.ui.view.arch_db`, keep one complete value per language built from the `en_US` one by replacing each term. A term is a run of text together with the inline elements inside it (`Fill the <b>address</b>`), written as XML, or the value of a translatable attribute (`string`, `help`, `placeholder`, `title`, `confirm`, `aria-label`, `data-tooltip` and the rest of Odoo's list); `<script>`, `<style>` and `<title>` are skipped, `<attribute name="string">` of view extensions is translated (`ArchTerms`). Writing the `en_US` value drops the other languages; the next import rebuilds them from the new terms.
-- **Server messages** (`code:`) are not stored: `TranslationCatalog` parses every module's files once and `code_message` reads the chain at each call. A message is declared where the code uses it, `CodeTerm::new("base", "None", file!())`; `crisol_server::ServerMessages::ALL` lists the server's.
+- **Server messages** (`code:`) are not stored: `TranslationCatalog` parses every module's files once and `code_message` reads the chain at each call. A message is declared where the code uses it, `CodeTerm::new("base", "None", file!())`; `crisol_server::ServerMessages::ALL` lists the server's and `Module::code_terms()` each module's (the messages of its constraints, such as `WindowAction::MESSAGES`). A constraint fails with the English source, `CrisolError::Validation(term.source.to_owned())`, and the API answers it in the user's language (`TranslationCatalog::message`, applied by `ApiError::localized` to create, write and method calls), as Odoo's `ValidationError(_(...))` does.
 
 Nothing like Odoo's former `ir.translation` table exists.
 
@@ -118,7 +118,7 @@ The export needs no database. It lists, for the module:
 - the labels of the models and fields it declares or extends, and of their selection options (`model:ir.model…`, `model:ir.model.fields…`, `model:ir.model.fields.selection…`);
 - the translatable values of the records its data files create **or write**, with the values all data files leave (menus, actions, countries; a localization module's file lists the base records it writes, so it can translate them);
 - the terms of its views (`model_terms:ir.ui.view,arch_db:…`);
-- the server messages declared for it (`code:`).
+- the server messages declared for it, by the server or by the module's `code_terms()` (`code:`).
 
 Entries are grouped by source text and sorted. With `--lang`, translations come from the module's current files of exactly that language (`i18n/<lang>.po`, then `i18n_extra/<lang>.po`), by reference and source first, then by source. A file of a base language (`es`) lists every entry, translated or not; a regional one (`es_419`, `es_PE`) only the entries it translates, which keeps it to what differs. The header carries no dates, so exporting twice gives the same file.
 

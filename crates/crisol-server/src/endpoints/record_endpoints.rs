@@ -83,7 +83,13 @@ impl RecordEndpoints {
         let mut scope = RequestScope::open(&state, &headers).await?;
         scope.ensure(&model, Permission::Create).await?;
         let values = ValuesReader::read(state.registry.model(&model)?, &request.values)?;
-        let created = scope.environment.create(&model, vec![values]).await?;
+        let created = scope
+            .environment
+            .create(&model, vec![values])
+            .await
+            .map_err(|error| {
+                ApiError::from(error).localized(&state.translations, &scope.user.lang)
+            })?;
         AuditRecorder::record(
             &mut scope.environment,
             &model,
@@ -116,7 +122,10 @@ impl RecordEndpoints {
                 .await?;
         records
             .write(&mut scope.environment, values.clone())
-            .await?;
+            .await
+            .map_err(|error| {
+                ApiError::from(error).localized(&state.translations, &scope.user.lang)
+            })?;
         LanguageActivation::load_terms(&mut scope.environment, &state, &activated).await?;
         AuditRecorder::record_changes(&mut scope.environment, &model, &previous, &values).await?;
         scope.commit().await?;
@@ -191,7 +200,10 @@ impl RecordEndpoints {
         let records = scope.environment.browse(&model, request.ids.clone());
         let result = records
             .call(&mut scope.environment, &method, request.arguments.clone())
-            .await?;
+            .await
+            .map_err(|error| {
+                ApiError::from(error).localized(&state.translations, &scope.user.lang)
+            })?;
         if permission == Permission::Write {
             AuditRecorder::record(
                 &mut scope.environment,

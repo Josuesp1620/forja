@@ -19,7 +19,7 @@ pub use model::{
     CheckConstraint, ConstraintDefinition, Delegation, ModelConstraint, ModelDefinition,
     ModelExtension,
 };
-pub use module::{ModuleGraph, ModuleManifest};
+pub use module::{CodeTerm, ModuleGraph, ModuleManifest};
 pub use typed::{
     Binary, FromFieldValue, Html, Image, Many2many, Many2one, ModelName, One2many, TypedModel,
 };

@@ -2,7 +2,7 @@ use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use crisol_core::CrisolError;
-use crisol_loader::LoaderError;
+use crisol_loader::{LoaderError, TranslationCatalog};
 use crisol_orm::OrmError;
 use crisol_security::SecurityError;
 use serde_json::json;
@@ -32,8 +32,19 @@ impl ApiError {
         Self::new(StatusCode::NOT_FOUND, "not_found", message)
     }
 
+    pub const VALIDATION: &'static str = "validation";
+
     pub fn validation(message: impl Into<String>) -> Self {
-        Self::new(StatusCode::UNPROCESSABLE_ENTITY, "validation", message)
+        Self::new(StatusCode::UNPROCESSABLE_ENTITY, Self::VALIDATION, message)
+    }
+
+    /// A validation message a module declared as a code term, in the user's
+    /// language; any other error is left as it is.
+    pub fn localized(mut self, translations: &TranslationCatalog, language: &str) -> Self {
+        if self.code == Self::VALIDATION {
+            self.message = translations.message(&self.message, language);
+        }
+        self
     }
 
     pub fn not_authenticated() -> Self {
@@ -54,9 +65,8 @@ impl ApiError {
                 Self::not_found(error.to_string())
             }
             CrisolError::InvalidDomain(_) => Self::bad_request(error.to_string()),
-            CrisolError::UnknownField { .. } | CrisolError::Validation(_) => {
-                Self::validation(error.to_string())
-            }
+            CrisolError::UnknownField { .. } => Self::validation(error.to_string()),
+            CrisolError::Validation(message) => Self::validation(message.clone()),
             CrisolError::InvalidDefinition(_) | CrisolError::ModuleDependency(_) => {
                 Self::internal(error.to_string())
             }

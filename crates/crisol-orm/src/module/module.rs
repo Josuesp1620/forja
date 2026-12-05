@@ -1,4 +1,4 @@
-use crisol_core::ModuleManifest;
+use crisol_core::{CodeTerm, ModuleManifest};
 
 use super::{ModuleDataFile, ModuleTranslationFile};
 use crate::RegistryBuilder;
@@ -18,6 +18,12 @@ pub trait Module: Send + Sync {
     /// The `.po` files of `i18n/` and `i18n_extra/`, one per language, and the
     /// `i18n/<module>.pot` template. Compiled modules embed them with `include_str!`.
     fn translation_files(&self) -> Vec<ModuleTranslationFile> {
+        Vec::new()
+    }
+
+    /// The messages its code raises (constraint errors), exported as `code:`
+    /// entries of its translations and translated for the user at runtime.
+    fn code_terms(&self) -> Vec<CodeTerm> {
         Vec::new()
     }
 }

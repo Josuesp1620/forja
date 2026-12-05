@@ -23,15 +23,11 @@ impl TranslationExportCommand {
         {
             return Err(format!("unknown module `{module_name}`").into());
         }
+        let mut code_terms = ServerMessages::ALL.to_vec();
+        code_terms.extend(modules.iter().flat_map(|module| module.code_terms()));
         print!(
             "{}",
-            TranslationExporter::export(
-                &registry,
-                &modules,
-                module_name,
-                &ServerMessages::ALL,
-                language
-            )?
+            TranslationExporter::export(&registry, &modules, module_name, &code_terms, language)?
         );
         Ok(())
     }
