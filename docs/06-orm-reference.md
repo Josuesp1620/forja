@@ -1,0 +1,183 @@
+# 06 · ORM reference
+
+Every field kind and model option of the Forja ORM, with the builder API (`forja-core`) and the macro syntax (`forja-macros`). The rules behind all of them: SQL is set-based (one statement per batch, never one per record), every dependency is declared, and nothing cascades implicitly.
+
+## Field kinds
+
+| Kind | Builder | Rust type in `#[model]` | Column | Domain operators |
+|---|---|---|---|---|
+| char | `FieldDefinition::char("name")` | `String` | `character varying` | all comparisons, `in`, `like`/`ilike` |
+| text | `FieldDefinition::text("note")` | `String` + `#[field(text)]` | `text` | as char |
+| html | `FieldDefinition::html("body")` | `Html` | `text` | as char |
+| boolean | `FieldDefinition::boolean("active")` | `bool` | `boolean` | `=`, `!=` |
+| integer | `FieldDefinition::integer("sequence")` | `i64` | `bigint` | comparisons, `in` |
+| float | `FieldDefinition::float("weight")` | `f64` | `double precision` | comparisons, `in` |
+| monetary | `FieldDefinition::monetary("amount")` | `Decimal` | `numeric` | comparisons, `in` |
+| date | `FieldDefinition::date("date_order")` | `NaiveDate` | `date` | comparisons, `in` |
+| datetime | `FieldDefinition::datetime("checked_at")` | `DateTime<Utc>` | `timestamp with time zone` | comparisons, `in` |
+| selection | `FieldDefinition::selection("state", &[("draft", "Draft")])` | `String` + `#[field(selection = [..])]` | `character varying` | as char |
+| json | `FieldDefinition::json("data")` | `serde_json::Value` | `jsonb` | `=`, `!=` |
+| properties | `FieldDefinition::properties("lead_properties")` | `Properties` | `jsonb` (object) | `= false`, `!= false` |
+| binary | `FieldDefinition::binary("file")` | `Binary` | `character varying` (content reference) | `= false`, `!= false` |
+| image | `FieldDefinition::image("logo").max_bytes(1_048_576)` | `Image` + `#[field(max_bytes = ..)]` | as binary | `= false`, `!= false` |
+| many2one | `FieldDefinition::many2one("partner_id", "res.partner")` | `Many2one<Partner>` | `bigint` + foreign key + index | comparisons, `in`, paths (`partner_id.city`), `any`, `child_of`, `parent_of` |
+| one2many | `FieldDefinition::one2many("line_ids", "sale.order.line", "order_id")` | `One2many<Line>` + `#[field(inverse = "..")]` | none | `in`, `= false`, `any` |
+| many2many | `FieldDefinition::many2many("tag_ids", "res.partner.category", "rel", "partner_id", "category_id")` | `Many2many<Tag>` | relation table | `in`, `= false`, `any`, `child_of` |
+
+Wrap any type in `Option<..>` when the field may be empty. Common options: `.string("Label")`, `.help("..")`, `.required()`, `.readonly()`, `.index(true)`, `.trigram_index()`, `.sensitive()`, `.on_delete(OnDelete::Cascade)` (macro: `string`, `help`, `required`, `readonly`, `index`, `index = "trigram"`, `sensitive`, `on_delete = "cascade"`).
+
+### html
+
+Written values are sanitized with an allow-list (`HtmlSanitizer`, built on `ammonia`): headings, paragraphs, inline formatting, lists, tables, links and images are kept; scripts, styles, event handlers, forms, frames, SVG, MathML and comments are removed; links get `rel="noopener noreferrer"`; only `http`, `https`, `mailto` and `tel` URLs survive; inline `style` keeps a few safe properties (`color`, `background-color`, `font-size`, `font-style`, `font-weight`, `text-align`, `text-decoration`, `vertical-align`).
+
+```rust
+#[field(translate)]
+pub description: Option<Html>,
+```
+
+### binary and image
+
+The content never enters the database: the column keeps its SHA-256 (64 hex digits) and the bytes go to an `AttachmentStore` set on the environment. `DiskAttachmentStore` stores files under `<directory>/<first two digits>/<hash>`, written to a temporary name and renamed; equal contents are stored once.
+
+```rust
+let environment = environment.with_attachment_store(Arc::new(DiskAttachmentStore::new("/srv/forja/filestore")));
+records.write(&mut environment, FieldValues::new().with("logo", png_bytes)).await?;   // Value::Bytes
+let reference = /* read "logo" */;                                                     // Value::Text(hash)
+let bytes = environment.attachment_store().unwrap().load(&reference).await?;
+```
+
+Writes take `Value::Bytes` (API: a base64 string) or an existing reference (to reuse stored content). Reads return the reference; typed records read it as `Binary` / `Image` (`.reference()`). `image` refuses contents over `max_bytes` (10 MiB by default). Thumbnails and the `ir.attachment` model come in phase 2.1.
+
+### properties
+
+A JSON object (`jsonb`); anything else is a validation error. Reads as `Properties` (`.get("key")`), empty when unset.
+
+## Field options
+
+### Translatable fields
+
+```rust
+FieldDefinition::char("name").translate()           // #[field(translate)] pub name: String
+```
+
+Char, text and html fields only. The column is `jsonb`: `{"en_US": "Peru", "es": "Perú"}`.
+
+- The environment carries the language: `environment.with_language("es_PE")` (`en_US` by default; the server uses the user's language). `set_language` switches it inside a transaction.
+- Reads return the text for the language, falling back to its base language, then `en_US`, then any stored value: `es_PE` → `es` → `en_US` → first.
+- Writes set the current language only; creating (or writing a field that was empty) also fills `en_US`. Writing `false` clears every language.
+- `=`, `ilike` and the other operators, `order` and `read_group` use `COALESCE(name->>'es_PE', name->>'es', name->>'en_US')`.
+- Translatable fields get no index (the expression differs per language) and cannot be computed.
+
+Data files load translations with a `lang` attribute; the other values of the record load first, then each language is written with the environment switched to it:
+
+```xml
+<record id="pe" model="res.country">
+    <field name="name">Peru</field>
+    <field name="name" lang="es">Perú</field>
+    <field name="code">PE</field>
+</record>
+```
+
+### Related fields
+
+```rust
+FieldDefinition::selection("partner_lang", &[]).related("partner_id.lang")        // not stored
+FieldDefinition::char("country_code").related("partner_id.country_id.code").store() // stored
+
+#[field(related = "partner_id.lang")] pub partner_lang: Option<String>,
+#[field(related = "partner_id.country_id.code", store)] pub country_code: Option<String>,
+```
+
+Every hop but the last must be a many2one. The declared kind must match the target's (the registry then copies the exact target kind, so selection options and comodels come from the source, and the `translate` flag too). Hops through other non-stored related or delegated fields are expanded by the registry.
+
+- **Not stored**: no column. Reading costs one query per hop, shared by every related field that follows the same many2one, for the whole record set. Domains compile through the path (`partner_id IN (SELECT id FROM res_partner WHERE ...)`); ordering adds one `LEFT JOIN` per hop. Cannot be grouped by.
+- **Stored**: a column kept up to date with one `UPDATE ... FROM (joins)` per trigger: when the link of the record changes (and at create), and when any field along the path changes on the linked records. Only rows whose value changes are written, and their dependents (computed fields, aggregates, other stored related fields) are propagated.
+- **Writable** when the path is a single many2one hop: the value is written on the linked records (one query for the links, one write). Longer paths are read-only.
+
+Limitation: when a record along the path is deleted and the database sets the link to null, stored related values are not refreshed.
+
+### Defaults
+
+```rust
+FieldDefinition::char("state").default("draft")            // #[field(default = "draft")]
+FieldDefinition::many2one("user_id", "res.users").default_user()       // #[field(default = user())]
+FieldDefinition::many2one("company_id", "res.company").default_company() // #[field(default = company())]
+FieldDefinition::date("date_order").default_today()       // #[field(default = today())]
+FieldDefinition::datetime("assigned_at").default_now()    // #[field(default = now())]
+```
+
+Resolved once per create call from the environment: `with_user`, `with_company` (or the first of `with_companies`), and `with_timezone("America/Lima")` for `today` (the date in the user's timezone, computed by PostgreSQL; UTC without a timezone). `now` is the same instant for every row of the call.
+
+Stored defaults (Odoo `ir.default`) plug in through `DefaultsProvider`, registered with `RegistryBuilder::defaults_provider`. Providers run once per create call and model; precedence is: values passed by the caller, then providers (later modules win), then dynamic defaults, then constant defaults.
+
+## Model options
+
+### Delegation inheritance (`_inherits`)
+
+```rust
+ModelDefinition::new("res.users", "User").inherits("res.partner", "partner_id")
+#[model(name = "res.users", inherits = "res.partner:partner_id")]
+```
+
+- The child gets a required many2one `partner_id` (cascade, indexed), declared or not.
+- Every parent field (including fields other modules add to the parent, such as `l10n_pe_*` localization fields, and the parent's own delegated fields) appears on the child as a delegated field: no column, `field.is_delegated()`, `ModelSchema::delegated_fields()`, `ModelSchema::delegations`. The child's own fields win over the parent's.
+- Read, written, searched and ordered as if they were the child's own; reads cost one extra query per parent, searches compile to `partner_id IN (SELECT ...)`.
+- Creating children creates their parents in the same batch: one create call (one INSERT per 10,000 rows) for all parents, then one for the children. A row that already gives `partner_id` reuses that parent and writes the delegated values on it.
+- Deleting a child leaves its parent in place; deleting the parent deletes the child (`ON DELETE CASCADE`).
+
+### Hierarchies (`_parent_store`)
+
+```rust
+ModelDefinition::new("product.category", "Category").parent_store()          // parent_id
+ModelDefinition::new("account.group", "Group").parent_store().parent_name("group_parent_id")
+#[model(name = "product.category", parent_store)]
+#[model(name = "account.group", parent_store, parent_name = "group_parent_id")]
+```
+
+The parent field must be a stored many2one to the model itself. The ORM adds `parent_path` (`"1/5/12/"`, with a `text_pattern_ops` index) and maintains it: one UPDATE after each create batch; on a move, one cycle check and one UPDATE rewriting all moved subtrees at once. Enabling `parent_store` on an existing table computes every path with one recursive query during schema sync. `parent_path` cannot be written.
+
+```json
+[["id", "child_of", 5]]              // 5 and its descendants: parent_path LIKE '1/5/%'
+[["id", "parent_of", [12, 14]]]      // the records and their ancestors: id IN (ids in their paths)
+[["categ_id", "child_of", 5]]        // on a relational field, the comodel's hierarchy
+```
+
+Searches read the paths of the given ids (one query) and rewrite the condition before compiling it, so the prefix search uses the index.
+
+### Record names
+
+```rust
+ModelDefinition::new("account.account", "Account").rec_name("code")   // #[model(.., rec_name = "code")]
+```
+
+`rec_name` defaults to `name` when the model has it. `environment.display_names(model, ids)` returns it for many2one values (`"<description> #<id>"` when the model has none, archived records included, one query); `environment.name_search(model, query, limit)` searches it with `ilike`. The server's many2one values and `name_search` endpoint use both.
+
+### Constraints
+
+```rust
+ModelDefinition::new("product.item", "Product")
+    .constraint("discount_below_price", &["price", "discount"], Arc::new(DiscountBelowPrice))
+    .check("positive_price", "price >= 0", "The price cannot be negative.")
+```
+
+- Rust constraints implement `ModelConstraint::check(&[FieldValues])`. After a create or a write touching one of the declared fields, one read loads `id` and those fields for the affected records and every triggered constraint runs in the same transaction; an error rolls everything back as a validation error. Extensions add constraints with `ModelExtension::constraint` or `RegistryBuilder::constraint`.
+- SQL checks become `CHECK` constraints at schema sync; a violation is reported as a validation error with the declared message.
+
+```rust
+#[model(name = "res.partner", check(name = "email_has_at", sql = "email LIKE '%@%'", message = "Invalid email."))]
+pub struct Partner { .. }
+
+#[methods]
+impl Partner {
+    #[constraint(fields = ["name"])]
+    fn check_name(records: &[FieldValues]) -> Result<(), ForjaError> { .. }
+}
+```
+
+### Other options
+
+`order = "name, id desc"` (default order), `unique = "company_id, code"` (unique index, may repeat), `description = ".."`.
+
+## Macro checks
+
+`#[model]`, `#[extend]` and `#[methods]` reject at compile time, pointing at the offending option: unknown options, a `store` without `related`, `related` combined with `compute`, `aggregate`, `default` or `translate`, `translate` on anything but `String`/`Html` (or on selection and computed fields), `max_bytes` outside `Image` fields, defaults that do not suit the type (`today()` on a `String`), `inherits` not written `"model:link"` or with a link that is not a `Many2one`, `parent_store` without a `Many2one<Self>` parent field, `parent_name` without `parent_store`, `rec_name` naming no field (unless the model inherits), malformed `check(..)`, and `#[constraint]` functions with the wrong signature or no fields.

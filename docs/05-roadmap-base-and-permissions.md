@@ -19,14 +19,14 @@ Defaults in the core are neutral (language `en_US`, timezone `UTC`, main company
 
 What the rest needs from the ORM.
 
-- [ ] Delegation inheritance (Odoo `_inherits`): `res.users` → `res.partner`, `res.company` → `res.partner`; create, read, write and search through parent fields.
-- [ ] Related fields (`related = "partner_id.lang"`), stored and not stored.
-- [ ] Hierarchies: automatic `parent_path` and the `child_of` / `parent_of` domain operators.
-- [ ] New field kinds: `html` (sanitized), `binary` and `image` (attachment backed), `properties`.
-- [ ] Translatable `char` and `text` fields (one value per language).
-- [ ] Dynamic defaults (current user, current company, today) and `ir.default`.
-- [ ] Record names (`_rec_name`, display name) and model constraints (`#[constraint]`).
-- [ ] Macro support for all of the above.
+- [x] Delegation inheritance (Odoo `_inherits`): `res.users` → `res.partner`, `res.company` → `res.partner`; create, read, write and search through parent fields.
+- [x] Related fields (`related = "partner_id.lang"`), stored and not stored.
+- [x] Hierarchies: automatic `parent_path` and the `child_of` / `parent_of` domain operators.
+- [x] New field kinds: `html` (sanitized), `binary` and `image` (attachment backed), `properties`.
+- [x] Translatable `char` and `text` fields (one value per language).
+- [x] Dynamic defaults (current user, current company, today) and `ir.default`.
+- [x] Record names (`_rec_name`, display name) and model constraints (`#[constraint]`).
+- [x] Macro support for all of the above.
 
 ## Phase 2.1 · Attachments and images
 
