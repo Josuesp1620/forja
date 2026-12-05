@@ -1,24 +1,31 @@
+use std::collections::HashMap;
+
 use crisol_core::{CrisolError, FieldDefinition, FieldKind, FieldValues, Value};
 
 use super::HtmlSanitizer;
-use crate::{ContentHash, Environment, ModelSchema, OrmError};
+use crate::{
+    AttachmentStore, ContentHash, Environment, MimeSniffer, ModelSchema, OrmError, StoredContent,
+};
 
 /// Rewrites written values into their stored form before they reach SQL:
 /// HTML is sanitized and binary content goes to the attachment store, leaving
-/// its reference. One normalizer serves every row of a create or write.
+/// its reference and remembering what `ir.attachment` keeps about it. One
+/// normalizer serves every row of a create or write.
 pub struct ValuesNormalizer {
     sanitizer: HtmlSanitizer,
+    contents: HashMap<String, StoredContent>,
 }
 
 impl ValuesNormalizer {
     pub fn new() -> Self {
         Self {
             sanitizer: HtmlSanitizer::new(),
+            contents: HashMap::new(),
         }
     }
 
     pub async fn normalize(
-        &self,
+        &mut self,
         environment: &mut Environment,
         schema: &ModelSchema,
         values: &mut FieldValues,
@@ -30,30 +37,73 @@ impl ValuesNormalizer {
                 (FieldKind::Html, Some(Value::Text(markup))) => {
                     Value::Text(self.sanitizer.sanitize(markup))
                 }
-                (FieldKind::Binary | FieldKind::Image { .. }, Some(Value::Bytes(content))) => {
-                    Self::check_size(schema, field, content.len())?;
-                    let store = environment.attachment_store().ok_or_else(|| {
-                        OrmError::Attachment(format!(
-                            "`{}.{field_name}` needs an attachment store in the environment",
+                (kind, Some(Value::Bytes(content)))
+                    if kind.is_binary() && !field.is_related_through_path() =>
+                {
+                    let content = content.clone();
+                    let store = Self::store(environment, schema, field)?;
+                    Value::Text(self.keep(schema, field, &store, content).await?)
+                }
+                (kind, Some(Value::Text(reference)))
+                    if kind.is_binary() && !field.is_related_through_path() =>
+                {
+                    if !ContentHash::is_valid(reference) {
+                        return Err(CrisolError::Validation(format!(
+                            "`{}.{field_name}` takes content bytes or a content reference",
                             schema.name
                         ))
-                    })?;
-                    Value::Text(store.store(content).await?)
-                }
-                (FieldKind::Binary | FieldKind::Image { .. }, Some(Value::Text(reference)))
-                    if !ContentHash::is_valid(reference) =>
-                {
-                    return Err(CrisolError::Validation(format!(
-                        "`{}.{field_name}` takes content bytes or a content reference",
-                        schema.name
-                    ))
-                    .into());
+                        .into());
+                    }
+                    let reference = reference.clone();
+                    if self.contents.contains_key(&reference) {
+                        continue;
+                    }
+                    let store = Self::store(environment, schema, field)?;
+                    let content = store.load(&reference).await?;
+                    Value::Text(self.keep(schema, field, &store, content).await?)
                 }
                 _ => continue,
             };
             values.insert(&field_name, normalized);
         }
         Ok(())
+    }
+
+    /// What `ir.attachment` keeps about a content this normalizer stored.
+    pub fn content(&self, reference: &str) -> Option<&StoredContent> {
+        self.contents.get(reference)
+    }
+
+    /// Stores a content and remembers its size and detected type.
+    async fn keep(
+        &mut self,
+        schema: &ModelSchema,
+        field: &FieldDefinition,
+        store: &std::sync::Arc<dyn AttachmentStore>,
+        content: Vec<u8>,
+    ) -> Result<String, OrmError> {
+        Self::check_size(schema, field, content.len())?;
+        let checksum = store.store(&content).await?;
+        let stored = StoredContent {
+            checksum: checksum.clone(),
+            file_size: i64::try_from(content.len()).unwrap_or(i64::MAX),
+            mimetype: MimeSniffer::detect(&content, None).to_owned(),
+        };
+        self.contents.insert(checksum.clone(), stored);
+        Ok(checksum)
+    }
+
+    fn store(
+        environment: &Environment,
+        schema: &ModelSchema,
+        field: &FieldDefinition,
+    ) -> Result<std::sync::Arc<dyn AttachmentStore>, OrmError> {
+        environment.attachment_store().cloned().ok_or_else(|| {
+            OrmError::Attachment(format!(
+                "`{}.{}` needs an attachment store in the environment",
+                schema.name, field.name
+            ))
+        })
     }
 
     fn check_size(

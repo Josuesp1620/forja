@@ -30,8 +30,8 @@ pub enum FieldKind {
     Json,
     /// Rich text, stored as `text` and sanitized against an allow-list on write.
     Html,
-    /// File content kept in the attachment store; the column holds its
-    /// SHA-256 reference.
+    /// File content kept in the attachment store and linked to the record
+    /// by an `ir.attachment` row (`res_field`), as in Odoo: no column.
     Binary,
     /// A binary that must be an image no larger than `max_bytes`, scaled down
     /// to fit `max_width` × `max_height` pixels when written (0: no limit).
@@ -45,11 +45,15 @@ pub enum FieldKind {
 }
 
 impl FieldKind {
-    /// Whether the field owns a column in the model's table.
+    /// Whether the field owns a column in the model's table: relations to
+    /// many records live in other tables and binary content in `ir.attachment`.
     pub fn has_column(&self) -> bool {
         !matches!(
             self,
-            FieldKind::One2many { .. } | FieldKind::Many2many { .. }
+            FieldKind::One2many { .. }
+                | FieldKind::Many2many { .. }
+                | FieldKind::Binary
+                | FieldKind::Image { .. }
         )
     }
 
@@ -66,7 +70,7 @@ impl FieldKind {
         self.comodel().is_some()
     }
 
-    /// Whether the column holds a reference to content in the attachment store.
+    /// Whether values are references to content in the attachment store.
     pub fn is_binary(&self) -> bool {
         matches!(self, FieldKind::Binary | FieldKind::Image { .. })
     }

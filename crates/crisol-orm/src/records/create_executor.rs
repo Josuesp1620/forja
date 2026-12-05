@@ -11,7 +11,7 @@ use super::{
 };
 use crate::access::{Operation, RecordGuard};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
-use crate::{Environment, ModelSchema, OrmError};
+use crate::{Environment, FieldAttachments, ModelSchema, OrmError, StoredContent};
 
 /// Creates records in bulk: delegation parents first (one create per parent
 /// model), defaults, same-record computes, then one
@@ -19,10 +19,11 @@ use crate::{Environment, ModelSchema, OrmError};
 /// One2many children are created together, batched across all parents.
 pub struct CreateExecutor;
 
-/// Relational values split out of a row before the INSERT.
+/// Values split out of a row before the INSERT: relations and binary contents.
 struct RelationalValues {
     children: Vec<(String, Vec<FieldValues>)>,
     links: Vec<(String, Vec<i64>)>,
+    contents: Vec<(String, Option<String>)>,
 }
 
 impl CreateExecutor {
@@ -62,7 +63,7 @@ impl CreateExecutor {
             let registry = environment.registry().clone();
             let schema = registry.model(model)?;
             let defaults = DefaultResolver::prepare(environment, model).await?;
-            let normalizer = ValuesNormalizer::new();
+            let mut normalizer = ValuesNormalizer::new();
             let mut normalized = Vec::with_capacity(rows.len());
             let mut forwarded = Vec::with_capacity(rows.len());
             for mut row in rows {
@@ -86,6 +87,7 @@ impl CreateExecutor {
             }
             Self::write_linked(environment, schema, &prepared, forwarded).await?;
             Self::link_many2many(environment, schema, &ids, &relational).await?;
+            Self::attach_contents(environment, schema, &ids, &relational, &normalizer).await?;
             Self::create_children(environment, schema, &ids, relational).await?;
             let changed: BTreeSet<String> = schema
                 .fields()
@@ -115,6 +117,7 @@ impl CreateExecutor {
         let mut relations = RelationalValues {
             children: Vec::new(),
             links: Vec::new(),
+            contents: Vec::new(),
         };
         for field in schema.fields().iter().filter(|field| !field.has_column()) {
             match (row.remove(&field.name), &field.kind) {
@@ -125,6 +128,12 @@ impl CreateExecutor {
                 (Some(Value::Ids(ids)), FieldKind::Many2many { .. }) => {
                     relations.links.push((field.name.clone(), ids))
                 }
+                (Some(Value::Text(reference)), kind) if kind.is_binary() => {
+                    relations
+                        .contents
+                        .push((field.name.clone(), Some(reference)));
+                }
+                (Some(Value::Null), kind) if kind.is_binary() => {}
                 (Some(other), _) => {
                     return Err(CrisolError::Validation(format!(
                         "`{}.{}` cannot be set from {other:?}",
@@ -298,6 +307,33 @@ impl CreateExecutor {
                     .execute(SqlStatement::new(sql, parameters))
                     .await?;
             }
+        }
+        Ok(())
+    }
+
+    /// One `ir.attachment` row per new record and binary field, one
+    /// statement per field.
+    async fn attach_contents(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        ids: &[i64],
+        relational: &[RelationalValues],
+        normalizer: &ValuesNormalizer,
+    ) -> Result<(), OrmError> {
+        let mut by_field: BTreeMap<&str, Vec<(i64, Option<&StoredContent>)>> = BTreeMap::new();
+        for (id, relations) in ids.iter().zip(relational) {
+            for (field_name, reference) in &relations.contents {
+                let content = reference
+                    .as_deref()
+                    .and_then(|reference| normalizer.content(reference));
+                by_field
+                    .entry(field_name.as_str())
+                    .or_default()
+                    .push((*id, content));
+            }
+        }
+        for (field_name, entries) in by_field {
+            FieldAttachments::replace_each(environment, &schema.name, field_name, &entries).await?;
         }
         Ok(())
     }

@@ -3,7 +3,8 @@ mod support;
 use std::sync::Arc;
 
 use crisol_core::{
-    CrisolError, DomainParser, FieldDefinition, FieldValues, ModelDefinition, ModuleManifest, Value,
+    CrisolError, Domain, DomainParser, FieldDefinition, FieldValues, ModelDefinition,
+    ModuleManifest, Value,
 };
 use crisol_orm::sql::JsonValueReader;
 use crisol_orm::{
@@ -21,11 +22,39 @@ impl Module for DocumentModule {
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {
+        registry.model(attachment_model());
         registry.model(
             ModelDefinition::new("document.file", "Document")
                 .field(FieldDefinition::char("name"))
                 .field(FieldDefinition::binary("content"))
                 .field(FieldDefinition::image("logo").max_bytes(16)),
+        );
+    }
+}
+
+/// The columns `FieldAttachments` writes; base declares the full model.
+fn attachment_model() -> ModelDefinition {
+    ModelDefinition::new("ir.attachment", "Attachment")
+        .field(FieldDefinition::char("name"))
+        .field(FieldDefinition::char("res_model"))
+        .field(FieldDefinition::char("res_field"))
+        .field(FieldDefinition::integer("res_id"))
+        .field(FieldDefinition::char("type"))
+        .field(FieldDefinition::char("checksum"))
+        .field(FieldDefinition::integer("file_size"))
+        .field(FieldDefinition::char("mimetype"))
+}
+
+struct LooseModule;
+
+impl Module for LooseModule {
+    fn manifest(&self) -> ModuleManifest {
+        ModuleManifest::new("loose", "1.0.0", "Binary field without ir.attachment")
+    }
+
+    fn register(&self, registry: &mut RegistryBuilder) {
+        registry.model(
+            ModelDefinition::new("loose.file", "File").field(FieldDefinition::binary("data")),
         );
     }
 }
@@ -111,6 +140,153 @@ async fn binary_fields_keep_a_reference_and_the_content_in_the_store() {
         .unwrap();
     let row = &copy.read(&mut environment, &["content"]).await.unwrap()[0];
     assert_eq!(row.get("content"), Some(&Value::Text(reference.clone())));
+}
+
+#[tokio::test]
+async fn binary_fields_live_in_attachments_linked_by_res_field() {
+    let database =
+        TestDatabase::create("orm2_binary_attachments", &[&DocumentModule], &["document"]).await;
+    let mut environment = database
+        .environment()
+        .await
+        .with_attachment_store(store("orm2_binary_attachments"));
+    let files = environment
+        .create(
+            "document.file",
+            vec![
+                FieldValues::new()
+                    .with("name", "A")
+                    .with("content", b"%PDF-1.7 a".to_vec()),
+                FieldValues::new()
+                    .with("name", "B")
+                    .with("content", b"%PDF-1.7 a".to_vec()),
+            ],
+        )
+        .await
+        .unwrap();
+    let attachments = environment
+        .search_read(
+            "ir.attachment",
+            &Domain::all(),
+            &[
+                "name",
+                "res_model",
+                "res_field",
+                "res_id",
+                "type",
+                "checksum",
+                "file_size",
+                "mimetype",
+            ],
+            &SearchOptions::new().order("res_id"),
+        )
+        .await
+        .unwrap();
+    assert_eq!(attachments.len(), 2);
+    assert_eq!(
+        attachments[0].get("res_model"),
+        Some(&Value::from("document.file"))
+    );
+    assert_eq!(
+        attachments[0].get("res_field"),
+        Some(&Value::from("content"))
+    );
+    assert_eq!(attachments[0].get("name"), Some(&Value::from("content")));
+    assert_eq!(
+        attachments[0].get("res_id"),
+        Some(&Value::Integer(files.ids()[0]))
+    );
+    assert_eq!(attachments[0].get("type"), Some(&Value::from("binary")));
+    assert_eq!(attachments[0].get("file_size"), Some(&Value::Integer(10)));
+    assert_eq!(
+        attachments[0].get("mimetype"),
+        Some(&Value::from("application/pdf"))
+    );
+    assert_eq!(
+        attachments[0].get("checksum"),
+        attachments[1].get("checksum")
+    );
+
+    let first = environment.browse("document.file", vec![files.ids()[0]]);
+    first
+        .write(
+            &mut environment,
+            FieldValues::new().with("content", Value::Null),
+        )
+        .await
+        .unwrap();
+    let empty = DomainParser::parse(&json!([["content", "=", false]])).unwrap();
+    let found = environment
+        .search("document.file", &empty, &SearchOptions::new())
+        .await
+        .unwrap();
+    assert_eq!(found.ids(), &files.ids()[..1]);
+    assert_eq!(
+        environment
+            .search_count("ir.attachment", &Domain::all())
+            .await
+            .unwrap(),
+        1
+    );
+
+    let reference = ContentHash::of(b"%PDF-1.7 a");
+    files
+        .write(
+            &mut environment,
+            FieldValues::new().with("content", reference.as_str()),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        environment
+            .search_count("ir.attachment", &Domain::all())
+            .await
+            .unwrap(),
+        2
+    );
+    let missing = ContentHash::of(b"never stored");
+    assert!(
+        first
+            .write(
+                &mut environment,
+                FieldValues::new().with("content", missing.as_str())
+            )
+            .await
+            .is_err()
+    );
+}
+
+#[tokio::test]
+async fn deleting_records_deletes_their_attachments() {
+    let database =
+        TestDatabase::create("orm2_binary_unlink", &[&DocumentModule], &["document"]).await;
+    let mut environment = database
+        .environment()
+        .await
+        .with_attachment_store(store("orm2_binary_unlink"));
+    let files = environment
+        .create(
+            "document.file",
+            vec![FieldValues::new().with("content", b"hello".to_vec())],
+        )
+        .await
+        .unwrap();
+    files.unlink(&mut environment).await.unwrap();
+    assert_eq!(
+        environment
+            .search_count("ir.attachment", &Domain::all())
+            .await
+            .unwrap(),
+        0
+    );
+}
+
+#[test]
+fn binary_fields_need_the_attachment_model() {
+    let Err(error) = RegistryBuilder::build(&[&LooseModule], &["loose".to_owned()]) else {
+        panic!("a binary field without ir.attachment is refused");
+    };
+    assert!(error.to_string().contains("ir.attachment"), "{error}");
 }
 
 #[tokio::test]

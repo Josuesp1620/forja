@@ -3,9 +3,10 @@ use std::collections::{BTreeSet, HashMap};
 use super::{ChangeOrigin, ChangePropagator};
 use crate::access::{Operation, RecordGuard};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement};
-use crate::{Environment, OrmError};
+use crate::{Environment, FieldAttachments, OrmError};
 
-/// Deletes records with one DELETE and refreshes the parents' aggregates.
+/// Deletes records with one DELETE, then their attachments, and refreshes
+/// the parents' aggregates.
 pub struct UnlinkExecutor;
 
 impl UnlinkExecutor {
@@ -51,6 +52,7 @@ impl UnlinkExecutor {
         environment
             .execute(SqlStatement::new(sql, parameters))
             .await?;
+        FieldAttachments::delete_for_records(environment, model, ids).await?;
         ChangePropagator::propagate(
             environment,
             model,

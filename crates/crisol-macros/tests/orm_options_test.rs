@@ -5,7 +5,8 @@ use std::sync::Arc;
 use chrono::{DateTime, NaiveDate, Utc};
 use crisol_core::typed::{Binary, Html, Image, Many2one, Properties};
 use crisol_core::{
-    CrisolError, DynamicDefault, FieldKind, FieldValues, ModuleManifest, OnDelete, Value,
+    CrisolError, DynamicDefault, FieldDefinition, FieldKind, FieldValues, ModelDefinition,
+    ModuleManifest, OnDelete, Value,
 };
 use crisol_macros::{extend, methods, model};
 use crisol_orm::{DiskAttachmentStore, Module, OrmError, RegistryBuilder};
@@ -140,6 +141,17 @@ impl Module for OptionsModule {
     }
 
     fn register(&self, registry: &mut RegistryBuilder) {
+        registry.model(
+            ModelDefinition::new("ir.attachment", "Attachment")
+                .field(FieldDefinition::char("name"))
+                .field(FieldDefinition::char("res_model"))
+                .field(FieldDefinition::char("res_field"))
+                .field(FieldDefinition::integer("res_id"))
+                .field(FieldDefinition::char("type"))
+                .field(FieldDefinition::char("checksum"))
+                .field(FieldDefinition::integer("file_size"))
+                .field(FieldDefinition::char("mimetype")),
+        );
         registry.model(Country::definition());
         registry.model(Partner::definition());
         registry.model(User::definition());

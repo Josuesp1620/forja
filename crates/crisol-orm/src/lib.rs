@@ -16,8 +16,8 @@ pub use access::{
     GrantedApproval, Operation,
 };
 pub use attachment::{
-    AttachmentFuture, AttachmentStore, ContentHash, DiskAttachmentStore, ImageProcessor,
-    MimeSniffer,
+    AttachmentFuture, AttachmentStore, ContentHash, DiskAttachmentStore, FieldAttachments,
+    ImageProcessor, MimeSniffer, StoredContent,
 };
 pub use environment::{Environment, SearchOptions};
 pub use error::OrmError;

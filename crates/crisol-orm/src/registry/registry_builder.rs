@@ -12,7 +12,7 @@ use super::{
 };
 use crate::access::Operation;
 use crate::sql::{ConstraintName, SqlIdentifier};
-use crate::{MethodChain, MethodDefinition, MethodHandler, MethodLink, Module};
+use crate::{FieldAttachments, MethodChain, MethodDefinition, MethodHandler, MethodLink, Module};
 
 /// Collects what each module registers, in dependency order, and merges it
 /// into a `Registry`. This is where Odoo-style inheritance is resolved.
@@ -114,6 +114,7 @@ impl RegistryBuilder {
         self.resolve_record_names()?;
         Self::validate_constraints(&self.models)?;
         Self::validate_hierarchies(&self.models)?;
+        FieldAttachments::validate(&self.models)?;
         let check_messages = Self::check_messages(&self.models)?;
         let aggregate_triggers = Self::aggregate_triggers(&self.models)?;
         let related_triggers = Self::related_triggers(&self.models)?;

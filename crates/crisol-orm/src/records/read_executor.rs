@@ -5,7 +5,7 @@ use sqlx::Row;
 
 use crate::access::{Operation, RecordGuard};
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement};
-use crate::{Environment, ModelSchema, OrmError};
+use crate::{Environment, FieldAttachments, ModelSchema, OrmError};
 
 /// Reads records: one SELECT for the columns plus one per x2many field and
 /// one per related hop. Only requested fields are loaded; there is no
@@ -106,12 +106,18 @@ impl ReadExecutor {
             }
         }
         let mut records = Self::read_columns(environment, schema, ids, &columns).await?;
+        let mut contents = Vec::new();
         for field in fields
             .iter()
             .filter(|field| !field.has_column() && !field.is_related_through_path())
         {
-            Self::read_relation(environment, field, ids, &mut records).await?;
+            if field.kind.is_binary() {
+                contents.push(field);
+            } else {
+                Self::read_relation(environment, field, ids, &mut records).await?;
+            }
         }
+        Self::read_contents(environment, model, ids, &contents, &mut records).await?;
         Self::read_related(environment, schema, &related, &mut records).await?;
         for record in records.values_mut() {
             for link in &hidden_links {
@@ -179,8 +185,10 @@ impl ReadExecutor {
                 for (field, remainder) in group.iter().zip(&remainders) {
                     let value = match target.and_then(|values| values.get(&remainder.name)) {
                         Some(value) => value.clone(),
-                        None if field.kind.has_column() => Value::Null,
-                        None => Value::Ids(Vec::new()),
+                        None if field.kind.is_relational() && !field.kind.has_column() => {
+                            Value::Ids(Vec::new())
+                        }
+                        None => Value::Null,
                     };
                     record.insert(&field.name, value);
                 }
@@ -252,6 +260,30 @@ impl ReadExecutor {
             records.insert(id, record);
         }
         Ok(records)
+    }
+
+    /// Binary fields: the content reference of each record's attachment, one
+    /// query for all of them.
+    async fn read_contents(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+        fields: &[&FieldDefinition],
+        records: &mut HashMap<i64, FieldValues>,
+    ) -> Result<(), OrmError> {
+        if fields.is_empty() {
+            return Ok(());
+        }
+        let mut references = FieldAttachments::read(environment, model, ids, fields).await?;
+        for (id, record) in records.iter_mut() {
+            for field in fields {
+                let value = references
+                    .remove(&(*id, field.name.clone()))
+                    .map_or(Value::Null, Value::Text);
+                record.insert(&field.name, value);
+            }
+        }
+        Ok(())
     }
 
     async fn read_relation(

@@ -10,7 +10,7 @@ use super::{
 };
 use crate::access::{Operation, RecordGuard};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
-use crate::{Environment, ModelSchema, OrmError};
+use crate::{Environment, FieldAttachments, ModelSchema, OrmError};
 
 /// Writes the same values on many records: one UPDATE for the columns, then
 /// many2many replacement, new one2many children, related and delegated values
@@ -77,7 +77,8 @@ impl WriteExecutor {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         ValuesValidator::check_writable(schema, &values)?;
-        ValuesNormalizer::new()
+        let mut normalizer = ValuesNormalizer::new();
+        normalizer
             .normalize(environment, schema, &mut values)
             .await?;
         let changed: BTreeSet<String> = values.field_names().map(str::to_owned).collect();
@@ -114,7 +115,7 @@ impl WriteExecutor {
             ParentPathMaintainer::after_move(environment, schema, ids).await?;
         }
         for (field_name, value) in relations {
-            Self::write_relation(environment, schema, ids, &field_name, value).await?;
+            Self::write_relation(environment, schema, ids, &field_name, value, &normalizer).await?;
         }
         for (link, linked_values) in forwarded {
             Self::write_linked(environment, schema, ids, &link, linked_values).await?;
@@ -209,9 +210,18 @@ impl WriteExecutor {
         ids: &[i64],
         field_name: &str,
         value: Value,
+        normalizer: &ValuesNormalizer,
     ) -> Result<(), OrmError> {
         let field = schema.field(field_name)?;
         match (&field.kind, value) {
+            (kind, Value::Text(reference)) if kind.is_binary() => {
+                let content = normalizer.content(&reference);
+                FieldAttachments::replace(environment, &schema.name, field_name, ids, content)
+                    .await?;
+            }
+            (kind, Value::Null) if kind.is_binary() => {
+                FieldAttachments::replace(environment, &schema.name, field_name, ids, None).await?;
+            }
             (
                 FieldKind::Many2many {
                     relation,

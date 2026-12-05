@@ -5,7 +5,7 @@ use crisol_core::{
 use serde_json::Value as Json;
 
 use super::{ColumnValues, JsonValueReader, SqlIdentifier, SqlParameters, TranslatedText};
-use crate::{ModelSchema, OrmError, Registry};
+use crate::{FieldAttachments, ModelSchema, OrmError, Registry};
 
 /// Compiles a domain into a SQL condition with bound parameters.
 /// Relations become `IN (SELECT ...)` or `EXISTS (...)` subqueries that the
@@ -98,6 +98,11 @@ impl<'a> DomainCompiler<'a> {
                     &subdomain,
                     condition.operator == DomainOperator::NotAny,
                 )
+            }
+            _ if field.kind.is_binary() => {
+                Self::check_operator(field, condition.operator, &condition.value)?;
+                let is_set = condition.operator == DomainOperator::NotEqual;
+                FieldAttachments::exists_condition(schema, alias, field, !is_set, self.parameters)
             }
             _ if !field.has_column() => self.relation_ids(schema, alias, field, condition),
             _ => {
