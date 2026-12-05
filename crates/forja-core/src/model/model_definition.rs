@@ -12,6 +12,8 @@ pub struct ModelDefinition {
     pub fields: Vec<FieldDefinition>,
     /// Column groups that must be unique together, enforced by a unique index.
     pub unique_constraints: Vec<Vec<String>>,
+    /// Field shown as the record's name (Odoo `_rec_name`); `name` when unset.
+    pub rec_name: Option<String>,
     /// Rust validators run after create and write.
     pub constraints: Vec<ConstraintDefinition>,
     /// SQL `CHECK` constraints of the table.
@@ -28,6 +30,7 @@ impl ModelDefinition {
             order: Self::DEFAULT_ORDER.to_owned(),
             fields: Vec::new(),
             unique_constraints: Vec::new(),
+            rec_name: None,
             constraints: Vec::new(),
             checks: Vec::new(),
         }
@@ -35,6 +38,12 @@ impl ModelDefinition {
 
     pub fn order(mut self, order: &str) -> Self {
         self.order = order.to_owned();
+        self
+    }
+
+    /// The field that names a record in many2one inputs and name searches.
+    pub fn rec_name(mut self, field_name: &str) -> Self {
+        self.rec_name = Some(field_name.to_owned());
         self
     }
 

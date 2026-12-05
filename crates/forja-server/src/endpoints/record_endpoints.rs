@@ -1,7 +1,7 @@
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::HeaderMap;
-use forja_core::{Domain, DomainOperator, DomainParser};
+use forja_core::DomainParser;
 use forja_orm::{MethodExposure, SearchOptions};
 use forja_security::Permission;
 use serde_json::{Value as JsonValue, json};
@@ -12,7 +12,7 @@ use crate::requests::{
     CallRequest, CreateRequest, IdsRequest, NameSearchRequest, ReadRequest, SearchReadRequest,
     WriteRequest,
 };
-use crate::serialization::{DisplayNames, RecordSerializer, ValuesReader};
+use crate::serialization::{RecordSerializer, ValuesReader};
 use crate::{ApiError, ServerState};
 
 /// CRUD, name search and method calls on any model, with access checks
@@ -149,30 +149,17 @@ impl RecordEndpoints {
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
         scope.ensure(&model, Permission::Read).await?;
-        let schema = state.registry.model(&model)?;
-        let domain =
-            if request.query.trim().is_empty() || !schema.has_field(DisplayNames::NAME_FIELD) {
-                Domain::all()
-            } else {
-                Domain::condition(
-                    DisplayNames::NAME_FIELD,
-                    DomainOperator::InsensitiveLike,
-                    json!(request.query.trim()),
-                )
-            };
         let limit = request
             .limit
             .unwrap_or(NameSearchRequest::DEFAULT_LIMIT)
             .min(NameSearchRequest::DEFAULT_LIMIT * 10);
         let found = scope
             .environment
-            .search(&model, &domain, &SearchOptions::new().limit(limit))
+            .name_search(&model, &request.query, limit)
             .await?;
-        let names = DisplayNames::resolve(&mut scope.environment, &model, found.ids()).await?;
         let results: Vec<JsonValue> = found
-            .ids()
-            .iter()
-            .map(|id| json!([id, names.get(id).cloned().unwrap_or_default()]))
+            .into_iter()
+            .map(|(id, name)| json!([id, name]))
             .collect();
         scope.commit().await?;
         Ok(Json(json!({ "results": results })))

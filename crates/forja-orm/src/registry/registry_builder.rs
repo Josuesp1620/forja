@@ -98,6 +98,7 @@ impl RegistryBuilder {
         }
         self.apply_extensions()?;
         self.apply_constraints()?;
+        self.resolve_record_names()?;
         Self::validate_relations(&self.models)?;
         Self::validate_constraints(&self.models)?;
         let check_messages = Self::check_messages(&self.models)?;
@@ -138,6 +139,27 @@ impl RegistryBuilder {
                 .ok_or(ForjaError::UnknownModel(model))?
                 .constraints
                 .push(constraint);
+        }
+        Ok(())
+    }
+
+    fn resolve_record_names(&mut self) -> Result<(), ForjaError> {
+        for schema in self.models.values_mut() {
+            match &schema.rec_name {
+                Some(rec_name) => {
+                    let field = schema.field(rec_name)?;
+                    if !field.kind.has_column() {
+                        return Err(ForjaError::InvalidDefinition(format!(
+                            "{}: rec_name `{rec_name}` must be a single-valued field",
+                            schema.name
+                        )));
+                    }
+                }
+                None if schema.has_field(ModelSchema::NAME) => {
+                    schema.rec_name = Some(ModelSchema::NAME.to_owned());
+                }
+                None => {}
+            }
         }
         Ok(())
     }

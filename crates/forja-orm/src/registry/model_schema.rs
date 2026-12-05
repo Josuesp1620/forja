@@ -16,6 +16,9 @@ pub struct ModelSchema {
     /// Module that declared the model, then every module that extended it.
     pub modules: Vec<String>,
     pub unique_constraints: Vec<Vec<String>>,
+    /// The field naming records, resolved by the registry: the declared
+    /// `rec_name`, else `name` when the model has it.
+    pub rec_name: Option<String>,
     /// Rust validators of every module, run after create and write.
     pub constraints: Vec<ConstraintDefinition>,
     /// SQL `CHECK` constraints of every module.
@@ -31,6 +34,8 @@ impl ModelSchema {
     pub const CREATE_UID: &'static str = "create_uid";
     pub const WRITE_UID: &'static str = "write_uid";
     pub const COMPANY_ID: &'static str = "company_id";
+    /// The default `rec_name`.
+    pub const NAME: &'static str = "name";
 
     pub fn from_definition(definition: ModelDefinition, module: &str) -> Self {
         let mut schema = Self {
@@ -40,6 +45,7 @@ impl ModelSchema {
             order: definition.order,
             modules: vec![module.to_owned()],
             unique_constraints: definition.unique_constraints,
+            rec_name: definition.rec_name,
             constraints: definition.constraints,
             checks: definition.checks,
             fields: Vec::new(),

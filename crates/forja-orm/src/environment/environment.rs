@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use forja_core::{Domain, FieldValues, ForjaError};
@@ -5,7 +6,7 @@ use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
 use super::SearchOptions;
-use crate::records::{CreateExecutor, GroupExecutor, SearchExecutor};
+use crate::records::{CreateExecutor, DisplayNameResolver, GroupExecutor, SearchExecutor};
 use crate::sql::SqlStatement;
 use crate::{GroupRow, OrmError, RecordSet, Registry};
 
@@ -143,6 +144,25 @@ impl Environment {
         aggregates: &[&str],
     ) -> Result<Vec<GroupRow>, OrmError> {
         GroupExecutor::read_group(self, model, domain, group_by, aggregates).await
+    }
+
+    /// Display names by id (`rec_name`, or `"<description> #<id>"`), see `DisplayNameResolver`.
+    pub async fn display_names(
+        &mut self,
+        model: &str,
+        ids: &[i64],
+    ) -> Result<HashMap<i64, String>, OrmError> {
+        DisplayNameResolver::resolve(self, model, ids).await
+    }
+
+    /// Records whose `rec_name` contains `query`, as `(id, display name)` pairs.
+    pub async fn name_search(
+        &mut self,
+        model: &str,
+        query: &str,
+        limit: i64,
+    ) -> Result<Vec<(i64, String)>, OrmError> {
+        DisplayNameResolver::name_search(self, model, query, limit).await
     }
 
     pub async fn create(
