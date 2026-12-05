@@ -12,12 +12,12 @@ impl GrantCompiler {
     pub const SHARE_TABLE: &'static str = "crisol_share";
     pub const COMPANY_SCOPE: &'static str = "company";
     pub const OWN_SCOPE: &'static str = "own";
-    pub const TEAM_SCOPE: &'static str = "team";
     pub const SHARED_SCOPE: &'static str = "shared";
     pub const RELATED_SCOPE: &'static str = "related";
     pub const RELATED_ALIAS: &'static str = "related_record";
 
-    /// The records of every scope but `related`.
+    /// The records of every scope but `related`; a scope that is no longer
+    /// known covers no record.
     pub fn scope(
         schema: &ModelSchema,
         grant: &GrantRow,
@@ -41,11 +41,6 @@ impl GrantCompiler {
                     parameters.push_value(&FieldKind::Integer, &Value::Integer(subject.user_id))?;
                 format!("{column} = {user}")
             }
-            Self::TEAM_SCOPE => {
-                let column = SqlIdentifier::qualified(alias, schema.owner_field())?;
-                let users = parameters.push_ids(&subject.team_user_ids);
-                format!("{column} = ANY({users})")
-            }
             Self::SHARED_SCOPE => {
                 let id = SqlIdentifier::qualified(alias, ModelSchema::ID)?;
                 let model = parameters.push_text(&schema.name);
@@ -60,7 +55,8 @@ impl GrantCompiler {
                     SqlIdentifier::quote(Self::SHARE_TABLE)?
                 )
             }
-            _ => return Ok(SqlFragment::constant(true)),
+            GrantRow::ALL_SCOPE => return Ok(SqlFragment::constant(true)),
+            _ => return Ok(SqlFragment::constant(false)),
         };
         Ok(SqlFragment::new(sql, parameters))
     }

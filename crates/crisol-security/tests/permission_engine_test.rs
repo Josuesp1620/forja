@@ -1,6 +1,6 @@
 mod support;
 
-use crisol_core::{Domain, FieldValues, Value};
+use crisol_core::{Domain, FieldValues};
 use crisol_orm::{OrmError, SearchOptions};
 use support::{PartnerReview, PermissionFixture};
 
@@ -110,7 +110,7 @@ async fn grants_are_ored_restrictions_and_prohibitions_always_win() {
 }
 
 #[tokio::test]
-async fn scopes_company_own_team_shared_and_related() {
+async fn scopes_company_own_shared_and_related() {
     let fixture = PermissionFixture::create("permissions_scopes").await;
     let mut admin = fixture.superuser().await;
     let role = fixture.role(&mut admin, "Seller").await;
@@ -197,33 +197,6 @@ async fn scopes_company_own_team_shared_and_related() {
         fixture.visible_partners(&mut environment, &all).await,
         vec![created[0]],
         "own"
-    );
-    drop(environment);
-
-    let mut admin = fixture.superuser().await;
-    admin
-        .create(
-            "crisol.team",
-            vec![
-                FieldValues::new()
-                    .with("name", "North")
-                    .with("leader_id", ana)
-                    .with("member_ids", Value::Ids(vec![luis])),
-            ],
-        )
-        .await
-        .unwrap();
-    admin
-        .browse("crisol.grant", vec![grant])
-        .write(&mut admin, FieldValues::new().with("scope", "team"))
-        .await
-        .unwrap();
-    admin.commit().await.unwrap();
-    let mut environment = fixture.as_user(ana).await;
-    assert_eq!(
-        fixture.visible_partners(&mut environment, &all).await,
-        vec![created[0], created[1]],
-        "team"
     );
     drop(environment);
 

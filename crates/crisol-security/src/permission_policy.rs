@@ -30,12 +30,11 @@ type RuleFuture<'a> =
 impl PermissionPolicy {
     /// Models whose changes alter compiled permissions; base's change
     /// observer grows the permission generation when they change.
-    pub const WATCHED_MODELS: [&'static str; 5] = [
+    pub const WATCHED_MODELS: [&'static str; 4] = [
         "res.groups",
         "res.users",
         "crisol.grant",
         "crisol.field.access",
-        "crisol.team",
     ];
     /// Models whose records are validated after every change.
     pub const VALIDATED_MODELS: [&'static str; 2] = ["crisol.grant", "crisol.field.access"];

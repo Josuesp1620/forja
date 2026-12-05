@@ -20,8 +20,8 @@ pub struct ModelDefinition {
     pub parent_name: String,
     /// Field shown as the record's name (Odoo `_rec_name`); `name` when unset.
     pub rec_name: Option<String>,
-    /// The field naming the user who owns a record, for the `own` and `team`
-    /// permission scopes; `user_id` (to `res.users`) or `create_uid` when unset.
+    /// The field naming the user who owns a record, for the `own` permission
+    /// scope; `user_id` (to `res.users`) or `create_uid` when unset.
     pub owner: Option<String>,
     /// Rust validators run after create and write.
     pub constraints: Vec<ConstraintDefinition>,
@@ -80,7 +80,7 @@ impl ModelDefinition {
     }
 
     /// The field naming the user who owns a record (`"user_id"`, or `"id"`
-    /// on `res.users` itself), for the `own` and `team` permission scopes.
+    /// on `res.users` itself), for the `own` permission scope.
     pub fn owner(mut self, field_name: &str) -> Self {
         self.owner = Some(field_name.to_owned());
         self

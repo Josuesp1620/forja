@@ -168,7 +168,6 @@ msgstr "Acciones para usuarios"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__active
 #: model:ir.model.fields,field_description:base.field_crisol_grant__active
-#: model:ir.model.fields,field_description:base.field_crisol_team__active
 #: model:ir.model.fields,field_description:base.field_res_currency__active
 #: model:ir.model.fields,field_description:base.field_res_lang__active
 #: model:ir.model.fields,field_description:base.field_res_partner__active
@@ -1147,11 +1146,6 @@ msgstr "Archivados"
 #: model:ir.model.fields,help:base.field_res_partner__active
 msgid "Archived contacts are hidden"
 msgstr "Los contactos archivados se ocultan"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_team__active
-msgid "Archived teams give no access"
-msgstr "Los equipos archivados no dan acceso"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_users__active
@@ -4408,7 +4402,6 @@ msgstr "Compañías cuyos registros puede ver el usuario"
 
 #. module: base
 #: model:ir.model,name:base.model_res_company
-#: model:ir.model.fields,field_description:base.field_crisol_team__company_id
 #: model:ir.model.fields,field_description:base.field_ir_attachment__company_id
 #: model:ir.model.fields,field_description:base.field_ir_sequence__company_id
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__company_id
@@ -4428,11 +4421,6 @@ msgstr "Logo de la empresa"
 #: model:ir.model.fields,field_description:base.field_res_company__name
 msgid "Company name"
 msgstr "Nombre de la compañía"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_team__company_id
-msgid "Company of the team"
-msgstr "Compañía del equipo"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner__company_id
@@ -4757,7 +4745,6 @@ msgstr "Creado"
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_uid
 #: model:ir.model.fields,field_description:base.field_crisol_share__create_uid
-#: model:ir.model.fields,field_description:base.field_crisol_team__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__create_uid
@@ -4790,7 +4777,6 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_crisol_grant__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_date
 #: model:ir.model.fields,field_description:base.field_crisol_share__create_date
-#: model:ir.model.fields,field_description:base.field_crisol_team__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model__create_date
@@ -8255,7 +8241,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_crisol_grant__id
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__id
 #: model:ir.model.fields,field_description:base.field_crisol_share__id
-#: model:ir.model.fields,field_description:base.field_crisol_team__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__id
 #: model:ir.model.fields,field_description:base.field_ir_attachment__id
 #: model:ir.model.fields,field_description:base.field_ir_model__id
@@ -10792,7 +10777,6 @@ msgstr "Último día en que se comparte"
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_uid
 #: model:ir.model.fields,field_description:base.field_crisol_share__write_uid
-#: model:ir.model.fields,field_description:base.field_crisol_team__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__write_uid
@@ -10825,7 +10809,6 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_crisol_grant__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_date
 #: model:ir.model.fields,field_description:base.field_crisol_share__write_date
-#: model:ir.model.fields,field_description:base.field_crisol_team__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model__write_date
@@ -10885,11 +10868,6 @@ msgstr "Lacio"
 #: model:res.country.state,name:base.state_si_057
 msgid "Laško"
 msgstr ""
-
-#. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_team__leader_id
-msgid "Leader"
-msgstr "Líder"
 
 #. module: base
 #: model:res.currency,full_name:base.currency_lbp
@@ -12429,12 +12407,6 @@ msgid "Mellieħa"
 msgstr ""
 
 #. module: base
-#: model:ir.model.fields,field_description:base.field_crisol_team__member_ids
-#: model_terms:ir.ui.view,arch_db:base.view_team_form
-msgid "Members"
-msgstr "Miembros"
-
-#. module: base
 #: model:ir.model.fields,help:base.field_res_groups__implied_ids
 msgid "Members also get these groups"
 msgstr "Los miembros también reciben estos grupos"
@@ -13507,7 +13479,6 @@ msgstr "Provincia de Namangán"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_grant__name
-#: model:ir.model.fields,field_description:base.field_crisol_team__name
 #: model:ir.model.fields,field_description:base.field_ir_attachment__name
 #: model:ir.model.fields,field_description:base.field_ir_model_data__name
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__name
@@ -13559,11 +13530,6 @@ msgstr "Nombre de la secuencia"
 #: model:ir.model.fields,help:base.field_res_country__vat_label
 msgid "Name of the tax identification number in this country"
 msgstr "Nombre del número de identificación tributaria en este país"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_team__name
-msgid "Name of the team"
-msgstr "Nombre del equipo"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency__currency_unit_label
@@ -20205,34 +20171,6 @@ msgid "Tbong Khmum"
 msgstr "Provincia de Tboung Khmum"
 
 #. module: base
-#: model:ir.model,name:base.model_crisol_team
-#: model_terms:ir.ui.view,arch_db:base.view_team_form
-msgid "Team"
-msgstr "Equipo"
-
-#. module: base
-#: model:ir.model.fields.selection,name:base.selection__crisol_grant__scope__team
-msgid "Team records"
-msgstr "Registros del equipo"
-
-#. module: base
-#: model:ir.actions.act_window,name:base.action_teams
-#: model:ir.ui.menu,name:base.menu_teams
-#: model_terms:ir.ui.view,arch_db:base.view_team_list
-msgid "Teams"
-msgstr "Equipos"
-
-#. module: base
-#: model:crisol.grant,name:base.grant_team_access_rights
-msgid "Teams for access right managers"
-msgstr "Equipos para gestores de permisos"
-
-#. module: base
-#: model:crisol.grant,name:base.grant_team_user
-msgid "Teams for users"
-msgstr "Equipos para usuarios"
-
-#. module: base
 #: model:res.country.state,name:base.state_mk_608
 msgid "Tearce"
 msgstr "Municipalidad de Tearce"
@@ -21555,11 +21493,6 @@ msgid "Users for users"
 msgstr "Usuarios para usuarios"
 
 #. module: base
-#: model:ir.model.fields,help:base.field_crisol_team__member_ids
-msgid "Users of the team"
-msgstr "Usuarios del equipo"
-
-#. module: base
 #: model:res.country.state,name:base.state_sv_us
 msgid "Usulután"
 msgstr ""
@@ -22584,11 +22517,6 @@ msgstr "Nilo Blanco"
 #: model:ir.model.fields,help:base.field_audit_log__user_id
 msgid "Who did it"
 msgstr "Quién lo hizo"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_team__leader_id
-msgid "Who leads the team"
-msgstr "Quién lidera el equipo"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_grant__note

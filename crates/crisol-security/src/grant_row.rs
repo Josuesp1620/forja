@@ -20,7 +20,7 @@ impl GrantRow {
     pub const RESTRICT: &'static str = "restrict";
     pub const DENY: &'static str = "deny";
     pub const EFFECTS: [&'static str; 3] = [Self::ALLOW, Self::RESTRICT, Self::DENY];
-    pub const SCOPES: [&'static str; 6] = ["all", "company", "own", "team", "shared", "related"];
+    pub const SCOPES: [&'static str; 5] = ["all", "company", "own", "shared", "related"];
     pub const ALL_SCOPE: &'static str = "all";
 
     /// Splits the comma separated operations of a grant.
