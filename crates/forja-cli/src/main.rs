@@ -23,6 +23,26 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         CliCommand::ModuleInstall { modules } => {
             commands::ModuleInstallCommand::run(database_url, &catalog, &modules).await?
         }
+        CliCommand::Serve {
+            listen,
+            web_dir,
+            secure_cookie,
+        } => {
+            commands::ServeCommand::run(
+                database_url,
+                &catalog,
+                listen,
+                web_dir.as_deref(),
+                secure_cookie,
+            )
+            .await?
+        }
+        CliCommand::I18nExport { module } => {
+            commands::TranslationExportCommand::run(&catalog, &module)?
+        }
+        CliCommand::UserPassword { login } => {
+            commands::UserPasswordCommand::run(database_url, &catalog, &login).await?
+        }
         CliCommand::View { xml_id, modules } => {
             commands::ViewCommand::run(database_url, &catalog, &modules, &xml_id).await?
         }

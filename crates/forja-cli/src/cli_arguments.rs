@@ -1,3 +1,4 @@
+use std::net::SocketAddr;
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
@@ -32,6 +33,21 @@ pub enum CliCommand {
         #[arg(value_delimiter = ',', default_value = "base")]
         modules: Vec<String>,
     },
+    /// Serve the API and the web client.
+    Serve {
+        #[arg(long, default_value = "127.0.0.1:8090")]
+        listen: SocketAddr,
+        /// Folder with the built web client (web/dist).
+        #[arg(long)]
+        web_dir: Option<PathBuf>,
+        /// Mark the session cookie Secure (behind HTTPS).
+        #[arg(long)]
+        secure_cookie: bool,
+    },
+    /// Print the translation template (.pot) of a module.
+    I18nExport { module: String },
+    /// Set a user's password, read from the FORJA_PASSWORD environment variable.
+    UserPassword { login: String },
     /// Print the final XML of a view with every installed extension applied.
     View {
         xml_id: String,

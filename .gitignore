@@ -4,3 +4,6 @@
 
 # Internal design page with production measurements; published as a private artifact only
 /docs/diseno.html
+/web/node_modules
+/web/dist
+/web/.home

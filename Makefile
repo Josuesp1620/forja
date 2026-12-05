@@ -4,6 +4,9 @@ HOST_UID ?= $(shell id -u)
 HOST_GID ?= $(shell id -g)
 DATABASE_URL ?= postgres://forja:forja@127.0.0.1:55432/forja
 DEV_DATABASE_CONTAINER ?= forja-dev-postgres
+NODE_IMAGE ?= node:24
+SERVER_PORT ?= 8090
+WEB_DEV_PORT ?= 5190
 
 DOCKER_RUN = docker run --rm --network host \
 	-u $(HOST_UID):$(HOST_GID) \
@@ -12,7 +15,7 @@ DOCKER_RUN = docker run --rm --network host \
 	-v $(CURDIR):/workspace -w /workspace \
 	$(RUST_IMAGE)
 
-.PHONY: build test lint fmt bench cargo db-up db-down
+.PHONY: build test lint fmt bench cargo db-up db-down serve web-install web-dev web-build web-check
 
 build:
 	$(DOCKER_RUN) cargo build --workspace
@@ -40,3 +43,28 @@ db-up:
 
 db-down:
 	docker stop $(DEV_DATABASE_CONTAINER)
+
+# Runs the server on SERVER_PORT with the built web client (make web-build first).
+serve:
+	$(DOCKER_RUN) cargo run -p forja-cli -- --addons-path addons serve --listen 0.0.0.0:$(SERVER_PORT) --web-dir web/dist $(ARGS)
+
+NODE_RUN = docker run --rm --network host \
+	-u $(HOST_UID):$(HOST_GID) \
+	-e HOME=/workspace/web/.home -e COREPACK_HOME=/workspace/web/.home/corepack \
+	-e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
+	-e FORJA_SERVER=http://127.0.0.1:$(SERVER_PORT) -e WEB_DEV_PORT=$(WEB_DEV_PORT) \
+	-v $(CURDIR):/workspace -w /workspace/web \
+	$(NODE_IMAGE)
+
+web-install:
+	$(NODE_RUN) sh -c "corepack pnpm install"
+
+# Vite dev server on WEB_DEV_PORT, proxying /api to the server.
+web-dev:
+	$(NODE_RUN) sh -c "corepack pnpm dev --host 0.0.0.0 --port $(WEB_DEV_PORT)"
+
+web-build:
+	$(NODE_RUN) sh -c "corepack pnpm build"
+
+web-check:
+	$(NODE_RUN) sh -c "corepack pnpm check"
