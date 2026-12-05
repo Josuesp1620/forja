@@ -17,6 +17,8 @@ use tower::ServiceExt;
 
 struct TestServer {
     router: Router,
+    pool: sqlx::PgPool,
+    registry: Arc<crisol_orm::Registry>,
 }
 
 impl TestServer {
@@ -77,15 +79,62 @@ impl TestServer {
             .unwrap();
         environment.commit().await.unwrap();
         let state = ServerState {
-            registry,
-            pool,
+            registry: registry.clone(),
+            pool: pool.clone(),
             translations,
             permissions: PermissionEngine::new(),
             secure_cookie: false,
         };
         Self {
             router: CrisolServer::router(state, None),
+            pool,
+            registry,
         }
+    }
+
+    /// Sets a user's password directly in the database.
+    async fn set_password(&self, login: &str, password: &str) {
+        let mut environment = Environment::begin(self.registry.clone(), &self.pool)
+            .await
+            .unwrap();
+        Authenticator::set_password(&mut environment, login, password)
+            .await
+            .unwrap();
+        environment.commit().await.unwrap();
+    }
+
+    /// A call seen as another user (`X-Crisol-Simulate-User`).
+    async fn call_simulating(
+        &self,
+        method: &str,
+        path: &str,
+        cookie: &str,
+        user_id: i64,
+        body: Value,
+    ) -> (StatusCode, Value) {
+        let request = Request::builder()
+            .method(method)
+            .uri(path)
+            .header(header::CONTENT_TYPE, "application/json")
+            .header(header::COOKIE, cookie)
+            .header("x-crisol-simulate-user", user_id.to_string());
+        let body = if method == "GET" {
+            Body::empty()
+        } else {
+            Body::from(body.to_string())
+        };
+        let response = self
+            .router
+            .clone()
+            .oneshot(request.body(body).unwrap())
+            .await
+            .unwrap();
+        let status = response.status();
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        (
+            status,
+            serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+        )
     }
 
     async fn call(
@@ -635,5 +684,280 @@ async fn actions_expose_their_path_and_external_identifier() {
     assert_eq!(
         body["error"]["message"], "'new' está reservado y no se puede usar como ruta.",
         "constraint messages reach the user in their language"
+    );
+}
+
+#[tokio::test]
+async fn permissions_explain_simulate_approve_and_hide_fields() {
+    let server = TestServer::start("api_permissions").await;
+    let admin = server.login("admin", "admin-password").await;
+    let (_, session, _) = server
+        .call("GET", "/api/v1/session", Some(&admin), json!(null))
+        .await;
+    let admin_id = session["user"]["id"].as_i64().unwrap();
+    let models = "/api/v1/models";
+    let (_, ana, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users/create"),
+            Some(&admin),
+            json!({ "values": { "name": "Ana", "login": "ana", "company_id": 1, "company_ids": [1], "group_ids": [1] } }),
+        )
+        .await;
+    let ana_id = ana["id"].as_i64().unwrap();
+    server.set_password("ana", "ana-password").await;
+    let (status, approver_role, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.groups/create"),
+            Some(&admin),
+            json!({ "values": { "name": "Approvers" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{approver_role}");
+    let (status, grant, _) = server
+        .call(
+            "POST",
+            &format!("{models}/crisol.grant/create"),
+            Some(&admin),
+            json!({ "values": { "name": "Ana edits contacts", "model": "res.partner", "user_id": ana_id, "operations": "write" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{grant}");
+    let (status, condition, _) = server
+        .call(
+            "POST",
+            &format!("{models}/crisol.condition/create"),
+            Some(&admin),
+            json!({ "values": { "grant_id": grant["id"], "name": "Lima needs approval", "operation": "write",
+                                "rule": "[[\"city\", \"!=\", \"Lima\"]]", "otherwise": "approval", "approver_user_id": admin_id } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{condition}");
+    let (status, invalid, _) = server
+        .call(
+            "POST",
+            &format!("{models}/crisol.grant/create"),
+            Some(&admin),
+            json!({ "values": { "name": "Broken", "model": "res.partner", "operations": "read", "domain": "[[\"nope\", \"=\", 1]]" } }),
+        )
+        .await;
+    assert_eq!(
+        (status, invalid["error"]["code"].as_str()),
+        (StatusCode::UNPROCESSABLE_ENTITY, Some("validation"))
+    );
+    server
+        .call(
+            "POST",
+            &format!("{models}/crisol.field.access/create"),
+            Some(&admin),
+            json!({ "values": { "model": "res.partner", "field": "vat", "user_id": ana_id, "level": "hidden" } }),
+        )
+        .await;
+    let (_, partner, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/create"),
+            Some(&admin),
+            json!({ "values": { "name": "Acme", "vat": "20100" } }),
+        )
+        .await;
+    let partner_id = partner["id"].as_i64().unwrap();
+
+    let ana_cookie = server.login("ana", "ana-password").await;
+    let (_, fields, _) = server
+        .call(
+            "GET",
+            &format!("{models}/res.partner/fields"),
+            Some(&ana_cookie),
+            json!(null),
+        )
+        .await;
+    assert!(
+        fields.get("vat").is_none() && fields.get("name").is_some(),
+        "hidden fields leave the metadata"
+    );
+    let (_, read, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/read"),
+            Some(&ana_cookie),
+            json!({ "ids": [partner_id], "fields": [] }),
+        )
+        .await;
+    assert!(read["records"][0].get("vat").is_none());
+    let (_, view, _) = server
+        .call(
+            "GET",
+            &format!("{models}/res.partner/views/form"),
+            Some(&ana_cookie),
+            json!(null),
+        )
+        .await;
+    assert!(
+        !view.to_string().contains("\"vat\""),
+        "hidden fields leave the views"
+    );
+    let (status, asked, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/write"),
+            Some(&ana_cookie),
+            json!({ "ids": [partner_id], "values": { "city": "Lima" } }),
+        )
+        .await;
+    assert_eq!(
+        (status, asked["error"]["code"].as_str()),
+        (StatusCode::FORBIDDEN, Some("approval_required")),
+        "{asked}"
+    );
+    let approval_id = asked["error"]["approval_id"].as_i64().expect("approval id");
+    let (status, approved, _) = server
+        .call(
+            "POST",
+            &format!("{models}/crisol.approval/call/action_approve"),
+            Some(&admin),
+            json!({ "ids": [approval_id], "arguments": {} }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{approved}");
+    let (_, read, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/read"),
+            Some(&admin),
+            json!({ "ids": [partner_id], "fields": ["city"] }),
+        )
+        .await;
+    assert_eq!(read["records"][0]["city"], "Lima");
+
+    let (status, explained, _) = server
+        .call(
+            "POST",
+            "/api/v1/permissions/explain",
+            Some(&admin),
+            json!({ "user_id": ana_id, "model": "res.currency", "operation": "create" }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{explained}");
+    assert_eq!(
+        (explained["decision"].as_str(), explained["reason"].as_str()),
+        (Some("denied"), Some("no_grant"))
+    );
+    let (_, explained, _) = server
+        .call(
+            "POST",
+            "/api/v1/permissions/explain",
+            Some(&admin),
+            json!({ "user_id": ana_id, "model": "res.partner", "operation": "write", "record_id": partner_id }),
+        )
+        .await;
+    assert_eq!(explained["decision"], "approval", "{explained}");
+    let (status, _, _) = server
+        .call(
+            "POST",
+            "/api/v1/permissions/explain",
+            Some(&ana_cookie),
+            json!({ "user_id": admin_id, "model": "res.partner", "operation": "read" }),
+        )
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::FORBIDDEN,
+        "only permission readers explain"
+    );
+    let (_, simulated, _) = server
+        .call(
+            "POST",
+            "/api/v1/permissions/simulate",
+            Some(&admin),
+            json!({ "user_id": ana_id, "models": ["res.partner", "res.currency"] }),
+        )
+        .await;
+    assert_eq!(simulated["models"][0]["model"], "res.currency");
+    assert_eq!(simulated["models"][1]["fields"], json!([["vat", "hidden"]]));
+    let (status, session) = server
+        .call_simulating("GET", "/api/v1/session", &admin, ana_id, json!(null))
+        .await;
+    assert_eq!(
+        (status, session["user"]["login"].as_str()),
+        (StatusCode::OK, Some("ana"))
+    );
+
+    let (status, _, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/export"),
+            Some(&ana_cookie),
+            json!({ "ids": [partner_id], "fields": ["name"] }),
+        )
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::FORBIDDEN,
+        "exporting needs the export privilege"
+    );
+    let (status, exported, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/export"),
+            Some(&admin),
+            json!({ "ids": [partner_id], "fields": ["name"] }),
+        )
+        .await;
+    assert_eq!(
+        (status, exported["records"][0]["name"].as_str()),
+        (StatusCode::OK, Some("Acme"))
+    );
+    let (_, operations, _) = server
+        .call(
+            "GET",
+            "/api/v1/permissions/operations/crisol.approval",
+            Some(&admin),
+            json!(null),
+        )
+        .await;
+    assert!(
+        operations
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|operation| operation["name"] == "approve")
+    );
+    let (_, privileges, _) = server
+        .call(
+            "GET",
+            "/api/v1/permissions/privileges",
+            Some(&ana_cookie),
+            json!(null),
+        )
+        .await;
+    assert!(
+        privileges["categories"]
+            .as_array()
+            .is_some_and(|categories| categories.len() >= 3),
+        "{privileges}"
+    );
+    let (status, review, _) = server
+        .call(
+            "GET",
+            &format!("/api/v1/permissions/grants/{}/review", grant["id"]),
+            Some(&admin),
+            json!(null),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{review}");
+    assert!(review["uses_index"].is_boolean());
+    let (_, history, _) = server
+        .call(
+            "POST",
+            &format!("{models}/audit.log/search_read"),
+            Some(&admin),
+            json!({ "domain": [["model", "=", "crisol.grant"]], "fields": ["operation"] }),
+        )
+        .await;
+    assert_eq!(
+        history["total"], 1,
+        "permission changes are in the audit log"
     );
 }

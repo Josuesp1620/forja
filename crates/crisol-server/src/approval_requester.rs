@@ -3,6 +3,7 @@ use crisol_orm::{Environment, Operation, OrmError};
 use crisol_security::UserContext;
 use serde_json::{Value as JsonValue, json};
 
+use crate::request_scope::RequestScope;
 use crate::{ApiError, ServerState};
 
 /// When an operation needs an approval, the request's transaction is rolled
@@ -16,9 +17,10 @@ impl ApprovalRequester {
 
     /// The API error of a failed operation, storing the approval request
     /// when the error asks for one.
+    /// Nothing is stored while simulating another user.
     pub async fn answer(
         state: &ServerState,
-        user: &UserContext,
+        scope: &RequestScope,
         error: OrmError,
         method: Option<&str>,
         payload: JsonValue,
@@ -30,8 +32,12 @@ impl ApprovalRequester {
             condition_ids,
         } = &error
         else {
-            return ApiError::from(error).localized(&state.translations, &user.lang);
+            return ApiError::from(error).localized(&state.translations, &scope.user.lang);
         };
+        if scope.simulating {
+            return ApiError::from(error);
+        }
+        let user = &scope.user;
         let stored = Self::store(
             state,
             user,

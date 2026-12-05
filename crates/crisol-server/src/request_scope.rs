@@ -1,26 +1,56 @@
 use std::sync::Arc;
 
 use axum::http::HeaderMap;
-use crisol_orm::Environment;
-use crisol_security::{Authenticator, PermissionPolicy, UserContext};
+use crisol_orm::{Environment, Operation, OrmError};
+use crisol_security::{Authenticator, PermissionPolicy, UserContext, UserContextLoader};
 
 use crate::{ApiError, ServerState, session_cookie::SessionCookie};
 
 /// One authenticated request: the logged-in user and an environment with
 /// their user id, companies, language and permission policy, inside one
 /// transaction. The ORM enforces the policy on every operation.
+///
+/// A user who may read permissions can send `X-Crisol-Simulate-User` to see
+/// the application as another user: the request runs with that user's
+/// policy and its transaction is always rolled back.
 pub struct RequestScope {
     pub environment: Environment,
     pub user: UserContext,
     pub policy: Arc<PermissionPolicy>,
+    pub simulating: bool,
 }
 
 impl RequestScope {
+    pub const SIMULATE_HEADER: &'static str = "x-crisol-simulate-user";
+    pub const SIMULATION_MODEL: &'static str = "crisol.grant";
+
     pub async fn open(state: &ServerState, headers: &HeaderMap) -> Result<Self, ApiError> {
         let token = SessionCookie::read(headers).ok_or_else(ApiError::not_authenticated)?;
         let mut environment = Environment::begin(state.registry.clone(), &state.pool).await?;
-        let user = Authenticator::resolve(&mut environment, &token).await?;
-        let policy = state.permissions.policy(&mut environment, &user).await?;
+        let mut user = Authenticator::resolve(&mut environment, &token).await?;
+        let mut policy = state.permissions.policy(&mut environment, &user).await?;
+        let simulated = headers
+            .get(Self::SIMULATE_HEADER)
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.trim().parse::<i64>().ok())
+            .filter(|simulated| *simulated != user.user_id);
+        if let Some(simulated) = simulated {
+            let mut checker = environment.with_access_policy(policy.clone());
+            let allowed = checker
+                .access_rule(Self::SIMULATION_MODEL, Operation::READ)
+                .await?
+                .is_some_and(|rule| rule.allowed);
+            if !allowed {
+                return Err(ApiError::from(OrmError::OperationDenied {
+                    model: Self::SIMULATION_MODEL.to_owned(),
+                    operation: Operation::READ.to_owned(),
+                }));
+            }
+            checker.set_access_policy(None);
+            user = UserContextLoader::load(&mut checker, simulated).await?;
+            policy = state.permissions.policy(&mut checker, &user).await?;
+            environment = checker;
+        }
         let environment = environment
             .with_user(user.user_id)
             .with_companies(user.company_ids.clone())
@@ -31,6 +61,7 @@ impl RequestScope {
             environment,
             user,
             policy,
+            simulating: simulated.is_some(),
         })
     }
 
@@ -53,7 +84,11 @@ impl RequestScope {
         Ok(())
     }
 
+    /// Commits the request, or rolls it back when simulating another user.
     pub async fn commit(self) -> Result<(), ApiError> {
+        if self.simulating {
+            return Ok(self.environment.rollback().await?);
+        }
         Ok(self.environment.commit().await?)
     }
 }

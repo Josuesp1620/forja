@@ -7,7 +7,7 @@ use tower_http::services::{ServeDir, ServeFile};
 
 use crate::endpoints::{
     ActionEndpoints, GroupEndpoint, HistoryEndpoint, MenuEndpoints, MetadataEndpoints,
-    OpenApiEndpoint, RecordEndpoints, SessionEndpoints,
+    OpenApiEndpoint, PermissionEndpoints, RecordEndpoints, SessionEndpoints,
 };
 use crate::{ApiError, ServerState};
 
@@ -44,6 +44,22 @@ impl CrisolServer {
                 post(GroupEndpoint::read_group),
             )
             .route("/models/{model}/history", post(HistoryEndpoint::history))
+            .route("/models/{model}/export", post(RecordEndpoints::export))
+            .route("/models/{model}/import", post(RecordEndpoints::import))
+            .route(
+                "/permissions/operations/{model}",
+                get(PermissionEndpoints::operations),
+            )
+            .route("/permissions/explain", post(PermissionEndpoints::explain))
+            .route("/permissions/simulate", post(PermissionEndpoints::simulate))
+            .route(
+                "/permissions/grants/{id}/review",
+                get(PermissionEndpoints::review),
+            )
+            .route(
+                "/permissions/privileges",
+                get(PermissionEndpoints::privileges),
+            )
             .route("/models/{model}/call/{method}", post(RecordEndpoints::call))
             .fallback(|| async { ApiError::not_found("unknown endpoint") });
         let router = Router::new()
