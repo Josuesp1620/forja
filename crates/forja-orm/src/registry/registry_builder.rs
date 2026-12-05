@@ -37,6 +37,11 @@ impl RegistryBuilder {
         builder.finish(order)
     }
 
+    /// Records a problem found while a module registers; `build` returns it.
+    pub fn report_error(&mut self, error: ForjaError) {
+        self.errors.push(error);
+    }
+
     pub fn model(&mut self, definition: ModelDefinition) {
         if self.models.contains_key(&definition.name) {
             self.errors.push(ForjaError::InvalidDefinition(format!(

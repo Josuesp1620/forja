@@ -1,5 +1,6 @@
 use forja_core::ModuleManifest;
 
+use super::ModuleDataFile;
 use crate::RegistryBuilder;
 
 /// A Forja module compiled into the binary: it declares its manifest and
@@ -8,4 +9,9 @@ pub trait Module: Send + Sync {
     fn manifest(&self) -> ModuleManifest;
 
     fn register(&self, registry: &mut RegistryBuilder);
+
+    /// Data files (views, records) in load order. Compiled modules embed them with `include_str!`.
+    fn data_files(&self) -> Vec<ModuleDataFile> {
+        Vec::new()
+    }
 }

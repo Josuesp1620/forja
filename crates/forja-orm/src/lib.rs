@@ -15,7 +15,7 @@ pub use method::{
     MethodChain, MethodDefinition, MethodExposure, MethodFuture, MethodHandler, MethodLink,
     NextMethod,
 };
-pub use module::Module;
+pub use module::{Module, ModuleDataFile};
 pub use records::RecordSet;
 pub use registry::{AggregateTrigger, ModelSchema, Registry, RegistryBuilder};
 pub use schema::{SchemaReport, SchemaSynchronizer};
