@@ -1,0 +1,4 @@
+name = "base"
+version = "0.1.0"
+summary = "Companies, contacts and the core of every Forja database"
+depends = []
