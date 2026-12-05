@@ -19,9 +19,13 @@ impl BenchCommand {
     pub const LINES_PER_ORDER: usize = 10;
     pub const PAGE_SIZE: i64 = 80;
 
-    pub async fn run(database_url: &str, records: usize) -> Result<(), Box<dyn std::error::Error>> {
+    pub async fn run(
+        database_url: &str,
+        catalog: &ModuleCatalog,
+        records: usize,
+    ) -> Result<(), Box<dyn std::error::Error>> {
         let pool = Self::fresh_database(database_url).await?;
-        let mut modules: Vec<&dyn Module> = ModuleCatalog::available();
+        let mut modules: Vec<&dyn Module> = catalog.modules();
         modules.push(&BenchModule);
         let registry = Arc::new(RegistryBuilder::build(&modules, &["bench".to_owned()])?);
         let mut environment = Environment::begin(registry.clone(), &pool).await?;

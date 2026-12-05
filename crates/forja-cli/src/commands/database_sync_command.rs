@@ -11,12 +11,10 @@ pub struct DatabaseSyncCommand;
 impl DatabaseSyncCommand {
     pub async fn run(
         database_url: &str,
+        catalog: &ModuleCatalog,
         modules: &[String],
     ) -> Result<(), Box<dyn std::error::Error>> {
-        let registry = Arc::new(RegistryBuilder::build(
-            &ModuleCatalog::available(),
-            modules,
-        )?);
+        let registry = Arc::new(RegistryBuilder::build(&catalog.modules(), modules)?);
         let pool = PgPoolOptions::new()
             .max_connections(2)
             .connect(database_url)

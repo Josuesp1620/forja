@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use clap::{Parser, Subcommand};
 
 /// Command line of the `forja` binary.
@@ -11,6 +13,9 @@ pub struct CliArguments {
         default_value = "postgres://forja:forja@127.0.0.1:55432/forja"
     )]
     pub database_url: String,
+    /// Folder with XML-only modules (like Odoo's addons_path).
+    #[arg(long, env = "FORJA_ADDONS_PATH", global = true)]
+    pub addons_path: Option<PathBuf>,
     #[command(subcommand)]
     pub command: CliCommand,
 }
@@ -19,6 +24,17 @@ pub struct CliArguments {
 pub enum CliCommand {
     /// Create or update the tables of the given modules (never drops anything).
     DbSync {
+        #[arg(long, value_delimiter = ',', default_value = "base")]
+        modules: Vec<String>,
+    },
+    /// Install or update modules: schema, module records and data files.
+    ModuleInstall {
+        #[arg(value_delimiter = ',', default_value = "base")]
+        modules: Vec<String>,
+    },
+    /// Print the final XML of a view with every installed extension applied.
+    View {
+        xml_id: String,
         #[arg(long, value_delimiter = ',', default_value = "base")]
         modules: Vec<String>,
     },

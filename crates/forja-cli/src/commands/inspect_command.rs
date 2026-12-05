@@ -7,8 +7,12 @@ use crate::module_catalog::ModuleCatalog;
 pub struct InspectCommand;
 
 impl InspectCommand {
-    pub fn run(target: &str, modules: &[String]) -> Result<(), Box<dyn std::error::Error>> {
-        let registry = RegistryBuilder::build(&ModuleCatalog::available(), modules)?;
+    pub fn run(
+        catalog: &ModuleCatalog,
+        target: &str,
+        modules: &[String],
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let registry = RegistryBuilder::build(&catalog.modules(), modules)?;
         if registry.model(target).is_ok() {
             Self::print_model(&registry, target)
         } else {

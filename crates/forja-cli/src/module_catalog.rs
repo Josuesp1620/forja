@@ -1,11 +1,27 @@
+use std::path::Path;
+
+use forja_loader::{AddonsDirectory, DeclarativeModule, LoaderError};
 use forja_module_base::BaseModule;
 use forja_orm::Module;
 
-/// Modules compiled into this binary.
-pub struct ModuleCatalog;
+/// Modules available to this binary: the compiled ones plus the XML-only
+/// modules found in the addons path.
+pub struct ModuleCatalog {
+    declarative: Vec<DeclarativeModule>,
+}
 
 impl ModuleCatalog {
-    pub fn available() -> Vec<&'static dyn Module> {
-        vec![&BaseModule]
+    pub fn load(addons_path: Option<&Path>) -> Result<Self, LoaderError> {
+        let declarative = match addons_path {
+            Some(path) => AddonsDirectory::scan(path)?,
+            None => Vec::new(),
+        };
+        Ok(Self { declarative })
+    }
+
+    pub fn modules(&self) -> Vec<&dyn Module> {
+        let mut modules: Vec<&dyn Module> = vec![&BaseModule];
+        modules.extend(self.declarative.iter().map(|module| module as &dyn Module));
+        modules
     }
 }
