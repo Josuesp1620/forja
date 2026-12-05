@@ -7,8 +7,8 @@ import { Select, type SelectOption } from '../../../design/select/select';
 import { FieldWidget } from './fieldWidget';
 
 /**
- * The roles of a user as Odoo 19's user form shows them: one line per privilege of each application, whose
- * options are the privilege's roles, plus the roles outside any privilege as checkboxes. The value stays the
+ * The groups of a user as Odoo 19's user form shows them: one line per privilege of each application, whose
+ * options are the privilege's groups, plus the groups outside any privilege as checkboxes. The value stays the
  * `group_ids` list.
  */
 @Component({
@@ -43,19 +43,19 @@ import { FieldWidget } from './fieldWidget';
     @if ((catalog()?.other_groups ?? []).length > 0) {
       <section>
         <h3 class="mb-1 border-b border-line pb-1 text-sm font-semibold tracking-wide text-muted uppercase">
-          {{ 'privileges.otherRoles' | transloco }}
+          {{ 'privileges.otherGroups' | transloco }}
         </h3>
         <div class="grid gap-1 py-1 md:grid-cols-2">
-          @for (role of catalog()?.other_groups ?? []; track role.id) {
+          @for (group of catalog()?.other_groups ?? []; track group.id) {
             <label class="flex items-center gap-2 text-ui text-ink">
               <input
                 type="checkbox"
                 class="accent-accent"
-                [checked]="ids().includes(role.id)"
+                [checked]="ids().includes(group.id)"
                 [disabled]="readonly()"
-                (change)="toggle(role.id)"
+                (change)="toggle(group.id)"
               />
-              {{ role.name }}
+              {{ group.name }}
             </label>
           }
         </div>
@@ -84,27 +84,27 @@ export class UserPrivilegesWidget extends FieldWidget {
   });
 
   protected options(privilege: Privilege): SelectOption[] {
-    return privilege.groups.map((role) => ({ value: String(role.id), label: role.name }));
+    return privilege.groups.map((group) => ({ value: String(group.id), label: group.name }));
   }
 
-  /** The highest role of the privilege the user has, as Odoo shows it. */
+  /** The highest group of the privilege the user has, as Odoo shows it. */
   protected chosen(privilege: Privilege): string {
-    const role = [...privilege.groups].reverse().find((group) => this.ids().includes(group.id));
-    return role ? String(role.id) : '';
+    const highest = [...privilege.groups].reverse().find((group) => this.ids().includes(group.id));
+    return highest ? String(highest.id) : '';
   }
 
   protected chosenName(privilege: Privilege): string {
     return privilege.groups.find((group) => String(group.id) === this.chosen(privilege))?.name ?? '';
   }
 
-  protected choose(privilege: Privilege, roleId: string): void {
-    const own = new Set(privilege.groups.map((role) => role.id));
+  protected choose(privilege: Privilege, groupId: string): void {
+    const own = new Set(privilege.groups.map((group) => group.id));
     const kept = this.ids().filter((id) => !own.has(id));
-    const chosen = Number(roleId);
+    const chosen = Number(groupId);
     this.setValue(Number.isInteger(chosen) && chosen > 0 ? [...kept, chosen] : kept);
   }
 
-  protected toggle(roleId: number): void {
-    this.setValue(this.ids().includes(roleId) ? this.ids().filter((id) => id !== roleId) : [...this.ids(), roleId]);
+  protected toggle(groupId: number): void {
+    this.setValue(this.ids().includes(groupId) ? this.ids().filter((id) => id !== groupId) : [...this.ids(), groupId]);
   }
 }

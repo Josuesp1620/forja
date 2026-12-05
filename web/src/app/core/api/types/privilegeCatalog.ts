@@ -1,4 +1,4 @@
-export interface PrivilegeRole {
+export interface PrivilegeGroup {
   id: number;
   name: string;
   comment: string | false;
@@ -11,7 +11,7 @@ export interface Privilege {
   name: string;
   description: string | false;
   placeholder: string | false;
-  groups: PrivilegeRole[];
+  groups: PrivilegeGroup[];
 }
 
 export interface PrivilegeCategory {
@@ -23,5 +23,5 @@ export interface PrivilegeCategory {
 /** `GET /permissions/privileges`: the lines of the user form. */
 export interface PrivilegeCatalog {
   categories: PrivilegeCategory[];
-  other_groups: PrivilegeRole[];
+  other_groups: PrivilegeGroup[];
 }

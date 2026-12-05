@@ -8,10 +8,10 @@ use support::{PartnerReview, PermissionFixture};
 async fn grants_are_ored_restrictions_and_prohibitions_always_win() {
     let fixture = PermissionFixture::create("permissions_combination").await;
     let mut admin = fixture.superuser().await;
-    let lima_role = fixture.role(&mut admin, "Lima").await;
-    let cusco_role = fixture.role(&mut admin, "Cusco").await;
+    let lima_group = fixture.group(&mut admin, "Lima").await;
+    let cusco_group = fixture.group(&mut admin, "Cusco").await;
     let ana = fixture
-        .user(&mut admin, "ana", vec![lima_role, cusco_role])
+        .user(&mut admin, "ana", vec![lima_group, cusco_group])
         .await;
     let partners = fixture
         .partners(&mut admin, &["Lima", "Cusco", "Tacna", "Lima"])
@@ -21,13 +21,13 @@ async fn grants_are_ored_restrictions_and_prohibitions_always_win() {
         .write(&mut admin, FieldValues::new().with("name", "Secret Lima"))
         .await
         .unwrap();
-    for (role, city) in [(lima_role, "Lima"), (cusco_role, "Cusco")] {
+    for (group, city) in [(lima_group, "Lima"), (cusco_group, "Cusco")] {
         fixture
             .grant(
                 &mut admin,
                 FieldValues::new()
                     .with("model", "res.partner")
-                    .with("group_id", role)
+                    .with("group_id", group)
                     .with("operations", "read")
                     .with("domain", format!("[[\"city\", \"=\", \"{city}\"]]")),
             )
@@ -95,7 +95,7 @@ async fn grants_are_ored_restrictions_and_prohibitions_always_win() {
             FieldValues::new()
                 .with("model", "res.partner")
                 .with("effect", "deny")
-                .with("group_id", lima_role)
+                .with("group_id", lima_group)
                 .with("operations", "read"),
         )
         .await;
@@ -113,10 +113,10 @@ async fn grants_are_ored_restrictions_and_prohibitions_always_win() {
 async fn scopes_company_own_and_related() {
     let fixture = PermissionFixture::create("permissions_scopes").await;
     let mut admin = fixture.superuser().await;
-    let role = fixture.role(&mut admin, "Seller").await;
-    let ana = fixture.user(&mut admin, "ana", vec![role]).await;
-    let luis = fixture.user(&mut admin, "luis", vec![role]).await;
-    let rosa = fixture.user(&mut admin, "rosa", vec![role]).await;
+    let group = fixture.group(&mut admin, "Seller").await;
+    let ana = fixture.user(&mut admin, "ana", vec![group]).await;
+    let luis = fixture.user(&mut admin, "luis", vec![group]).await;
+    let rosa = fixture.user(&mut admin, "rosa", vec![group]).await;
     let other_company = admin
         .create(
             "res.company",
@@ -185,7 +185,7 @@ async fn scopes_company_own_and_related() {
             &mut admin,
             FieldValues::new()
                 .with("model", "res.partner")
-                .with("group_id", role)
+                .with("group_id", group)
                 .with("operations", "read")
                 .with("scope", "own"),
         )
@@ -228,7 +228,7 @@ async fn scopes_company_own_and_related() {
             &mut admin,
             FieldValues::new()
                 .with("model", "res.partner")
-                .with("group_id", role)
+                .with("group_id", group)
                 .with("operations", "read")
                 .with("scope", "related")
                 .with("related_field", "parent_id"),
@@ -247,11 +247,11 @@ async fn scopes_company_own_and_related() {
 async fn field_access_hides_and_protects_fields_by_specificity() {
     let fixture = PermissionFixture::create("permissions_fields").await;
     let mut admin = fixture.superuser().await;
-    let role = fixture.role(&mut admin, "Seller").await;
-    let manager_role = fixture.role(&mut admin, "Manager").await;
-    let ana = fixture.user(&mut admin, "ana", vec![role]).await;
+    let group = fixture.group(&mut admin, "Seller").await;
+    let manager_group = fixture.group(&mut admin, "Manager").await;
+    let ana = fixture.user(&mut admin, "ana", vec![group]).await;
     let boss = fixture
-        .user(&mut admin, "boss", vec![role, manager_role])
+        .user(&mut admin, "boss", vec![group, manager_group])
         .await;
     let partner = fixture.partners(&mut admin, &["Lima"]).await[0];
     fixture
@@ -259,15 +259,15 @@ async fn field_access_hides_and_protects_fields_by_specificity() {
             &mut admin,
             FieldValues::new()
                 .with("model", "res.partner")
-                .with("group_id", role)
+                .with("group_id", group)
                 .with("operations", "read,write"),
         )
         .await;
     for (field, level, subject) in [
         ("vat", "hidden", None),
-        ("vat", "editable", Some(("group_id", manager_role))),
-        ("city", "readonly", Some(("group_id", role))),
-        ("city", "editable", Some(("group_id", manager_role))),
+        ("vat", "editable", Some(("group_id", manager_group))),
+        ("city", "readonly", Some(("group_id", group))),
+        ("city", "editable", Some(("group_id", manager_group))),
         ("city", "hidden", Some(("user_id", boss))),
     ] {
         let mut values = FieldValues::new()
@@ -310,11 +310,11 @@ async fn field_access_hides_and_protects_fields_by_specificity() {
         .unwrap();
     assert!(
         records[0].get("vat").is_some(),
-        "the role entry wins over everyone's"
+        "the group entry wins over everyone's"
     );
     assert!(
         records[0].get("city").is_none(),
-        "the user's own entry wins over their roles'"
+        "the user's own entry wins over their groups'"
     );
 }
 
@@ -322,7 +322,7 @@ async fn field_access_hides_and_protects_fields_by_specificity() {
 async fn named_actions_need_their_own_operation() {
     let fixture = PermissionFixture::create("permissions_named_actions").await;
     let mut admin = fixture.superuser().await;
-    let seller = fixture.role(&mut admin, "Seller").await;
+    let seller = fixture.group(&mut admin, "Seller").await;
     let ana = fixture.user(&mut admin, "ana", vec![seller]).await;
     let partner = fixture.partners(&mut admin, &["Lima"]).await[0];
     fixture
@@ -377,11 +377,11 @@ async fn named_actions_need_their_own_operation() {
 async fn permission_changes_invalidate_the_cache_and_checks_keep_their_budget() {
     let fixture = PermissionFixture::create("permissions_cache").await;
     let mut admin = fixture.superuser().await;
-    let role = fixture.role(&mut admin, "Seller").await;
+    let group = fixture.group(&mut admin, "Seller").await;
     let manager = fixture
         .reference(&mut admin, "base.group_erp_manager")
         .await;
-    let ana = fixture.user(&mut admin, "ana", vec![role]).await;
+    let ana = fixture.user(&mut admin, "ana", vec![group]).await;
     let root = fixture.user(&mut admin, "root", vec![manager]).await;
     let partners = fixture.partners(&mut admin, &["Lima", "Cusco"]).await;
     let grant = fixture
@@ -389,7 +389,7 @@ async fn permission_changes_invalidate_the_cache_and_checks_keep_their_budget() 
             &mut admin,
             FieldValues::new()
                 .with("model", "res.partner")
-                .with("group_id", role)
+                .with("group_id", group)
                 .with("operations", "read")
                 .with("domain", "[[\"city\", \"=\", \"Lima\"]]"),
         )

@@ -9,13 +9,13 @@
     />
   </div>
   <div class="flex w-64 max-w-full flex-col gap-1 text-sm text-muted">
-    <span>{{ 'permissions.addRole' | transloco }}</span>
+    <span>{{ 'permissions.addGroup' | transloco }}</span>
     <crisol-select
-      [ariaLabel]="'permissions.addRole' | transloco"
-      [options]="roleOptions()"
+      [ariaLabel]="'permissions.addGroup' | transloco"
+      [options]="groupOptions()"
       [value]="''"
-      [placeholder]="'permissions.chooseRole' | transloco"
-      (valueChange)="addRole($event)"
+      [placeholder]="'permissions.chooseGroup' | transloco"
+      (valueChange)="addGroup($event)"
     />
   </div>
 </div>

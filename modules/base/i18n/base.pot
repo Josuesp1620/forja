@@ -92,6 +92,11 @@ msgid "Access"
 msgstr ""
 
 #. module: base
+#: model:ir.model,name:base.model_res_groups
+msgid "Access Groups"
+msgstr ""
+
+#. module: base
 #: model:ir.actions.act_window,name:base.action_access
 #: model:ir.ui.menu,name:base.menu_access
 #: model:res.groups,name:base.group_erp_manager
@@ -7226,15 +7231,47 @@ msgid "Grosuplje"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__group_id
+#: model:ir.model.fields,field_description:base.field_crisol_grant__group_id
+#: model_terms:ir.ui.view,arch_db:base.view_grant_search
+#: model_terms:ir.ui.view,arch_db:base.view_groups_form
+msgid "Group"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_groups__share
 msgid "Group of external users (portal, public)"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_field_access__group_id
+msgid "Group the entry applies to"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__group_id
+msgid "Group the permission applies to"
+msgstr ""
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_groups
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__group_ids
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__group_ids
 #: model:ir.model.fields,field_description:base.field_res_users__group_ids
+#: model:ir.ui.menu,name:base.menu_groups
+#: model_terms:ir.ui.view,arch_db:base.view_groups_list
+#: model_terms:ir.ui.view,arch_db:base.view_privilege_form
 msgid "Groups"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_groups_access_rights
+msgid "Groups for access right managers"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_groups_user
+msgid "Groups for users"
 msgstr ""
 
 #. module: base
@@ -10994,7 +11031,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_groups__privilege_id
-msgid "Line of the user form this role is an option of"
+msgid "Line of the user form this group is an option of"
 msgstr ""
 
 #. module: base
@@ -11752,7 +11789,7 @@ msgstr ""
 
 #. module: base
 #: model:res.groups,comment:base.group_erp_manager
-msgid "Manage users, roles and permissions"
+msgid "Manage users, groups and permissions"
 msgstr ""
 
 #. module: base
@@ -13357,6 +13394,7 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_country_group__name
+#: model:ir.model.fields,help:base.field_res_groups__name
 msgid "Name of the group"
 msgstr ""
 
@@ -13368,11 +13406,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner__name
 msgid "Name of the person or organization"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_res_groups__name
-msgid "Name of the role"
 msgstr ""
 
 #. module: base
@@ -16816,43 +16849,6 @@ msgstr ""
 #. module: base
 #: model:res.country.state,name:base.state_th_45
 msgid "Roi Et"
-msgstr ""
-
-#. module: base
-#: model:ir.model,name:base.model_res_groups
-#: model:ir.model.fields,field_description:base.field_crisol_field_access__group_id
-#: model:ir.model.fields,field_description:base.field_crisol_grant__group_id
-#: model_terms:ir.ui.view,arch_db:base.view_grant_search
-#: model_terms:ir.ui.view,arch_db:base.view_groups_form
-msgid "Role"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_field_access__group_id
-msgid "Role the entry applies to"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_grant__group_id
-msgid "Role the permission applies to"
-msgstr ""
-
-#. module: base
-#: model:ir.actions.act_window,name:base.action_groups
-#: model:ir.ui.menu,name:base.menu_groups
-#: model_terms:ir.ui.view,arch_db:base.view_groups_list
-#: model_terms:ir.ui.view,arch_db:base.view_privilege_form
-msgid "Roles"
-msgstr ""
-
-#. module: base
-#: model:crisol.grant,name:base.grant_groups_access_rights
-msgid "Roles for access right managers"
-msgstr ""
-
-#. module: base
-#: model:crisol.grant,name:base.grant_groups_user
-msgid "Roles for users"
 msgstr ""
 
 #. module: base
@@ -21098,13 +21094,14 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_field_access__user_id
 msgid ""
-"User the entry applies to; without role nor user it applies to everyone"
+"User the entry applies to; without group nor user it applies to everyone"
 msgstr ""
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_grant__user_id
 msgid ""
-"User the permission applies to; without role nor user it applies to everyone"
+"User the permission applies to; without group nor user it applies to "
+"everyone"
 msgstr ""
 
 #. module: base
@@ -22098,6 +22095,11 @@ msgid "What the application covers"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_groups__comment
+msgid "What the group is for"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_module_module__summary
 msgid "What the module does"
 msgstr ""
@@ -22105,11 +22107,6 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_res_groups_privilege__description
 msgid "What the privilege gives"
-msgstr ""
-
-#. module: base
-#: model:ir.model.fields,help:base.field_res_groups__comment
-msgid "What the role is for"
 msgstr ""
 
 #. module: base

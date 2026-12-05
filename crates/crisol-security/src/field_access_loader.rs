@@ -9,7 +9,7 @@ use crate::{PermissionSubject, SecurityError};
 
 /// Reads the field access entries of a model that apply to a subject and
 /// resolves one level per field: the user's own entries win over their
-/// roles' entries, which win over everyone's; at the same level the most
+/// groups' entries, which win over everyone's; at the same level the most
 /// permissive wins.
 pub struct FieldAccessLoader;
 

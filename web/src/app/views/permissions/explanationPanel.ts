@@ -14,8 +14,8 @@ import type { IconName } from '../../design/icon/iconSet';
 })
 export class ExplanationPanel {
   readonly explanation = input.required<AccessExplanation>();
-  /** Names of roles and users by id, to name the grants' subjects. */
-  readonly roleNames = input.required<ReadonlyMap<number, string>>();
+  /** Names of groups and users by id, to name the grants' subjects. */
+  readonly groupNames = input.required<ReadonlyMap<number, string>>();
   readonly userNames = input.required<ReadonlyMap<number, string>>();
 
   protected readonly decisionTone = computed<BadgeTone>(() =>
@@ -42,7 +42,7 @@ export class ExplanationPanel {
       return this.userNames().get(grant.user_id) ?? `#${grant.user_id}`;
     }
     if (grant.group_id !== null) {
-      return this.roleNames().get(grant.group_id) ?? `#${grant.group_id}`;
+      return this.groupNames().get(grant.group_id) ?? `#${grant.group_id}`;
     }
     return '';
   }

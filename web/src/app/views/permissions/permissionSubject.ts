@@ -1,7 +1,7 @@
-/** Who a permission or field access entry applies to: a role, a user, or everyone. */
+/** Who a permission or field access entry applies to: a group, a user, or everyone. */
 export interface PermissionSubject {
   key: string;
-  kind: 'everyone' | 'role' | 'user';
+  kind: 'everyone' | 'group' | 'user';
   id: number | null;
   name: string;
 }

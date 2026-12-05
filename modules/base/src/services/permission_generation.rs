@@ -2,7 +2,7 @@ use crisol_orm::sql::SqlStatement;
 use crisol_orm::{ChangeFuture, ChangeObserver, Environment};
 
 /// Grows the generation of `crisol.permission.state` with every change of
-/// roles, users, permissions or field access, in the same
+/// groups, users, permissions or field access, in the same
 /// transaction, so every process drops the rules it compiled before.
 pub struct PermissionGeneration;
 

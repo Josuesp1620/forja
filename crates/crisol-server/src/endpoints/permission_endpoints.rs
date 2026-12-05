@@ -209,7 +209,7 @@ impl PermissionEndpoints {
     }
 
     /// `GET /permissions/privileges`: applications, their privileges and
-    /// the roles each offers, lowest first, for the user form.
+    /// the groups each offers, lowest first, for the user form.
     pub async fn privileges(
         State(state): State<ServerState>,
         headers: HeaderMap,

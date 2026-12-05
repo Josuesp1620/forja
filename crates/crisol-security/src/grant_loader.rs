@@ -10,7 +10,7 @@ pub struct GrantLoader;
 
 impl GrantLoader {
     /// The active grants of a model (and of every model, `*`) that
-    /// apply to the subject: theirs, their roles' and everyone's.
+    /// apply to the subject: theirs, their groups' and everyone's.
     pub async fn for_subject(
         environment: &mut Environment,
         model: &str,

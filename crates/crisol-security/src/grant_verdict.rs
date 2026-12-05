@@ -11,7 +11,7 @@ pub struct GrantVerdict {
     pub operations: Vec<String>,
     pub scope: String,
     pub domain: Option<String>,
-    /// The grant is the user's, one of their roles' or everyone's.
+    /// The grant is the user's, one of their groups' or everyone's.
     pub applies: bool,
     /// The grant names the operation (or `*`).
     pub covers: bool,

@@ -66,7 +66,7 @@
     </record>
     <record id="group_erp_manager" model="res.groups">
         <field name="name">Access Rights</field>
-        <field name="comment">Manage users, roles and permissions</field>
+        <field name="comment">Manage users, groups and permissions</field>
         <field name="privilege_id" ref="res_groups_privilege_administration"/>
         <field name="sequence" type="int">1</field>
         <field name="implied_ids" refs="group_user"/>

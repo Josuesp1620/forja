@@ -3,8 +3,8 @@ use crisol_macros::model;
 
 use super::{Group, User};
 
-/// `crisol.field.access`: hides a field or makes it read-only for a role, a
-/// user or everyone. A user's own entries win over their roles' entries,
+/// `crisol.field.access`: hides a field or makes it read-only for a group, a
+/// user or everyone. A user's own entries win over their groups' entries,
 /// which win over entries for everyone; at the same level the most
 /// permissive wins.
 #[model(
@@ -26,15 +26,15 @@ pub struct FieldPermission {
     #[field(string = "Field", help = "Technical name of the field", required)]
     pub field: String,
     #[field(
-        string = "Role",
-        help = "Role the entry applies to",
+        string = "Group",
+        help = "Group the entry applies to",
         index,
         on_delete = "cascade"
     )]
     pub group_id: Many2one<Group>,
     #[field(
         string = "User",
-        help = "User the entry applies to; without role nor user it applies to everyone",
+        help = "User the entry applies to; without group nor user it applies to everyone",
         index,
         on_delete = "cascade"
     )]

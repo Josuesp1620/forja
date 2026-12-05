@@ -93,6 +93,11 @@ msgid "Access"
 msgstr "Acceso"
 
 #. module: base
+#: model:ir.model,name:base.model_res_groups
+msgid "Access Groups"
+msgstr "Grupos de acceso"
+
+#. module: base
 #: model:ir.actions.act_window,name:base.action_access
 #: model:ir.ui.menu,name:base.menu_access
 #: model:res.groups,name:base.group_erp_manager
@@ -7334,16 +7339,48 @@ msgid "Grosuplje"
 msgstr "Municipalidad del Grosuplje"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_crisol_field_access__group_id
+#: model:ir.model.fields,field_description:base.field_crisol_grant__group_id
+#: model_terms:ir.ui.view,arch_db:base.view_grant_search
+#: model_terms:ir.ui.view,arch_db:base.view_groups_form
+msgid "Group"
+msgstr "Grupo"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_groups__share
 msgid "Group of external users (portal, public)"
 msgstr "Grupo de usuarios externos (portal, público)"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_crisol_field_access__group_id
+msgid "Group the entry applies to"
+msgstr "Grupo al que se aplica"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_crisol_grant__group_id
+msgid "Group the permission applies to"
+msgstr "Grupo al que se aplica el permiso"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_groups
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__group_ids
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__group_ids
 #: model:ir.model.fields,field_description:base.field_res_users__group_ids
+#: model:ir.ui.menu,name:base.menu_groups
+#: model_terms:ir.ui.view,arch_db:base.view_groups_list
+#: model_terms:ir.ui.view,arch_db:base.view_privilege_form
 msgid "Groups"
 msgstr "Grupos"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_groups_access_rights
+msgid "Groups for access right managers"
+msgstr "Grupos para gestores de permisos"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_groups_user
+msgid "Groups for users"
+msgstr "Grupos para usuarios"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_country__country_group_ids
@@ -11116,8 +11153,8 @@ msgstr "Islas de la Línea"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_groups__privilege_id
-msgid "Line of the user form this role is an option of"
-msgstr "Línea de la ficha del usuario de la que este rol es una opción"
+msgid "Line of the user form this group is an option of"
+msgstr "Línea de la ficha del usuario de la que este grupo es una opción"
 
 #. module: base
 #: model:res.country.state,name:base.state_ru_lip
@@ -11880,8 +11917,8 @@ msgstr "Provincia de Manabí"
 
 #. module: base
 #: model:res.groups,comment:base.group_erp_manager
-msgid "Manage users, roles and permissions"
-msgstr "Gestionar usuarios, roles y permisos"
+msgid "Manage users, groups and permissions"
+msgstr "Gestionar usuarios, grupos y permisos"
 
 #. module: base
 #: model:res.country.state,name:base.state_ni_mn
@@ -13487,6 +13524,7 @@ msgstr "Nombre de la aplicación"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_country_group__name
+#: model:ir.model.fields,help:base.field_res_groups__name
 msgid "Name of the group"
 msgstr "Nombre del grupo"
 
@@ -13499,11 +13537,6 @@ msgstr "Nombre de la centésima parte, usado para escribir importes en letras"
 #: model:ir.model.fields,help:base.field_res_partner__name
 msgid "Name of the person or organization"
 msgstr "Nombre de la persona u organización"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_res_groups__name
-msgid "Name of the role"
-msgstr "Nombre del rol"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence__name
@@ -17014,43 +17047,6 @@ msgstr ""
 #: model:res.country.state,name:base.state_th_45
 msgid "Roi Et"
 msgstr "Provincia de Roi Et"
-
-#. module: base
-#: model:ir.model,name:base.model_res_groups
-#: model:ir.model.fields,field_description:base.field_crisol_field_access__group_id
-#: model:ir.model.fields,field_description:base.field_crisol_grant__group_id
-#: model_terms:ir.ui.view,arch_db:base.view_grant_search
-#: model_terms:ir.ui.view,arch_db:base.view_groups_form
-msgid "Role"
-msgstr "Rol"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_field_access__group_id
-msgid "Role the entry applies to"
-msgstr "Rol al que se aplica"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_crisol_grant__group_id
-msgid "Role the permission applies to"
-msgstr "Rol al que se aplica el permiso"
-
-#. module: base
-#: model:ir.actions.act_window,name:base.action_groups
-#: model:ir.ui.menu,name:base.menu_groups
-#: model_terms:ir.ui.view,arch_db:base.view_groups_list
-#: model_terms:ir.ui.view,arch_db:base.view_privilege_form
-msgid "Roles"
-msgstr "Roles"
-
-#. module: base
-#: model:crisol.grant,name:base.grant_groups_access_rights
-msgid "Roles for access right managers"
-msgstr "Roles para gestores de permisos"
-
-#. module: base
-#: model:crisol.grant,name:base.grant_groups_user
-msgid "Roles for users"
-msgstr "Roles para usuarios"
 
 #. module: base
 #: model:res.country,name:base.country_ro
@@ -21393,15 +21389,16 @@ msgstr "Usuario"
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_field_access__user_id
 msgid ""
-"User the entry applies to; without role nor user it applies to everyone"
-msgstr "Usuario al que se aplica; sin rol ni usuario se aplica a todos"
+"User the entry applies to; without group nor user it applies to everyone"
+msgstr "Usuario al que se aplica; sin grupo ni usuario se aplica a todos"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_crisol_grant__user_id
 msgid ""
-"User the permission applies to; without role nor user it applies to everyone"
+"User the permission applies to; without group nor user it applies to "
+"everyone"
 msgstr ""
-"Usuario al que se aplica el permiso; sin rol ni usuario se aplica a todos"
+"Usuario al que se aplica el permiso; sin grupo ni usuario se aplica a todos"
 
 #. module: base
 #: model:res.groups.privilege,name:base.res_groups_privilege_user_type
@@ -22424,6 +22421,11 @@ msgid "What the application covers"
 msgstr "Qué abarca la aplicación"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_groups__comment
+msgid "What the group is for"
+msgstr "Para qué sirve el grupo"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_module_module__summary
 msgid "What the module does"
 msgstr "Qué hace el módulo"
@@ -22432,11 +22434,6 @@ msgstr "Qué hace el módulo"
 #: model:ir.model.fields,help:base.field_res_groups_privilege__description
 msgid "What the privilege gives"
 msgstr "Qué da el privilegio"
-
-#. module: base
-#: model:ir.model.fields,help:base.field_res_groups__comment
-msgid "What the role is for"
-msgstr "Para qué sirve el rol"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_country__name_position

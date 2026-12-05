@@ -12,7 +12,7 @@ use sqlx::{AssertSqlSafe, Executor};
 use super::PartnerReviewModule;
 
 /// A database with `base` (and a test module adding a named permission to
-/// contacts) installed, users and roles made on demand, and
+/// contacts) installed, users and groups made on demand, and
 /// one permission engine shared by every environment, as in the server.
 pub struct PermissionFixture {
     pub pool: PgPool,
@@ -113,7 +113,7 @@ impl PermissionFixture {
         rows[0].get("res_id").and_then(Value::as_integer).unwrap()
     }
 
-    /// A user with the given roles (external identifiers or ids).
+    /// A user with the given groups (external identifiers or ids).
     pub async fn user(
         &self,
         environment: &mut Environment,
@@ -137,7 +137,7 @@ impl PermissionFixture {
             .ids()[0]
     }
 
-    pub async fn role(&self, environment: &mut Environment, name: &str) -> i64 {
+    pub async fn group(&self, environment: &mut Environment, name: &str) -> i64 {
         environment
             .create("res.groups", vec![FieldValues::new().with("name", name)])
             .await

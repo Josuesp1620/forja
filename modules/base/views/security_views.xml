@@ -4,7 +4,7 @@
         <field name="name">res.groups.form</field>
         <field name="model">res.groups</field>
         <field name="arch" type="xml">
-            <form string="Role">
+            <form string="Group">
                 <sheet>
                     <h1><field name="name"/></h1>
                     <group>
@@ -35,7 +35,7 @@
         <field name="name">res.groups.list</field>
         <field name="model">res.groups</field>
         <field name="arch" type="xml">
-            <list string="Roles">
+            <list string="Groups">
                 <field name="privilege_id"/>
                 <field name="name"/>
                 <field name="share"/>
@@ -61,7 +61,7 @@
                     </group>
                     <field name="description"/>
                     <notebook>
-                        <page name="groups" string="Roles">
+                        <page name="groups" string="Groups">
                             <field name="group_ids"/>
                         </page>
                     </notebook>
@@ -143,7 +143,7 @@
                 <filter name="archived" string="Archived" domain='[["active", "=", false]]'/>
                 <group>
                     <filter name="group_model" string="Model" group_by="model"/>
-                    <filter name="group_role" string="Role" group_by="group_id"/>
+                    <filter name="group_group" string="Group" group_by="group_id"/>
                 </group>
             </search>
         </field>

@@ -9,10 +9,10 @@
     />
   </div>
   <div class="flex w-64 max-w-full flex-col gap-1 text-sm text-muted">
-    <span>{{ 'permissions.filterRoles' | transloco }}</span>
+    <span>{{ 'permissions.filterGroups' | transloco }}</span>
     <input
       crisolInput
-      [attr.aria-label]="'permissions.filterRoles' | transloco"
+      [attr.aria-label]="'permissions.filterGroups' | transloco"
       type="search"
       [value]="filter()"
       (input)="filter.set(inputValue($event))"

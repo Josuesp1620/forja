@@ -46,7 +46,7 @@ export class AccessExplain {
   private readonly usersQuery = injectQuery(() =>
     this.recordApi.searchReadQuery('res.users', { domain: [], fields: ['name', 'login'], limit: 2000, offset: 0 }),
   );
-  private readonly rolesQuery = injectQuery(() =>
+  private readonly groupsQuery = injectQuery(() =>
     this.recordApi.searchReadQuery('res.groups', { domain: [], fields: ['name'], limit: 2000, offset: 0 }),
   );
   private readonly modelsQuery = injectQuery(() =>
@@ -63,8 +63,8 @@ export class AccessExplain {
   protected readonly userNames = computed(
     () => new Map((this.usersQuery.data()?.records ?? []).map((record) => [record.id, String(record['name'])])),
   );
-  protected readonly roleNames = computed(
-    () => new Map((this.rolesQuery.data()?.records ?? []).map((record) => [record.id, String(record['name'])])),
+  protected readonly groupNames = computed(
+    () => new Map((this.groupsQuery.data()?.records ?? []).map((record) => [record.id, String(record['name'])])),
   );
   protected readonly userOptions = computed<SelectOption[]>(() =>
     (this.usersQuery.data()?.records ?? []).map((record) => ({

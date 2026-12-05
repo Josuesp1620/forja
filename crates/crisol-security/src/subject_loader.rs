@@ -6,7 +6,7 @@ use sqlx::Row;
 
 use crate::{PermissionSubject, SecurityError, UserContext};
 
-/// Loads the permission subject of a user in one query: roles through
+/// Loads the permission subject of a user in one query: groups through
 /// `implied_ids` and the permission generation.
 pub struct SubjectLoader;
 

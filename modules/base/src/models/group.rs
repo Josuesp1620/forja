@@ -3,20 +3,20 @@ use crisol_macros::model;
 
 use super::{GroupPrivilege, User};
 
-/// `res.groups`: roles. A role implies others (Odoo's `implied_ids`) and may
-/// be one option of a privilege of the user form.
+/// `res.groups`: access groups. A group implies others (Odoo's `implied_ids`)
+/// and may be one option of a privilege of the user form.
 #[model(
     name = "res.groups",
-    description = "Role",
+    description = "Access Groups",
     order = "privilege_id, sequence, name"
 )]
 pub struct Group {
     pub id: i64,
-    #[field(help = "Name of the role", required, translate)]
+    #[field(help = "Name of the group", required, translate)]
     pub name: String,
     #[field(
         string = "Privilege",
-        help = "Line of the user form this role is an option of",
+        help = "Line of the user form this group is an option of",
         index
     )]
     pub privilege_id: Many2one<GroupPrivilege>,
@@ -26,7 +26,7 @@ pub struct Group {
         default = 10
     )]
     pub sequence: i64,
-    #[field(string = "Comment", help = "What the role is for", text, translate)]
+    #[field(string = "Comment", help = "What the group is for", text, translate)]
     pub comment: Option<String>,
     #[field(
         string = "Share Group",

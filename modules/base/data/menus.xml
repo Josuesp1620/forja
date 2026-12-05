@@ -17,8 +17,8 @@
         <field name="res_model">res.users</field>
     </record>
     <record id="action_groups" model="ir.actions.act_window">
-        <field name="name">Roles</field>
-        <field name="path">roles</field>
+        <field name="name">Groups</field>
+        <field name="path">groups</field>
         <field name="res_model">res.groups</field>
     </record>
     <record id="action_privileges" model="ir.actions.act_window">
@@ -175,7 +175,7 @@
         <field name="group_ids" refs="group_erp_manager"/>
     </record>
     <record id="menu_groups" model="ir.ui.menu">
-        <field name="name">Roles</field>
+        <field name="name">Groups</field>
         <field name="parent_id" ref="menu_users_companies"/>
         <field name="action_id" ref="action_groups"/>
         <field name="sequence" type="int">3</field>

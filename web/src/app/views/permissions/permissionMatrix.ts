@@ -26,7 +26,7 @@ interface MatrixCell {
 }
 
 /**
- * Roles × operations of one model, editable: a click gives or takes an operation from the subject's own grant on
+ * Groups × operations of one model, editable: a click gives or takes an operation from the subject's own grant on
  * the model, the scope select changes its records, and restrictions and prohibitions show in their colors.
  */
 @Component({
@@ -65,7 +65,7 @@ export class PermissionMatrix {
       offset: 0,
     }),
   );
-  private readonly rolesQuery = injectQuery(() =>
+  private readonly groupsQuery = injectQuery(() =>
     this.recordApi.searchReadQuery('res.groups', {
       domain: [],
       fields: ['name', 'privilege_id'],
@@ -87,7 +87,7 @@ export class PermissionMatrix {
   private readonly operationsQuery = injectQuery(() => this.permissionApi.operationsQuery(this.model()));
 
   protected readonly loading = computed(
-    () => this.grantsQuery.isPending() || this.operationsQuery.isPending() || this.rolesQuery.isPending(),
+    () => this.grantsQuery.isPending() || this.operationsQuery.isPending() || this.groupsQuery.isPending(),
   );
   protected readonly modelOptions = computed<SelectOption[]>(() =>
     (this.modelsQuery.data()?.records ?? []).map((record) => ({
@@ -107,10 +107,10 @@ export class PermissionMatrix {
   private readonly grants = computed(() => (this.grantsQuery.data()?.records ?? []).map(toGrantRecord));
 
   protected readonly subjects = computed<PermissionSubject[]>(() => {
-    const roles = (this.rolesQuery.data()?.records ?? []).map((record): PermissionSubject => {
+    const groups = (this.groupsQuery.data()?.records ?? []).map((record): PermissionSubject => {
       const privilege = record['privilege_id'];
       const prefix = Array.isArray(privilege) && typeof privilege[1] === 'string' ? `${privilege[1]} / ` : '';
-      return { key: `role:${record.id}`, kind: 'role', id: record.id, name: `${prefix}${String(record['name'])}` };
+      return { key: `group:${record.id}`, kind: 'group', id: record.id, name: `${prefix}${String(record['name'])}` };
     });
     const userNames = new Map(
       (this.usersQuery.data()?.records ?? []).map((record) => [record.id, String(record['name'])]),
@@ -125,7 +125,7 @@ export class PermissionMatrix {
       name: this.transloco.translate('permissions.everyone'),
     };
     const query = this.filter().trim().toLowerCase();
-    return [everyone, ...roles, ...users].filter(
+    return [everyone, ...groups, ...users].filter(
       (subject) =>
         (!this.onlyGranted() || this.grantsOf(subject).length > 0) &&
         (query === '' || subject.name.toLowerCase().includes(query)),
@@ -136,7 +136,7 @@ export class PermissionMatrix {
     return this.grants().filter((grant) =>
       subject.kind === 'everyone'
         ? grant.groupId === null && grant.userId === null
-        : subject.kind === 'role'
+        : subject.kind === 'group'
           ? grant.groupId === subject.id
           : grant.userId === subject.id,
     );
@@ -194,7 +194,7 @@ export class PermissionMatrix {
           name: `${this.model()} · ${subject.name}`,
           model: this.model(),
           operations: operation,
-          ...(subject.kind === 'role' ? { group_id: subject.id } : {}),
+          ...(subject.kind === 'group' ? { group_id: subject.id } : {}),
           ...(subject.kind === 'user' ? { user_id: subject.id } : {}),
         });
         return;

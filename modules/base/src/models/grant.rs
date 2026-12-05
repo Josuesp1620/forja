@@ -3,7 +3,7 @@ use crisol_macros::model;
 
 use super::{Group, User};
 
-/// `crisol.grant`: what a role, a user or everyone may do on a model.
+/// `crisol.grant`: what a group, a user or everyone may do on a model.
 /// Grants of a user are combined with OR; restrictions and prohibitions
 /// are combined with AND and always win (`docs/08-permissions.md`).
 #[model(
@@ -42,15 +42,15 @@ pub struct Grant {
     )]
     pub effect: String,
     #[field(
-        string = "Role",
-        help = "Role the permission applies to",
+        string = "Group",
+        help = "Group the permission applies to",
         index,
         on_delete = "cascade"
     )]
     pub group_id: Many2one<Group>,
     #[field(
         string = "User",
-        help = "User the permission applies to; without role nor user it applies to everyone",
+        help = "User the permission applies to; without group nor user it applies to everyone",
         index,
         on_delete = "cascade"
     )]

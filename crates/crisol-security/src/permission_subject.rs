@@ -1,7 +1,7 @@
 use chrono::NaiveDate;
 use serde_json::{Value as Json, json};
 
-/// Everything permissions depend on for one user on one day: their roles
+/// Everything permissions depend on for one user on one day: their groups
 /// (implied ones included) and the permission generation the rules were
 /// compiled for.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -12,8 +12,8 @@ import { toFieldAccessEntry, type FieldAccessEntry } from './fieldAccessEntry';
 import type { PermissionSubject } from './permissionSubject';
 
 /**
- * Fields × subjects of one model: each cell hides a field, makes it read-only or editable for everyone, a role or
- * a user. The user's own entry wins over their roles', which win over everyone's.
+ * Fields × subjects of one model: each cell hides a field, makes it read-only or editable for everyone, a group or
+ * a user. The user's own entry wins over their groups', which win over everyone's.
  */
 @Component({
   selector: 'crisol-field-matrix',
@@ -32,7 +32,7 @@ export class FieldMatrix {
   private readonly errorDescriber = inject(ErrorDescriber);
 
   protected readonly model = signal('res.partner');
-  protected readonly addedRoleIds = signal<number[]>([]);
+  protected readonly addedGroupIds = signal<number[]>([]);
   protected readonly saving = signal(false);
 
   private readonly modelsQuery = injectQuery(() =>
@@ -44,7 +44,7 @@ export class FieldMatrix {
       offset: 0,
     }),
   );
-  private readonly rolesQuery = injectQuery(() =>
+  private readonly groupsQuery = injectQuery(() =>
     this.recordApi.searchReadQuery('res.groups', { domain: [], fields: ['name'], limit: 2000, offset: 0 }),
   );
   private readonly usersQuery = injectQuery(() =>
@@ -73,8 +73,8 @@ export class FieldMatrix {
       label: this.transloco.translate(`permissions.level.${level}`),
     })),
   );
-  private readonly roleNames = computed(
-    () => new Map((this.rolesQuery.data()?.records ?? []).map((record) => [record.id, String(record['name'])])),
+  private readonly groupNames = computed(
+    () => new Map((this.groupsQuery.data()?.records ?? []).map((record) => [record.id, String(record['name'])])),
   );
   private readonly entries = computed(() => (this.entriesQuery.data()?.records ?? []).map(toFieldAccessEntry));
   protected readonly fields = computed(() =>
@@ -82,9 +82,9 @@ export class FieldMatrix {
       .flatMap(([name, field]) => (field ? [{ name, label: field.string }] : []))
       .sort((left, right) => left.label.localeCompare(right.label)),
   );
-  protected readonly roleOptions = computed<SelectOption[]>(() =>
-    [...this.roleNames()]
-      .filter(([id]) => !this.subjects().some((subject) => subject.kind === 'role' && subject.id === id))
+  protected readonly groupOptions = computed<SelectOption[]>(() =>
+    [...this.groupNames()]
+      .filter(([id]) => !this.subjects().some((subject) => subject.kind === 'group' && subject.id === id))
       .map(([id, name]) => ({ value: String(id), label: name })),
   );
 
@@ -92,20 +92,20 @@ export class FieldMatrix {
     const userNames = new Map(
       (this.usersQuery.data()?.records ?? []).map((record) => [record.id, String(record['name'])]),
     );
-    const roleIds = [
+    const groupIds = [
       ...new Set([
         ...this.entries().flatMap((entry) => (entry.groupId === null ? [] : [entry.groupId])),
-        ...this.addedRoleIds(),
+        ...this.addedGroupIds(),
       ]),
     ];
     const userIds = [...new Set(this.entries().flatMap((entry) => (entry.userId === null ? [] : [entry.userId])))];
     return [
       { key: 'everyone', kind: 'everyone', id: null, name: this.transloco.translate('permissions.everyone') },
-      ...roleIds.map((id): PermissionSubject => ({
-        key: `role:${id}`,
-        kind: 'role',
+      ...groupIds.map((id): PermissionSubject => ({
+        key: `group:${id}`,
+        kind: 'group',
         id,
-        name: this.roleNames().get(id) ?? `#${id}`,
+        name: this.groupNames().get(id) ?? `#${id}`,
       })),
       ...userIds.map((id): PermissionSubject => ({
         key: `user:${id}`,
@@ -123,17 +123,17 @@ export class FieldMatrix {
           entry.field === field &&
           (subject.kind === 'everyone'
             ? entry.groupId === null && entry.userId === null
-            : subject.kind === 'role'
+            : subject.kind === 'group'
               ? entry.groupId === subject.id
               : entry.userId === subject.id),
       ) ?? null
     );
   }
 
-  protected addRole(roleId: string): void {
-    const id = Number(roleId);
+  protected addGroup(groupId: string): void {
+    const id = Number(groupId);
     if (Number.isInteger(id) && id > 0) {
-      this.addedRoleIds.update((ids) => [...ids, id]);
+      this.addedGroupIds.update((ids) => [...ids, id]);
     }
   }
 
@@ -151,7 +151,7 @@ export class FieldMatrix {
           model: this.model(),
           field,
           level,
-          ...(subject.kind === 'role' ? { group_id: subject.id } : {}),
+          ...(subject.kind === 'group' ? { group_id: subject.id } : {}),
           ...(subject.kind === 'user' ? { user_id: subject.id } : {}),
         });
       }

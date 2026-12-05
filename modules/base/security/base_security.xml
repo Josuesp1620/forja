@@ -183,13 +183,13 @@
         <field name="operations">read,write,archive,create,import,unlink</field>
     </record>
     <record id="grant_groups_user" model="crisol.grant">
-        <field name="name">Roles for users</field>
+        <field name="name">Groups for users</field>
         <field name="model">res.groups</field>
         <field name="group_id" ref="group_user"/>
         <field name="operations">read</field>
     </record>
     <record id="grant_groups_access_rights" model="crisol.grant">
-        <field name="name">Roles for access right managers</field>
+        <field name="name">Groups for access right managers</field>
         <field name="model">res.groups</field>
         <field name="group_id" ref="group_erp_manager"/>
         <field name="operations">read,write,archive,create,import,unlink</field>
