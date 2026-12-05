@@ -6,7 +6,7 @@ use forja_core::{
     ModuleGraph,
 };
 
-use super::{AggregateTrigger, ModelSchema, Registry};
+use super::{AggregateTrigger, DefaultsProvider, ModelSchema, Registry};
 use crate::sql::{ConstraintName, SqlIdentifier};
 use crate::{MethodChain, MethodDefinition, MethodHandler, MethodLink, Module};
 
@@ -20,6 +20,7 @@ pub struct RegistryBuilder {
     definitions: Vec<(String, String, String, MethodDefinition)>,
     overrides: Vec<(String, String, String, Arc<dyn MethodHandler>)>,
     constraints: Vec<(String, ConstraintDefinition)>,
+    defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
     errors: Vec<ForjaError>,
 }
 
@@ -86,6 +87,11 @@ impl RegistryBuilder {
         self.constraints.push((model.to_owned(), constraint));
     }
 
+    /// Adds a source of stored defaults (`ir.default`); later modules win.
+    pub fn defaults_provider(&mut self, provider: Arc<dyn DefaultsProvider>) {
+        self.defaults_providers.push(provider);
+    }
+
     fn finish(mut self, order: Vec<String>) -> Result<Registry, ForjaError> {
         if let Some(error) = self.errors.pop() {
             return Err(error);
@@ -102,6 +108,7 @@ impl RegistryBuilder {
             methods,
             aggregate_triggers,
             check_messages,
+            defaults_providers: self.defaults_providers,
             module_order: order,
         })
     }

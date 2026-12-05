@@ -5,7 +5,7 @@ use std::pin::Pin;
 use forja_core::{FieldComputation, FieldDefinition, FieldKind, FieldValues, ForjaError, Value};
 use sqlx::Row;
 
-use super::{ChangePropagator, ConstraintChecker, ValuesValidator};
+use super::{ChangePropagator, ConstraintChecker, DefaultResolver, ValuesValidator};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
@@ -34,10 +34,11 @@ impl CreateExecutor {
             }
             let registry = environment.registry().clone();
             let schema = registry.model(model)?;
+            let defaults = DefaultResolver::prepare(environment, model).await?;
             let mut prepared = Vec::with_capacity(rows.len());
             let mut relational = Vec::with_capacity(rows.len());
             for row in rows {
-                let (row, relations) = Self::prepare(schema, row)?;
+                let (row, relations) = Self::prepare(schema, &defaults, row)?;
                 prepared.push(row);
                 relational.push(relations);
             }
@@ -61,6 +62,7 @@ impl CreateExecutor {
 
     fn prepare(
         schema: &ModelSchema,
+        defaults: &DefaultResolver,
         mut row: FieldValues,
     ) -> Result<(FieldValues, RelationalValues), OrmError> {
         ValuesValidator::check_writable(schema, &row)?;
@@ -86,11 +88,7 @@ impl CreateExecutor {
                 }
             }
         }
-        for field in schema.column_fields() {
-            if let (false, Some(default)) = (row.contains(&field.name), &field.default) {
-                row.insert(&field.name, default.clone());
-            }
-        }
+        defaults.apply(schema, &mut row);
         for field in schema.same_record_computed_fields() {
             if let Some(FieldComputation::SameRecord { computer, .. }) = &field.computation {
                 let value = computer.compute(&row)?;

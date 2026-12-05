@@ -17,5 +17,7 @@ pub use method::{
 };
 pub use module::{Module, ModuleDataFile, ModuleTranslationFile};
 pub use records::{DateGranularity, GroupRow, RecordSet};
-pub use registry::{AggregateTrigger, ModelSchema, Registry, RegistryBuilder};
+pub use registry::{
+    AggregateTrigger, DefaultsFuture, DefaultsProvider, ModelSchema, Registry, RegistryBuilder,
+};
 pub use schema::{SchemaReport, SchemaSynchronizer};

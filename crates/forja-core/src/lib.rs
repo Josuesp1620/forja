@@ -12,8 +12,8 @@ pub mod value;
 pub use domain::{Domain, DomainCondition, DomainOperator, DomainParser};
 pub use error::ForjaError;
 pub use field::{
-    AggregateDefinition, AggregateFunction, FieldComputation, FieldComputer, FieldDefinition,
-    FieldIndex, FieldKind, OnDelete, SelectionOption,
+    AggregateDefinition, AggregateFunction, DynamicDefault, FieldComputation, FieldComputer,
+    FieldDefinition, FieldIndex, FieldKind, OnDelete, SelectionOption,
 };
 pub use model::{
     CheckConstraint, ConstraintDefinition, ModelConstraint, ModelDefinition, ModelExtension,

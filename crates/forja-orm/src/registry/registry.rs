@@ -1,8 +1,9 @@
 use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
 
 use forja_core::ForjaError;
 
-use super::{AggregateTrigger, ModelSchema};
+use super::{AggregateTrigger, DefaultsProvider, ModelSchema};
 use crate::MethodChain;
 
 /// Every model, method chain and trigger of one set of installed modules.
@@ -13,6 +14,7 @@ pub struct Registry {
     pub(crate) aggregate_triggers: HashMap<String, Vec<AggregateTrigger>>,
     /// Message of each SQL check, by its constraint name in the database.
     pub(crate) check_messages: HashMap<String, String>,
+    pub(crate) defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
     pub(crate) module_order: Vec<String>,
 }
 
@@ -53,6 +55,11 @@ impl Registry {
     /// The validation message of a SQL check, from the violated constraint's name.
     pub fn check_message(&self, constraint_name: &str) -> Option<&str> {
         self.check_messages.get(constraint_name).map(String::as_str)
+    }
+
+    /// Sources of stored defaults, in module order.
+    pub fn defaults_providers(&self) -> &[Arc<dyn DefaultsProvider>] {
+        &self.defaults_providers
     }
 
     pub fn module_order(&self) -> &[String] {

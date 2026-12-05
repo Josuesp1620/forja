@@ -16,6 +16,8 @@ pub struct Environment {
     transaction: Transaction<'static, Postgres>,
     user_id: Option<i64>,
     company_ids: Vec<i64>,
+    company_id: Option<i64>,
+    timezone: Option<String>,
     query_count: u64,
 }
 
@@ -29,6 +31,8 @@ impl Environment {
             transaction: pool.begin().await?,
             user_id: None,
             company_ids: Vec::new(),
+            company_id: None,
+            timezone: None,
             query_count: 0,
         })
     }
@@ -43,6 +47,17 @@ impl Environment {
         self
     }
 
+    /// The user's IANA timezone (`America/Lima`, `Europe/Madrid`); dates such
+    /// as `default_today` follow it. Without one, UTC applies.
+    pub fn with_timezone(mut self, timezone: &str) -> Self {
+        self.timezone = Some(timezone.to_owned());
+        self
+    }
+
+    pub fn timezone(&self) -> Option<&str> {
+        self.timezone.as_deref()
+    }
+
     pub fn registry(&self) -> &Arc<Registry> {
         &self.registry
     }
@@ -53,6 +68,18 @@ impl Environment {
 
     pub fn company_ids(&self) -> &[i64] {
         &self.company_ids
+    }
+
+    /// The company the user works in now; without one, the first allowed company.
+    pub fn with_company(mut self, company_id: i64) -> Self {
+        self.company_id = Some(company_id);
+        self
+    }
+
+    /// The current company (`default_company`), see `with_company`.
+    pub fn company_id(&self) -> Option<i64> {
+        self.company_id
+            .or_else(|| self.company_ids.first().copied())
     }
 
     /// Statements executed so far; tests use it as a query budget.

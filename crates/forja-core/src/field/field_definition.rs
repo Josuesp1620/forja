@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use super::{
-    AggregateDefinition, FieldComputation, FieldComputer, FieldIndex, FieldKind, OnDelete,
-    SelectionOption,
+    AggregateDefinition, DynamicDefault, FieldComputation, FieldComputer, FieldIndex, FieldKind,
+    OnDelete, SelectionOption,
 };
 use crate::Value;
 
@@ -20,6 +20,8 @@ pub struct FieldDefinition {
     /// Never sent to AI agents nor exported.
     pub sensitive: bool,
     pub default: Option<Value>,
+    /// A default resolved from the request at create; excludes `default`.
+    pub dynamic_default: Option<DynamicDefault>,
     pub computation: Option<FieldComputation>,
 }
 
@@ -40,6 +42,7 @@ impl FieldDefinition {
             index,
             sensitive: false,
             default: None,
+            dynamic_default: None,
             computation: None,
         }
     }
@@ -169,6 +172,33 @@ impl FieldDefinition {
 
     pub fn default(mut self, value: impl Into<Value>) -> Self {
         self.default = Some(value.into());
+        self.dynamic_default = None;
+        self
+    }
+
+    /// Defaults to the user who creates the record (a many2one to `res.users`).
+    pub fn default_user(self) -> Self {
+        self.dynamic(DynamicDefault::CurrentUser)
+    }
+
+    /// Defaults to the current company of the user who creates the record.
+    pub fn default_company(self) -> Self {
+        self.dynamic(DynamicDefault::CurrentCompany)
+    }
+
+    /// Defaults to today's date when the record is created.
+    pub fn default_today(self) -> Self {
+        self.dynamic(DynamicDefault::Today)
+    }
+
+    /// Defaults to the moment the record is created.
+    pub fn default_now(self) -> Self {
+        self.dynamic(DynamicDefault::Now)
+    }
+
+    fn dynamic(mut self, default: DynamicDefault) -> Self {
+        self.dynamic_default = Some(default);
+        self.default = None;
         self
     }
 
