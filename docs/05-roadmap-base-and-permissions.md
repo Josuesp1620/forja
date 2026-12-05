@@ -49,18 +49,18 @@ Global data lives in `base`; what only one country needs (codes, fields, its lan
 
 Described in `docs/08-permissions.md`.
 
-- [x] Roles (`res.groups`) and privileges by application (`res.groups.privilege`), Odoo 19/20 compatible.
-- [x] Grants to roles or users, with operations (read, create, write, unlink, archive, export, import, print and module actions).
-- [x] Scopes: all, company, own, team, shared, related document; validated custom domains.
+- [x] Groups (`res.groups`) and privileges by application (`res.groups.privilege`), Odoo 19/20 compatible.
+- [x] Grants to groups or users, with operations (read, create, write, unlink, archive, export, import, print and module actions).
+- [x] Scopes: all, company, own, related document; validated custom domains.
 - [x] Explicit restrictions that always win.
-- [x] Field access: hidden, read-only, editable, per role or user.
+- [x] Field access: hidden, read-only, editable, per group or user.
 - [x] Named action permissions; buttons hidden automatically.
-- [x] Conditions and limits with approvals.
-- [x] Validity windows and delegation.
 - [x] Compiled, cached SQL predicate per user and model.
 - [x] Explain ("why") and simulate user; permission change history.
 - [x] Import from Odoo `ir.model.access`, `ir.rule` and `ir.access`.
-- [x] Web client: permission matrix, field matrix, approvals inbox, explain, user form with privileges.
+- [x] Web client: permission matrix, field matrix, explain, user form with privileges.
+
+Approvals, conditions, delegations, validity windows, teams and shared records were built and then removed to keep the engine small.
 
 ## Phase 2.4 · Base models and screens
 
