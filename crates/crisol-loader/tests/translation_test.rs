@@ -286,11 +286,19 @@ fn export_lists_labels_records_view_terms_and_code_messages() {
     );
     assert_eq!(
         entry("Internal note").references,
-        [PoReference::model(
-            "ir.model.fields",
-            "field_description",
-            "partner_note.field_res_partner__x_note"
-        )]
+        [
+            PoReference::model(
+                "ir.model.fields",
+                "field_description",
+                "partner_note.field_res_partner__x_note"
+            ),
+            PoReference::model(
+                "ir.model.fields",
+                "field_description",
+                "partner_note.field_res_users__x_note"
+            )
+        ],
+        "users show the fields added to contacts"
     );
     assert_eq!(
         entry("Write a note").references,
@@ -316,7 +324,7 @@ fn export_lists_labels_records_view_terms_and_code_messages() {
         !template.contains("Not mine") && !template.contains("City"),
         "{template}"
     );
-    assert!(template.contains("#: model:ir.model.fields,field_description:partner_note.field_res_partner__x_note\nmsgid \"Internal note\"\nmsgstr \"\"\n"));
+    assert!(template.contains("#: model:ir.model.fields,field_description:partner_note.field_res_partner__x_note\n#: model:ir.model.fields,field_description:partner_note.field_res_users__x_note\nmsgid \"Internal note\"\nmsgstr \"\"\n"));
 
     let spanish =
         TranslationExporter::export(&registry, &modules, "partner_note", &code_terms, Some("es"))

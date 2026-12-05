@@ -1,5 +1,6 @@
 use chrono::{Duration, Utc};
-use crisol_core::{Domain, DomainOperator, FieldValues, Value};
+use crisol_core::{Domain, DomainOperator, FieldKind, FieldValues, Value};
+use crisol_orm::sql::{SqlParameters, SqlStatement};
 use crisol_orm::{Environment, SearchOptions};
 use serde_json::json;
 
@@ -51,8 +52,28 @@ impl Authenticator {
         environment
             .create(Self::SESSION_MODEL, vec![session])
             .await?;
+        Self::record_login(environment, user_id).await?;
         let context = UserContextLoader::load(environment, user_id).await?;
         Ok((token, context))
+    }
+
+    /// The login log (`res.users.log`, created by the user who logged in)
+    /// and the user's `login_date`, in one statement.
+    async fn record_login(
+        environment: &mut Environment,
+        user_id: i64,
+    ) -> Result<(), SecurityError> {
+        let mut parameters = SqlParameters::new();
+        let user = parameters.push_value(&FieldKind::Integer, &Value::Integer(user_id))?;
+        let sql = format!(
+            "WITH logged AS (INSERT INTO res_users_log (create_uid, create_date, write_uid, write_date) \
+                 VALUES ({user}, now(), {user}, now()) RETURNING create_date) \
+             UPDATE res_users SET login_date = (SELECT create_date FROM logged) WHERE id = {user}"
+        );
+        environment
+            .execute(SqlStatement::new(sql, parameters))
+            .await?;
+        Ok(())
     }
 
     pub async fn resolve(

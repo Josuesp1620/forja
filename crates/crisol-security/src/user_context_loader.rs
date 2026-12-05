@@ -11,6 +11,8 @@ pub struct UserContextLoader;
 
 impl UserContextLoader {
     pub const USER_MODEL: &'static str = "res.users";
+    /// The language of users whose contact has none.
+    pub const DEFAULT_LANGUAGE: &'static str = "en_US";
 
     pub async fn load(
         environment: &mut Environment,
@@ -54,7 +56,9 @@ impl UserContextLoader {
             user_id,
             name: text("name"),
             login: text("login"),
-            lang: text("lang"),
+            lang: Some(text("lang"))
+                .filter(|lang| !lang.is_empty())
+                .unwrap_or_else(|| Self::DEFAULT_LANGUAGE.to_owned()),
             company_id,
             company_ids,
             group_ids,

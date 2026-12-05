@@ -8,7 +8,7 @@ use crate::models::{
     CurrencyRate, ExternalIdentifier, FieldPermission, Grant, Group, GroupPrivilege,
     InstalledModule, Language, Menu, ModuleCategory, ModuleDependency, Partner, PartnerBank,
     PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
-    ReflectedSelection, Sequence, SequenceDateRange, Session, User, View, WindowAction,
+    ReflectedSelection, Sequence, SequenceDateRange, Session, User, UserLog, View, WindowAction,
 };
 
 use crate::services::PermissionGeneration;
@@ -62,6 +62,7 @@ impl Module for BaseModule {
         registry.model(GroupPrivilege::definition());
         registry.model(Group::definition());
         registry.model(User::definition());
+        registry.model(UserLog::definition());
         registry.model(Grant::definition());
         registry.model(FieldPermission::definition());
         registry.model(PermissionState::definition());

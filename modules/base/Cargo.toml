@@ -18,5 +18,6 @@ sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "r
 
 [dev-dependencies]
 crisol-loader = { path = "../../crates/crisol-loader" }
+crisol-security = { path = "../../crates/crisol-security" }
 crisol-views = { path = "../../crates/crisol-views" }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }

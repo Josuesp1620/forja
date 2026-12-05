@@ -71,6 +71,7 @@ msgstr "Industrias para usuarios"
 #. module: base
 #: model:ir.model,name:base.model_res_partner_industry
 #: model:ir.model.fields,field_description:base.field_res_partner__industry_id
+#: model:ir.model.fields,field_description:base.field_res_users__industry_id
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_form
 #: model_terms:ir.ui.view,arch_db:base.res_partner_industry_view_tree
 msgid "Industry"
@@ -104,6 +105,7 @@ msgstr "Buscar industria del contacto"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner__industry_id
+#: model:ir.model.fields,help:base.field_res_users__industry_id
 msgid "Sector the company works in"
 msgstr "Industria en la que trabaja la compañía"
 
@@ -121,6 +123,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__vat
 #: model:ir.model.fields,field_description:base.field_res_partner__vat
+#: model:ir.model.fields,field_description:base.field_res_users__vat
 msgid "Tax ID"
 msgstr "Identificación fiscal"
 

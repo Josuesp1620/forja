@@ -510,6 +510,7 @@ dependencies = [
  "crisol-loader",
  "crisol-macros",
  "crisol-orm",
+ "crisol-security",
  "crisol-views",
  "rust_decimal",
  "serde_json",
