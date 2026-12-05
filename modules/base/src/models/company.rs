@@ -1,4 +1,4 @@
-use crisol_core::typed::Many2one;
+use crisol_core::typed::{Image, Many2one};
 use crisol_macros::model;
 
 use super::{Country, Currency};
@@ -17,4 +17,13 @@ pub struct Company {
     pub currency_id: Many2one<Currency>,
     #[field(string = "Country", help = "Country of the company")]
     pub country_id: Many2one<Country>,
+    #[field(
+        string = "Company Logo",
+        help = "Logo of the company, scaled to 1920 pixels at most",
+        max_width = 1920,
+        max_height = 1920
+    )]
+    pub logo: Option<Image>,
+    #[field(string = "Logo Web", related = "logo", store, max_width = 180)]
+    pub logo_web: Option<Image>,
 }

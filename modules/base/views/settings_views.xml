@@ -6,6 +6,7 @@
         <field name="arch" type="xml">
             <form string="User">
                 <sheet>
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
                     <h1><field name="name"/></h1>
                     <group>
                         <group name="access">
@@ -34,6 +35,7 @@
         <field name="model">res.users</field>
         <field name="arch" type="xml">
             <list string="Users">
+                <field name="image_128" widget="image"/>
                 <field name="name"/>
                 <field name="login"/>
                 <field name="company_id"/>
@@ -48,6 +50,7 @@
         <field name="arch" type="xml">
             <form string="Company">
                 <sheet>
+                    <field name="logo" widget="image" class="oe_avatar"/>
                     <h1><field name="name"/></h1>
                     <group>
                         <group name="legal">

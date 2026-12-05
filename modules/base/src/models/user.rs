@@ -1,4 +1,4 @@
-use crisol_core::typed::{Many2many, Many2one};
+use crisol_core::typed::{Image, Many2many, Many2one};
 use crisol_macros::model;
 
 use super::{Company, Group, Partner};
@@ -57,4 +57,14 @@ pub struct User {
         comodel_column = "gid"
     )]
     pub group_ids: Many2many<Group>,
+    #[field(string = "Image", related = "partner_id.image_1920")]
+    pub image_1920: Option<Image>,
+    #[field(string = "Image 1024", related = "partner_id.image_1024")]
+    pub image_1024: Option<Image>,
+    #[field(string = "Image 512", related = "partner_id.image_512")]
+    pub image_512: Option<Image>,
+    #[field(string = "Image 256", related = "partner_id.image_256")]
+    pub image_256: Option<Image>,
+    #[field(string = "Image 128", related = "partner_id.image_128")]
+    pub image_128: Option<Image>,
 }

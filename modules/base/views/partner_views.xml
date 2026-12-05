@@ -6,6 +6,7 @@
         <field name="arch" type="xml">
             <form string="Contact">
                 <sheet>
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
                     <h1><field name="name" placeholder="Name"/></h1>
                     <group name="main">
                         <group name="identity">
@@ -37,6 +38,7 @@
         <field name="model">res.partner</field>
         <field name="arch" type="xml">
             <list string="Contacts">
+                <field name="image_128" widget="image"/>
                 <field name="name"/>
                 <field name="email"/>
                 <field name="phone"/>
@@ -52,6 +54,7 @@
         <field name="model">res.partner</field>
         <field name="arch" type="xml">
             <kanban>
+                <field name="image_128"/>
                 <field name="name"/>
                 <field name="email"/>
                 <field name="phone"/>
