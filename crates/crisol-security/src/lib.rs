@@ -1,6 +1,8 @@
 //! Authentication, sessions and the permission engine (`docs/08-permissions.md`).
 
+mod access_explanation;
 mod authenticator;
+mod condition_verdict;
 mod domain_placeholders;
 mod field_access_loader;
 mod grant_compiler;
@@ -8,10 +10,12 @@ mod grant_condition_row;
 mod grant_loader;
 mod grant_row;
 mod grant_validator;
+mod grant_verdict;
 mod model_permissions;
 mod password_digest;
 mod permission_cache;
 mod permission_engine;
+mod permission_explainer;
 mod permission_policy;
 mod permission_subject;
 mod predicate_algebra;
@@ -21,7 +25,9 @@ mod subject_loader;
 mod user_context;
 mod user_context_loader;
 
+pub use access_explanation::AccessExplanation;
 pub use authenticator::Authenticator;
+pub use condition_verdict::ConditionVerdict;
 pub use domain_placeholders::DomainPlaceholders;
 pub use field_access_loader::FieldAccessLoader;
 pub use grant_compiler::GrantCompiler;
@@ -29,10 +35,12 @@ pub use grant_condition_row::GrantConditionRow;
 pub use grant_loader::GrantLoader;
 pub use grant_row::GrantRow;
 pub use grant_validator::GrantValidator;
+pub use grant_verdict::GrantVerdict;
 pub use model_permissions::ModelPermissions;
 pub use password_digest::PasswordDigest;
 pub use permission_cache::PermissionCache;
 pub use permission_engine::PermissionEngine;
+pub use permission_explainer::PermissionExplainer;
 pub use permission_policy::PermissionPolicy;
 pub use permission_subject::PermissionSubject;
 pub use predicate_algebra::PredicateAlgebra;
