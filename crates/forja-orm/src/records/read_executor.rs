@@ -1,14 +1,15 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use forja_core::{FieldDefinition, FieldKind, FieldValues, Value};
+use forja_core::{FieldDefinition, FieldKind, FieldValues, RelatedField, Value};
 use sqlx::Row;
 
 use super::CompanyRule;
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
-/// Reads records: one SELECT for the columns plus one per x2many field.
-/// Only requested fields are loaded; there is no implicit prefetch.
+/// Reads records: one SELECT for the columns plus one per x2many field and
+/// one per related hop. Only requested fields are loaded; there is no
+/// implicit prefetch.
 pub struct ReadExecutor;
 
 impl ReadExecutor {
@@ -35,22 +36,60 @@ impl ReadExecutor {
         }
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
-        let fields: Vec<&FieldDefinition> = if field_names.is_empty() {
-            schema.fields().iter().collect()
+        let fields: Vec<FieldDefinition> = if field_names.is_empty() {
+            schema.fields().to_vec()
         } else {
             field_names
                 .iter()
-                .map(|name| schema.field(name))
+                .map(|name| schema.field(name).cloned())
                 .collect::<Result<_, _>>()?
         };
-        let columns: Vec<&FieldDefinition> = fields
+        let records = Self::read_fields(environment, model, ids, &fields).await?;
+        Ok(ids
             .iter()
-            .copied()
+            .filter_map(|id| records.get(id).cloned())
+            .collect())
+    }
+
+    /// Reads field definitions by id: one SELECT for the columns, one per
+    /// x2many field and, for related fields, one per hop shared by every
+    /// field that follows the same many2one.
+    async fn read_fields(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+        fields: &[FieldDefinition],
+    ) -> Result<HashMap<i64, FieldValues>, OrmError> {
+        let registry = environment.registry().clone();
+        let schema = registry.model(model)?;
+        let mut columns: Vec<&FieldDefinition> = fields
+            .iter()
             .filter(|field| field.has_column() && field.name != ModelSchema::ID)
             .collect();
+        let related: Vec<&FieldDefinition> = fields
+            .iter()
+            .filter(|field| field.is_related_through_path())
+            .collect();
+        let mut hidden_links = Vec::new();
+        for field in &related {
+            let link = field.related.as_ref().map_or("", |related| related.link());
+            if !columns.iter().any(|column| column.name == link) {
+                columns.push(schema.field(link)?);
+                hidden_links.push(link.to_owned());
+            }
+        }
         let mut records = Self::read_columns(environment, schema, ids, &columns).await?;
-        for field in fields.iter().filter(|field| !field.has_column()) {
+        for field in fields
+            .iter()
+            .filter(|field| !field.has_column() && !field.is_related_through_path())
+        {
             Self::read_relation(environment, field, ids, &mut records).await?;
+        }
+        Self::read_related(environment, schema, &related, &mut records).await?;
+        for record in records.values_mut() {
+            for link in &hidden_links {
+                record.remove(link);
+            }
         }
         let missing: Vec<i64> = ids
             .iter()
@@ -63,10 +102,93 @@ impl ReadExecutor {
                 ids: missing,
             });
         }
-        Ok(ids
-            .iter()
-            .filter_map(|id| records.get(id).cloned())
-            .collect())
+        Ok(records)
+    }
+
+    /// Follows the first hop of each related field, grouped by many2one, and
+    /// reads the rest of the path on the linked records in one batch.
+    async fn read_related(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        related: &[&FieldDefinition],
+        records: &mut HashMap<i64, FieldValues>,
+    ) -> Result<(), OrmError> {
+        let mut by_link: BTreeMap<&str, Vec<&FieldDefinition>> = BTreeMap::new();
+        for field in related {
+            if let Some(path) = &field.related {
+                by_link.entry(path.link()).or_default().push(field);
+            }
+        }
+        for (link, group) in by_link {
+            let Some(comodel) = schema.field(link)?.kind.comodel() else {
+                continue;
+            };
+            let targets: Vec<i64> = records
+                .values()
+                .filter_map(|record| record.get(link).and_then(Value::as_integer))
+                .collect::<BTreeSet<i64>>()
+                .into_iter()
+                .collect();
+            let remainders: Vec<FieldDefinition> = group
+                .iter()
+                .map(|field| Self::remainder(environment, comodel, field))
+                .collect::<Result<_, _>>()?;
+            let mut unique: Vec<FieldDefinition> = Vec::with_capacity(remainders.len());
+            for remainder in &remainders {
+                if !unique.iter().any(|known| known.name == remainder.name) {
+                    unique.push(remainder.clone());
+                }
+            }
+            let linked = if targets.is_empty() {
+                HashMap::new()
+            } else {
+                Box::pin(Self::read_fields(environment, comodel, &targets, &unique)).await?
+            };
+            for record in records.values_mut() {
+                let target = record
+                    .get(link)
+                    .and_then(Value::as_integer)
+                    .and_then(|id| linked.get(&id));
+                for (field, remainder) in group.iter().zip(&remainders) {
+                    let value = match target.and_then(|values| values.get(&remainder.name)) {
+                        Some(value) => value.clone(),
+                        None if field.kind.has_column() => Value::Null,
+                        None => Value::Ids(Vec::new()),
+                    };
+                    record.insert(&field.name, value);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// The field to read on the linked model: the last field itself, or a
+    /// related field over the rest of the path.
+    fn remainder(
+        environment: &Environment,
+        comodel: &str,
+        field: &FieldDefinition,
+    ) -> Result<FieldDefinition, OrmError> {
+        let rest = field
+            .related
+            .as_ref()
+            .map(|related| related.path[1..].to_vec())
+            .unwrap_or_default();
+        if let [single] = rest.as_slice() {
+            return Ok(environment
+                .registry()
+                .model(comodel)?
+                .field(single)?
+                .clone());
+        }
+        let mut remainder = field.clone();
+        remainder.name = rest.join(".");
+        remainder.related = Some(RelatedField {
+            path: rest,
+            stored: false,
+            delegated_through: None,
+        });
+        Ok(remainder)
     }
 
     async fn read_columns(

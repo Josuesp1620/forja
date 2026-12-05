@@ -9,7 +9,8 @@ use crate::{ModelSchema, OrmError, Registry};
 
 /// Compiles a domain into a SQL condition with bound parameters.
 /// Relations become `IN (SELECT ...)` or `EXISTS (...)` subqueries that the
-/// planner handles well; there is no implicit join explosion.
+/// planner handles well; there is no implicit join explosion. Related and
+/// delegated fields compile through their path: `link IN (SELECT ...)`.
 pub struct DomainCompiler<'a> {
     registry: &'a Registry,
     parameters: &'a mut SqlParameters,
@@ -69,6 +70,16 @@ impl<'a> DomainCompiler<'a> {
         condition: &DomainCondition,
     ) -> Result<String, OrmError> {
         let field = schema.field(&condition.path[0])?;
+        if let Some(related) = field.related.as_ref().filter(|related| !related.stored) {
+            let mut path = related.path.clone();
+            path.extend(condition.path[1..].iter().cloned());
+            let through_path = DomainCondition {
+                path,
+                operator: condition.operator,
+                value: condition.value.clone(),
+            };
+            return self.condition(schema, alias, &through_path);
+        }
         if condition.path.len() > 1 {
             let rest = DomainCondition {
                 path: condition.path[1..].to_vec(),

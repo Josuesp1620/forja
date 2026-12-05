@@ -6,7 +6,8 @@ use forja_core::{FieldComputation, FieldDefinition, FieldKind, FieldValues, Forj
 use sqlx::Row;
 
 use super::{
-    ChangePropagator, ConstraintChecker, DefaultResolver, ValuesNormalizer, ValuesValidator,
+    ChangePropagator, ConstraintChecker, DefaultResolver, RelatedValues, ValuesNormalizer,
+    ValuesValidator, WriteExecutor,
 };
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, ModelSchema, OrmError};
@@ -38,10 +39,16 @@ impl CreateExecutor {
             let schema = registry.model(model)?;
             let defaults = DefaultResolver::prepare(environment, model).await?;
             let normalizer = ValuesNormalizer::new();
-            let mut prepared = Vec::with_capacity(rows.len());
-            let mut relational = Vec::with_capacity(rows.len());
+            let mut normalized = Vec::with_capacity(rows.len());
+            let mut forwarded = Vec::with_capacity(rows.len());
             for mut row in rows {
                 normalizer.normalize(environment, schema, &mut row).await?;
+                forwarded.push(RelatedValues::split(schema, &mut row)?);
+                normalized.push(row);
+            }
+            let mut prepared = Vec::with_capacity(normalized.len());
+            let mut relational = Vec::with_capacity(normalized.len());
+            for row in normalized {
                 let (row, relations) = Self::prepare(schema, &defaults, row)?;
                 prepared.push(row);
                 relational.push(relations);
@@ -50,6 +57,7 @@ impl CreateExecutor {
             for batch in prepared.chunks(Self::BATCH_SIZE) {
                 ids.extend(Self::insert(environment, schema, batch).await?);
             }
+            Self::write_linked(environment, schema, &prepared, forwarded).await?;
             Self::link_many2many(environment, schema, &ids, &relational).await?;
             Self::create_children(environment, schema, &ids, relational).await?;
             let changed: BTreeSet<String> = schema
@@ -155,6 +163,36 @@ impl CreateExecutor {
             .iter()
             .map(|row| row.try_get::<i64, _>(0).map_err(OrmError::from))
             .collect()
+    }
+
+    /// Writes the related values of the new rows on the records their links
+    /// point to, one write per distinct set of values.
+    async fn write_linked(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        rows: &[FieldValues],
+        forwarded: Vec<BTreeMap<String, FieldValues>>,
+    ) -> Result<(), OrmError> {
+        let mut groups: Vec<(String, FieldValues, Vec<i64>)> = Vec::new();
+        for (row, linked) in rows.iter().zip(forwarded) {
+            for (link, values) in linked {
+                let Some(target) = row.get(&link).and_then(Value::as_integer) else {
+                    continue;
+                };
+                match groups.iter_mut().find(|(known_link, known_values, _)| {
+                    known_link == &link && known_values == &values
+                }) {
+                    Some((_, _, targets)) => targets.push(target),
+                    None => groups.push((link, values, vec![target])),
+                }
+            }
+        }
+        for (link, values, targets) in groups {
+            if let Some(comodel) = schema.field(&link)?.kind.comodel() {
+                WriteExecutor::write(environment, comodel, &targets, values).await?;
+            }
+        }
+        Ok(())
     }
 
     async fn link_many2many(

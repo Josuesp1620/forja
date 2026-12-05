@@ -48,7 +48,7 @@ impl ValuesValidator {
     pub fn check_required(schema: &ModelSchema, values: &FieldValues) -> Result<(), ForjaError> {
         let missing = schema
             .column_fields()
-            .filter(|field| field.required && !field.is_computed())
+            .filter(|field| field.required && !field.is_computed() && field.related.is_none())
             .find(|field| values.get(&field.name).is_none_or(Value::is_null));
         match missing {
             Some(field) => Err(ForjaError::Validation(format!(

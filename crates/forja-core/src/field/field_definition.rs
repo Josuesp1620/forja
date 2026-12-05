@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use super::{
     AggregateDefinition, DynamicDefault, FieldComputation, FieldComputer, FieldIndex, FieldKind,
-    OnDelete, SelectionOption,
+    OnDelete, RelatedField, SelectionOption,
 };
 use crate::Value;
 
@@ -25,6 +25,8 @@ pub struct FieldDefinition {
     /// A default resolved from the request at create; excludes `default`.
     pub dynamic_default: Option<DynamicDefault>,
     pub computation: Option<FieldComputation>,
+    /// Value taken through a path of many2one fields, see `RelatedField`.
+    pub related: Option<RelatedField>,
 }
 
 impl FieldDefinition {
@@ -50,6 +52,7 @@ impl FieldDefinition {
             default: None,
             dynamic_default: None,
             computation: None,
+            related: None,
         }
     }
 
@@ -270,8 +273,36 @@ impl FieldDefinition {
         self
     }
 
+    /// Takes its value through `path` (`"partner_id.lang"`). Not stored unless
+    /// `store()` is called; writable when the path is a single many2one hop.
+    pub fn related(mut self, path: &str) -> Self {
+        self.related = Some(RelatedField::new(path));
+        self
+    }
+
+    /// Keeps a related field in its own column, refreshed when the source changes.
+    pub fn store(mut self) -> Self {
+        if let Some(related) = &mut self.related {
+            related.stored = true;
+        }
+        self
+    }
+
+    /// Whether the field owns a column in the model's table.
     pub fn has_column(&self) -> bool {
-        self.kind.has_column()
+        self.kind.has_column() && self.related.as_ref().is_none_or(|related| related.stored)
+    }
+
+    /// A related field read through its path instead of a column of its own.
+    pub fn is_related_through_path(&self) -> bool {
+        self.related.as_ref().is_some_and(|related| !related.stored)
+    }
+
+    /// A parent field seen on a child model through delegation inheritance.
+    pub fn is_delegated(&self) -> bool {
+        self.related
+            .as_ref()
+            .is_some_and(|related| related.delegated_through.is_some())
     }
 
     pub fn is_computed(&self) -> bool {

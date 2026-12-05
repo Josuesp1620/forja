@@ -6,7 +6,7 @@ use forja_core::{
     ModuleGraph,
 };
 
-use super::{AggregateTrigger, DefaultsProvider, ModelSchema, Registry};
+use super::{AggregateTrigger, DefaultsProvider, ModelSchema, Registry, RelatedResolver};
 use crate::sql::{ConstraintName, SqlIdentifier};
 use crate::{MethodChain, MethodDefinition, MethodHandler, MethodLink, Module};
 
@@ -98,8 +98,9 @@ impl RegistryBuilder {
         }
         self.apply_extensions()?;
         self.apply_constraints()?;
-        self.resolve_record_names()?;
         Self::validate_relations(&self.models)?;
+        RelatedResolver::resolve(&mut self.models)?;
+        self.resolve_record_names()?;
         Self::validate_constraints(&self.models)?;
         let check_messages = Self::check_messages(&self.models)?;
         let aggregate_triggers = Self::aggregate_triggers(&self.models)?;

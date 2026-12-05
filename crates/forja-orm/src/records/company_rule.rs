@@ -19,9 +19,9 @@ impl CompanyRule {
         parameters: &mut SqlParameters,
     ) -> Result<Option<String>, OrmError> {
         let applies = !company_ids.is_empty()
-            && schema
-                .field(ModelSchema::COMPANY_ID)
-                .is_ok_and(|field| matches!(field.kind, FieldKind::Many2one { .. }));
+            && schema.field(ModelSchema::COMPANY_ID).is_ok_and(|field| {
+                matches!(field.kind, FieldKind::Many2one { .. }) && field.has_column()
+            });
         if !applies {
             return Ok(None);
         }

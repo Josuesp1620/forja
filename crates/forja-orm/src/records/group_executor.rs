@@ -28,6 +28,12 @@ impl GroupExecutor {
             None => (group_by, None),
         };
         let field = schema.field(field_name)?;
+        if !field.has_column() {
+            return Err(ForjaError::InvalidDomain(format!(
+                "cannot group by `{field_name}`, it has no column"
+            ))
+            .into());
+        }
         let mut parameters = SqlParameters::new();
         let mut column = SqlIdentifier::qualified(SearchExecutor::ALIAS, field_name)?;
         if field.translate {

@@ -7,6 +7,7 @@ mod field_definition;
 mod field_index;
 mod field_kind;
 mod on_delete;
+mod related_field;
 mod selection_option;
 
 pub use aggregate_definition::AggregateDefinition;
@@ -18,4 +19,5 @@ pub use field_definition::FieldDefinition;
 pub use field_index::FieldIndex;
 pub use field_kind::FieldKind;
 pub use on_delete::OnDelete;
+pub use related_field::RelatedField;
 pub use selection_option::SelectionOption;

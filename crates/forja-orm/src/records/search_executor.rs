@@ -29,13 +29,15 @@ impl SearchExecutor {
             &mut parameters,
         )?;
         let language = environment.language().to_owned();
-        let order = OrderClause::new(&mut parameters, &language).compile(
+        let mut order_clause = OrderClause::new(&registry, &mut parameters, &language);
+        let order = order_clause.compile(
             schema,
             Self::ALIAS,
             options.order.as_deref().unwrap_or(&schema.order),
         )?;
+        let joins = order_clause.joins();
         let mut sql = format!(
-            "SELECT {}.\"id\" FROM {} {} WHERE {condition} ORDER BY {order}",
+            "SELECT {}.\"id\" FROM {} {}{joins} WHERE {condition} ORDER BY {order}",
             Self::ALIAS,
             SqlIdentifier::quote(&schema.table)?,
             Self::ALIAS

@@ -13,7 +13,7 @@ pub use domain::{Domain, DomainCondition, DomainOperator, DomainParser};
 pub use error::ForjaError;
 pub use field::{
     AggregateDefinition, AggregateFunction, DynamicDefault, FieldComputation, FieldComputer,
-    FieldDefinition, FieldIndex, FieldKind, OnDelete, SelectionOption,
+    FieldDefinition, FieldIndex, FieldKind, OnDelete, RelatedField, SelectionOption,
 };
 pub use model::{
     CheckConstraint, ConstraintDefinition, ModelConstraint, ModelDefinition, ModelExtension,

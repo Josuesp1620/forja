@@ -1,20 +1,32 @@
 use std::collections::{BTreeSet, HashMap};
+use std::future::Future;
+use std::pin::Pin;
 
 use forja_core::{FieldKind, FieldValues, ForjaError, Value};
 
 use super::{
-    ChangePropagator, CompanyRule, ConstraintChecker, CreateExecutor, ValuesNormalizer,
-    ValuesValidator,
+    ChangePropagator, CompanyRule, ConstraintChecker, CreateExecutor, RelatedValues,
+    ValuesNormalizer, ValuesValidator,
 };
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
 use crate::{Environment, ModelSchema, OrmError};
 
 /// Writes the same values on many records: one UPDATE for the columns, then
-/// many2many replacement, new one2many children and change propagation.
+/// many2many replacement, new one2many children, related and delegated values
+/// on the linked records, and change propagation.
 pub struct WriteExecutor;
 
 impl WriteExecutor {
-    pub async fn write(
+    pub fn write<'a>(
+        environment: &'a mut Environment,
+        model: &'a str,
+        ids: &'a [i64],
+        values: FieldValues,
+    ) -> Pin<Box<dyn Future<Output = Result<(), OrmError>> + Send + 'a>> {
+        Box::pin(Self::write_records(environment, model, ids, values))
+    }
+
+    async fn write_records(
         environment: &mut Environment,
         model: &str,
         ids: &[i64],
@@ -31,6 +43,7 @@ impl WriteExecutor {
             .normalize(environment, schema, &mut values)
             .await?;
         let changed: BTreeSet<String> = values.field_names().map(str::to_owned).collect();
+        let forwarded = RelatedValues::split(schema, &mut values)?;
         let mut previous_parents = HashMap::new();
         for trigger in registry.aggregate_triggers(model) {
             if values.contains(&trigger.inverse_field) {
@@ -54,6 +67,9 @@ impl WriteExecutor {
         for (field_name, value) in relations {
             Self::write_relation(environment, schema, ids, &field_name, value).await?;
         }
+        for (link, linked_values) in forwarded {
+            Self::write_linked(environment, schema, ids, &link, linked_values).await?;
+        }
         ChangePropagator::propagate(
             environment,
             model,
@@ -64,6 +80,23 @@ impl WriteExecutor {
         )
         .await?;
         ConstraintChecker::check(environment, model, ids, Some(&changed)).await
+    }
+
+    /// Writes related and delegated values on the records the link points to:
+    /// one query for the distinct links, then one write on the linked model.
+    async fn write_linked(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        ids: &[i64],
+        link: &str,
+        values: FieldValues,
+    ) -> Result<(), OrmError> {
+        let Some(comodel) = schema.field(link)?.kind.comodel() else {
+            return Ok(());
+        };
+        let targets =
+            ChangePropagator::current_parents(environment, &schema.name, link, ids).await?;
+        Self::write(environment, comodel, &targets, values).await
     }
 
     async fn update_columns(

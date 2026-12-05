@@ -61,6 +61,9 @@ impl SchemaSynchronizer {
         let mut trigram_ready = false;
         for schema in registry.models() {
             for field in schema.fields() {
+                if field.is_related_through_path() {
+                    continue;
+                }
                 match &field.kind {
                     FieldKind::Many2one { comodel, on_delete } => {
                         let name = ConstraintName::of(
@@ -173,11 +176,12 @@ impl SchemaSynchronizer {
         is_new_table: bool,
     ) -> Result<String, OrmError> {
         let column_type = ColumnType::of_field(field).unwrap_or("text");
-        let not_null = if is_new_table && field.required && !field.is_computed() {
-            " NOT NULL"
-        } else {
-            ""
-        };
+        let not_null =
+            if is_new_table && field.required && !field.is_computed() && field.related.is_none() {
+                " NOT NULL"
+            } else {
+                ""
+            };
         Ok(format!(
             "ALTER TABLE {table} ADD COLUMN {} {column_type}{not_null}",
             SqlIdentifier::quote(&field.name)?
