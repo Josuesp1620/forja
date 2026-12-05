@@ -20129,6 +20129,11 @@ msgid "Technical"
 msgstr "Técnico"
 
 #. module: base
+#: model:res.groups,name:base.group_no_one
+msgid "Technical Features"
+msgstr "Características técnicas"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__rate
 msgid "Technical Rate"
 msgstr "Tipo técnico"

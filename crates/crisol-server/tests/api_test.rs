@@ -4,7 +4,10 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use crisol_core::{Domain, DomainOperator, FieldValues};
-use crisol_loader::{LanguageInstaller, ModuleInstaller, TranslationCatalog, TranslationOverwrite};
+use crisol_loader::{
+    ExternalIdentifier, ExternalIdentifierStore, LanguageInstaller, ModuleInstaller,
+    TranslationCatalog, TranslationOverwrite,
+};
 use crisol_module_base::BaseModule;
 use crisol_orm::{DiskAttachmentStore, Environment, Module, RegistryBuilder, SearchOptions};
 use crisol_security::{Authenticator, PermissionEngine};
@@ -105,6 +108,17 @@ impl TestServer {
             .await
             .unwrap();
         environment.commit().await.unwrap();
+    }
+
+    /// The id of a record by external identifier (`base.group_user`).
+    async fn reference(&self, xml_id: &str) -> i64 {
+        let mut environment = Environment::begin(self.registry.clone(), &self.pool)
+            .await
+            .unwrap();
+        let identifier = ExternalIdentifier::parse(xml_id, "base").unwrap();
+        ExternalIdentifierStore::record_id(&mut environment, &identifier)
+            .await
+            .unwrap()
     }
 
     /// A call seen as another user (`X-Crisol-Simulate-User`).
@@ -346,12 +360,14 @@ async fn internal_users_get_no_settings_and_no_writes_on_admin_models() {
     let server = TestServer::start("api_access").await;
     let admin = server.login("admin", "admin-password").await;
     let models = "/api/v1/models";
+    let internal_user = server.reference("base.group_user").await;
+    let partner_manager = server.reference("base.group_partner_manager").await;
     let (status, created, _) = server
         .call(
             "POST",
             &format!("{models}/res.users/create"),
             Some(&admin),
-            json!({ "values": { "name": "Ana", "login": "ana", "lang": "es_PE", "company_id": 1, "company_ids": [1], "group_ids": [1, 4] } }),
+            json!({ "values": { "name": "Ana", "login": "ana", "lang": "es_PE", "company_id": 1, "company_ids": [1], "group_ids": [internal_user, partner_manager] } }),
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{created}");
@@ -700,12 +716,13 @@ async fn permissions_explain_simulate_and_hide_fields() {
         .await;
     let admin_id = session["user"]["id"].as_i64().unwrap();
     let models = "/api/v1/models";
+    let internal_user = server.reference("base.group_user").await;
     let (_, ana, _) = server
         .call(
             "POST",
             &format!("{models}/res.users/create"),
             Some(&admin),
-            json!({ "values": { "name": "Ana", "login": "ana", "company_id": 1, "company_ids": [1], "group_ids": [1] } }),
+            json!({ "values": { "name": "Ana", "login": "ana", "company_id": 1, "company_ids": [1], "group_ids": [internal_user] } }),
         )
         .await;
     let ana_id = ana["id"].as_i64().unwrap();
