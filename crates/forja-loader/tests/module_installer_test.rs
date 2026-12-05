@@ -66,7 +66,10 @@ async fn xml_module_extends_model_and_view_and_reinstall_updates() {
     let again = ModuleInstaller::install(&mut environment, &modules)
         .await
         .unwrap();
-    assert_eq!((again.records_created, again.records_updated), (0, report.records_created));
+    assert_eq!(
+        (again.records_created, again.records_updated),
+        (0, report.records_created)
+    );
     assert!(again.schema.is_unchanged());
 
     let arch = XmlDocumentWriter::write(
