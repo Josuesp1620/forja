@@ -15,6 +15,9 @@ export class ErrorDescriber {
       if (error.isNetwork) {
         return this.transloco.translate('errors.network');
       }
+      if (error.code === 'payload_too_large') {
+        return this.transloco.translate('errors.tooLarge');
+      }
       if (error.status >= 500) {
         return this.transloco.translate('errors.server');
       }

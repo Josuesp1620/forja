@@ -17,9 +17,24 @@ export class ApiClient {
     return this.request<Result>('POST', path, body);
   }
 
-  private async request<Result>(method: string, path: string, body?: unknown): Promise<Result> {
+  /** A multipart upload; the browser sets the content type with its boundary. */
+  postForm<Result>(path: string, form: FormData): Promise<Result> {
+    return this.send<Result>('POST', path, {}, form);
+  }
+
+  private request<Result>(method: string, path: string, body?: unknown): Promise<Result> {
+    return body === undefined
+      ? this.send<Result>(method, path, {})
+      : this.send<Result>(method, path, { 'Content-Type': 'application/json' }, JSON.stringify(body));
+  }
+
+  private async send<Result>(
+    method: string,
+    path: string,
+    headers: Record<string, string>,
+    body?: BodyInit,
+  ): Promise<Result> {
     let response: Response;
-    const headers: Record<string, string> = body === undefined ? {} : { 'Content-Type': 'application/json' };
     const simulated = this.simulation.user();
     if (simulated) {
       headers[SimulationStore.header] = String(simulated.id);
@@ -29,7 +44,7 @@ export class ApiClient {
         method,
         credentials: 'same-origin',
         headers,
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        ...(body === undefined ? {} : { body }),
       });
     } catch {
       throw new ApiError(0, 'network', 'network');

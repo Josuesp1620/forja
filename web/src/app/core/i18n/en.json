@@ -129,7 +129,8 @@
       "one": "1 record",
       "other": "{{count}} records"
     },
-    "none": "No records"
+    "none": "No records",
+    "file": "File"
   },
   "autocomplete": {
     "placeholder": "Search…",
@@ -225,7 +226,8 @@
     "viewTitle": "The view could not be loaded",
     "recordsTitle": "The records could not be loaded",
     "recordTitle": "The record could not be loaded",
-    "approvalRequired": "This operation needs an approval: a request was sent to the approver."
+    "approvalRequired": "This operation needs an approval: a request was sent to the approver.",
+    "tooLarge": "The file is too large."
   },
   "simulation": {
     "active": "You are seeing the application as {{name}}. Nothing you do is saved.",
@@ -308,5 +310,24 @@
       "import": "Import",
       "print": "Print"
     }
+  },
+  "files": {
+    "upload": "Upload",
+    "uploadFile": "Upload a file",
+    "uploadImage": "Upload an image",
+    "replace": "Replace",
+    "clear": "Clear",
+    "download": "Download",
+    "open": "Open in a new tab",
+    "uploading": "Uploading…",
+    "noImage": "No image",
+    "noFile": "No file",
+    "unsavedFile": "Saved with the record",
+    "uploaded": {
+      "one": "1 file uploaded.",
+      "other": "{{count}} files uploaded."
+    },
+    "attachments": "Attachments",
+    "preview": "Preview"
   }
 }

@@ -129,7 +129,8 @@
       "one": "1 registro",
       "other": "{{count}} registros"
     },
-    "none": "Sin registros"
+    "none": "Sin registros",
+    "file": "Archivo"
   },
   "autocomplete": {
     "placeholder": "Buscar…",
@@ -225,7 +226,8 @@
     "viewTitle": "No se pudo cargar la vista",
     "recordsTitle": "No se pudieron cargar los registros",
     "recordTitle": "No se pudo cargar el registro",
-    "approvalRequired": "Esta operación necesita aprobación: se envió una solicitud a quien aprueba."
+    "approvalRequired": "Esta operación necesita aprobación: se envió una solicitud a quien aprueba.",
+    "tooLarge": "El archivo es demasiado grande."
   },
   "simulation": {
     "active": "Estás viendo la aplicación como {{name}}. Nada de lo que hagas se guarda.",
@@ -308,5 +310,24 @@
       "import": "Importar",
       "print": "Imprimir"
     }
+  },
+  "files": {
+    "upload": "Subir",
+    "uploadFile": "Subir archivo",
+    "uploadImage": "Subir imagen",
+    "replace": "Reemplazar",
+    "clear": "Quitar",
+    "download": "Descargar",
+    "open": "Abrir en otra pestaña",
+    "uploading": "Subiendo…",
+    "noImage": "Sin imagen",
+    "noFile": "Sin archivo",
+    "unsavedFile": "Se guardará con el registro",
+    "uploaded": {
+      "one": "1 archivo subido.",
+      "other": "{{count}} archivos subidos."
+    },
+    "attachments": "Adjuntos",
+    "preview": "Vista previa"
   }
 }
