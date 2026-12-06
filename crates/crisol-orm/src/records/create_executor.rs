@@ -7,7 +7,7 @@ use sqlx::Row;
 
 use super::{
     ChangeOrigin, ChangePropagator, ConstraintChecker, DefaultResolver, ParentPathMaintainer,
-    RelatedValues, ValuesNormalizer, ValuesValidator, WriteExecutor,
+    RelatedValues, TransientVacuum, ValuesNormalizer, ValuesValidator, WriteExecutor,
 };
 use crate::access::{Operation, RecordGuard};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
@@ -50,6 +50,11 @@ impl CreateExecutor {
             let ids = created?;
             RecordGuard::ensure_after(environment, model, &ids, &rules).await?;
             environment.records_changed(model).await?;
+            let registry = environment.registry().clone();
+            let schema = registry.model(model)?;
+            if schema.transient {
+                TransientVacuum::vacuum(environment, schema).await?;
+            }
             Ok(ids)
         })
     }

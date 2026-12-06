@@ -67,6 +67,11 @@ pub struct User {
     pub signature_file: Option<Binary>,
 }
 
+#[model(name = "export.wizard", description = "Export wizard", transient)]
+pub struct ExportWizard {
+    pub name: Option<String>,
+}
+
 #[model(name = "product.category", description = "Category", parent_store)]
 pub struct Category {
     pub name: String,
@@ -192,6 +197,8 @@ fn model_options_become_definition_calls() {
     assert_eq!(AccountGroup::definition().parent_name, "group_parent_id");
     assert_eq!(Country::definition().rec_name.as_deref(), Some("code"));
     assert_eq!(Country::definition().owner.as_deref(), Some("create_uid"));
+    assert!(ExportWizard::definition().transient);
+    assert!(!Country::definition().transient);
     let partner = Partner::definition();
     assert_eq!(partner.checks[0].name, "email_has_at");
     assert_eq!(partner.checks[0].message, "Invalid email.");

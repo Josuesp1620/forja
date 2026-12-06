@@ -27,6 +27,9 @@ pub struct ModelDefinition {
     pub constraints: Vec<ConstraintDefinition>,
     /// SQL `CHECK` constraints of the table.
     pub checks: Vec<CheckConstraint>,
+    /// Temporary records (Odoo `TransientModel`): wizards and settings,
+    /// deleted once they are older than `TransientVacuum::MAX_AGE_HOURS`.
+    pub transient: bool,
 }
 
 impl ModelDefinition {
@@ -47,7 +50,14 @@ impl ModelDefinition {
             owner: None,
             constraints: Vec::new(),
             checks: Vec::new(),
+            transient: false,
         }
+    }
+
+    /// Makes the records temporary, like Odoo's `TransientModel`.
+    pub fn transient(mut self) -> Self {
+        self.transient = true;
+        self
     }
 
     pub fn order(mut self, order: &str) -> Self {

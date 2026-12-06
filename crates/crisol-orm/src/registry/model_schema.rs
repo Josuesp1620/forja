@@ -29,6 +29,8 @@ pub struct ModelSchema {
     pub constraints: Vec<ConstraintDefinition>,
     /// SQL `CHECK` constraints of every module.
     pub checks: Vec<CheckConstraint>,
+    /// Temporary records, vacuumed by `TransientVacuum`.
+    pub transient: bool,
     fields: Vec<FieldDefinition>,
     positions: HashMap<String, usize>,
     /// Modules that declared or redefined each field (for delegated
@@ -66,6 +68,7 @@ impl ModelSchema {
             owner: definition.owner,
             constraints: definition.constraints,
             checks: definition.checks,
+            transient: definition.transient,
             fields: Vec::new(),
             positions: HashMap::new(),
             field_modules: HashMap::new(),
