@@ -9,6 +9,7 @@ mod field_kind;
 mod on_delete;
 mod related_field;
 mod selection_option;
+mod settings_parameters;
 
 pub use aggregate_definition::AggregateDefinition;
 pub use aggregate_function::AggregateFunction;
@@ -21,3 +22,4 @@ pub use field_kind::FieldKind;
 pub use on_delete::OnDelete;
 pub use related_field::RelatedField;
 pub use selection_option::SelectionOption;
+pub use settings_parameters::SettingsParameters;

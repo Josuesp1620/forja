@@ -72,6 +72,19 @@ pub struct ExportWizard {
     pub name: Option<String>,
 }
 
+#[model(name = "sale.settings", description = "Sales settings")]
+pub struct SaleSettings {
+    #[field(config_parameter = "sale.quotation_validity_days")]
+    pub quotation_validity_days: i64,
+    #[field(
+        implied_group = "sale.group_discount",
+        group = "base.group_user,base.group_portal"
+    )]
+    pub group_discount: bool,
+    #[field(default_model = "sale.order")]
+    pub default_note: Option<String>,
+}
+
 #[model(name = "product.category", description = "Category", parent_store)]
 pub struct Category {
     pub name: String,
@@ -239,6 +252,33 @@ fn field_options_become_definition_calls() {
             max_height: 1920
         }
     );
+    let settings = SaleSettings::definition();
+    let parameters = |name: &str| {
+        settings
+            .fields
+            .iter()
+            .find(|field| field.name == name)
+            .unwrap()
+            .settings
+            .clone()
+    };
+    assert_eq!(
+        parameters("quotation_validity_days")
+            .config_parameter
+            .as_deref(),
+        Some("sale.quotation_validity_days")
+    );
+    let discount = parameters("group_discount");
+    assert_eq!(
+        discount.implied_group.as_deref(),
+        Some("sale.group_discount")
+    );
+    assert_eq!(discount.groups(), ["base.group_user", "base.group_portal"]);
+    assert_eq!(
+        parameters("default_note").default_model.as_deref(),
+        Some("sale.order")
+    );
+    assert_eq!(parameters("default_note").groups(), ["base.group_user"]);
     let thumbnail = field("avatar_128");
     assert_eq!(thumbnail.resized_from.as_deref(), Some("avatar"));
     assert!(thumbnail.related.is_none() && thumbnail.readonly);

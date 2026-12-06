@@ -115,6 +115,7 @@ impl RegistryBuilder {
         Self::validate_constraints(&self.models)?;
         Self::validate_hierarchies(&self.models)?;
         Self::validate_resized_images(&self.models)?;
+        Self::validate_settings_parameters(&self.models)?;
         FieldAttachments::validate(&self.models)?;
         let check_messages = Self::check_messages(&self.models)?;
         let aggregate_triggers = Self::aggregate_triggers(&self.models)?;
@@ -239,6 +240,28 @@ impl RegistryBuilder {
                 if !matches!(field.kind, FieldKind::Image { .. }) || !source_is_image {
                     return Err(CrisolError::InvalidDefinition(format!(
                         "{}.{}: a resized image needs `{source_name}` to be an image field of the same model",
+                        schema.name, field.name
+                    )));
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// `group` and `implied_group` only make sense on boolean and selection
+    /// fields (Odoo's `_valid_field_parameter`).
+    fn validate_settings_parameters(
+        models: &BTreeMap<String, ModelSchema>,
+    ) -> Result<(), CrisolError> {
+        for schema in models.values() {
+            for field in schema.fields() {
+                let names_groups =
+                    field.settings.group.is_some() || field.settings.implied_group.is_some();
+                if names_groups
+                    && !matches!(field.kind, FieldKind::Boolean | FieldKind::Selection(_))
+                {
+                    return Err(CrisolError::InvalidDefinition(format!(
+                        "{}.{}: `group` and `implied_group` need a boolean or selection field",
                         schema.name, field.name
                     )));
                 }

@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use super::{
     AggregateDefinition, DynamicDefault, FieldComputation, FieldComputer, FieldIndex, FieldKind,
-    OnDelete, RelatedField, SelectionOption,
+    OnDelete, RelatedField, SelectionOption, SettingsParameters,
 };
 use crate::Value;
 
@@ -34,6 +34,8 @@ pub struct FieldDefinition {
     /// record, regenerated whenever that field is written (Odoo's
     /// `image_128 = fields.Image(related="image_1920", max_width=128, ...)`).
     pub resized_from: Option<String>,
+    /// Where `res.config.settings` saves the field, see `SettingsParameters`.
+    pub settings: SettingsParameters,
 }
 
 impl FieldDefinition {
@@ -62,6 +64,7 @@ impl FieldDefinition {
             computation: None,
             related: None,
             resized_from: None,
+            settings: SettingsParameters::default(),
         }
     }
 
@@ -291,6 +294,33 @@ impl FieldDefinition {
     pub fn resized_from(mut self, source: &str) -> Self {
         self.resized_from = Some(source.to_owned());
         self.readonly = true;
+        self
+    }
+
+    /// A setting saved as the system parameter `key` (Odoo `config_parameter=`).
+    pub fn config_parameter(mut self, key: &str) -> Self {
+        self.settings.config_parameter = Some(key.to_owned());
+        self
+    }
+
+    /// A `group_*` setting: the group (external identifier) that `group`
+    /// implies while it is on (Odoo `implied_group=`).
+    pub fn implied_group(mut self, xml_id: &str) -> Self {
+        self.settings.implied_group = Some(xml_id.to_owned());
+        self
+    }
+
+    /// The groups (comma separated external identifiers) that imply the
+    /// `implied_group` of a `group_*` setting; `base.group_user` by default.
+    pub fn group(mut self, xml_ids: &str) -> Self {
+        self.settings.group = Some(xml_ids.to_owned());
+        self
+    }
+
+    /// A `default_*` setting: the model whose field gets the value as a
+    /// stored default (Odoo `default_model=`).
+    pub fn default_model(mut self, model: &str) -> Self {
+        self.settings.default_model = Some(model.to_owned());
         self
     }
 

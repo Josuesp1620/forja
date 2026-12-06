@@ -111,6 +111,18 @@ impl ModelField {
             let aggregate = aggregate.tokens();
             calls.push(quote!(.aggregate(#aggregate)));
         }
+        if let Some(key) = &options.config_parameter {
+            calls.push(quote!(.config_parameter(#key)));
+        }
+        if let Some(group) = &options.implied_group {
+            calls.push(quote!(.implied_group(#group)));
+        }
+        if let Some(groups) = &options.group {
+            calls.push(quote!(.group(#groups)));
+        }
+        if let Some(model) = &options.default_model {
+            calls.push(quote!(.default_model(#model)));
+        }
         Ok(quote!(#constructor #(#calls)*))
     }
 
@@ -215,6 +227,17 @@ impl ModelField {
             return error(
                 *span,
                 format!("`on_delete` is only for many2one fields, not {kind}"),
+            );
+        }
+        if let Some(group) = options.implied_group.as_ref().or(options.group.as_ref())
+            && !matches!(self.field_type, FieldType::Boolean)
+            && options.selection.is_none()
+        {
+            return error(
+                group.span(),
+                format!(
+                    "`implied_group` and `group` are for boolean and selection fields, not {kind}"
+                ),
             );
         }
         let is_one2many = matches!(self.field_type, FieldType::One2many(_));

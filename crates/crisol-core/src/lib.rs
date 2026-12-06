@@ -14,6 +14,7 @@ pub use error::CrisolError;
 pub use field::{
     AggregateDefinition, AggregateFunction, DynamicDefault, FieldComputation, FieldComputer,
     FieldDefinition, FieldIndex, FieldKind, OnDelete, RelatedField, SelectionOption,
+    SettingsParameters,
 };
 pub use model::{
     CheckConstraint, ConstraintDefinition, Delegation, ModelConstraint, ModelDefinition,

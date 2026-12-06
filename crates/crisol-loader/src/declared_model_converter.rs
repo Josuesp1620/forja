@@ -73,6 +73,14 @@ impl DeclaredModelConverter {
         if declared.required {
             field = field.required();
         }
+        for (parameter, value) in &declared.settings {
+            field = match parameter.as_str() {
+                "config_parameter" => field.config_parameter(value),
+                "implied_group" => field.implied_group(value),
+                "group" => field.group(value),
+                _ => field.default_model(value),
+            };
+        }
         Ok(field)
     }
 

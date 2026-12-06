@@ -87,6 +87,10 @@ fn model_extension_with_selection_and_relations() {
                 <field name="partner_id" type="many2one" comodel="res.partner" string="Customer"/>
                 <field name="result_ids" type="one2many" comodel="lab.result" inverse="sample_id"/>
             </model>
+            <model inherit="res.config.settings">
+                <field name="lab_report_days" type="integer" config_parameter="lab.report_days"/>
+                <field name="group_lab_review" type="boolean" implied_group="lab.group_review" group="base.group_user"/>
+            </model>
             <model inherit="sale.order">
                 <field name="lab_state" type="selection" string="Lab State" help="Laboratory progress">
                     <option value="pending">Pending</option>
@@ -97,9 +101,20 @@ fn model_extension_with_selection_and_relations() {
     )
     .expect("valid data file");
     assert!(data_file.records.is_empty());
-    let [sample, sale_order] = data_file.models.as_slice() else {
-        panic!("two models expected");
+    let [sample, settings, sale_order] = data_file.models.as_slice() else {
+        panic!("three models expected");
     };
+    assert_eq!(
+        settings.fields[0].settings,
+        [("config_parameter".to_owned(), "lab.report_days".to_owned())]
+    );
+    assert_eq!(
+        settings.fields[1].settings,
+        [
+            ("implied_group".to_owned(), "lab.group_review".to_owned()),
+            ("group".to_owned(), "base.group_user".to_owned())
+        ]
+    );
     assert_eq!(sample.name, "lab.sample");
     assert!(!sample.is_extension);
     assert!(sample.fields[0].required);

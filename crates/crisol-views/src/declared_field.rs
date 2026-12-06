@@ -11,6 +11,9 @@ pub struct DeclaredField {
     pub comodel: Option<String>,
     pub inverse: Option<String>,
     pub options: Vec<SelectionOption>,
+    /// Settings parameters (Odoo `config_parameter`, `implied_group`,
+    /// `group`, `default_model`), as `name="value"` attributes.
+    pub settings: Vec<(String, String)>,
 }
 
 impl DeclaredField {
@@ -30,6 +33,12 @@ impl DeclaredField {
         "json",
     ];
     pub const RELATIONAL_TYPES: [&'static str; 3] = ["many2one", "one2many", "many2many"];
+    pub const SETTINGS_ATTRIBUTES: [&'static str; 4] = [
+        "config_parameter",
+        "implied_group",
+        "group",
+        "default_model",
+    ];
 
     pub fn from_element(model: &str, element: &XmlElement) -> Result<Self, ViewError> {
         let name = element.required_attribute("name")?;
@@ -63,6 +72,14 @@ impl DeclaredField {
             comodel: element.attribute("comodel").map(str::to_string),
             inverse: element.attribute("inverse").map(str::to_string),
             options,
+            settings: Self::SETTINGS_ATTRIBUTES
+                .iter()
+                .filter_map(|attribute| {
+                    element
+                        .attribute(attribute)
+                        .map(|value| ((*attribute).to_string(), value.to_string()))
+                })
+                .collect(),
         };
         field.validate().map_err(invalid)?;
         Ok(field)
