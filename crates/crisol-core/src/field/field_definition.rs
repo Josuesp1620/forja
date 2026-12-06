@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use super::{
     AggregateDefinition, DynamicDefault, FieldComputation, FieldComputer, FieldIndex, FieldInverse,
-    FieldKind, OnDelete, RelatedField, SelectionOption, SettingsParameters,
+    FieldKind, FieldSearch, OnDelete, RelatedField, SelectionOption, SettingsParameters,
 };
 use crate::Value;
 
@@ -340,6 +340,7 @@ impl FieldDefinition {
             computer,
             stored: false,
             inverse: None,
+            search: None,
         });
         self.readonly = true;
         self
@@ -352,6 +353,15 @@ impl FieldDefinition {
         if let Some(FieldComputation::SameRecord { inverse, .. }) = &mut self.computation {
             *inverse = Some(inverter);
             self.readonly = false;
+        }
+        self
+    }
+
+    /// Lets a computed field without a column be searched: conditions on it
+    /// become the domain `searcher` gives (Odoo's `search=`).
+    pub fn search(mut self, searcher: Arc<dyn FieldSearch>) -> Self {
+        if let Some(FieldComputation::SameRecord { search, .. }) = &mut self.computation {
+            *search = Some(searcher);
         }
         self
     }

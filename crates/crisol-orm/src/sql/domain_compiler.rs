@@ -1,6 +1,6 @@
 use crisol_core::{
-    CrisolError, Domain, DomainCondition, DomainOperator, DomainParser, FieldDefinition, FieldKind,
-    Value,
+    CrisolError, Domain, DomainCondition, DomainOperator, DomainParser, FieldComputation,
+    FieldDefinition, FieldKind, Value,
 };
 use serde_json::Value as Json;
 
@@ -81,11 +81,20 @@ impl<'a> DomainCompiler<'a> {
             return self.condition(schema, alias, &through_path);
         }
         if field.is_computed_on_read() {
-            return Err(CrisolError::InvalidDomain(format!(
-                "`{}.{}` is computed without being stored and cannot be searched",
-                schema.name, field.name
-            ))
-            .into());
+            return match &field.computation {
+                Some(FieldComputation::SameRecord {
+                    search: Some(searcher),
+                    ..
+                }) if condition.path.len() == 1 => {
+                    let domain = searcher.search(condition.operator, &condition.value)?;
+                    self.compile(schema, alias, &domain)
+                }
+                _ => Err(CrisolError::InvalidDomain(format!(
+                    "`{}.{}` is computed without being stored and cannot be searched",
+                    schema.name, field.name
+                ))
+                .into()),
+            };
         }
         if condition.path.len() > 1 {
             let rest = DomainCondition {

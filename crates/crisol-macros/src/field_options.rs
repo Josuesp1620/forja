@@ -27,6 +27,8 @@ pub struct FieldOptions {
     pub inverse: Option<LitStr>,
     /// `inverse = Type` of a computed field: what writing it does.
     pub inverter: Option<Path>,
+    /// `search = Type` of a computed field without `store`.
+    pub searcher: Option<Path>,
     pub relation: Option<LitStr>,
     pub column: Option<LitStr>,
     pub comodel_column: Option<LitStr>,
@@ -52,7 +54,7 @@ impl FieldOptions {
     pub const TERMS_TRANSLATION: &'static str = "terms";
 
     const KNOWN_OPTIONS: &'static str = "string, help, required, readonly, index, sensitive, \
-        text, selection, default, on_delete, inverse, relation, column, comodel_column, \
+        text, selection, default, on_delete, inverse, search, relation, column, comodel_column, \
         compute, depends, aggregate, related, store, translate, max_bytes, max_width, max_height, \
         config_parameter, implied_group, group, default_model";
 
@@ -113,6 +115,7 @@ impl FieldOptions {
                             options.inverter = Some(value.parse()?);
                         }
                     }
+                    "search" => options.searcher = Some(meta.value()?.parse()?),
                     "relation" => options.relation = Some(meta.value()?.parse()?),
                     "column" => options.column = Some(meta.value()?.parse()?),
                     "comodel_column" => options.comodel_column = Some(meta.value()?.parse()?),

@@ -109,6 +109,9 @@ impl ModelField {
             if options.store.is_some() {
                 calls.push(quote!(.store()));
             }
+            if let Some(searcher) = &options.searcher {
+                calls.push(quote!(.search(::std::sync::Arc::new(#searcher))));
+            }
             if let Some(inverter) = &options.inverter {
                 calls.push(quote!(.inverse(::std::sync::Arc::new(#inverter))));
             }
@@ -402,6 +405,14 @@ impl ModelField {
             return Err(syn::Error::new_spanned(
                 inverter,
                 "`inverse = Type` is for computed fields: add `compute = ..`",
+            ));
+        }
+        if let Some(searcher) = &options.searcher
+            && (options.compute.is_none() || options.store.is_some())
+        {
+            return Err(syn::Error::new_spanned(
+                searcher,
+                "`search = Type` is for computed fields without `store`",
             ));
         }
         if let Some(span) = options.writable

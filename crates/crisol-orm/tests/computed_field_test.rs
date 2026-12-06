@@ -3,8 +3,8 @@ mod support;
 use std::sync::Arc;
 
 use crisol_core::{
-    CrisolError, Domain, DomainOperator, FieldComputer, FieldDefinition, FieldInverse, FieldValues,
-    ModelDefinition, ModuleManifest, Value,
+    CrisolError, Domain, DomainOperator, FieldComputer, FieldDefinition, FieldInverse, FieldSearch,
+    FieldValues, ModelDefinition, ModuleManifest, Value,
 };
 use crisol_orm::{Module, RegistryBuilder, SearchOptions};
 use support::TestDatabase;
@@ -23,6 +23,28 @@ impl FieldInverse for ContactKind {
     fn inverse(&self, values: &FieldValues) -> Result<FieldValues, CrisolError> {
         let is_company = values.get("kind").and_then(Value::as_text) == Some("company");
         Ok(FieldValues::new().with("is_company", is_company))
+    }
+}
+
+impl FieldSearch for ContactKind {
+    fn search(
+        &self,
+        operator: DomainOperator,
+        value: &serde_json::Value,
+    ) -> Result<Domain, CrisolError> {
+        let wanted = value.as_str() == Some("company");
+        let is_company = match operator {
+            DomainOperator::Equal => wanted,
+            DomainOperator::NotEqual => !wanted,
+            _ => {
+                return Err(CrisolError::InvalidDomain("kind takes = and !=".to_owned()));
+            }
+        };
+        Ok(Domain::condition(
+            "is_company",
+            DomainOperator::Equal,
+            is_company.into(),
+        ))
     }
 }
 
@@ -109,7 +131,8 @@ impl Module for ContactModule {
                         &[("person", "Person"), ("company", "Company")],
                     )
                     .computed(&["is_company"], Arc::new(ContactKind))
-                    .inverse(Arc::new(ContactKind)),
+                    .inverse(Arc::new(ContactKind))
+                    .search(Arc::new(ContactKind)),
                 )
                 .field(
                     FieldDefinition::char("nickname")
@@ -219,7 +242,7 @@ async fn computed_fields_without_store_refuse_writes_searches_and_ordering() {
             .await
             .is_err()
     );
-    let domain = Domain::condition("kind", DomainOperator::Equal, "person".into());
+    let domain = Domain::condition("label", DomainOperator::Equal, "Acme".into());
     assert!(
         environment
             .search("x.contact", &domain, &SearchOptions::default())
@@ -440,4 +463,47 @@ async fn computed_fields_depend_on_fields_of_linked_records() {
         Some(&Value::from("fr_FR")),
         "only the link triggers, as Odoo's depends('parent_id')"
     );
+}
+
+#[tokio::test]
+async fn computed_fields_without_store_are_searched_through_their_search_method() {
+    let database = database("orm2_computed_search").await;
+    let mut environment = database.environment().await;
+    let contacts = environment
+        .create(
+            "x.contact",
+            vec![
+                FieldValues::new()
+                    .with("name", "Acme")
+                    .with("is_company", true),
+                FieldValues::new().with("name", "Ann"),
+            ],
+        )
+        .await
+        .unwrap();
+    environment
+        .create(
+            "x.member",
+            vec![FieldValues::new().with("name", "Bob").with("login", "bob")],
+        )
+        .await
+        .unwrap();
+    let companies = environment
+        .search(
+            "x.contact",
+            &Domain::condition("kind", DomainOperator::Equal, "company".into()),
+            &SearchOptions::default(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(companies.ids(), &contacts.ids()[..1]);
+    let members = environment
+        .search(
+            "x.member",
+            &Domain::condition("kind", DomainOperator::NotEqual, "company".into()),
+            &SearchOptions::default(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(members.len(), 1, "through delegation too");
 }
