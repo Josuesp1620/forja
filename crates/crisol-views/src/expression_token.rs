@@ -13,6 +13,9 @@ pub(crate) enum ExpressionToken {
     RightParenthesis,
     LeftBracket,
     RightBracket,
+    LeftBrace,
+    RightBrace,
+    Colon,
     Comma,
     Minus,
 }

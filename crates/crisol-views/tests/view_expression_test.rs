@@ -180,3 +180,41 @@ fn compile_arch_reports_invalid_expressions() {
         Err(ViewError::InvalidExpression { .. })
     ));
 }
+
+#[test]
+fn dicts_map_text_keys_to_expressions() {
+    assert_eq!(
+        compile("{'password': password, 'active': True,}"),
+        json!({"dict": {"password": {"field": "password"}, "active": {"value": true}}})
+    );
+    assert!(ViewExpressionParser::parse("{password: 1}").is_err());
+}
+
+#[test]
+fn compile_arch_keeps_only_the_dict_contexts_of_buttons() {
+    let arch = XmlDocumentParser::parse(
+        r#"<form>
+            <button name="run_check" type="object" context="{'password': password}"/>
+            <button name="other" type="object" context="dict(a=1)"/>
+            <field name="parent_id" context="{'default_is_company': True}"/>
+        </form>"#,
+    )
+    .expect("valid xml");
+    let compiled = ViewExpressionCompiler::compile_arch(&arch).expect("compiled");
+    let context = |path: &[usize]| {
+        compiled
+            .element_at(path)
+            .and_then(|element| element.attribute("context"))
+            .map(str::to_owned)
+    };
+    assert_eq!(
+        serde_json::from_str::<Value>(&context(&[0]).expect("compiled context")).unwrap(),
+        json!({"dict": {"password": {"field": "password"}}})
+    );
+    assert_eq!(context(&[1]), None, "not a dict: dropped");
+    assert_eq!(
+        context(&[2]).as_deref(),
+        Some("{'default_is_company': True}"),
+        "fields keep theirs"
+    );
+}

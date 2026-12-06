@@ -95,6 +95,10 @@ impl<'expression> ViewExpressionParser<'expression> {
                     self.parse_literals(&ExpressionToken::RightBracket)?,
                 ))
             }
+            Some(ExpressionToken::LeftBrace) => {
+                self.position += 1;
+                self.parse_dict()
+            }
             Some(ExpressionToken::Identifier(name)) if !Self::is_reserved(name) => {
                 let name = name.clone();
                 self.position += 1;
@@ -128,6 +132,24 @@ impl<'expression> ViewExpressionParser<'expression> {
         let mut items = vec![first];
         items.extend(self.parse_literals(&ExpressionToken::RightParenthesis)?);
         Ok(ViewExpression::List(items))
+    }
+
+    /// `{'key': expression, ...}` with text keys, trailing comma allowed.
+    fn parse_dict(&mut self) -> Result<ViewExpression, ViewError> {
+        let mut entries = Vec::new();
+        while !self.consume(&ExpressionToken::RightBrace) {
+            let Some(ExpressionToken::Text(key)) = self.peek().cloned() else {
+                return Err(self.invalid("dict keys must be texts"));
+            };
+            self.position += 1;
+            self.expect(&ExpressionToken::Colon)?;
+            entries.push((key, self.parse_or()?));
+            if !self.consume(&ExpressionToken::Comma) {
+                self.expect(&ExpressionToken::RightBrace)?;
+                break;
+            }
+        }
+        Ok(ViewExpression::Dict(entries))
     }
 
     /// Comma separated literals up to `closing`, trailing comma allowed.
