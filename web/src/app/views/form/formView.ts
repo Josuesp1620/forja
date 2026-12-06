@@ -198,8 +198,17 @@ export class FormView implements LeaveConfirmation {
       this.recordId();
       untracked(() => {
         this.form.state.discard();
+        this.form.state.defaults.set({});
+        this.form.state.given.set({});
         this.form.invalidFieldNames.set(new Set());
       });
+    });
+    effect(() => {
+      const ready = this.fieldsQuery.isSuccess() && this.viewQuery.isSuccess();
+      if (ready && this.isNew()) {
+        const context = this.action().context;
+        untracked(() => void this.form.startNewRecord(context));
+      }
     });
     effect(() => {
       const arch = this.arch();

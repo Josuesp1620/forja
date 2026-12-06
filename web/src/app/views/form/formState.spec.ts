@@ -44,6 +44,16 @@ describe('FormState', () => {
     expect(state.serializedChanges(fields)).toEqual({ name: 'Acme Corp', is_company: false });
   });
 
+  it('shows defaults under the edits of a new record and creates it with the values its action gave', () => {
+    const state = new FormState();
+    state.defaults.set({ is_company: false, name: '' });
+    state.given.set({ is_company: true });
+    state.setValue('name', 'Acme');
+    expect(state.values()).toEqual({ is_company: true, name: 'Acme' });
+    expect(state.serializedCreation(fields)).toEqual({ is_company: true, name: 'Acme' });
+    expect(state.serializedChanges(fields)).toEqual({ name: 'Acme' });
+  });
+
   it('reports required fields that are empty and visible', () => {
     const state = new FormState();
     state.record.set({ id: 1, name: '', is_company: true, parent_id: false });

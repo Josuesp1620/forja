@@ -37,10 +37,11 @@ export class RecordEditor {
       return recordId;
     }
     return this.run(async () => {
-      const values = this.form.state.serializedChanges(this.form.fields());
-      const savedId = recordId ?? (await this.recordApi.create(this.form.model(), values));
+      const fields = this.form.fields();
+      const savedId =
+        recordId ?? (await this.recordApi.create(this.form.model(), this.form.state.serializedCreation(fields)));
       if (recordId !== null) {
-        await this.recordApi.write(this.form.model(), [recordId], values);
+        await this.recordApi.write(this.form.model(), [recordId], this.form.state.serializedChanges(fields));
       }
       await this.refresh();
       this.form.state.discard();

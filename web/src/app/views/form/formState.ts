@@ -11,11 +11,20 @@ import { childElements } from '../shared/archQueries';
  */
 export class FormState {
   readonly record = signal<ServerRecord | null>(null);
+  /** A new record's defaults and computed values, under what the user edits. */
+  readonly defaults = signal<RecordValues>({});
+  /** A new record's values given by its action (`default_<field>`): not edits, but saved with the record. */
+  readonly given = signal<RecordValues>({});
   readonly changes = signal<RecordValues>({});
   readonly validationRequested = signal(false);
   readonly serverError = signal<string | null>(null);
 
-  readonly values = computed<RecordValues>(() => ({ ...this.record(), ...this.changes() }));
+  readonly values = computed<RecordValues>(() => ({
+    ...this.defaults(),
+    ...this.given(),
+    ...this.record(),
+    ...this.changes(),
+  }));
   readonly dirty = computed(() => Object.keys(this.changes()).length > 0);
 
   setValue(fieldName: string, value: FieldValue): void {
@@ -35,8 +44,17 @@ export class FormState {
 
   /** Request encoding: a many2one goes as its id, an empty value as false. */
   serializedChanges(fields: FieldDescriptions): RecordValues {
+    return FormState.serialized(this.changes(), fields);
+  }
+
+  /** What creating the record sends: the values its action gave and the edits. */
+  serializedCreation(fields: FieldDescriptions): RecordValues {
+    return FormState.serialized({ ...this.given(), ...this.changes() }, fields);
+  }
+
+  private static serialized(values: RecordValues, fields: FieldDescriptions): RecordValues {
     return Object.fromEntries(
-      Object.entries(this.changes()).map(([fieldName, value]) => {
+      Object.entries(values).map(([fieldName, value]) => {
         const many2one = fields[fieldName]?.type === 'many2one' && Array.isArray(value);
         return [fieldName, many2one ? value[0] : (value ?? false)];
       }),

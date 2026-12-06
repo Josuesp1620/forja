@@ -6,7 +6,6 @@ import { ErrorDescriber } from '../../core/api/errorDescriber';
 import { ModelApi } from '../../core/api/modelApi';
 import { isRecordObject } from '../../core/api/narrow';
 import { RecordApi } from '../../core/api/recordApi';
-import type { RecordValues } from '../../core/api/types/recordValues';
 import type { ArchElement } from '../../core/api/types/viewArch';
 import { evaluateExpression, evaluateModifier } from '../../core/expressions/expressionEvaluator';
 import { Button } from '../../design/button/button';
@@ -35,7 +34,6 @@ import type { FormDialogRequest } from './formDialogRequest';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormDialog {
-  static readonly defaultPrefix = 'default_';
   static readonly cancelSpecial = 'cancel';
 
   protected readonly request = inject<FormDialogRequest>(DIALOG_DATA);
@@ -87,7 +85,12 @@ export class FormDialog {
         this.form.state.record.set(record);
       });
     });
-    this.form.state.changes.set(this.defaults());
+    effect(() => {
+      const ready = this.fieldsQuery.isSuccess();
+      if (ready && this.request.resId === null) {
+        untracked(() => void this.form.startNewRecord(this.request.context));
+      }
+    });
     this.form.runObjectButton = (methodName, methodArguments) => this.runMethod(methodName, methodArguments ?? {});
   }
 
@@ -122,22 +125,6 @@ export class FormDialog {
     if (outcome !== null) {
       this.dialogRef.close(outcome.result ?? null);
     }
-  }
-
-  /** `default_<field>` entries of the action's context, for a new record. */
-  private defaults(): RecordValues {
-    if (this.request.resId !== null) {
-      return {};
-    }
-    const values: RecordValues = {};
-    for (const [key, value] of Object.entries(this.request.context)) {
-      const isFieldValue =
-        typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' || value === null;
-      if (key.startsWith(FormDialog.defaultPrefix) && isFieldValue) {
-        values[key.slice(FormDialog.defaultPrefix.length)] = value;
-      }
-    }
-    return values;
   }
 
   private static footerButtons(element: ArchElement): ArchElement[] {
