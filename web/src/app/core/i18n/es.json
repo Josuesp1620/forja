@@ -29,7 +29,8 @@
     "userMenu": "Menú del usuario",
     "settings": "Ajustes",
     "logout": "Cerrar sesión",
-    "breadcrumbs": "Ruta de navegación"
+    "breadcrumbs": "Ruta de navegación",
+    "preferences": "Mis preferencias"
   },
   "home": {
     "search": "Buscar apps y menús…",
@@ -165,7 +166,10 @@
     "stay": "Seguir editando",
     "leaveWithoutSaving": "Salir sin guardar",
     "archived": "Registro archivado.",
-    "unarchived": "Registro desarchivado."
+    "unarchived": "Registro desarchivado.",
+    "copy": "Copiar",
+    "copied": "Copiado al portapapeles.",
+    "copyFailed": "No se pudo copiar; selecciona el texto y cópialo."
   },
   "chatter": {
     "sendMessage": "Enviar mensaje",

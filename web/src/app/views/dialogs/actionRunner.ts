@@ -3,7 +3,6 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { isRecordObject, trustServerJson } from '../../core/api/narrow';
 import type { MethodAction, WindowActionResult } from '../../core/api/types/methodAction';
-import { FormDialog } from './formDialog';
 import type { FormDialogRequest } from './formDialogRequest';
 
 /** Opens a window action in the main area: its model and record. */
@@ -48,6 +47,8 @@ export class ActionRunner {
       context: action.context ?? {},
       viewXmlId: typeof formView === 'string' ? formView : null,
     };
+    // Loaded on demand: the dialog renders forms, whose widgets run actions through this service.
+    const { FormDialog } = await import('./formDialog');
     const dialogRef = this.dialog.open<unknown, FormDialogRequest>(FormDialog, {
       data: request,
       ariaLabel: request.title,

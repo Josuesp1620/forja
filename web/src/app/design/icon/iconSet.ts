@@ -11,6 +11,7 @@ import {
   LucideChevronUp,
   LucideCircleExclamationPoint,
   LucideClock,
+  LucideCopy,
   LucideCloudUpload,
   LucideDownload,
   LucideExternalLink,
@@ -75,6 +76,7 @@ export const uiIcons = {
   chevronUp: LucideChevronUp,
   clock: LucideClock,
   close: LucideX,
+  copy: LucideCopy,
   company: LucideBuilding,
   download: LucideDownload,
   externalLink: LucideExternalLink,
@@ -108,3 +110,8 @@ export const uiIcons = {
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof uiIcons;
+
+/** Whether a name from an arch (`icon="trash"`) is one of the bundled icons. */
+export function isIconName(name: string): name is IconName {
+  return Object.hasOwn(uiIcons, name);
+}

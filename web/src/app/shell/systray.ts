@@ -3,12 +3,16 @@ import { MenuTrigger } from '@angular/aria/menu';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ContentUrls } from '../core/api/contentUrls';
+import { ErrorDescriber } from '../core/api/errorDescriber';
+import { RecordApi } from '../core/api/recordApi';
 import { SessionStore } from '../core/session/sessionStore';
 import { Avatar } from '../design/avatar/avatar';
 import { Icon } from '../design/icon/icon';
 import { MenuItem } from '../design/menu/menuItem';
 import { MenuPanel } from '../design/menu/menuPanel';
 import { MenuSeparator } from '../design/menu/menuSeparator';
+import { ToastStore } from '../design/toast/toastStore';
+import { ActionRunner } from '../views/dialogs/actionRunner';
 import { MenuStore } from './menuStore';
 import { ActionResolver } from './router/actionResolver';
 
@@ -36,6 +40,9 @@ import { ActionResolver } from './router/actionResolver';
             <p class="text-sm text-muted">{{ user.login }}</p>
           </div>
           <crisol-menu-separator />
+          <crisol-menu-item value="preferences"
+            ><crisol-icon name="user" [size]="16" />{{ 'shell.preferences' | transloco }}</crisol-menu-item
+          >
           @if (settingsUrl(); as url) {
             <crisol-menu-item [value]="url"
               ><crisol-icon name="gear" [size]="16" />{{ 'shell.settings' | transloco }}</crisol-menu-item
@@ -58,6 +65,10 @@ export class Systray {
   private readonly menuStore = inject(MenuStore);
   private readonly actionResolver = inject(ActionResolver);
   private readonly router = inject(Router);
+  private readonly recordApi = inject(RecordApi);
+  private readonly actionRunner = inject(ActionRunner);
+  private readonly toastStore = inject(ToastStore);
+  private readonly errorDescriber = inject(ErrorDescriber);
 
   /** General Settings, for administrators: the settings action when they may open it. */
   protected readonly settingsUrl = computed(() => {
@@ -65,13 +76,24 @@ export class Systray {
     return settings ? this.menuStore.actionUrl(settings) : null;
   });
 
+  /** My Preferences: the dialog of the user's own preferences (Odoo's `res.users.action_get`). */
+  private async openPreferences(): Promise<void> {
+    try {
+      await this.actionRunner.run(await this.recordApi.call('res.users', 'action_get', []));
+    } catch (error) {
+      this.toastStore.show('danger', this.errorDescriber.describe(error));
+    }
+  }
+
   /** The user's picture: the image of their contact, an initial avatar when it has none. */
   protected avatarUrl(userId: number): string {
     return this.contentUrls.image('res.users', userId, 'image_128', 128);
   }
 
   protected async choose(value: string | undefined): Promise<void> {
-    if (value === 'logout') {
+    if (value === 'preferences') {
+      await this.openPreferences();
+    } else if (value === 'logout') {
       await this.sessionStore.logout();
       await this.router.navigateByUrl('/login');
     } else if (value) {

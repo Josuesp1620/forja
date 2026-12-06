@@ -29,7 +29,8 @@
     "userMenu": "User menu",
     "settings": "Settings",
     "logout": "Log out",
-    "breadcrumbs": "Breadcrumbs"
+    "breadcrumbs": "Breadcrumbs",
+    "preferences": "My Preferences"
   },
   "home": {
     "search": "Search apps and menus…",
@@ -165,7 +166,10 @@
     "stay": "Keep editing",
     "leaveWithoutSaving": "Leave without saving",
     "archived": "Record archived.",
-    "unarchived": "Record unarchived."
+    "unarchived": "Record unarchived.",
+    "copy": "Copy",
+    "copied": "Copied to the clipboard.",
+    "copyFailed": "Could not copy; select the text and copy it."
   },
   "chatter": {
     "sendMessage": "Send message",
