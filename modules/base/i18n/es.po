@@ -33,6 +33,42 @@ msgid "'new' is reserved, and can not be used as path."
 msgstr "'new' está reservado y no se puede usar como ruta."
 
 #. module: base
+#. odoo-python
+#: code:modules/base/src/services/api_key_duration.rs:0
+msgid "1 Day"
+msgstr "1 día"
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/services/api_key_duration.rs:0
+msgid "1 Month"
+msgstr "1 mes"
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/services/api_key_duration.rs:0
+msgid "1 Week"
+msgstr "1 semana"
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/services/api_key_duration.rs:0
+msgid "1 Year"
+msgstr "1 año"
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/services/api_key_duration.rs:0
+msgid "3 Months"
+msgstr "3 meses"
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/services/api_key_duration.rs:0
+msgid "6 Months"
+msgstr "6 meses"
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid ""
 "<span class=\"o_form_label\" invisible=\"active_user_count &gt; 1\">Active "
@@ -66,6 +102,23 @@ msgstr ""
 "&lt;= 1\">Idiomas</span>"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.form_res_users_key_show
+msgid ""
+"<strong>Important:</strong> The key cannot be retrieved later and provides "
+"<b>full access</b> to your user account, it is very important to store it "
+"securely."
+msgstr ""
+"<strong>Importante:</strong> La clave no se puede recuperar más tarde y "
+"proporciona <b>acceso completo</b> a su cuenta de usuario, es muy importante"
+" almacenarla de forma segura."
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
+msgid ""
+"<strong>Let's first confirm it's you. Enter your current password:</strong>"
+msgstr "<strong>Confirmemos que eres tú. Introduce tu contraseña:</strong>"
+
+#. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_A
 msgid "A - AGRICULTURE, FORESTRY AND FISHING"
 msgstr "A - AGRICULTURA, GANADERÍA, SILVICULTURA Y PESCA"
@@ -83,12 +136,23 @@ msgstr "Un valor es obligatorio"
 #. module: base
 #: model:res.country,vat_label:base.country_au
 msgid "ABN"
-msgstr ""
+msgstr "ABN"
+
+#. module: base
+#: model:ir.model,name:base.model_res_users_apikeys_description
+msgid "API Key Description"
+msgstr "Descripción de la clave API"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.form_res_users_key_show
+msgid "API Key Ready"
+msgstr "Clave API lista"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__api_key_ids
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "API Keys"
 msgstr "Claves API"
 
@@ -105,9 +169,19 @@ msgstr ""
 "externas."
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_groups__api_key_duration
+msgid "API Keys maximum duration days"
+msgstr "Duración máxima de claves API en días"
+
+#. module: base
 #: model:crisol.grant,name:base.grant_api_key_system
 msgid "API keys for administrators"
 msgstr "Claves API para administradores"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_api_key_show_user
+msgid "API keys shown to users"
+msgstr "Claves API mostradas a los usuarios"
 
 #. module: base
 #: model:res.country.state,name:base.state_ch_ag
@@ -327,6 +401,11 @@ msgstr "Región Adamawa"
 #: model:res.country.state,name:base.state_tr_01
 msgid "Adana"
 msgstr "Provincia de Adana"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
+msgid "Add API Key"
+msgstr "Agregar clave API"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_view_base_language_install
@@ -1797,6 +1876,11 @@ msgstr "Dólares australianos"
 #: model:res.country,name:base.country_at
 msgid "Austria"
 msgstr "Austria"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_users_identitycheck__auth_method
+msgid "Auth Method"
+msgstr "Método de autenticación"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_module_module__author
@@ -3647,7 +3731,7 @@ msgstr ""
 #. module: base
 #: model:res.country,vat_label:base.country_ar
 msgid "CUIT"
-msgstr ""
+msgstr "CUIT"
 
 #. module: base
 #: model:res.country.state,name:base.state_py_5
@@ -3711,6 +3795,7 @@ msgstr ""
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Calendar"
 msgstr "Calendario"
 
@@ -3783,6 +3868,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_es_cn
 msgid "Canary Islands"
 msgstr "Canarias"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
+msgid "Cancel"
+msgstr "Cancelar"
 
 #. module: base
 #: model:res.country.state,name:base.state_uy_ca
@@ -3950,7 +4040,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__on_delete__cascade
 #: model:res.country.state,name:base.state_sc_11
 msgid "Cascade"
-msgstr ""
+msgstr "En cascada"
 
 #. module: base
 #: model:res.country.state,name:base.state_bf_02
@@ -4371,6 +4461,11 @@ msgid "Chandigarh"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
+msgid "Change My Preferences"
+msgstr "Cambiar mis preferencias"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_audit_log__changes
 msgid "Changes"
 msgstr "Cambios"
@@ -4427,6 +4522,11 @@ msgstr "Chechenia"
 msgid "Check if the contact is a company, otherwise it is a person"
 msgstr ""
 "Marque si el contacto es una compañía; de lo contrario, es una persona"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
+msgid "Check if they are yours."
+msgstr "Compruebe que sean suyos."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_attachment__checksum
@@ -5171,6 +5271,11 @@ msgid "Configuration"
 msgstr "Configuración"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
+msgid "Confirm Password"
+msgstr "Confirmar contraseña"
+
+#. module: base
 #: model:res.country,name:base.country_cg
 msgid "Congo - Brazzaville"
 msgstr "Congo"
@@ -5194,6 +5299,11 @@ msgstr "Francos congoleños"
 #: model:res.country.state,name:base.state_ie_c
 msgid "Connacht"
 msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
+msgid "Connect external services."
+msgstr "Conecte servicios externos."
 
 #. module: base
 #: model:res.country.state,name:base.state_us_ct
@@ -5550,6 +5660,9 @@ msgstr "Creado"
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__create_uid
 #: model:ir.model.fields,field_description:base.field_res_users__create_uid
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__create_uid
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys_description__create_uid
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys_show__create_uid
+#: model:ir.model.fields,field_description:base.field_res_users_identitycheck__create_uid
 #: model:ir.model.fields,field_description:base.field_res_users_log__create_uid
 msgid "Created by"
 msgstr "Creado por"
@@ -5596,6 +5709,9 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__create_date
 #: model:ir.model.fields,field_description:base.field_res_users__create_date
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__create_date
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys_description__create_date
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys_show__create_date
+#: model:ir.model.fields,field_description:base.field_res_users_identitycheck__create_date
 #: model:ir.model.fields,field_description:base.field_res_users_log__create_date
 msgid "Created on"
 msgstr "Creado el"
@@ -5813,6 +5929,12 @@ msgstr "Departamento de Cuzco"
 #: model_terms:ir.ui.view,arch_db:base.view_model_search
 msgid "Custom"
 msgstr "Personalizado"
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/services/api_key_duration.rs:0
+msgid "Custom Date"
+msgstr "Fecha personalizada"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__state__manual
@@ -6165,6 +6287,11 @@ msgid "Delaware"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_apikeys
+msgid "Delete API key."
+msgstr "Eliminar clave API"
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__audit_log__operation__unlink
 msgid "Deleted"
 msgstr "Eliminado"
@@ -6279,6 +6406,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:base.field_ir_module_module__description
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__description
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__name
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys_description__name
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_form
 msgid "Description"
 msgstr "Descripción"
@@ -6297,6 +6425,15 @@ msgstr "Nombre descriptivo"
 #: model:res.country.state,name:base.state_si_018
 msgid "Destrnik"
 msgstr "Municipalidad del Destrnik"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_groups__api_key_duration
+msgid ""
+"Determines the maximum duration of an api key created by a user belonging to"
+" this group."
+msgstr ""
+"Determina la duración máxima de una clave API creada por un usuario que "
+"pertenece a este grupo."
 
 #. module: base
 #: model:ir.model,name:base.model_res_device_log
@@ -6318,6 +6455,7 @@ msgstr "Registro de dispositivos para administradores"
 #. module: base
 #: model:ir.model,name:base.model_res_device
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Devices"
 msgstr "Dispositivos"
 
@@ -6422,7 +6560,9 @@ msgid "Direction"
 msgstr "Dirección"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
 #: model_terms:ir.ui.view,arch_db:base.view_base_module_uninstall
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Discard"
 msgstr "Descartar"
 
@@ -6606,6 +6746,11 @@ msgid "Dondușeni"
 msgstr "Distrito de Dondușeni"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.form_res_users_key_show
+msgid "Done!"
+msgstr "¡Hecho!"
+
+#. module: base
 #: model:res.country.state,name:base.state_ua_14
 msgid "Donechchyna"
 msgstr "Óblast de Donetsk"
@@ -6689,6 +6834,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_mx_dur
 msgid "Durango"
 msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys_description__duration
+msgid "Duration"
+msgstr "Duración"
 
 #. module: base
 #: model:res.country.state,name:base.state_uy_du
@@ -6993,6 +7143,7 @@ msgstr "Condado de Elgeyo-Marakwet"
 #: model:ir.model.fields,field_description:base.field_res_users__email
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Email"
 msgstr "Correo electrónico"
 
@@ -7065,6 +7216,16 @@ msgstr "Ennedi Ouest"
 #: model:res.country.state,name:base.state_do_38
 msgid "Enriquillo"
 msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
+msgid "Enter a description of and purpose for the key."
+msgstr "Escriba la descripción y el propósito de la clave."
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
+msgid "Enter your password"
+msgstr "Introduce tu contraseña"
 
 #. module: base
 #: model:res.partner.industry,name:base.res_partner_industry_R
@@ -7233,6 +7394,7 @@ msgstr "Tipos de cambio por fecha y compañía"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__expiration_date
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys_description__expiration_date
 msgid "Expiration Date"
 msgstr "Fecha de vencimiento"
 
@@ -7924,12 +8086,12 @@ msgstr "GPL-3 o versión posterior"
 #. module: base
 #: model:res.country,vat_label:base.country_nz
 msgid "GST No."
-msgstr ""
+msgstr "No. GST"
 
 #. module: base
 #: model:res.country,vat_label:base.country_in
 msgid "GSTIN"
-msgstr ""
+msgstr "GSTIN"
 
 #. module: base
 #: model:res.country.state,name:base.state_mv_27
@@ -8135,6 +8297,11 @@ msgid "General Settings"
 msgstr "Ajustes generales"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
+msgid "Generate key"
+msgstr "Generar clave"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__generation
 msgid "Generation"
 msgstr "Generación"
@@ -8279,6 +8446,11 @@ msgstr "Provincia de Gitega"
 #: model:res.country.state,name:base.state_ro_gr
 msgid "Giurgiu"
 msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
+msgid "Give a duration for the key's validity"
+msgstr "Proporcione la duración para la validez de la clave"
 
 #. module: base
 #: model:res.country.state,name:base.state_eg_gz
@@ -9188,6 +9360,15 @@ msgid "Herceg Novi"
 msgstr "Municipio de Herceg Novi"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.form_res_users_key_show
+msgid ""
+"Here is your new API key, use it instead of a password for RPC access. Your "
+"login is still necessary for interactive usage."
+msgstr ""
+"Esta es su nueva clave API, use esta en lugar de una contraseña para entrar "
+"al RPC. Si quiere darle un uso interactivo todavía necesita iniciar sesión."
+
+#. module: base
 #: model:res.country.state,name:base.state_cr_h
 msgid "Heredia"
 msgstr ""
@@ -9334,7 +9515,7 @@ msgstr "Honduras"
 #. module: base
 #: model:res.country.state,name:base.state_cn_hk
 msgid "Hong Kong"
-msgstr ""
+msgstr "Hong Kong"
 
 #. module: base
 #: model:res.currency,full_name:base.currency_hkd
@@ -9390,6 +9571,16 @@ msgstr "Hora 00->24: %(h24)s"
 #: model:res.partner.industry,name:base.res_partner_industry_T
 msgid "Households"
 msgstr "Hogares"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_users_apikeys_description__duration
+msgid "How long the key works"
+msgstr "Cuánto tiempo funciona la clave"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_users_identitycheck__auth_method
+msgid "How the user confirms their identity"
+msgstr "Cómo confirma el usuario su identidad"
 
 #. module: base
 #: model:res.country.state,name:base.state_um_84
@@ -9588,6 +9779,9 @@ msgstr "I - HOSTELERÍA"
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__id
 #: model:ir.model.fields,field_description:base.field_res_users__id
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__id
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys_description__id
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys_show__id
+#: model:ir.model.fields,field_description:base.field_res_users_identitycheck__id
 #: model:ir.model.fields,field_description:base.field_res_users_log__id
 msgid "ID"
 msgstr "ID"
@@ -9718,6 +9912,11 @@ msgstr "Identificador dentro del módulo"
 #: model:ir.model.fields,help:base.field_res_device_log__session_identifier
 msgid "Identifies the session without revealing its token"
 msgstr "Identifica la sesión sin revelar su token"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_auth_session__identity_checked_at
+msgid "Identity checked"
+msgstr "Identidad verificada"
 
 #. module: base
 #: model:res.country.state,name:base.state_sy_id
@@ -9948,6 +10147,16 @@ msgstr ""
 #: model:res.country.state,name:base.state_mr_12
 msgid "Inchiri"
 msgstr ""
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/services/identity_check.rs:0
+msgid ""
+"Incorrect Password, try again or click on Forgot Password to reset your "
+"password."
+msgstr ""
+"Contraseña incorrecta, intente de nuevo o haga clic en el botón \"olvidé mi "
+"contraseña\" para establecer una nueva."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__index
@@ -10310,6 +10519,15 @@ msgstr "Provincia de Estambul"
 #: model:res.country.state,name:base.state_hr_18
 msgid "Istria"
 msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
+msgid ""
+"It is very important that this description be clear and complete, <strong>it"
+" will be the only way to identify the key once created</strong>."
+msgstr ""
+"Es muy importante que esta descripción sea clara y completa, <strong>será la"
+" única forma de identificar la clave después de que se cree</strong>."
 
 #. module: base
 #: model:res.country,name:base.country_it
@@ -11287,6 +11505,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_config_parameter__key
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__key
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys_show__key
 #: model_terms:ir.ui.view,arch_db:base.view_ir_config_search
 msgid "Key"
 msgstr "Clave"
@@ -12401,6 +12620,9 @@ msgstr "Último día del rango"
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__write_uid
 #: model:ir.model.fields,field_description:base.field_res_users__write_uid
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__write_uid
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys_description__write_uid
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys_show__write_uid
+#: model:ir.model.fields,field_description:base.field_res_users_identitycheck__write_uid
 #: model:ir.model.fields,field_description:base.field_res_users_log__write_uid
 msgid "Last updated by"
 msgstr "Actualizado por"
@@ -12447,6 +12669,9 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_res_partner_industry__write_date
 #: model:ir.model.fields,field_description:base.field_res_users__write_date
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__write_date
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys_description__write_date
+#: model:ir.model.fields,field_description:base.field_res_users_apikeys_show__write_date
+#: model:ir.model.fields,field_description:base.field_res_users_identitycheck__write_date
 #: model:ir.model.fields,field_description:base.field_res_users_log__write_date
 msgid "Last updated on"
 msgstr "Actualizado el"
@@ -15192,7 +15417,7 @@ msgstr ""
 #: model:res.country,vat_label:base.country_gt
 #: model:res.country,vat_label:base.country_sv
 msgid "NIT"
-msgstr ""
+msgstr "NIT"
 
 #. module: base
 #: model:res.country.state,name:base.state_dz_45
@@ -15431,6 +15656,11 @@ msgid "Name with its company, e.g. Acme, John Smith"
 msgstr "Nombre con su compañía, p. ej., Acme, Juan Pérez"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
+msgid "Name your key"
+msgstr "Nombre su clave"
+
+#. module: base
 #: model:res.country.state,name:base.state_ao_nam
 msgid "Namibe"
 msgstr ""
@@ -15659,6 +15889,11 @@ msgstr "Isla Nieves"
 #: model:res.country.state,name:base.state_tr_50
 msgid "Nevşehir"
 msgstr "Provincia de Nevşehir"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
+msgid "New API Key"
+msgstr "Nueva clave API"
 
 #. module: base
 #: model:res.country.state,name:base.state_ca_nb
@@ -16874,6 +17109,12 @@ msgstr ""
 " el resultado se usa como la arquitectura real de esta vista."
 
 #. module: base
+#. odoo-python
+#: code:modules/base/src/models/api_key_description.rs:0
+msgid "Only internal users can create API keys"
+msgstr "Solo usuarios internos pueden crear claves API"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_menu__group_ids
 msgid "Only these groups see the menu; empty means everyone"
 msgstr "Solo estos grupos ven el menú; vacío significa todos"
@@ -17223,6 +17464,16 @@ msgid "Own devices"
 msgstr "Dispositivos propios"
 
 #. module: base
+#: model:crisol.grant,name:base.grant_identity_check_user
+msgid "Own identity checks"
+msgstr "Verificaciones de identidad propias"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_api_key_description_user
+msgid "Own new API keys"
+msgstr "Claves API nuevas propias"
+
+#. module: base
 #: model:crisol.grant,name:base.grant_users_own
 msgid "Own preferences"
 msgstr "Preferencias propias"
@@ -17390,7 +17641,7 @@ msgstr "Kinas papúes"
 #. module: base
 #: model:res.country.state,name:base.state_sr_pr
 msgid "Para"
-msgstr ""
+msgstr "Para"
 
 #. module: base
 #: model:res.country.state,name:base.state_py_9
@@ -17524,6 +17775,22 @@ msgstr ""
 #: model:res.country.state,name:base.state_pe_pas
 msgid "Pasco"
 msgstr "Departamento de Pasco"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_users_identitycheck__password
+#: model:ir.model.fields.selection,name:base.selection__res_users_identitycheck__auth_method__password
+msgid "Password"
+msgstr "Contraseña"
+
+#. module: base
+#: model:ir.model,name:base.model_res_users_identitycheck
+msgid "Password Check Wizard"
+msgstr "Asistente de verificación de contraseñas"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
+msgid "Password Confirmation"
+msgstr "Confirmación de la contraseña"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__password_hash
@@ -17705,6 +17972,12 @@ msgid "Pernik"
 msgstr ""
 
 #. module: base
+#. odoo-python
+#: code:modules/base/src/services/api_key_duration.rs:0
+msgid "Persistent Key"
+msgstr "Clave persistente"
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__company_type__person
 #: model:ir.model.fields.selection,name:base.selection__res_partner__company_type__person
 #: model:ir.model.fields.selection,name:base.selection__res_users__company_type__person
@@ -17823,6 +18096,7 @@ msgstr "Islas Fénix"
 #: model:ir.model.fields,field_description:base.field_res_users__phone
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Phone"
 msgstr "Teléfono"
 
@@ -18256,6 +18530,7 @@ msgstr ""
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Preferences"
 msgstr "Preferencias"
 
@@ -18739,7 +19014,7 @@ msgstr "R - ACTIVIDADES ARTÍSTICAS, RECREATIVAS Y DE ENTRETENIMIENTO"
 #. module: base
 #: model:res.country,vat_label:base.country_mx
 msgid "RFC"
-msgstr ""
+msgstr "RFC"
 
 #. module: base
 #: model:res.country,vat_label:base.country_ve
@@ -18749,12 +19024,12 @@ msgstr ""
 #. module: base
 #: model:res.country,vat_label:base.country_do
 msgid "RNC"
-msgstr ""
+msgstr "RNC"
 
 #. module: base
 #: model:res.country,vat_label:base.country_hn
 msgid "RTN"
-msgstr ""
+msgstr "RTN"
 
 #. module: base
 #: model:res.country,vat_label:base.country_ec
@@ -18763,13 +19038,13 @@ msgstr ""
 #: model:res.country,vat_label:base.country_pe
 #: model:res.country,vat_label:base.country_py
 msgid "RUC"
-msgstr ""
+msgstr "RUC"
 
 #. module: base
 #: model:res.country,vat_label:base.country_cl
 #: model:res.country,vat_label:base.country_uy
 msgid "RUT"
-msgstr ""
+msgstr "RUT"
 
 #. module: base
 #: model:res.country.state,name:base.state_mv_13
@@ -19082,6 +19357,11 @@ msgstr "Pie de página del informe"
 #: model:res.country.state,name:base.state_ba_srp
 msgid "Republika Srpska"
 msgstr "República Srpska"
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_users_identitycheck__request
+msgid "Request"
+msgstr "Solicitud"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_fields__required
@@ -20405,6 +20685,7 @@ msgstr "Sector en el que trabaja la compañía"
 #. module: base
 #: model:ir.ui.menu,name:base.menu_security
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Security"
 msgstr "Seguridad"
 
@@ -20815,6 +21096,11 @@ msgstr "Código corto del grupo, por ejemplo EU"
 #: model:ir.model.fields,help:base.field_res_partner_industry__name
 msgid "Short name of the industry"
 msgstr "Nombre corto del sector"
+
+#. module: base
+#: model:ir.model,name:base.model_res_users_apikeys_show
+msgid "Show API Key"
+msgstr "Mostrar clave API"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_groups_privilege__name
@@ -22923,6 +23209,18 @@ msgstr "Condado de Tharaka-Nithi"
 
 #. module: base
 #. odoo-python
+#: code:modules/base/src/services/api_key_duration.rs:0
+msgid "The API key duration exceeds the maximum your groups allow."
+msgstr "La duración de la clave API supera el máximo que permiten sus grupos."
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/services/api_key_duration.rs:0
+msgid "The API key must have an expiration date"
+msgstr "La clave API debe tener una fecha de vencimiento"
+
+#. module: base
+#. odoo-python
 #: code:modules/base/src/models/api_key.rs:0
 msgid "The API key needs a description."
 msgstr "La clave API necesita una descripción."
@@ -22941,6 +23239,11 @@ msgstr ""
 #: code:modules/base/src/models/installed_module.rs:0
 msgid "The `base` module cannot be uninstalled"
 msgstr "El módulo `base` no puede ser desinstalado"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_users_identitycheck__request
+msgid "The action to run once the password is confirmed"
+msgstr "La acción que se ejecuta cuando se confirma la contraseña"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner_category__active
@@ -22983,11 +23286,21 @@ msgid "The expiration date must be a future date and time."
 msgstr "La fecha de vencimiento debe ser una fecha y hora futuras."
 
 #. module: base
+#: model:ir.model.fields,help:base.field_res_users_apikeys_description__expiration_date
+msgid "The key stops working after this moment"
+msgstr "La clave deja de funcionar después de este momento"
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_users_apikeys__expiration_date
 msgid "The key stops working after this moment; empty means it never expires"
 msgstr ""
 "La clave deja de funcionar después de este momento; vacío significa que "
 "nunca vence"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
+msgid "The key will be deleted once this period has elapsed."
+msgstr "La clave se eliminará después de este periodo."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_filters__action_id
@@ -23008,6 +23321,11 @@ msgstr "El módulo del que se depende, una vez conocido"
 msgid "The modules to uninstall and the installed modules that depend on them"
 msgstr ""
 "Los módulos a desinstalar y los módulos instalados que dependen de ellos"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_users_apikeys_show__key
+msgid "The new API key"
+msgstr "La nueva clave API"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence__number_increment
@@ -23050,6 +23368,14 @@ msgstr ""
 #: model:ir.model.fields,help:base.field_auth_session__expires_at
 msgid "The session stops working after this moment"
 msgstr "La sesión deja de funcionar después de este momento"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_res_users_identitycheck__password
+msgid ""
+"The user's current password, sent with the confirmation and never stored"
+msgstr ""
+"La contraseña actual del usuario, enviada con la confirmación y nunca "
+"almacenada"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_filters__user_ids
@@ -23104,6 +23430,12 @@ msgstr ""
 msgid "This image is too large (above 50 megapixels): reduce its size."
 msgstr ""
 "Esta imagen es demasiado grande (más de 50 megapíxeles): reduzca su tamaño."
+
+#. module: base
+#. odoo-python
+#: code:modules/base/src/services/identity_check.rs:0
+msgid "This method can only be accessed over HTTP"
+msgstr "Solo se puede acceder a este método mediante HTTP"
 
 #. module: base
 #: model:res.country.state,name:base.state_sn_th
@@ -24105,6 +24437,11 @@ msgid "Update Info"
 msgstr "Actualizar información"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
+msgid "Update Preferences"
+msgstr "Actualizar preferencias"
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__audit_log__operation__write
 msgid "Updated"
 msgstr "Actualizado"
@@ -24437,7 +24774,7 @@ msgstr "Provincia de Uşak"
 #: model:res.country,vat_label:base.country_gb
 #: model:res.country,vat_label:base.country_ie
 msgid "VAT"
-msgstr ""
+msgstr "NIF"
 
 #. module: base
 #: model:res.country.state,name:base.state_mv_04
@@ -25433,6 +25770,7 @@ msgstr "Para qué sirve el grupo"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_users_apikeys__name
+#: model:ir.model.fields,help:base.field_res_users_apikeys_description__name
 msgid "What the key is used for"
 msgstr "Para qué se usa la clave"
 
@@ -25455,6 +25793,11 @@ msgstr "Qué hace el módulo, en una línea"
 #: model:ir.model.fields,help:base.field_res_groups_privilege__description
 msgid "What the privilege gives"
 msgstr "Qué da el privilegio"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.form_res_users_key_description
+msgid "What's this key for?"
+msgstr "¿Para qué es esta clave?"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_company__tz
@@ -25491,6 +25834,12 @@ msgstr "Cuándo se vio la sesión por primera vez"
 #: model:ir.model.fields,help:base.field_res_device_log__last_activity
 msgid "When the session was last seen"
 msgstr "Cuándo se vio la sesión por última vez"
+
+#. module: base
+#: model:ir.model.fields,help:base.field_auth_session__identity_checked_at
+msgid "When the user last confirmed their password in this session"
+msgstr ""
+"Cuándo confirmó el usuario su contraseña por última vez en esta sesión"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_users__login_date
@@ -25597,6 +25946,11 @@ msgstr ""
 #: model:res.country.state,name:base.state_ci_wr
 msgid "Woroba"
 msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.form_res_users_key_show
+msgid "Write down your key"
+msgstr "Escriba su clave"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_lang__direction

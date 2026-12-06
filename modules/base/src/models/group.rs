@@ -50,4 +50,10 @@ pub struct Group {
         comodel_column = "uid"
     )]
     pub user_ids: Many2many<User>,
+    #[field(
+        string = "API Keys maximum duration days",
+        help = "Determines the maximum duration of an api key created by a user belonging to this group.",
+        default = 0.0
+    )]
+    pub api_key_duration: f64,
 }

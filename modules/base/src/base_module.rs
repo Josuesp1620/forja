@@ -4,15 +4,18 @@ use crisol_core::{CodeTerm, ModuleManifest};
 use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::models::{
-    ApiKey, Attachment, AuditEntry, Bank, Company, ConfigParameter, ConfigSettings, Country,
-    CountryGroup, CountryState, Currency, CurrencyRate, DefaultValue, Device, DeviceLog,
-    ExternalIdentifier, FieldPermission, Filter, Grant, Group, GroupPrivilege, InstalledModule,
-    Language, Menu, ModuleCategory, ModuleDependency, ModuleUninstall, Partner, PartnerBank,
-    PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
-    ReflectedSelection, Sequence, SequenceDateRange, Session, User, UserLog, View, WindowAction,
+    ApiKey, ApiKeyDescription, ApiKeyShow, Attachment, AuditEntry, Bank, Company, ConfigParameter,
+    ConfigSettings, Country, CountryGroup, CountryState, Currency, CurrencyRate, DefaultValue,
+    Device, DeviceLog, ExternalIdentifier, FieldPermission, Filter, Grant, Group, GroupPrivilege,
+    IdentityCheckWizard, InstalledModule, Language, Menu, ModuleCategory, ModuleDependency,
+    ModuleUninstall, Partner, PartnerBank, PartnerCategory, PartnerIndustry, PermissionState,
+    ReflectedField, ReflectedModel, ReflectedSelection, Sequence, SequenceDateRange, Session, User,
+    UserLog, View, WindowAction,
 };
 
-use crate::services::{DefaultValues, NewUserGroups, PermissionGeneration};
+use crate::services::{
+    ApiKeyDuration, DefaultValues, IdentityCheck, NewUserGroups, PermissionGeneration,
+};
 
 /// Registers the base models, methods, data, views, menus and translations.
 pub struct BaseModule;
@@ -79,6 +82,9 @@ impl Module for BaseModule {
         registry.model(DefaultValue::definition());
         registry.model(ConfigSettings::definition());
         registry.model(ModuleUninstall::definition());
+        registry.model(IdentityCheckWizard::definition());
+        registry.model(ApiKeyDescription::definition());
+        registry.model(ApiKeyShow::definition());
         Partner::register_methods(registry);
         WindowAction::register_methods(registry);
         ConfigSettings::register_methods(registry);
@@ -87,6 +93,9 @@ impl Module for BaseModule {
         ApiKey::register_methods(registry);
         InstalledModule::register_methods(registry);
         ModuleUninstall::register_methods(registry);
+        User::register_methods(registry);
+        IdentityCheckWizard::register_methods(registry);
+        ApiKeyDescription::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
         registry.defaults_provider(Arc::new(NewUserGroups));
         registry.defaults_provider(Arc::new(DefaultValues));
@@ -189,6 +198,9 @@ impl Module for BaseModule {
         terms.extend(Sequence::MESSAGES);
         terms.extend(ApiKey::MESSAGES);
         terms.extend(InstalledModule::MESSAGES);
+        terms.extend(IdentityCheck::MESSAGES);
+        terms.extend(ApiKeyDuration::MESSAGES);
+        terms.extend(ApiKeyDescription::MESSAGES);
         terms
     }
 }

@@ -1,8 +1,11 @@
 use chrono::{DateTime, Utc};
 use crisol_core::typed::{Html, Many2many, Many2one, One2many};
-use crisol_macros::model;
+use crisol_macros::{methods, model};
+use crisol_orm::{Environment, OrmError, RecordSet};
+use serde_json::{Value as JsonValue, json};
 
-use super::{ApiKey, Company, Device, Group, Partner};
+use super::{ApiKey, ApiKeyDescription, Company, Device, Group, Partner};
+use crate::services::IdentityCheck;
 
 /// `res.users`: people who log in. Like Odoo, a user is a contact
 /// (delegation to `res.partner`): name, email, language, timezone and
@@ -80,4 +83,59 @@ pub struct User {
         inverse = "user_id"
     )]
     pub api_key_ids: One2many<ApiKey>,
+}
+
+#[methods]
+impl User {
+    /// The form of the user's own preferences (Odoo's `view_users_form_simple_modif`).
+    pub const PREFERENCES_VIEW: &'static str = "base.view_users_form_simple_modif";
+
+    /// My Preferences: the current user's preferences in a dialog (Odoo's
+    /// `action_get`, which reads `base.action_res_users_my`)
+    #[api(read)]
+    async fn action_get(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: JsonValue,
+    ) -> Result<JsonValue, OrmError> {
+        let _ = (records, arguments);
+        Ok(json!({
+            "type": "ir.actions.act_window",
+            "res_model": Self::NAME,
+            "res_id": environment.user_id(),
+            "target": "new",
+            "views": [[Self::PREFERENCES_VIEW, "form"]],
+        }))
+    }
+
+    /// Update Preferences: the page reloads in the new language and timezone
+    #[api(write)]
+    async fn preference_save(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: JsonValue,
+    ) -> Result<JsonValue, OrmError> {
+        let _ = (environment, records, arguments);
+        Ok(json!({ "type": "ir.actions.client", "tag": "reload" }))
+    }
+
+    /// Add API Key: after the identity check, the New API Key dialog
+    #[api(write)]
+    async fn api_key_wizard(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: JsonValue,
+    ) -> Result<JsonValue, OrmError> {
+        if let Some(check) =
+            IdentityCheck::require(environment, &records, "api_key_wizard", &arguments).await?
+        {
+            return Ok(check);
+        }
+        Ok(json!({
+            "type": "ir.actions.act_window",
+            "res_model": ApiKeyDescription::NAME,
+            "target": "new",
+            "views": [[false, "form"]],
+        }))
+    }
 }

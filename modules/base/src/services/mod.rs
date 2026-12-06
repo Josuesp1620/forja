@@ -1,9 +1,11 @@
 mod address_layout;
+mod api_key_duration;
 mod config_parameters;
 mod default_values;
 mod device_revocation;
 mod general_settings;
 mod group_implication;
+mod identity_check;
 mod module_changes;
 mod new_user_groups;
 mod partner_address;
@@ -17,11 +19,13 @@ mod timezones;
 mod xml_references;
 
 pub use address_layout::AddressLayout;
+pub use api_key_duration::ApiKeyDuration;
 pub use config_parameters::ConfigParameters;
 pub use default_values::DefaultValues;
 pub use device_revocation::DeviceRevocation;
 pub use general_settings::GeneralSettings;
 pub use group_implication::GroupImplication;
+pub use identity_check::IdentityCheck;
 pub use module_changes::ModuleChanges;
 pub use new_user_groups::NewUserGroups;
 pub use partner_address::PartnerAddress;

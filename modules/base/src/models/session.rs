@@ -33,4 +33,9 @@ pub struct Session {
         required
     )]
     pub expires_at: DateTime<Utc>,
+    #[field(
+        string = "Identity checked",
+        help = "When the user last confirmed their password in this session"
+    )]
+    pub identity_checked_at: Option<DateTime<Utc>>,
 }

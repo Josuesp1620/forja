@@ -420,6 +420,26 @@
         <field name="group_id" ref="group_system"/>
         <field name="operations">read</field>
     </record>
+    <record id="grant_identity_check_user" model="crisol.grant">
+        <field name="name">Own identity checks</field>
+        <field name="model">res.users.identitycheck</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read,write,create</field>
+        <field name="scope">own</field>
+    </record>
+    <record id="grant_api_key_description_user" model="crisol.grant">
+        <field name="name">Own new API keys</field>
+        <field name="model">res.users.apikeys.description</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read,write,create,unlink</field>
+        <field name="scope">own</field>
+    </record>
+    <record id="grant_api_key_show_user" model="crisol.grant">
+        <field name="name">API keys shown to users</field>
+        <field name="model">res.users.apikeys.show</field>
+        <field name="group_id" ref="group_user"/>
+        <field name="operations">read</field>
+    </record>
     <record id="grant_api_key_own" model="crisol.grant">
         <field name="name">Own API keys</field>
         <field name="model">res.users.apikeys</field>

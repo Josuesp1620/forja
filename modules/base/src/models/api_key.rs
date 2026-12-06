@@ -6,6 +6,7 @@ use crisol_orm::{Environment, OrmError, RecordSet};
 use crisol_security::ApiKeyAuthenticator;
 
 use super::User;
+use crate::services::IdentityCheck;
 
 /// `res.users.apikeys`: keys a user's programs send as `Authorization: Bearer
 /// <key>` instead of logging in. Only a hash of the key is stored; the key
@@ -75,6 +76,22 @@ impl ApiKey {
         file!(),
     );
     pub const MESSAGES: [CodeTerm; 2] = [Self::DESCRIPTION_REQUIRED, Self::INVALID_EXPIRATION];
+
+    /// Delete API key: after the identity check, the key stops working
+    #[api(write, permission = "res.users.apikeys.unlink")]
+    async fn remove(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: serde_json::Value,
+    ) -> Result<serde_json::Value, OrmError> {
+        if let Some(check) =
+            IdentityCheck::require(environment, &records, "remove", &arguments).await?
+        {
+            return Ok(check);
+        }
+        records.unlink(environment).await?;
+        Ok(serde_json::json!({ "type": "ir.actions.act_window_close" }))
+    }
 
     /// Generate an API key for the current user; the key is returned once
     #[api(write, permission = "res.users.apikeys.generate")]

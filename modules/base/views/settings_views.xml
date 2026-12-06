@@ -57,6 +57,130 @@
             </form>
         </field>
     </record>
+    <record id="view_users_form_simple_modif" model="ir.ui.view">
+        <field name="name">res.users.preferences.form</field>
+        <field name="model">res.users</field>
+        <field name="priority">18</field>
+        <field name="arch" type="xml">
+            <form string="Change My Preferences" edit="1">
+                <sheet>
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                        <field name="email" placeholder="Email"/>
+                        <field name="phone" placeholder="Phone"/>
+                    </div>
+                    <notebook>
+                        <page string="Preferences" name="preferences_page">
+                            <group>
+                                <group>
+                                    <field name="lang" required="1" readonly="0"/>
+                                    <field name="signature" readonly="0"/>
+                                </group>
+                                <group name="other_preferences"/>
+                            </group>
+                        </page>
+                        <page name="calendar" string="Calendar">
+                            <group>
+                                <group name="calendar_preferences">
+                                    <field name="tz" readonly="0"/>
+                                </group>
+                                <group name="other_calendar_preferences"/>
+                            </group>
+                        </page>
+                        <page string="Security" name="page_security">
+                            <div name="api_keys">
+                                <h4>API Keys</h4>
+                                <p>Connect external services.</p>
+                                <field name="api_key_ids" invisible="not api_key_ids"/>
+                                <button name="api_key_wizard" string="Add API Key" type="object" class="btn btn-secondary"/>
+                            </div>
+                            <div name="devices">
+                                <h4>Devices</h4>
+                                <p>Check if they are yours.</p>
+                                <field name="device_ids"/>
+                            </div>
+                        </page>
+                    </notebook>
+                    <footer>
+                        <button name="preference_save" type="object" string="Update Preferences" class="btn-primary"/>
+                        <button name="preference_cancel" string="Discard" special="cancel" class="btn-secondary"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_apikeys" model="ir.ui.view">
+        <field name="name">API Keys Listing</field>
+        <field name="model">res.users.apikeys</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="user_id"/>
+                <field name="name"/>
+                <field name="scope"/>
+                <field name="create_date"/>
+                <field name="expiration_date"/>
+                <button name="remove" type="object" string="Delete API key." icon="trash"/>
+            </list>
+        </field>
+    </record>
+    <record id="form_res_users_key_description" model="ir.ui.view">
+        <field name="name">API Key: description input form</field>
+        <field name="model">res.users.apikeys.description</field>
+        <field name="arch" type="xml">
+            <form string="New API Key">
+                <sheet>
+                    <h3 class="fw-bold">Name your key</h3>
+                    <p>Enter a description of and purpose for the key.</p>
+                    <field name="name" placeholder="What's this key for?"/>
+                    <p>It is very important that this description be clear and complete, <strong>it will be the only way to identify the key once created</strong>.</p>
+                    <h3 class="fw-bold">Give a duration for the key's validity</h3>
+                    <field name="duration"/>
+                    <field name="expiration_date" invisible="duration != '-1'"/>
+                    <p>The key will be deleted once this period has elapsed.</p>
+                    <footer>
+                        <button name="make_key" type="object" string="Generate key" class="btn-primary"/>
+                        <button special="cancel" string="Cancel" class="btn-secondary"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="form_res_users_key_show" model="ir.ui.view">
+        <field name="name">API Key: show</field>
+        <field name="model">res.users.apikeys.show</field>
+        <field name="arch" type="xml">
+            <form string="API Key Ready">
+                <sheet>
+                    <h3 class="fw-bold">Write down your key</h3>
+                    <p>Here is your new API key, use it instead of a password for RPC access. Your login is still necessary for interactive usage.</p>
+                    <p><field name="key" readonly="True" widget="CopyClipboardChar"/></p>
+                    <p class="alert alert-warning" role="alert"><strong>Important:</strong> The key cannot be retrieved later and provides <b>full access</b> to your user account, it is very important to store it securely.</p>
+                    <footer>
+                        <button special="cancel" string="Done!"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="res_users_identitycheck_view_form" model="ir.ui.view">
+        <field name="name">res.users.identitycheck.form</field>
+        <field name="model">res.users.identitycheck</field>
+        <field name="arch" type="xml">
+            <form string="Password Confirmation">
+                <sheet>
+                    <div invisible="auth_method != 'password'">
+                        <h3><strong>Let's first confirm it's you. Enter your current password:</strong></h3>
+                        <field name="password" password="True" required="auth_method == 'password'" placeholder="Enter your password"/>
+                    </div>
+                </sheet>
+                <footer>
+                    <button string="Confirm Password" type="object" name="run_check" class="btn btn-primary" invisible="auth_method != 'password'" context="{'password': password}"/>
+                    <button string="Discard" special="cancel" class="btn btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
     <record id="view_users_list" model="ir.ui.view">
         <field name="name">res.users.list</field>
         <field name="model">res.users</field>
