@@ -39,6 +39,9 @@ msgid ""
 "User</span><span class=\"o_form_label\" invisible=\"active_user_count &lt;= "
 "1\">Active Users</span><br/>"
 msgstr ""
+"<span class=\"o_form_label\" invisible=\"active_user_count &gt; 1\">Usuario "
+"activo</span><span class=\"o_form_label\" invisible=\"active_user_count "
+"&lt;= 1\">Usuarios activos</span><br/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
@@ -47,6 +50,9 @@ msgid ""
 "1\">Company</span><span class=\"o_form_label\" invisible=\"company_count "
 "&lt;= 1\">Companies</span><br/>"
 msgstr ""
+"<span class=\"o_form_label\" invisible=\"company_count &gt; "
+"1\">Compañía</span><span class=\"o_form_label\" invisible=\"company_count "
+"&lt;= 1\">Compañías</span><br/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
@@ -55,6 +61,9 @@ msgid ""
 "1\">Language</span><span class=\"o_form_label\" invisible=\"language_count "
 "&lt;= 1\">Languages</span>"
 msgstr ""
+"<span class=\"o_form_label\" invisible=\"language_count &gt; "
+"1\">Idioma</span><span class=\"o_form_label\" invisible=\"language_count "
+"&lt;= 1\">Idiomas</span>"
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_A
@@ -86,12 +95,14 @@ msgstr "Claves API"
 #. module: base
 #: model:ir.actions.act_window,name:base.action_apikeys_admin
 msgid "API Keys Listing"
-msgstr ""
+msgstr "Listado de claves API"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid "API Keys allow your users to access Crisol with external tools."
 msgstr ""
+"Las claves API permiten que sus usuarios accedan a Crisol con herramientas "
+"externas."
 
 #. module: base
 #: model:crisol.grant,name:base.grant_api_key_system
@@ -126,7 +137,7 @@ msgstr "Abjasia"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid "About"
-msgstr ""
+msgstr "Sobre"
 
 #. module: base
 #: model:res.country.state,name:base.state_it_65
@@ -315,7 +326,7 @@ msgstr "Provincia de Adana"
 #: model:ir.actions.act_window,name:base.action_view_base_language_install
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid "Add Languages"
-msgstr ""
+msgstr "Añadir idiomas"
 
 #. module: base
 #: model:res.country.state,name:base.state_et_aa
@@ -3496,6 +3507,9 @@ msgid ""
 "By default, new users get highest access rights for all installed apps. If "
 "unchecked, new users will only have basic employee access."
 msgstr ""
+"Por defecto, los nuevos usuarios reciben los derechos de acceso con mayor "
+"jerarquía en todas las aplicaciones instaladas. Si no está seleccionada, los"
+" nuevos usuarios solo tendrán acceso básico como empleados."
 
 #. module: base
 #: model:res.country.state,name:base.state_vn_43
@@ -5009,7 +5023,7 @@ msgstr "ID de la compañía"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_config_settings__company_informations
 msgid "Company Informations"
-msgstr ""
+msgstr "Información de la compañía"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__logo
@@ -5111,12 +5125,12 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_default__condition
 msgid "Condition"
-msgstr ""
+msgstr "Condición"
 
 #. module: base
 #: model:ir.model,name:base.model_res_config_settings
 msgid "Config Settings"
-msgstr ""
+msgstr "Ajustes de configuración"
 
 #. module: base
 #: model:ir.ui.menu,name:base.res_partner_menu_config
@@ -6063,7 +6077,7 @@ msgstr "Decimales"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid "Default Access Rights"
-msgstr ""
+msgstr "Permisos de acceso por defecto"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
@@ -6078,17 +6092,17 @@ msgstr "Filtro predeterminado"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_default__json_value
 msgid "Default Value (JSON format)"
-msgstr ""
+msgstr "Valor por defecto (formato JSON)"
 
 #. module: base
 #: model:ir.model,name:base.model_ir_default
 msgid "Default Values"
-msgstr ""
+msgstr "Valores por defecto"
 
 #. module: base
 #: model:res.groups,name:base.default_user_group
 msgid "Default access for new users"
-msgstr ""
+msgstr "Acceso por defecto para nuevos usuarios"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model__order
@@ -6098,7 +6112,7 @@ msgstr "Orden por defecto de sus registros"
 #. module: base
 #: model:crisol.grant,name:base.grant_default_system
 msgid "Default values for administrators"
-msgstr ""
+msgstr "Valores por defecto para administradores"
 
 #. module: base
 #: model:res.country.state,name:base.state_ps_deb
@@ -9685,17 +9699,17 @@ msgstr "Si es verdadero, la sesión de este dispositivo ya no existe."
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_default__company_id
 msgid "If set, action binding only applies for this company"
-msgstr ""
+msgstr "Si se establece, la acción vinculada sólo se aplica a esta compañía"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_default__user_id
 msgid "If set, action binding only applies for this user."
-msgstr ""
+msgstr "Si se establece, la acción enlazada sólo se aplica a este usuario."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_default__condition
 msgid "If set, applies the default upon condition."
-msgstr ""
+msgstr "Si se establece, se aplica el valor por defecto."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_view__active
@@ -13523,22 +13537,22 @@ msgstr "Provincia de Manabí"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid "Manage API Keys"
-msgstr ""
+msgstr "Gestionar claves API"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid "Manage Companies"
-msgstr ""
+msgstr "Gestionar compañías"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid "Manage Languages"
-msgstr ""
+msgstr "Gestionar idiomas"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid "Manage Users"
-msgstr ""
+msgstr "Gestionar usuarios"
 
 #. module: base
 #: model:ir.actions.act_window,help:base.grant_menu_access
@@ -16464,17 +16478,17 @@ msgstr "Numerar cada rango de fechas por separado, un año por defecto"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_config_settings__active_user_count
 msgid "Number of Active Users"
-msgstr ""
+msgstr "Número de usuarios activos"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_config_settings__company_count
 msgid "Number of Companies"
-msgstr ""
+msgstr "Número de compañías"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_config_settings__language_count
 msgid "Number of Languages"
-msgstr ""
+msgstr "Número de idiomas"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_partner_bank__acc_number
@@ -20522,7 +20536,7 @@ msgstr "Establecer NULL"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid "Set custom access rights for new users"
-msgstr ""
+msgstr "Configure reglas de acceso personalizadas para usuarios nuevos"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_general_configuration
@@ -20535,7 +20549,7 @@ msgstr "Ajustes"
 #. module: base
 #: model:crisol.grant,name:base.grant_config_settings_system
 msgid "Settings for administrators"
-msgstr ""
+msgstr "Ajustes para administradores"
 
 #. module: base
 #: model:res.country.state,name:base.state_pt_15
@@ -21782,6 +21796,8 @@ msgid ""
 "Stringified Python variable value. Supported types: str, bool, int, float. "
 "Blank means undefined."
 msgstr ""
+"Valor de la variable convertido en texto. Tipos admitidos: str, bool, int, "
+"float. En blanco significa sin definir."
 
 #. module: base
 #: model:res.country.state,name:base.state_mk_312
@@ -22127,7 +22143,7 @@ msgstr "Libras sirias"
 #. module: base
 #: model:ir.model,name:base.model_ir_config_parameter
 msgid "System Parameter"
-msgstr ""
+msgstr "Parámetro del sistema"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.ir_config_list_action
@@ -22135,17 +22151,17 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:base.view_ir_config_form
 #: model_terms:ir.ui.view,arch_db:base.view_ir_config_list
 msgid "System Parameters"
-msgstr ""
+msgstr "Parámetros del sistema"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_ir_config_search
 msgid "System Properties"
-msgstr ""
+msgstr "Propiedades de sistema"
 
 #. module: base
 #: model:crisol.grant,name:base.grant_config_parameter_system
 msgid "System parameters for administrators"
-msgstr ""
+msgstr "Parámetros del sistema para administradores"
 
 #. module: base
 #: model:res.country.state,name:base.state_am_su
@@ -23969,7 +23985,7 @@ msgstr "Actualizable"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 msgid "Update Info"
-msgstr ""
+msgstr "Actualizar información"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__audit_log__operation__write
@@ -24150,7 +24166,7 @@ msgstr "Tipos de usuario"
 #: model_terms:ir.ui.view,arch_db:base.ir_default_search_view
 #: model_terms:ir.ui.view,arch_db:base.ir_default_tree_view
 msgid "User-defined Defaults"
-msgstr ""
+msgstr "Valores por defecto del usuario"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.actions_ir_filters_view
