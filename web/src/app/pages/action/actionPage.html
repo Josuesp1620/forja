@@ -1,8 +1,10 @@
 <crisol-control-panel>
   <div panelStart class="flex min-w-0 items-center gap-2.5">
-    <button crisol-button type="button" variant="primary" (click)="createRecord()">
-      {{ 'common.new' | transloco }}
-    </button>
+    @if (canCreate()) {
+      <button crisol-button type="button" variant="primary" (click)="createRecord()">
+        {{ 'common.new' | transloco }}
+      </button>
+    }
     @if (acceptsUploads()) {
       <button crisol-button type="button" icon="upload" [disabled]="uploading()" (click)="uploadPicker.click()">
         {{ (uploading() ? 'files.uploading' : 'files.upload') | transloco }}
@@ -138,9 +140,11 @@
       </crisol-empty-state>
     } @else {
       <crisol-empty-state [title]="'collection.empty' | transloco" [description]="'collection.emptyHint' | transloco">
-        <button crisol-button type="button" variant="primary" icon="plus" (click)="createRecord()">
-          {{ 'common.new' | transloco }}
-        </button>
+        @if (canCreate()) {
+          <button crisol-button type="button" variant="primary" icon="plus" (click)="createRecord()">
+            {{ 'common.new' | transloco }}
+          </button>
+        }
       </crisol-empty-state>
     }
   } @else if (viewType() === 'kanban') {

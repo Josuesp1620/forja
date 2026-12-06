@@ -29,6 +29,7 @@ import { Pager } from '../controlPanel/pager';
 import { StatButtons } from '../controlPanel/statButtons';
 import { AttachmentsButton } from './attachmentsButton';
 import { FormContext } from './formContext';
+import { archDisables } from '../shared/archQueries';
 import { describeFormLayout, formFieldNames } from './formLayout';
 import { FormSkeleton } from './formSkeleton';
 import { FormNode } from './nodes/formNode';
@@ -122,6 +123,8 @@ export class FormView implements LeaveConfirmation {
   }));
 
   protected readonly layout = computed(() => describeFormLayout(this.arch()));
+  /** Odoo's `create="0"` on the form arch hides New. */
+  protected readonly canCreate = computed(() => !archDisables(this.arch()?.attrs['create']));
 
   protected readonly busy = computed(() => this.form.busy());
   protected readonly setupError = computed(() => {

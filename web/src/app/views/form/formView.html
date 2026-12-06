@@ -3,7 +3,7 @@
     <div panelStart class="flex min-w-0 items-center gap-2.5">
       @if (viewport.isPhone()) {
         <a crisol-icon-button icon="chevronLeft" [routerLink]="parentUrl()" [label]="current.name"></a>
-      } @else {
+      } @else if (canCreate()) {
         <button crisol-button type="button" [disabled]="busy()" (click)="createRecord()">
           {{ 'common.new' | transloco }}
         </button>

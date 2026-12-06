@@ -19,3 +19,8 @@ export function textContent(element: ArchElement): string {
 export function fieldElements(element: ArchElement): ArchElement[] {
   return childElements(element).flatMap((child) => (child.tag === 'field' ? [child] : fieldElements(child)));
 }
+
+/** Whether a boolean arch attribute turns something off (`create="0"`, `"false"`, `"False"`). */
+export function archDisables(value: string | undefined): boolean {
+  return value === '0' || value === 'false' || value === 'False';
+}
