@@ -1,5 +1,5 @@
 use crisol_core::{DomainParser, Value};
-use crisol_loader::ExternalIdentifierStore;
+use crisol_loader::{ExternalIdentifier, ExternalIdentifierStore};
 use crisol_orm::{Environment, SearchOptions};
 use crisol_views::XmlDocumentParser;
 use serde_json::json;
@@ -13,6 +13,40 @@ pub struct ViewLocator;
 impl ViewLocator {
     pub const VIEW_MODEL: &'static str = "ir.ui.view";
     pub const VIEW_TYPES: [&'static str; 4] = ["list", "form", "kanban", "search"];
+
+    /// The view named by its external identifier when it is a primary view
+    /// of that model and type, as an action's `views` names it.
+    pub async fn named(
+        environment: &mut Environment,
+        model: &str,
+        view_type: &str,
+        xml_id: &str,
+    ) -> Result<Option<String>, ApiError> {
+        let identifier = ExternalIdentifier::parse(xml_id, "base")
+            .map_err(|_| ApiError::not_found(format!("unknown view `{xml_id}`")))?;
+        let Some((record_model, view_id, _)) =
+            ExternalIdentifierStore::lookup(environment, &identifier).await?
+        else {
+            return Ok(None);
+        };
+        if record_model != Self::VIEW_MODEL {
+            return Ok(None);
+        }
+        let views = environment
+            .browse(Self::VIEW_MODEL, vec![view_id])
+            .read(environment, &["model", "inherit_id", "arch_db"])
+            .await?;
+        let matches = views.first().is_some_and(|view| {
+            let root = view
+                .get("arch_db")
+                .and_then(Value::as_text)
+                .and_then(|arch| XmlDocumentParser::parse(arch).ok());
+            view.get("model").and_then(Value::as_text) == Some(model)
+                && view.get("inherit_id").is_none_or(Value::is_null)
+                && root.is_some_and(|root| root.name == view_type)
+        });
+        Ok(matches.then(|| identifier.to_string()))
+    }
 
     pub async fn primary(
         environment: &mut Environment,

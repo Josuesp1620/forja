@@ -494,6 +494,28 @@ async fn views_are_resolved_or_generated() {
         )
         .await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+    let (_, named, _) = server
+        .call(
+            "GET",
+            "/api/v1/models/res.partner/views/form?view=base.view_partner_form",
+            Some(&cookie),
+            json!(null),
+        )
+        .await;
+    assert_eq!(named["xml_id"], "base.view_partner_form");
+    let (status, _, _) = server
+        .call(
+            "GET",
+            "/api/v1/models/res.partner/views/form?view=base.view_users_form",
+            Some(&cookie),
+            json!(null),
+        )
+        .await;
+    assert_eq!(
+        status,
+        StatusCode::NOT_FOUND,
+        "a view of another model is not found"
+    );
 }
 
 #[tokio::test]

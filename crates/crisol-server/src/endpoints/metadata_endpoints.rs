@@ -1,5 +1,5 @@
 use axum::Json;
-use axum::extract::{Path, State};
+use axum::extract::{Path, Query, State};
 use axum::http::HeaderMap;
 use crisol_loader::ViewArchService;
 use std::collections::HashMap;
@@ -10,6 +10,7 @@ use crisol_views::XmlElement;
 use serde_json::{Value as JsonValue, json};
 
 use crate::request_scope::RequestScope;
+use crate::requests::ViewQuery;
 use crate::serialization::{
     ActionReferences, ArchAccessFilter, ArchJsonConverter, DefaultViewBuilder, FieldLabels,
     FieldMetadata, ViewLocator,
@@ -62,6 +63,7 @@ impl MetadataEndpoints {
     pub async fn view(
         State(state): State<ServerState>,
         Path((model, view_type)): Path<(String, String)>,
+        Query(query): Query<ViewQuery>,
         headers: HeaderMap,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
@@ -69,7 +71,7 @@ impl MetadataEndpoints {
         let registry = state.registry.current();
         let schema = registry.model(&model)?;
         scope.environment.enter_sudo();
-        let located = Self::locate(&mut scope, &model, &view_type).await;
+        let located = Self::locate(&mut scope, &model, &view_type, query.view.as_deref()).await;
         scope.environment.leave_sudo();
         let (xml_id, mut arch) = match located? {
             Some((xml_id, arch)) => (JsonValue::String(xml_id), arch),
@@ -85,13 +87,24 @@ impl MetadataEndpoints {
         Ok(Json(body))
     }
 
-    /// The primary view of a type with its extensions, read as the superuser.
+    /// The named view or the primary view of a type, with its extensions,
+    /// read as the superuser. A name that is not a primary view of the
+    /// model and type is not found.
     async fn locate(
         scope: &mut RequestScope,
         model: &str,
         view_type: &str,
+        named: Option<&str>,
     ) -> Result<Option<(String, XmlElement)>, ApiError> {
-        match ViewLocator::primary(&mut scope.environment, model, view_type).await? {
+        let xml_id = match named {
+            Some(xml_id) => Some(
+                ViewLocator::named(&mut scope.environment, model, view_type, xml_id)
+                    .await?
+                    .ok_or_else(|| ApiError::not_found(format!("unknown view `{xml_id}`")))?,
+            ),
+            None => ViewLocator::primary(&mut scope.environment, model, view_type).await?,
+        };
+        match xml_id {
             Some(xml_id) => {
                 let arch = ViewArchService::resolve(&mut scope.environment, &xml_id).await?;
                 Ok(Some((xml_id, arch)))

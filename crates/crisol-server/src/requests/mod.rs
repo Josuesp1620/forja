@@ -13,6 +13,7 @@ mod read_group_request;
 mod read_request;
 mod search_read_request;
 mod simulate_request;
+mod view_query;
 mod write_request;
 
 pub use call_request::CallRequest;
@@ -30,4 +31,5 @@ pub use read_group_request::ReadGroupRequest;
 pub use read_request::ReadRequest;
 pub use search_read_request::SearchReadRequest;
 pub use simulate_request::SimulateRequest;
+pub use view_query::ViewQuery;
 pub use write_request::WriteRequest;
