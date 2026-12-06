@@ -1,5 +1,5 @@
 use chrono::{NaiveDate, Utc};
-use crisol_core::{CrisolError, DynamicDefault, FieldDefinition, FieldValues, Value};
+use crisol_core::{CrisolError, DynamicDefault, FieldDefinition, FieldKind, FieldValues, Value};
 
 use sqlx::Row;
 
@@ -7,7 +7,7 @@ use crate::sql::{SqlParameters, SqlStatement};
 use crate::{Environment, ModelSchema, OrmError};
 
 /// The defaults of one create call, resolved once for every row: values of
-/// the defaults providers (`ir.default`), then dynamic defaults taken from the
+/// the defaults providers (`ir.default`, many2many lists included), then dynamic defaults taken from the
 /// environment (today in the user's timezone, UTC without one), then the
 /// fields' constant defaults.
 pub struct DefaultResolver {
@@ -26,7 +26,9 @@ impl DefaultResolver {
         for provider in registry.defaults_providers() {
             let values = provider.defaults(environment, model).await?;
             for (field_name, value) in values.iter() {
-                if !schema.field(field_name)?.has_column() {
+                let field = schema.field(field_name)?;
+                let links = matches!(field.kind, FieldKind::Many2many { .. });
+                if !field.has_column() && !links {
                     return Err(CrisolError::Validation(format!(
                         "stored defaults cannot set `{model}.{field_name}`, it has no column"
                     ))
@@ -71,10 +73,26 @@ impl DefaultResolver {
         Ok(row.try_get::<NaiveDate, _>(0)?)
     }
 
-    /// Fills every field of the row that the caller left out and has a default.
+    /// Fills the many2many fields the caller left out with the provided
+    /// defaults, before the links are split from the row.
+    pub fn apply_links(&self, schema: &ModelSchema, row: &mut FieldValues) {
+        for (field_name, value) in self.provided.iter() {
+            let links = schema
+                .field(field_name)
+                .is_ok_and(|field| matches!(field.kind, FieldKind::Many2many { .. }));
+            if links && !row.contains(field_name) {
+                row.insert(field_name, value.clone());
+            }
+        }
+    }
+
+    /// Fills every column of the row that the caller left out and has a default.
     pub fn apply(&self, schema: &ModelSchema, row: &mut FieldValues) {
         for (field_name, value) in self.provided.iter() {
-            if !row.contains(field_name) {
+            let column = schema
+                .field(field_name)
+                .is_ok_and(FieldDefinition::has_column);
+            if column && !row.contains(field_name) {
                 row.insert(field_name, value.clone());
             }
         }

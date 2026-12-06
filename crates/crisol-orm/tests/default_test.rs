@@ -7,7 +7,8 @@ use crisol_core::{FieldDefinition, FieldValues, ModelDefinition, ModuleManifest,
 use crisol_orm::{DefaultsFuture, DefaultsProvider, Environment, Module, RegistryBuilder};
 use support::TestDatabase;
 
-/// Stands in for `ir.default`: priority 5 on every new task.
+/// Stands in for `ir.default`: priority 5 and the first user as follower on
+/// every new task.
 struct StoredDefaults;
 
 impl DefaultsProvider for StoredDefaults {
@@ -18,7 +19,9 @@ impl DefaultsProvider for StoredDefaults {
     ) -> DefaultsFuture<'a> {
         Box::pin(async move {
             Ok(match model {
-                "project.task" => FieldValues::new().with("priority", 5),
+                "project.task" => FieldValues::new()
+                    .with("priority", 5)
+                    .with("follower_ids", Value::Ids(vec![1])),
                 _ => FieldValues::new(),
             })
         })
@@ -48,7 +51,14 @@ impl Module for ProjectModule {
                 .field(FieldDefinition::many2one("company_id", "res.company").default_company())
                 .field(FieldDefinition::date("date_start").default_today())
                 .field(FieldDefinition::datetime("assigned_at").default_now())
-                .field(FieldDefinition::integer("priority").default(1)),
+                .field(FieldDefinition::integer("priority").default(1))
+                .field(FieldDefinition::many2many(
+                    "follower_ids",
+                    "res.users",
+                    "project_task_follower_rel",
+                    "task_id",
+                    "user_id",
+                )),
         );
     }
 }
@@ -198,17 +208,38 @@ async fn stored_defaults_override_field_defaults() {
     )
     .await;
     let mut environment = database.environment().await;
+    let users = environment
+        .create(
+            "res.users",
+            vec![
+                FieldValues::new().with("name", "Ana"),
+                FieldValues::new().with("name", "Luis"),
+            ],
+        )
+        .await
+        .unwrap();
     let tasks = environment
         .create(
             "project.task",
             vec![
                 FieldValues::new().with("name", "Plan"),
-                FieldValues::new().with("name", "Ship").with("priority", 9),
+                FieldValues::new()
+                    .with("name", "Ship")
+                    .with("priority", 9)
+                    .with("follower_ids", Value::Ids(vec![users.ids()[1]])),
             ],
         )
         .await
         .unwrap();
-    let rows = tasks.read(&mut environment, &["priority"]).await.unwrap();
+    let rows = tasks
+        .read(&mut environment, &["priority", "follower_ids"])
+        .await
+        .unwrap();
     assert_eq!(rows[0].get("priority"), Some(&Value::Integer(5)));
     assert_eq!(rows[1].get("priority"), Some(&Value::Integer(9)));
+    assert_eq!(rows[0].get("follower_ids"), Some(&Value::Ids(vec![1])));
+    assert_eq!(
+        rows[1].get("follower_ids"),
+        Some(&Value::Ids(vec![users.ids()[1]]))
+    );
 }

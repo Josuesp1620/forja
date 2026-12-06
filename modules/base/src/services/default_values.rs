@@ -195,10 +195,8 @@ impl DefaultValues {
             let Ok(json) = serde_json::from_str::<JsonValue>(&json_value) else {
                 continue;
             };
-            if let (true, Ok(value)) = (
-                field.has_column(),
-                JsonValueReader::read(&field.kind, &json),
-            ) {
+            let settable = field.has_column() || matches!(field.kind, FieldKind::Many2many { .. });
+            if let (true, Ok(value)) = (settable, JsonValueReader::read(&field.kind, &json)) {
                 values.insert(&field_name, value);
             }
         }

@@ -119,6 +119,7 @@ impl CreateExecutor {
         mut row: FieldValues,
     ) -> Result<(FieldValues, RelationalValues), OrmError> {
         ValuesValidator::check_writable(schema, &row)?;
+        defaults.apply_links(schema, &mut row);
         let mut relations = RelationalValues {
             children: Vec::new(),
             links: Vec::new(),
