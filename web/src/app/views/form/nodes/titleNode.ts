@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ArchElement } from '../../../core/api/types/viewArch';
+import { evaluateModifier } from '../../../core/expressions/expressionEvaluator';
 import { Avatar } from '../../../design/avatar/avatar';
 import { fieldElements } from '../../shared/archQueries';
 import { FormContext } from '../formContext';
@@ -34,7 +35,12 @@ export class TitleNode {
   private readonly form = inject(FormContext);
   readonly node = input.required<ArchElement>();
 
-  protected readonly fields = computed(() => fieldElements(this.node()));
+  /** The title's fields that their `invisible` leaves shown (Odoo's two name fields, company and person). */
+  protected readonly fields = computed(() =>
+    fieldElements(this.node()).filter(
+      (element) => !evaluateModifier(element.attrs['invisible'], this.form.state.values()),
+    ),
+  );
   /** The form shows the record's own image (`class="oe_avatar"`), so no initials portrait. */
   protected readonly hasAvatarField = computed(() => {
     const arch = this.form.arch();
