@@ -10,7 +10,7 @@ use crate::language_activation::LanguageActivation;
 use crate::request_scope::RequestScope;
 use crate::requests::{
     CallRequest, CreateRequest, ExportRequest, IdsRequest, ImportRequest, NameSearchRequest,
-    ReadRequest, SearchReadRequest, WriteRequest,
+    OnchangeRequest, ReadRequest, SearchReadRequest, WriteRequest,
 };
 use crate::serialization::{RecordSerializer, ValuesReader};
 use crate::{ApiError, ModuleOperations, ServerState};
@@ -129,6 +129,33 @@ impl RecordEndpoints {
         AuditRecorder::record_changes(&mut scope.environment, &model, &previous, &values).await?;
         scope.commit().await?;
         Ok(Json(json!({ "ok": true })))
+    }
+
+    /// The values computed fields take when a field of a form changes,
+    /// without writing (Odoo's `onchange`).
+    pub async fn onchange(
+        State(state): State<ServerState>,
+        Path(model): Path<String>,
+        headers: HeaderMap,
+        Json(request): Json<OnchangeRequest>,
+    ) -> Result<Json<JsonValue>, ApiError> {
+        let mut scope = RequestScope::open(&state, &headers).await?;
+        let registry = state.registry.current();
+        let schema = registry.model(&model)?;
+        let values = ValuesReader::read_form(schema, &request.values)?;
+        let changed = scope
+            .environment
+            .onchange(&model, values, &request.field)
+            .await
+            .map_err(|error| {
+                ApiError::from(error).localized(&state.translations, &scope.user.lang)
+            })?;
+        let mut serialized =
+            RecordSerializer::serialize(&mut scope.environment, schema, &[changed]).await?;
+        scope.commit().await?;
+        Ok(Json(
+            json!({ "values": serialized.pop().unwrap_or_else(|| json!({})) }),
+        ))
     }
 
     pub async fn unlink(

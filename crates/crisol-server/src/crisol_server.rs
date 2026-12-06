@@ -41,6 +41,7 @@ impl CrisolServer {
             .route("/models/{model}/create", post(RecordEndpoints::create))
             .route("/models/{model}/write", post(RecordEndpoints::write))
             .route("/models/{model}/unlink", post(RecordEndpoints::unlink))
+            .route("/models/{model}/onchange", post(RecordEndpoints::onchange))
             .route(
                 "/models/{model}/name_search",
                 post(RecordEndpoints::name_search),

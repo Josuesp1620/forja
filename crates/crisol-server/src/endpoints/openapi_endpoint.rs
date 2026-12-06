@@ -39,6 +39,10 @@ impl OpenApiEndpoint {
             ("create", "Create a record"),
             ("write", "Update records"),
             ("unlink", "Delete records"),
+            (
+                "onchange",
+                "Values the computed fields of a form take when one of its fields changes",
+            ),
             ("name_search", "Search records by name"),
             ("read_group", "Group records with counts and sums"),
             ("history", "Audit trail of one record"),

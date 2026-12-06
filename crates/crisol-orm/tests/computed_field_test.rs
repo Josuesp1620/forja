@@ -507,3 +507,46 @@ async fn computed_fields_without_store_are_searched_through_their_search_method(
         .unwrap();
     assert_eq!(members.len(), 1, "through delegation too");
 }
+
+#[tokio::test]
+async fn onchange_applies_the_inverse_and_recomputes_without_writing() {
+    let database = database("orm2_computed_onchange").await;
+    let mut environment = database.environment().await;
+    let parents = environment
+        .create(
+            "x.contact",
+            vec![
+                FieldValues::new()
+                    .with("name", "Acme")
+                    .with("lang", "es_PE"),
+            ],
+        )
+        .await
+        .unwrap();
+    let form = FieldValues::new()
+        .with("name", "Ann")
+        .with("is_company", false)
+        .with("kind", "company");
+    let changed = environment
+        .onchange("x.contact", form.clone(), "kind")
+        .await
+        .unwrap();
+    assert_eq!(changed.get("is_company"), Some(&Value::Boolean(true)));
+    assert_eq!(changed.get("label"), Some(&Value::from("Ann (company)")));
+    assert!(!changed.contains("kind"));
+
+    let form = form.with("parent_id", parents.ids()[0]);
+    let changed = environment
+        .onchange("x.contact", form, "parent_id")
+        .await
+        .unwrap();
+    assert_eq!(changed.get("lang"), Some(&Value::from("es_PE")));
+    assert_eq!(changed.get("parent_name"), Some(&Value::from("Acme")));
+    assert_eq!(
+        environment
+            .search_count("x.contact", &Domain::all())
+            .await
+            .unwrap(),
+        1
+    );
+}

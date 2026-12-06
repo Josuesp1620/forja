@@ -1,13 +1,14 @@
 use std::collections::HashMap;
 
-use crisol_core::{FieldDefinition, FieldKind, SelectionOption};
+use crisol_core::{FieldComputation, FieldDefinition, FieldKind, SelectionOption};
 use crisol_orm::{FieldAccess, FieldAccessLevel, ModelSchema};
 use serde_json::{Map, Value as Json, json};
 
 use super::FieldLabels;
 
 /// `GET /fields`: what the client needs to render and validate each field,
-/// with labels in the user's language. Fields hidden to the user are left
+/// with labels in the user's language; computed fields list what they
+/// depend on (`depends`), for the form's onchange, and whether they are stored. Fields hidden to the user are left
 /// out and read-only ones are marked so.
 pub struct FieldMetadata;
 
@@ -51,6 +52,12 @@ impl FieldMetadata {
                 || ModelSchema::is_magic(&field.name)
                 || level == FieldAccessLevel::ReadOnly,
         });
+        if let (Some(FieldComputation::SameRecord { depends, .. }), Some(object)) =
+            (&field.computation, description.as_object_mut())
+        {
+            object.insert("depends".into(), json!(depends));
+            object.insert("store".into(), Json::Bool(field.has_column()));
+        }
         let object = description.as_object_mut();
         match (&field.kind, object) {
             (FieldKind::Selection(options), Some(object)) => {

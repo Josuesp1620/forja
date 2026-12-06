@@ -6,7 +6,8 @@ use serde_json::{Map, Value as Json};
 use crate::ApiError;
 
 /// Reads the `values` of a create or write request into typed values,
-/// refusing magic, computed and sensitive fields.
+/// refusing magic and sensitive fields and computed fields that take no
+/// writes (those with an inverse or declared writable do).
 pub struct ValuesReader;
 
 impl ValuesReader {
@@ -14,7 +15,7 @@ impl ValuesReader {
         let mut typed = FieldValues::new();
         for (field_name, json) in values {
             let field = schema.field(field_name)?;
-            if ModelSchema::is_magic(field_name) || field.is_computed() || field.sensitive {
+            if ModelSchema::is_magic(field_name) || !field.accepts_writes() || field.sensitive {
                 return Err(ApiError::validation(format!(
                     "`{field_name}` cannot be set through the API"
                 )));
@@ -25,6 +26,28 @@ impl ValuesReader {
                 )));
             }
             typed.insert(field_name, JsonValueReader::read(&field.kind, json)?);
+        }
+        Ok(typed)
+    }
+
+    /// Reads the values a form holds, for an onchange: every value of a
+    /// field the request may send, others (id, lines, secrets) ignored.
+    pub fn read_form(
+        schema: &ModelSchema,
+        values: &Map<String, Json>,
+    ) -> Result<FieldValues, ApiError> {
+        let mut typed = FieldValues::new();
+        for (field_name, json) in values {
+            let Ok(field) = schema.field(field_name) else {
+                continue;
+            };
+            let skipped = ModelSchema::is_magic(field_name)
+                || field.sensitive
+                || matches!(field.kind, FieldKind::One2many { .. })
+                || field.kind.is_binary();
+            if !skipped {
+                typed.insert(field_name, JsonValueReader::read(&field.kind, json)?);
+            }
         }
         Ok(typed)
     }

@@ -1273,3 +1273,42 @@ async fn favorites_are_private_or_shared() {
         "private favorites stay private"
     );
 }
+
+#[tokio::test]
+async fn onchange_recomputes_the_computed_fields_of_a_form() {
+    let server = TestServer::start("api_onchange").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let (status, body, _) = server
+        .call(
+            "POST",
+            "/api/v1/models/res.partner/onchange",
+            Some(&cookie),
+            json!({
+                "values": { "id": false, "name": "Acme Corp", "is_company": true, "type": "contact" },
+                "field": "name"
+            }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["values"]["complete_name"], "Acme Corp");
+    assert_eq!(body["values"]["commercial_company_name"], "Acme Corp");
+    assert!(
+        body["values"].get("name").is_none(),
+        "only what changed comes back"
+    );
+    let (_, fields, _) = server
+        .call(
+            "GET",
+            "/api/v1/models/res.partner/fields",
+            Some(&cookie),
+            json!(null),
+        )
+        .await;
+    assert_eq!(fields["complete_name"]["store"], true);
+    assert!(
+        fields["complete_name"]["depends"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("name"))
+    );
+}

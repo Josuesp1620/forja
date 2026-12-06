@@ -6,9 +6,10 @@ use sqlx::postgres::{PgPool, PgRow};
 use sqlx::{AssertSqlSafe, Postgres, Transaction};
 
 use super::SearchOptions;
-use crate::access::{AccessPolicy, AccessRule, FieldAccess, RecordGuard};
+use crate::access::{AccessPolicy, AccessRule, FieldAccess, Operation, RecordGuard};
 use crate::records::{
-    CreateExecutor, DisplayNameResolver, GroupExecutor, HierarchyResolver, SearchExecutor,
+    CreateExecutor, DisplayNameResolver, GroupExecutor, HierarchyResolver, OnchangeExecutor,
+    SearchExecutor,
 };
 use crate::sql::{SqlStatement, TranslatedText};
 use crate::{AttachmentStore, GroupRow, OrmError, RecordSet, Registry};
@@ -320,6 +321,19 @@ impl Environment {
     ) -> Result<RecordSet, OrmError> {
         let ids = CreateExecutor::create(self, model, rows).await?;
         Ok(RecordSet::new(model, ids))
+    }
+
+    /// The values computed fields take when `changed_field` changes in a form
+    /// holding `values`, without writing anything (Odoo's `onchange`), see
+    /// `OnchangeExecutor`. The user needs read access to the model.
+    pub async fn onchange(
+        &mut self,
+        model: &str,
+        values: FieldValues,
+        changed_field: &str,
+    ) -> Result<FieldValues, OrmError> {
+        self.check_operation(model, Operation::READ).await?;
+        OnchangeExecutor::onchange(self, model, values, changed_field).await
     }
 
     /// Runs explicit SQL inside the request transaction (for hand-tuned hot paths).
