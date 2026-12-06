@@ -117,9 +117,11 @@ export class KanbanCard {
       text: this.formatter.format(this.record()[cardField.name], cardField.field),
     })),
   );
-  protected readonly title = computed(
-    () => this.texts().find((entry) => entry.name === 'name')?.text || this.texts()[0]?.text || `#${this.record().id}`,
+  /** The card's title: `name`, else the first field of the arch. */
+  private readonly titleField = computed(
+    () => this.texts().find((entry) => entry.name === 'name') ?? this.texts()[0] ?? null,
   );
+  protected readonly title = computed(() => this.titleField()?.text || `#${this.record().id}`);
   /** The card's portrait: the first image field of the arch (its 128 px copy, cached by checksum). */
   protected readonly imageUrl = computed(() =>
     this.contentUrls.recordImage(
@@ -132,7 +134,9 @@ export class KanbanCard {
   protected readonly portraitLetter = computed(() => initials(this.title(), 1));
   protected readonly lines = computed(() =>
     this.texts()
-      .filter((entry) => entry.name !== 'name' && entry.text !== '' && !KanbanCard.isBadgeType(entry.field))
+      .filter(
+        (entry) => entry.name !== this.titleField()?.name && entry.text !== '' && !KanbanCard.isBadgeType(entry.field),
+      )
       .map((entry) => ({ name: entry.name, text: entry.text, icon: KanbanCard.lineIcons[entry.name] ?? null })),
   );
   protected readonly badges = computed(() =>
