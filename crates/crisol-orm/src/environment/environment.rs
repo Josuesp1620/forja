@@ -324,13 +324,14 @@ impl Environment {
     }
 
     /// The values computed fields take when `changed_field` changes in a form
-    /// holding `values`, without writing anything (Odoo's `onchange`), see
+    /// holding `values` (without one, the defaults and computed values of a
+    /// new record), without writing anything (Odoo's `onchange`), see
     /// `OnchangeExecutor`. The user needs read access to the model.
     pub async fn onchange(
         &mut self,
         model: &str,
         values: FieldValues,
-        changed_field: &str,
+        changed_field: Option<&str>,
     ) -> Result<FieldValues, OrmError> {
         self.check_operation(model, Operation::READ).await?;
         OnchangeExecutor::onchange(self, model, values, changed_field).await

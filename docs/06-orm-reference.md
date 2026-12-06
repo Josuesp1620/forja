@@ -163,7 +163,7 @@ The inverse receives the values being written (a create's whole row) and runs be
 
 `search = Type` (`FieldSearch`, builder `.search(..)`) makes a non-stored computed field searchable: each condition on it becomes the domain the search method gives, compiled in its place (Odoo's `search=`).
 
-`Environment::onchange(model, values, changed_field)` (API: `POST /models/{model}/onchange`) gives what changing a field of a form changes, without writing (Odoo's `onchange`): the inverse of the changed field, then every computed field whose dependencies changed, in dependency order, paths read on the linked records.
+`Environment::onchange(model, values, Some(changed_field))` (API: `POST /models/{model}/onchange`) gives what changing a field of a form changes, without writing (Odoo's `onchange`): the inverse of the changed field, then every computed field whose dependencies changed, in dependency order, paths read on the linked records. With `None`, the values are a new record's: the defaults of the fields they lack (as a create would apply them), then every computed field they lack.
 
 ### Selections from a method
 

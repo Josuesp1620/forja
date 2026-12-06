@@ -145,7 +145,7 @@ impl RecordEndpoints {
         let values = ValuesReader::read_form(schema, &request.values)?;
         let changed = scope
             .environment
-            .onchange(&model, values, &request.field)
+            .onchange(&model, values, request.field.as_deref())
             .await
             .map_err(|error| {
                 ApiError::from(error).localized(&state.translations, &scope.user.lang)

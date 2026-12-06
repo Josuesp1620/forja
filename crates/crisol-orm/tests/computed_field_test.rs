@@ -528,7 +528,7 @@ async fn onchange_applies_the_inverse_and_recomputes_without_writing() {
         .with("is_company", false)
         .with("kind", "company");
     let changed = environment
-        .onchange("x.contact", form.clone(), "kind")
+        .onchange("x.contact", form.clone(), Some("kind"))
         .await
         .unwrap();
     assert_eq!(changed.get("is_company"), Some(&Value::Boolean(true)));
@@ -537,7 +537,7 @@ async fn onchange_applies_the_inverse_and_recomputes_without_writing() {
 
     let form = form.with("parent_id", parents.ids()[0]);
     let changed = environment
-        .onchange("x.contact", form, "parent_id")
+        .onchange("x.contact", form, Some("parent_id"))
         .await
         .unwrap();
     assert_eq!(changed.get("lang"), Some(&Value::from("es_PE")));
@@ -549,4 +549,13 @@ async fn onchange_applies_the_inverse_and_recomputes_without_writing() {
             .unwrap(),
         1
     );
+
+    let new_record = environment
+        .onchange("x.contact", FieldValues::new().with("name", "Bo"), None)
+        .await
+        .unwrap();
+    assert_eq!(new_record.get("is_company"), Some(&Value::Boolean(false)));
+    assert_eq!(new_record.get("kind"), Some(&Value::from("person")));
+    assert_eq!(new_record.get("label"), Some(&Value::from("Bo (person)")));
+    assert!(!new_record.contains("name"));
 }

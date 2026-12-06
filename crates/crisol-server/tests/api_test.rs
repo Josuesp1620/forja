@@ -1326,6 +1326,18 @@ async fn onchange_recomputes_the_computed_fields_of_a_form() {
             json!(null),
         )
         .await;
+    let (_, new_record, _) = server
+        .call(
+            "POST",
+            "/api/v1/models/res.partner/onchange",
+            Some(&cookie),
+            json!({ "values": { "is_company": true } }),
+        )
+        .await;
+    assert_eq!(new_record["values"]["company_type"], "company");
+    assert_eq!(new_record["values"]["lang"], "es_PE");
+    assert_eq!(new_record["values"]["type"], "contact");
+    assert_eq!(new_record["values"]["active"], true);
     assert_eq!(fields["complete_name"]["store"], true);
     assert!(
         fields["complete_name"]["depends"]

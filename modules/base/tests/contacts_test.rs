@@ -290,7 +290,7 @@ async fn company_type_is_computed_from_is_company_and_written_back() {
             FieldValues::new()
                 .with("is_company", true)
                 .with("company_type", "person"),
-            "company_type",
+            Some("company_type"),
         )
         .await
         .unwrap();

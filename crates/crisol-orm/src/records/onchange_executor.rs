@@ -2,14 +2,16 @@ use std::collections::BTreeSet;
 
 use crisol_core::{FieldComputation, FieldDefinition, FieldValues, Value};
 
-use super::ReadExecutor;
+use super::{DefaultResolver, ReadExecutor};
 use crate::{DependencyPath, Environment, ModelSchema, OrmError};
 
 /// What changing one field of a form changes in the others, before saving
 /// (Odoo's `onchange`): the inverse of the changed field when it has one,
 /// then every computed field of the record whose dependencies changed, in
-/// dependency order, from the form's values. Paths through many2one fields
-/// read the linked records. Nothing is written.
+/// dependency order, from the form's values. Without a changed field, the
+/// form is a new record: the defaults of the fields it lacks, then every
+/// computed field it lacks. Paths through many2one fields read the linked
+/// records. Nothing is written.
 pub struct OnchangeExecutor;
 
 impl OnchangeExecutor {
@@ -17,22 +19,38 @@ impl OnchangeExecutor {
         environment: &mut Environment,
         model: &str,
         values: FieldValues,
-        changed_field: &str,
+        changed_field: Option<&str>,
     ) -> Result<FieldValues, OrmError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
+        let given: BTreeSet<String> = values.field_names().map(str::to_owned).collect();
         let mut record = values;
         let mut result = FieldValues::new();
-        let mut dirty: BTreeSet<String> = BTreeSet::from([changed_field.to_owned()]);
-        if let Some(FieldComputation::SameRecord {
-            inverse: Some(inverse),
-            ..
-        }) = &schema.field(changed_field)?.computation
-        {
-            for (field_name, value) in inverse.inverse(&record)?.iter() {
-                record.insert(field_name, value.clone());
-                result.insert(field_name, value.clone());
-                dirty.insert(field_name.to_owned());
+        let mut dirty: BTreeSet<String> = BTreeSet::new();
+        match changed_field {
+            Some(changed_field) => {
+                dirty.insert(changed_field.to_owned());
+                if let Some(FieldComputation::SameRecord {
+                    inverse: Some(inverse),
+                    ..
+                }) = &schema.field(changed_field)?.computation
+                {
+                    for (field_name, value) in inverse.inverse(&record)?.iter() {
+                        record.insert(field_name, value.clone());
+                        result.insert(field_name, value.clone());
+                        dirty.insert(field_name.to_owned());
+                    }
+                }
+            }
+            None => {
+                let defaults = DefaultResolver::prepare(environment, model).await?;
+                defaults.apply_links(schema, &mut record);
+                defaults.apply(schema, &mut record);
+                for (field_name, value) in record.iter() {
+                    if !given.contains(field_name) {
+                        result.insert(field_name, value.clone());
+                    }
+                }
             }
         }
         for field in Self::computed_in_order(schema) {
@@ -42,10 +60,16 @@ impl OnchangeExecutor {
             else {
                 continue;
             };
-            let triggered = depends
-                .iter()
-                .any(|depend| dirty.contains(DependencyPath::first_hop(depend)));
-            if field.name == changed_field || !triggered {
+            let triggered = match changed_field {
+                Some(changed_field) => {
+                    field.name != changed_field
+                        && depends
+                            .iter()
+                            .any(|depend| dirty.contains(DependencyPath::first_hop(depend)))
+                }
+                None => !given.contains(&field.name),
+            };
+            if !triggered {
                 continue;
             }
             let mut input = record.clone();
