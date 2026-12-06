@@ -331,7 +331,14 @@
         <field name="name">Modules for administrators</field>
         <field name="model">ir.module.module</field>
         <field name="group_id" ref="group_system"/>
-        <field name="operations">read</field>
+        <field name="operations">read,write</field>
+    </record>
+    <record id="grant_module_uninstall_system" model="crisol.grant">
+        <field name="name">Module uninstall for administrators</field>
+        <field name="model">base.module.uninstall</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,create</field>
+        <field name="scope">own</field>
     </record>
     <record id="grant_module_dependency_system" model="crisol.grant">
         <field name="name">Module dependencies for administrators</field>

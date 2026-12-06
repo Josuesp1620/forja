@@ -1,7 +1,11 @@
 use crisol_core::typed::{Many2one, One2many};
-use crisol_macros::model;
+use crisol_core::{CodeTerm, CrisolError, Domain, DomainOperator, FieldValues, Value};
+use crisol_macros::{methods, model};
+use crisol_orm::{Environment, OrmError, RecordSet, SearchOptions};
+use serde_json::{Value as JsonValue, json};
 
-use super::{ModuleCategory, ModuleDependency};
+use super::{ModuleCategory, ModuleDependency, ModuleUninstall};
+use crate::services::ModuleChanges;
 
 /// `ir.module.module`: the modules of this database, with the metadata of
 /// their manifest shown in the Apps screen.
@@ -102,4 +106,100 @@ pub struct InstalledModule {
     pub icon: Option<String>,
     #[field(string = "Sequence", help = "Order in the Apps screen", default = 100)]
     pub sequence: i64,
+}
+
+#[methods]
+impl InstalledModule {
+    /// What the web client does after a module change: reload everything,
+    /// menus, views and models change (Odoo's `reload` client action).
+    pub const RELOAD: &'static str = "reload";
+    pub const BASE: &'static str = "base";
+    pub const INSTALLED: &'static str = "installed";
+    pub const TO_UPGRADE: &'static str = "to upgrade";
+    pub const BASE_UNINSTALL: CodeTerm =
+        CodeTerm::new("base", "The `base` module cannot be uninstalled", file!());
+    pub const MESSAGES: [CodeTerm; 1] = [Self::BASE_UNINSTALL];
+
+    /// Activate: installs the modules with their dependencies once the
+    /// request commits
+    #[api(write)]
+    async fn button_immediate_install(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: JsonValue,
+    ) -> Result<JsonValue, OrmError> {
+        let _ = arguments;
+        let names = Self::names(environment, records.ids()).await?;
+        ModuleChanges::mark(environment, &names, &[]).await?;
+        Ok(Self::reload())
+    }
+
+    /// Upgrade: updates the installed modules once the request commits
+    #[api(write)]
+    async fn button_immediate_upgrade(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: JsonValue,
+    ) -> Result<JsonValue, OrmError> {
+        let _ = arguments;
+        let installed = Domain::condition("id", DomainOperator::In, json!(records.ids())).and(
+            Domain::condition("state", DomainOperator::Equal, json!(Self::INSTALLED)),
+        );
+        environment.enter_sudo();
+        let marked = Self::mark_upgrade(environment, &installed).await;
+        environment.leave_sudo();
+        marked?;
+        Ok(Self::reload())
+    }
+
+    /// Uninstall: the confirmation listing the modules that go too
+    #[api(write)]
+    async fn button_uninstall_wizard(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: JsonValue,
+    ) -> Result<JsonValue, OrmError> {
+        let _ = arguments;
+        let names = Self::names(environment, records.ids()).await?;
+        if names.iter().any(|name| name == Self::BASE) {
+            return Err(OrmError::Core(CrisolError::Validation(
+                Self::BASE_UNINSTALL.source.to_owned(),
+            )));
+        }
+        ModuleUninstall::open(environment, records.ids()).await
+    }
+}
+
+impl InstalledModule {
+    /// Technical names of modules by id.
+    pub async fn names(
+        environment: &mut Environment,
+        ids: &[i64],
+    ) -> Result<Vec<String>, OrmError> {
+        Ok(environment
+            .browse(Self::NAME, ids.to_vec())
+            .read(environment, &["name"])
+            .await?
+            .iter()
+            .filter_map(|row| row.get("name").and_then(Value::as_text).map(str::to_owned))
+            .collect())
+    }
+
+    async fn mark_upgrade(
+        environment: &mut Environment,
+        installed: &Domain,
+    ) -> Result<(), OrmError> {
+        environment
+            .search(Self::NAME, installed, &SearchOptions::new())
+            .await?
+            .write(
+                environment,
+                FieldValues::new().with("state", Self::TO_UPGRADE),
+            )
+            .await
+    }
+
+    fn reload() -> JsonValue {
+        json!({ "type": "ir.actions.client", "tag": Self::RELOAD })
+    }
 }

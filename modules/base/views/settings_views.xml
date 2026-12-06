@@ -343,11 +343,16 @@
         <field name="name">Apps Kanban</field>
         <field name="model">ir.module.module</field>
         <field name="arch" type="xml">
-            <kanban create="false">
+            <kanban create="false" class="o_modules_kanban">
                 <field name="shortdesc"/>
                 <field name="summary"/>
                 <field name="author"/>
                 <field name="state"/>
+                <footer>
+                    <button type="object" class="btn btn-primary btn-sm" name="button_immediate_install" string="Activate" invisible="state != 'uninstalled'" groups="base.group_system"/>
+                    <button type="object" class="btn btn-secondary btn-sm" name="button_immediate_upgrade" string="Upgrade" invisible="state != 'installed'" groups="base.group_system"/>
+                    <button type="object" class="btn btn-secondary btn-sm" name="button_uninstall_wizard" string="Uninstall…" invisible="state != 'installed'" groups="base.group_system"/>
+                </footer>
             </kanban>
         </field>
     </record>
@@ -374,6 +379,11 @@
                 <sheet>
                     <h1><field name="shortdesc" placeholder="Module Name"/></h1>
                     <field name="summary" invisible="not summary"/>
+                    <div>
+                        <button name="button_immediate_install" string="Activate" invisible="state != 'uninstalled'" type="object" class="btn btn-primary me-1" groups="base.group_system"/>
+                        <button name="button_immediate_upgrade" invisible="state != 'installed'" string="Upgrade" type="object" class="btn btn-primary me-1" groups="base.group_system"/>
+                        <button name="button_uninstall_wizard" invisible="state != 'installed'" string="Uninstall" type="object" class="btn btn-secondary me-1" groups="base.group_system"/>
+                    </div>
                     <group>
                         <group name="identity">
                             <field name="name"/>
@@ -398,6 +408,23 @@
                         </page>
                     </notebook>
                 </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_base_module_uninstall" model="ir.ui.view">
+        <field name="name">Uninstall module</field>
+        <field name="model">base.module.uninstall</field>
+        <field name="arch" type="xml">
+            <form string="Uninstall module">
+                <div class="alert alert-warning" role="alert">
+                    <p>Uninstalling modules can be risky, we recommend you to try it on a duplicate or test database first.</p>
+                </div>
+                <h3>Apps to Uninstall</h3>
+                <field name="impacted_module_ids" readonly="1"/>
+                <footer>
+                    <button string="Uninstall" class="btn-secondary" type="object" name="action_uninstall"/>
+                    <button string="Discard" class="btn-primary" special="cancel"/>
+                </footer>
             </form>
         </field>
     </record>

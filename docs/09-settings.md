@@ -42,6 +42,18 @@ Methods of `res.config.settings` (API: `POST /api/v1/models/res.config.settings/
 
 Modules are compiled into the binary (or read from the addons path), so every module is available; the registry knows their manifests (`Registry::available_modules`). `execute` only marks `ir.module.module` rows with Odoo's states. After a write method call commits, the server (`ModuleOperations`) applies the marks: it deletes every record of the modules to remove (by their external identifiers, `noupdate` ones included, through `OrphanCleaner::remove_module_data`), builds a registry with the new set of modules, installs and updates them all in one transaction and replaces its registry for the next requests (`RegistryHandle`). The web client reloads. Tables and columns of uninstalled modules stay, as Crisol's schema synchronization never drops them; reinstalling finds them again. A server process only knows the changes it applied: with several processes, restart the others.
 
+### Apps
+
+Every available module has an `ir.module.module` row: installing or updating writes the installed ones as `installed` and the others as `uninstalled` (Odoo's `update_list`), so Settings ▸ Apps (`base.action_modules`, path `apps`, Odoo's Apps action, opened on its Apps filter by `search_default_app`) lists them with the Apps, Extra, Installed and Not Installed filters. As in Odoo 19, administrators get on each card and form:
+
+| Button | Method | Effect |
+|---|---|---|
+| Activate | `button_immediate_install` | marks the module and its dependencies `to install`; answers `reload` |
+| Upgrade | `button_immediate_upgrade` | marks the installed module `to upgrade`; the server updates the modules (all of them, in one pass) |
+| Uninstall… | `button_uninstall_wizard` | opens `base.module.uninstall` in a dialog listing the module and the installed modules that depend on it; its Uninstall (`action_uninstall`) marks them `to remove` and answers `reload` |
+
+The marks are applied by the server after the request commits, as for the settings (above). `base` cannot be uninstalled. Odoo's Documents to Delete list has no equivalent: Crisol keeps the tables of uninstalled modules and deletes only their records.
+
 ## System parameters and defaults
 
 `ir.config_parameter` stores one text per key (Settings ▸ Technical ▸ Parameters ▸ System Parameters). Code reads and writes it with types, as Odoo 20:

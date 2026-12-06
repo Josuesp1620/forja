@@ -9,8 +9,9 @@ use crate::{
 
 /// Installs or updates the registry's modules in one transaction: schema,
 /// model reflection (`ir.model`, `ir.model.fields`), `ir.module.module`
-/// rows, then for each module in dependency order its
-/// data files and its terms in every active language. A language a module
+/// rows (the available modules not installed too, as `uninstalled`), then
+/// for each module in dependency order its data files and its terms in
+/// every active language. A language a module
 /// activates also gets the terms of the modules loaded before it. Records
 /// the modules no longer ship are deleted at the end (`OrphanCleaner`).
 pub struct ModuleInstaller;
@@ -68,6 +69,12 @@ impl ModuleInstaller {
             .await?;
             languages = active;
             report.modules.push(name);
+        }
+        for module in available
+            .iter()
+            .filter(|module| !report.modules.contains(&module.manifest().name))
+        {
+            ModuleRecorder::record_available(environment, &module.manifest(), &mut loaded).await?;
         }
         let modules = report.modules.clone();
         OrphanCleaner::clean(environment, &modules, &loaded, &mut report).await?;

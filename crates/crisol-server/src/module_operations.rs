@@ -7,8 +7,9 @@ use serde_json::json;
 
 use crate::{ApiError, ServerState};
 
-/// Installs and uninstalls the modules a request marked (`to install`,
-/// `to remove` in `ir.module.module`, as settings and Odoo's buttons do),
+/// Installs, upgrades and uninstalls the modules a request marked (`to
+/// install`, `to upgrade`, `to remove` in `ir.module.module`, as settings
+/// and Odoo's buttons do),
 /// once that request committed: the data of removed modules is deleted,
 /// then a registry with the new set of modules installs and updates them
 /// all in one transaction and replaces the server's registry. Tables and
@@ -19,6 +20,7 @@ impl ModuleOperations {
     pub const MODULE_MODEL: &'static str = "ir.module.module";
     pub const TO_INSTALL: &'static str = "to install";
     pub const TO_REMOVE: &'static str = "to remove";
+    pub const TO_UPGRADE: &'static str = "to upgrade";
     pub const UNINSTALLED: &'static str = "uninstalled";
 
     pub async fn apply_pending(state: &ServerState) -> Result<(), ApiError> {
@@ -30,7 +32,7 @@ impl ModuleOperations {
                 &Domain::condition(
                     "state",
                     DomainOperator::In,
-                    json!([Self::TO_INSTALL, Self::TO_REMOVE]),
+                    json!([Self::TO_INSTALL, Self::TO_REMOVE, Self::TO_UPGRADE]),
                 ),
                 &["name", "state"],
                 &SearchOptions::new(),

@@ -7,9 +7,9 @@ use crate::models::{
     ApiKey, Attachment, AuditEntry, Bank, Company, ConfigParameter, ConfigSettings, Country,
     CountryGroup, CountryState, Currency, CurrencyRate, DefaultValue, Device, DeviceLog,
     ExternalIdentifier, FieldPermission, Filter, Grant, Group, GroupPrivilege, InstalledModule,
-    Language, Menu, ModuleCategory, ModuleDependency, Partner, PartnerBank, PartnerCategory,
-    PartnerIndustry, PermissionState, ReflectedField, ReflectedModel, ReflectedSelection, Sequence,
-    SequenceDateRange, Session, User, UserLog, View, WindowAction,
+    Language, Menu, ModuleCategory, ModuleDependency, ModuleUninstall, Partner, PartnerBank,
+    PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
+    ReflectedSelection, Sequence, SequenceDateRange, Session, User, UserLog, View, WindowAction,
 };
 
 use crate::services::{DefaultValues, NewUserGroups, PermissionGeneration};
@@ -78,12 +78,15 @@ impl Module for BaseModule {
         registry.model(ConfigParameter::definition());
         registry.model(DefaultValue::definition());
         registry.model(ConfigSettings::definition());
+        registry.model(ModuleUninstall::definition());
         Partner::register_methods(registry);
         WindowAction::register_methods(registry);
         ConfigSettings::register_methods(registry);
         Sequence::register_methods(registry);
         Device::register_methods(registry);
         ApiKey::register_methods(registry);
+        InstalledModule::register_methods(registry);
+        ModuleUninstall::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
         registry.defaults_provider(Arc::new(NewUserGroups));
         registry.defaults_provider(Arc::new(DefaultValues));
@@ -185,6 +188,7 @@ impl Module for BaseModule {
         terms.extend(ImageProcessor::MESSAGES);
         terms.extend(Sequence::MESSAGES);
         terms.extend(ApiKey::MESSAGES);
+        terms.extend(InstalledModule::MESSAGES);
         terms
     }
 }

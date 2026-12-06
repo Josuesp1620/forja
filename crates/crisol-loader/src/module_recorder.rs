@@ -20,9 +20,34 @@ impl ModuleRecorder {
     /// The top category whose modules the Apps screen does not show.
     pub const HIDDEN_CATEGORY: &'static str = "Hidden";
 
+    pub const INSTALLED: &'static str = "installed";
+    pub const UNINSTALLED: &'static str = "uninstalled";
+    pub const TO_INSTALL: &'static str = "to install";
+
+    /// Writes an installed module.
     pub async fn record(
         environment: &mut Environment,
         manifest: &ModuleManifest,
+        loaded: &mut LoadedIdentifiers,
+    ) -> Result<(), LoaderError> {
+        Self::write(environment, manifest, Self::INSTALLED, loaded).await
+    }
+
+    /// Writes a module that is available but not installed, as Odoo's
+    /// `update_list`, so the Apps screen offers it; one marked `to install`
+    /// keeps its mark.
+    pub async fn record_available(
+        environment: &mut Environment,
+        manifest: &ModuleManifest,
+        loaded: &mut LoadedIdentifiers,
+    ) -> Result<(), LoaderError> {
+        Self::write(environment, manifest, Self::UNINSTALLED, loaded).await
+    }
+
+    async fn write(
+        environment: &mut Environment,
+        manifest: &ModuleManifest,
+        state: &str,
         loaded: &mut LoadedIdentifiers,
     ) -> Result<(), LoaderError> {
         let category = Self::category(environment, &manifest.category, loaded).await?;
@@ -44,7 +69,7 @@ impl ModuleRecorder {
             .with("auto_install", manifest.auto_install)
             .with("icon", Self::text(&manifest.icon))
             .with("category_id", category.map_or(Value::Null, Value::Integer))
-            .with("state", "installed");
+            .with("state", state);
         let module_id = Self::upsert(environment, &manifest.name, values).await?;
         Self::dependencies(environment, module_id, &manifest.depends).await
     }
@@ -59,6 +84,16 @@ impl ModuleRecorder {
             .search(Self::MODULE_MODEL, &domain, &SearchOptions::new())
             .await?;
         if let Some(id) = existing.ids().first().copied() {
+            let current = existing.read(environment, &["state"]).await?;
+            let marked = current
+                .first()
+                .and_then(|row| row.get("state"))
+                .and_then(Value::as_text)
+                == Some(Self::TO_INSTALL);
+            let mut values = values;
+            if marked && values.get("state").and_then(Value::as_text) == Some(Self::UNINSTALLED) {
+                values.remove("state");
+            }
             existing.write(environment, values).await?;
             return Ok(id);
         }
