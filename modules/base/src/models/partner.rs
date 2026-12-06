@@ -1,13 +1,14 @@
-use crisol_core::FieldValues;
 use crisol_core::typed::{Html, Image, Many2many, Many2one, One2many};
+use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_macros::{methods, model};
-use crisol_orm::{Environment, OrmError, RecordSet};
+use crisol_orm::{Environment, OrmError, RecordSet, SearchOptions};
 
 use super::{
     CommercialCompanyName, CommercialPartner, Company, CompanyType, Country, CountryState,
-    PartnerBank, PartnerCategory, PartnerCompleteName, PartnerIndustry, User,
+    Language, PartnerBank, PartnerCategory, PartnerCompleteName, PartnerIndustry, PartnerLanguage,
+    User,
 };
-use crate::services::PartnerAddress;
+use crate::services::{PartnerAddress, Timezones};
 
 /// `res.partner`: any person or organization we deal with, and their
 /// addresses. A person of a company shows as `Company, Person`.
@@ -81,14 +82,22 @@ pub struct Partner {
     pub r#ref: Option<String>,
     #[field(
         string = "Language",
-        help = "All the emails and documents sent to this contact will be translated in this language."
+        help = "All the emails and documents sent to this contact will be translated in this language.",
+        selection = "lang_get",
+        compute = PartnerLanguage,
+        store,
+        readonly = false,
+        default = lang(),
+        depends = ["parent_id", "parent_id.lang", "lang"]
     )]
     pub lang: Option<String>,
     #[field(
         string = "Timezone",
         help = "When printing documents and exporting/importing data, time values are computed \
                 according to this timezone. If the timezone is not set, UTC (Coordinated \
-                Universal Time) is used."
+                Universal Time) is used.",
+        selection = "tz_get",
+        default = tz()
     )]
     pub tz: Option<String>,
     #[field(
@@ -277,6 +286,47 @@ impl Partner {
             .write(environment, FieldValues::new().with("active", false))
             .await?;
         Ok(serde_json::Value::from(records.len()))
+    }
+
+    /// The active languages as selection options, by name (Odoo's `_lang_get`)
+    #[api(private)]
+    async fn lang_get(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: serde_json::Value,
+    ) -> Result<serde_json::Value, OrmError> {
+        let _ = (records, arguments);
+        let domain = Domain::condition("active", DomainOperator::Equal, true.into());
+        let languages = environment
+            .search_read(
+                Language::NAME,
+                &domain,
+                &["code", "name"],
+                &SearchOptions::new().order("name"),
+            )
+            .await?;
+        Ok(serde_json::Value::Array(
+            languages
+                .iter()
+                .map(|language| {
+                    serde_json::json!([
+                        language.get("code").and_then(Value::as_text),
+                        language.get("name").and_then(Value::as_text)
+                    ])
+                })
+                .collect(),
+        ))
+    }
+
+    /// The timezones as selection options (Odoo's `_tz_get`)
+    #[api(private)]
+    async fn tz_get(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: serde_json::Value,
+    ) -> Result<serde_json::Value, OrmError> {
+        let _ = (environment, records, arguments);
+        Ok(Timezones::options())
     }
 
     /// The postal address of each contact, laid out as its country writes

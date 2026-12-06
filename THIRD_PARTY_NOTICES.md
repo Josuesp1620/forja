@@ -1,7 +1,8 @@
 # Third-party notices
 
 Crisol's localization data in `modules/base` and `modules/l10n_pe` (countries,
-states, country groups, currencies, languages and their Spanish names) is
+states, country groups, currencies, languages and their Spanish names,
+timezones) is
 derived from the sources below. Facts not covered by them (tax ID labels,
 members of the Andean Community, Pacific Alliance and Mercosur, currency
 subunit names, INEI ubigeo department codes) are public information compiled
@@ -12,6 +13,7 @@ by the Crisol authors.
 | [Unicode CLDR](https://cldr.unicode.org/) JSON (`cldr-core`, `cldr-localenames-full`, `cldr-numbers-full`, `cldr-dates-full`) | 49.0.0 | Unicode License v3 | Country, language and currency names; ISO codes; currency decimals, symbols and symbol position; current currency of each country; subdivision codes; EU and South America members; date, time and number formats; first day of the week; writing direction |
 | Unicode CLDR subdivision names (`common/subdivisions/en.xml`, `es.xml`) | release 49 | Unicode License v3 | State names (English and Spanish) |
 | [Google libphonenumber](https://github.com/google/libphonenumber) metadata, as packaged by [libphonenumber-js](https://gitlab.com/catamphetamine/libphonenumber-js) | libphonenumber-js 1.13.18 | Apache-2.0 (data), MIT (package) | Country calling codes |
+| [IANA Time Zone Database](https://www.iana.org/time-zones) | 2026e | Public domain | Timezone names (`modules/base/data/timezones.txt`) |
 | [Google libaddressinput](https://github.com/google/libaddressinput) `countryinfo.txt` | commit 81eb9628382b07d371d8ea0b11badf7de3857fd5 | Apache-2.0 | Address layouts, required zip code and state |
 
 ## Unicode CLDR

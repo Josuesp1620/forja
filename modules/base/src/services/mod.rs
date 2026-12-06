@@ -13,6 +13,7 @@ mod sequence_number;
 mod setting_kind;
 mod settings_field;
 mod settings_values;
+mod timezones;
 mod xml_references;
 
 pub use address_layout::AddressLayout;
@@ -30,4 +31,5 @@ pub use sequence_number::SequenceNumber;
 pub use setting_kind::SettingKind;
 pub use settings_field::SettingsField;
 pub use settings_values::SettingsValues;
+pub use timezones::Timezones;
 pub use xml_references::XmlReferences;

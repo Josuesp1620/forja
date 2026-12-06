@@ -10,6 +10,18 @@ use support::BaseDatabase;
 async fn users_are_contacts_and_their_logins_are_logged() {
     let database = BaseDatabase::create("base_users").await;
     let mut environment = database.environment().await;
+    let spanish = Domain::condition("code", DomainOperator::Equal, json!("es_PE"));
+    environment
+        .search(
+            "res.lang",
+            &spanish,
+            &SearchOptions::new().include_archived(),
+        )
+        .await
+        .unwrap()
+        .write(&mut environment, FieldValues::new().with("active", true))
+        .await
+        .unwrap();
     let company = environment
         .search(
             "res.company",

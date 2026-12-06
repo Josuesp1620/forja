@@ -296,3 +296,91 @@ async fn company_type_is_computed_from_is_company_and_written_back() {
         .unwrap();
     assert_eq!(changed.get("is_company"), Some(&Value::Boolean(false)));
 }
+
+#[tokio::test]
+async fn languages_and_timezones_are_selections_and_contacts_take_their_company_language() {
+    let database = BaseDatabase::create("base_partner_language").await;
+    let mut environment = database.environment().await;
+    let spanish = Domain::condition("code", DomainOperator::Equal, json!("es_PE"));
+    environment
+        .search(
+            "res.lang",
+            &spanish,
+            &SearchOptions::new().include_archived(),
+        )
+        .await
+        .unwrap()
+        .write(&mut environment, FieldValues::new().with("active", true))
+        .await
+        .unwrap();
+    let mut resolver = crisol_orm::SelectionResolver::new();
+    let languages = resolver
+        .options(&mut environment, "res.users", "lang")
+        .await
+        .unwrap();
+    let codes: Vec<&str> = languages
+        .iter()
+        .map(|option| option.value.as_str())
+        .collect();
+    assert_eq!(codes, ["en_US", "es_PE"], "active languages, by name");
+    let timezones = resolver
+        .options(&mut environment, "res.partner", "tz")
+        .await
+        .unwrap();
+    assert!(
+        timezones
+            .iter()
+            .any(|option| option.value == "America/Lima")
+    );
+    assert!(
+        timezones
+            .last()
+            .is_some_and(|option| option.value.starts_with("Etc/"))
+    );
+
+    let acme = create(
+        &mut environment,
+        FieldValues::new()
+            .with("name", "Acme")
+            .with("is_company", true)
+            .with("lang", "es_PE"),
+    )
+    .await;
+    let ann = create(
+        &mut environment,
+        FieldValues::new()
+            .with("name", "Ann")
+            .with("parent_id", acme),
+    )
+    .await;
+    let bob = create(&mut environment, FieldValues::new().with("name", "Bob")).await;
+    let rows = environment
+        .browse("res.partner", vec![ann, bob])
+        .read(&mut environment, &["lang", "tz"])
+        .await
+        .unwrap();
+    assert_eq!(rows[0].get("lang"), Some(&Value::from("es_PE")));
+    assert_eq!(
+        rows[1].get("lang"),
+        Some(&Value::from("en_US")),
+        "the creating user's language"
+    );
+    assert!(
+        environment
+            .browse("res.partner", vec![bob])
+            .write(
+                &mut environment,
+                FieldValues::new().with("tz", "Mars/Olympus")
+            )
+            .await
+            .is_err()
+    );
+    assert!(
+        environment
+            .browse("res.partner", vec![bob])
+            .write(&mut environment, FieldValues::new().with("lang", "fr_FR"))
+            .await
+            .is_err(),
+        "an inactive language is refused"
+    );
+}
