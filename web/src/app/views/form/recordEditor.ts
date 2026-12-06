@@ -7,6 +7,7 @@ import { RecordApi } from '../../core/api/recordApi';
 import { Confirmation } from '../../design/confirmDialog/confirmation';
 import { ToastStore } from '../../design/toast/toastStore';
 import { FormContext } from './formContext';
+import type { MethodOutcome } from './methodOutcome';
 
 /** Writes of one form: save, object buttons, archive and delete. Each refreshes the model's cached queries. */
 @Injectable()
@@ -48,17 +49,20 @@ export class RecordEditor {
     });
   }
 
-  /** Saves first (a method runs on a stored record), then calls it. Resolves to the record id. */
-  async callMethod(methodName: string): Promise<number | null> {
+  /**
+   * Saves first (a method runs on a stored record), then calls it with the arguments. Resolves to the record id and
+   * what the method answered, or null when it could not run.
+   */
+  async callMethod(methodName: string, methodArguments: object = {}): Promise<MethodOutcome | null> {
     const savedId = await this.persist();
     if (savedId === null) {
       return null;
     }
-    await this.run(async () => {
-      await this.recordApi.call(this.form.model(), methodName, [savedId]);
+    return this.run(async () => {
+      const result = await this.recordApi.call(this.form.model(), methodName, [savedId], methodArguments);
       await this.refresh();
+      return { recordId: savedId, result };
     });
-    return savedId;
   }
 
   async setActive(recordId: number, active: boolean): Promise<void> {

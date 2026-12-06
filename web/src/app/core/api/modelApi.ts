@@ -19,10 +19,12 @@ export class ModelApi {
     });
   }
 
-  viewQuery(model: string, viewType: ViewType) {
+  /** The primary view of a type, or the view an action names by its external identifier. */
+  viewQuery(model: string, viewType: ViewType, viewXmlId: string | null = null) {
+    const query = viewXmlId === null ? '' : `?view=${encodeURIComponent(viewXmlId)}`;
     return queryOptions({
-      queryKey: ['view', model, viewType, this.developerMode.enabled()] as const,
-      queryFn: () => this.client.get<ViewDescription>(`/models/${model}/views/${viewType}`),
+      queryKey: ['view', model, viewType, viewXmlId, this.developerMode.enabled()] as const,
+      queryFn: () => this.client.get<ViewDescription>(`/models/${model}/views/${viewType}${query}`),
       staleTime: Infinity,
     });
   }

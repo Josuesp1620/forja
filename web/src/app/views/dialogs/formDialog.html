@@ -1,0 +1,42 @@
+<div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+  <h2 class="truncate text-lg font-semibold">{{ title() }}</h2>
+  <button
+    crisol-button
+    type="button"
+    variant="ghost"
+    icon="close"
+    [attr.aria-label]="'common.close' | transloco"
+    (click)="press({ tag: 'button', attrs: { special: 'cancel' }, children: [] })"
+  ></button>
+</div>
+<div class="min-h-0 flex-1 overflow-auto px-5 py-4">
+  @if (form.state.serverError(); as message) {
+    <p class="mb-3 flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-danger" role="alert">
+      <crisol-icon name="error" [size]="16" class="mt-0.5" />{{ message }}
+    </p>
+  }
+  @if (setupError(); as error) {
+    <p class="text-danger" role="alert">{{ describe(error) }}</p>
+  } @else if (loading()) {
+    <crisol-form-skeleton />
+  } @else {
+    @for (element of sheetNodes(); track $index) {
+      <crisol-form-node [node]="element" />
+    }
+  }
+</div>
+<div class="flex flex-wrap justify-start gap-2 border-t border-line bg-sunken px-5 py-3">
+  @for (button of footerButtons(); track $index) {
+    @if (visible(button)) {
+      <button
+        crisol-button
+        type="button"
+        [variant]="highlighted(button) ? 'primary' : 'secondary'"
+        [disabled]="form.busy()"
+        (click)="press(button)"
+      >
+        {{ button.attrs['string'] ?? button.attrs['name'] }}
+      </button>
+    }
+  }
+</div>

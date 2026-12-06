@@ -40,11 +40,11 @@ describe('DeveloperModeStore', () => {
     const after = [menuApi.menusQuery().queryKey, modelApi.viewQuery('res.users', 'form').queryKey];
     expect(before).toEqual([
       ['menus', false],
-      ['view', 'res.users', 'form', false],
+      ['view', 'res.users', 'form', null, false],
     ]);
     expect(after).toEqual([
       ['menus', true],
-      ['view', 'res.users', 'form', true],
+      ['view', 'res.users', 'form', null, true],
     ]);
   });
 });

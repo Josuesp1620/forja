@@ -1,9 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { isRecordObject } from '../../../core/api/narrow';
 import type { ArchElement } from '../../../core/api/types/viewArch';
+import { evaluateExpression } from '../../../core/expressions/expressionEvaluator';
 import { Button } from '../../../design/button/button';
 import { FormContext } from '../formContext';
 
-/** `<button type="object">`: saves the record if needed, then calls the method. */
+/**
+ * `<button type="object">`: saves the record if needed, then calls the method with its `context` (Odoo's
+ * `context="{'password': password}"`) as arguments.
+ */
 @Component({
   selector: 'crisol-button-node',
   imports: [Button],
@@ -29,7 +34,8 @@ export class ButtonNode {
   protected run(): void {
     const methodName = this.node().attrs['name'];
     if (this.node().attrs['type'] === 'object' && methodName) {
-      void this.form.runObjectButton(methodName);
+      const context = evaluateExpression(this.node().attrs['context'], this.form.state.values());
+      void this.form.runObjectButton(methodName, isRecordObject(context) ? context : {});
     }
   }
 }

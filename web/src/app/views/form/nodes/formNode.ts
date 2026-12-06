@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ArchElement } from '../../../core/api/types/viewArch';
 import { evaluateModifier } from '../../../core/expressions/expressionEvaluator';
-import { childElements, textContent } from '../../shared/archQueries';
+import { isArchElement, textContent } from '../../shared/archQueries';
 import { FormContext } from '../formContext';
 import type { WidgetDisplay } from '../widgets/fieldWidget';
 import { ButtonNode } from './buttonNode';
@@ -44,9 +44,14 @@ import { TitleNode } from './titleNode';
           <crisol-button-node [node]="node()" />
         }
         @case ('newline') {}
+        @case ('footer') {}
         @default {
           @for (child of children(); track $index) {
-            <crisol-form-node [node]="child" [display]="display()" />
+            @if (child.element; as element) {
+              <crisol-form-node [node]="element" [display]="display()" />
+            } @else {
+              {{ child.text }}
+            }
           }
         }
       }
@@ -56,10 +61,23 @@ import { TitleNode } from './titleNode';
       <crisol-form-node [node]="element" [display]="display" />
     </ng-template>
   `,
-  host: { '[class]': "node().tag === 'field' || node().tag === 'group' ? 'contents' : 'block'" },
+  host: { '[class]': 'hostClasses()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormNode {
+  /** Classes of the elements that carry text in wizards; any other element is a block. */
+  private static readonly textClasses: Readonly<Record<string, string>> = {
+    field: 'contents',
+    group: 'contents',
+    h3: 'mt-3 mb-1.5 block text-base font-semibold text-ink first:mt-0',
+    h4: 'mt-2 mb-1 block font-semibold text-ink',
+    p: 'mb-2 block',
+    strong: 'inline font-semibold',
+    b: 'inline font-semibold',
+    span: 'inline',
+    code: 'inline rounded-sm bg-sunken px-1 font-mono text-sm break-all',
+  };
+
   private readonly form = inject(FormContext);
   readonly node = input.required<ArchElement>();
   readonly display = input<WidgetDisplay>('block');
@@ -67,9 +85,18 @@ export class FormNode {
   protected readonly invisible = computed(() =>
     evaluateModifier(this.node().attrs['invisible'], this.form.state.values()),
   );
-  /** The button box renders in the control panel, not in the sheet. */
+  /**
+   * Elements and the text between them (Odoo's wizard sentences); the button box renders in the control panel, not
+   * in the sheet.
+   */
   protected readonly children = computed(() =>
-    childElements(this.node()).filter((child) => child.attrs['name'] !== 'button_box'),
+    this.node().children.flatMap((child): { element: ArchElement | null; text: string }[] => {
+      if (!isArchElement(child)) {
+        return child.text.trim() === '' ? [] : [{ element: null, text: child.text }];
+      }
+      return child.attrs['name'] === 'button_box' ? [] : [{ element: child, text: '' }];
+    }),
   );
   protected readonly text = computed(() => textContent(this.node()));
+  protected readonly hostClasses = computed(() => FormNode.textClasses[this.node().tag] ?? 'block');
 }

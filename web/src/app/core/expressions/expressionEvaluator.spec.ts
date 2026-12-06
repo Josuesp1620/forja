@@ -1,5 +1,5 @@
 import type { RecordValues } from '../api/types/recordValues';
-import { evaluateModifier, modifierFieldNames } from './expressionEvaluator';
+import { evaluateExpression, evaluateModifier, modifierFieldNames } from './expressionEvaluator';
 
 describe('evaluateModifier', () => {
   const record: RecordValues = {
@@ -41,5 +41,20 @@ describe('evaluateModifier', () => {
   it('lists the fields an expression reads', () => {
     const source = '{"op":"or","left":{"field":"a"},"right":{"op":"not","operand":{"field":"b"}}}';
     expect(modifierFieldNames(source)).toEqual(['a', 'b']);
+  });
+});
+
+describe('evaluateExpression', () => {
+  it('builds a dict from the values being edited', () => {
+    const source = '{"dict":{"password":{"field":"password"},"country":{"field":"country_id"}}}';
+    expect(evaluateExpression(source, { password: 'secret', country_id: [1, 'Peru'] })).toEqual({
+      password: 'secret',
+      country: 1,
+    });
+  });
+
+  it('gives null without a readable source', () => {
+    expect(evaluateExpression(undefined, {})).toBeNull();
+    expect(evaluateExpression('{', {})).toBeNull();
   });
 });

@@ -13,12 +13,14 @@ import { EmptyState } from '../../design/emptyState/emptyState';
 import { Icon } from '../../design/icon/icon';
 import { IconButton } from '../../design/iconButton/iconButton';
 import { ToastStore } from '../../design/toast/toastStore';
+import { ActionResolver } from '../../shell/router/actionResolver';
 import { ActionStack } from '../../shell/router/actionStack';
 import { CrisolUrl } from '../../shell/router/crisolUrl';
 import type { RecordReference } from '../../shell/router/actionStackEntry';
 import type { ResolvedStackEntry } from '../../shell/router/resolvedStackEntry';
 import { ChatterPanel } from '../chatter/chatterPanel';
 import { Breadcrumbs } from '../controlPanel/breadcrumbs';
+import { ActionRunner } from '../dialogs/actionRunner';
 import { injectTrailBreadcrumbs } from '../controlPanel/trailBreadcrumbs';
 import { CollectionStateStore } from '../controlPanel/collectionStateStore';
 import { ControlPanel } from '../controlPanel/controlPanel';
@@ -78,6 +80,8 @@ export class FormView implements LeaveConfirmation {
   private readonly toastStore = inject(ToastStore);
   private readonly confirmation = inject(Confirmation);
   private readonly errorDescriber = inject(ErrorDescriber);
+  private readonly actionRunner = inject(ActionRunner);
+  private readonly actionResolver = inject(ActionResolver);
 
   /** The resolved breadcrumb stack; its last entry is the record shown (`resId` an id or `new`). */
   readonly trail = input.required<ResolvedStackEntry[]>();
@@ -206,7 +210,7 @@ export class FormView implements LeaveConfirmation {
         });
       }
     });
-    this.form.runObjectButton = (methodName) => this.runObjectButton(methodName);
+    this.form.runObjectButton = (methodName, methodArguments) => this.runObjectButton(methodName, methodArguments);
   }
 
   async canLeave(): Promise<boolean> {
@@ -295,10 +299,21 @@ export class FormView implements LeaveConfirmation {
     }
   }
 
-  private async runObjectButton(methodName: string): Promise<void> {
-    const savedId = await this.editor.callMethod(methodName);
-    if (savedId !== null) {
-      await this.openSaved(savedId);
+  private async runObjectButton(methodName: string, methodArguments: object = {}): Promise<void> {
+    const outcome = await this.editor.callMethod(methodName, methodArguments);
+    if (outcome !== null) {
+      await this.openSaved(outcome.recordId);
+      await this.actionRunner.run(outcome.result, (model, resId) => this.openCurrent(model, resId));
+    }
+  }
+
+  /** A window action a method answered, opened above this record in the breadcrumbs. */
+  private async openCurrent(model: string, resId: number | null): Promise<void> {
+    const action = this.actionResolver.byModel(model);
+    if (action) {
+      await this.router.navigateByUrl(
+        this.crisolUrl.serialize(this.actionStack.withOpenedAction(this.trail(), action.path, resId)),
+      );
     }
   }
 

@@ -13,6 +13,6 @@ export class FormContext {
   readonly fields = signal<FieldDescriptions>({});
   readonly busy = signal(false);
   readonly invalidFieldNames = signal<ReadonlySet<string>>(new Set());
-  /** Set by the form view: saves if needed, then runs `<button type="object">`. */
-  runObjectButton: (methodName: string) => Promise<void> = () => Promise.resolve();
+  /** Set by the form view: saves if needed, then runs `<button type="object">` with its evaluated `context`. */
+  runObjectButton: (methodName: string, methodArguments?: object) => Promise<void> = () => Promise.resolve();
 }

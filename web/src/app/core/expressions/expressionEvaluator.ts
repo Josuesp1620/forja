@@ -18,6 +18,15 @@ export function evaluateModifier(source: string | undefined, values: RecordValue
   return expression !== null && isTruthy(evaluate(expression, values));
 }
 
+/**
+ * The value of a compiled expression, such as a button's `context` dict (`{'password': password}`), against the
+ * values being edited; null when the source is absent or unreadable.
+ */
+export function evaluateExpression(source: string | undefined, values: RecordValues): unknown {
+  const expression = source ? parse(source) : null;
+  return expression === null ? null : evaluate(expression, values);
+}
+
 /** Field names an expression reads, so they can be fetched even when the view does not show them. */
 export function modifierFieldNames(source: string | undefined): string[] {
   const expression = source ? parse(source) : null;
@@ -62,6 +71,9 @@ function evaluate(expression: Expression, values: RecordValues): unknown {
   }
   if ('list' in expression) {
     return expression.list;
+  }
+  if ('dict' in expression) {
+    return Object.fromEntries(Object.entries(expression.dict).map(([key, entry]) => [key, evaluate(entry, values)]));
   }
   switch (expression.op) {
     case 'not':

@@ -7,7 +7,8 @@
     "no": "No",
     "retry": "Reintentar",
     "yes": "Sí",
-    "save": "Guardar"
+    "save": "Guardar",
+    "close": "Cerrar"
   },
   "login": {
     "claim": "Tu empresa, ordenada en un solo lugar.",
