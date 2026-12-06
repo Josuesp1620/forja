@@ -110,6 +110,12 @@ export class RecordApi {
     await this.client.post<{ ok: boolean }>(`/models/${model}/write`, { ids, values });
   }
 
+  /** What a form's computed fields become when `field` changes, nothing saved (`docs/03-api.md`). */
+  async onchange(model: string, values: RecordValues, field: string): Promise<RecordValues> {
+    const result = await this.client.post<{ values: RecordValues }>(`/models/${model}/onchange`, { values, field });
+    return result.values;
+  }
+
   async unlink(model: string, ids: number[]): Promise<void> {
     await this.client.post<{ ok: boolean }>(`/models/${model}/unlink`, { ids });
   }

@@ -26,6 +26,9 @@ export interface FieldDescription {
   readonly?: boolean;
   selection?: SelectionOption[];
   relation?: string;
+  /** Computed fields: what they are computed from (`parent_id.lang` follows a link) and whether they are stored. */
+  depends?: string[];
+  store?: boolean;
 }
 
 export type FieldDescriptions = Record<string, FieldDescription | undefined>;

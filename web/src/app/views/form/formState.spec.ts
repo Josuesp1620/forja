@@ -35,6 +35,15 @@ describe('FormState', () => {
     expect(state.serializedChanges(fields)).toEqual({ parent_id: 3, name: false });
   });
 
+  it('serializes every value for an onchange and keeps what it computed as changes', () => {
+    const state = new FormState();
+    state.record.set({ id: 1, name: 'Acme', is_company: true, parent_id: [3, 'Beta'] });
+    state.setValue('name', 'Acme Corp');
+    expect(state.serializedValues(fields)).toEqual({ name: 'Acme Corp', is_company: true, parent_id: 3 });
+    state.applyComputed({ is_company: false });
+    expect(state.serializedChanges(fields)).toEqual({ name: 'Acme Corp', is_company: false });
+  });
+
   it('reports required fields that are empty and visible', () => {
     const state = new FormState();
     state.record.set({ id: 1, name: '', is_company: true, parent_id: false });

@@ -43,6 +43,23 @@ export class FormState {
     );
   }
 
+  /** Every value of the form in request encoding, for an onchange; the id and lines stay out. */
+  serializedValues(fields: FieldDescriptions): RecordValues {
+    return Object.fromEntries(
+      Object.entries(this.values())
+        .filter(([fieldName]) => fieldName !== 'id' && fields[fieldName]?.type !== 'one2many')
+        .map(([fieldName, value]) => {
+          const many2one = fields[fieldName]?.type === 'many2one' && Array.isArray(value);
+          return [fieldName, many2one ? value[0] : (value ?? false)];
+        }),
+    );
+  }
+
+  /** Values an onchange computed join the edited ones, so saving sends them too. */
+  applyComputed(values: RecordValues): void {
+    this.changes.update((changes) => ({ ...changes, ...values }));
+  }
+
   /** Visible, editable, required fields that are still empty; hidden branches are skipped. */
   missingRequiredFields(element: ArchElement, fields: FieldDescriptions): string[] {
     const values = this.values();

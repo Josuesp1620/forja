@@ -25,6 +25,7 @@ export abstract class FieldWidget {
 
   protected setValue(value: FieldValue): void {
     this.form.state.setValue(this.fieldName(), value);
+    void this.form.fieldChanged(this.fieldName());
   }
 
   protected inputValue(event: Event): string {
