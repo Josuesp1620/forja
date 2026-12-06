@@ -4,8 +4,8 @@ use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 
 use super::{
-    CommercialCompanyName, CommercialPartner, Company, Country, CountryState, PartnerBank,
-    PartnerCategory, PartnerCompleteName, PartnerIndustry, User,
+    CommercialCompanyName, CommercialPartner, Company, CompanyType, Country, CountryState,
+    PartnerBank, PartnerCategory, PartnerCompleteName, PartnerIndustry, User,
 };
 use crate::services::PartnerAddress;
 
@@ -49,6 +49,14 @@ pub struct Partner {
         default = false
     )]
     pub is_company: bool,
+    #[field(
+        string = "Company Type",
+        selection = [("person", "Person"), ("company", "Company")],
+        compute = CompanyType,
+        inverse = CompanyType,
+        depends = ["is_company"]
+    )]
+    pub company_type: Option<String>,
     #[field(help = "Archived contacts are hidden", default = true)]
     pub active: bool,
     #[field(

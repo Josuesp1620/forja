@@ -233,3 +233,66 @@ async fn addresses_follow_the_country_format_and_accounts_are_sanitized() {
         .await;
     assert!(duplicate.is_err(), "an account number is unique per holder");
 }
+
+#[tokio::test]
+async fn company_type_is_computed_from_is_company_and_written_back() {
+    let database = BaseDatabase::create("base_company_type").await;
+    let mut environment = database.environment().await;
+    let acme = create(
+        &mut environment,
+        FieldValues::new()
+            .with("name", "Acme")
+            .with("company_type", "company"),
+    )
+    .await;
+    let ann = create(&mut environment, FieldValues::new().with("name", "Ann")).await;
+    let read = |rows: Vec<FieldValues>| -> Vec<(Value, Value)> {
+        rows.into_iter()
+            .map(|row| {
+                (
+                    row.get("company_type").cloned().unwrap_or(Value::Null),
+                    row.get("is_company").cloned().unwrap_or(Value::Null),
+                )
+            })
+            .collect()
+    };
+    let partners = environment.browse("res.partner", vec![acme, ann]);
+    let rows = partners
+        .read(&mut environment, &["company_type", "is_company"])
+        .await
+        .unwrap();
+    assert_eq!(
+        read(rows),
+        [
+            (Value::from("company"), Value::Boolean(true)),
+            (Value::from("person"), Value::Boolean(false))
+        ]
+    );
+    environment
+        .browse("res.partner", vec![ann])
+        .write(
+            &mut environment,
+            FieldValues::new().with("company_type", "company"),
+        )
+        .await
+        .unwrap();
+    let rows = partners
+        .read(&mut environment, &["company_type", "is_company"])
+        .await
+        .unwrap();
+    assert_eq!(
+        read(rows)[1],
+        (Value::from("company"), Value::Boolean(true))
+    );
+    let changed = environment
+        .onchange(
+            "res.partner",
+            FieldValues::new()
+                .with("is_company", true)
+                .with("company_type", "person"),
+            "company_type",
+        )
+        .await
+        .unwrap();
+    assert_eq!(changed.get("is_company"), Some(&Value::Boolean(false)));
+}
