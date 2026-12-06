@@ -537,6 +537,42 @@ async fn action_buttons_name_their_action_by_id() {
 }
 
 #[tokio::test]
+async fn general_settings_view_extends_the_settings_form() {
+    let server = TestServer::start("api_general_settings").await;
+    let users = server.reference("base.action_users").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let (status, form, _) = server
+        .call(
+            "GET",
+            "/api/v1/models/res.config.settings/views/form",
+            Some(&cookie),
+            json!(null),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(form["xml_id"], "base.res_config_settings_view_form");
+    assert_eq!(form["arch"]["attrs"]["js_class"], "base_settings");
+    let text = form.to_string();
+    assert!(text.contains(r#""name":"general_settings""#), "{text}");
+    assert!(text.contains(&format!(r#""name":"{users}""#)), "{text}");
+    assert!(
+        !text.contains("Manage Languages") && !text.contains("Administrar idiomas"),
+        "developer mode only: {text}"
+    );
+    let (_, actions, _) = server
+        .call("GET", "/api/v1/actions", Some(&cookie), json!(null))
+        .await;
+    let settings = actions
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|action| action["xml_id"] == "base.action_general_configuration")
+        .expect("the settings action");
+    assert_eq!(settings["path"], "settings");
+    assert_eq!(settings["view_modes"], json!(["form"]));
+}
+
+#[tokio::test]
 async fn read_group_and_history_with_old_and_new_values() {
     let server = TestServer::start("api_group_history").await;
     let cookie = server.login("admin", "admin-password").await;

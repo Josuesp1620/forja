@@ -3,8 +3,10 @@ use crisol_macros::{methods, model};
 use crisol_orm::{Environment, OrmError, RecordSet};
 use serde_json::{Value as JsonValue, json};
 
-use super::Company;
-use crate::services::{ModuleChanges, SettingsValues};
+use super::{Company, Group};
+use crate::services::{
+    GeneralSettings, ModuleChanges, NewUserGroups, SettingsValues, XmlReferences,
+};
 
 /// `res.config.settings`: the settings screen, a transient record whose
 /// fields say where their value lives (Odoo's conventions, see
@@ -21,6 +23,16 @@ pub struct ConfigSettings {
     pub id: i64,
     #[field(string = "Company", required, default = company())]
     pub company_id: Many2one<Company>,
+    #[field(string = "Number of Companies", readonly)]
+    pub company_count: i64,
+    #[field(string = "Number of Active Users", readonly)]
+    pub active_user_count: i64,
+    #[field(string = "Number of Languages", readonly)]
+    pub language_count: i64,
+    #[field(string = "Company Name", related = "company_id.name", readonly)]
+    pub company_name: Option<String>,
+    #[field(string = "Company Informations", text, readonly)]
+    pub company_informations: Option<String>,
 }
 
 #[methods]
@@ -45,15 +57,56 @@ impl ConfigSettings {
         Ok(JsonValue::Object(values))
     }
 
-    /// Values of the fields no convention covers; modules override it.
+    /// Values of the fields no convention covers: General Settings' counts
+    /// and company card here; modules override it for theirs.
     #[api(private)]
     async fn get_values(
         environment: &mut Environment,
         records: RecordSet,
         arguments: JsonValue,
     ) -> Result<JsonValue, OrmError> {
-        let _ = (environment, records, arguments);
-        Ok(json!({}))
+        let _ = (records, arguments);
+        Ok(JsonValue::Object(
+            GeneralSettings::values(environment).await?,
+        ))
+    }
+
+    /// Update Info: the current company in its form.
+    #[api(read)]
+    async fn open_company(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: JsonValue,
+    ) -> Result<JsonValue, OrmError> {
+        let _ = (records, arguments);
+        Ok(json!({
+            "type": "ir.actions.act_window",
+            "name": "My Company",
+            "view_mode": "form",
+            "res_model": Company::NAME,
+            "res_id": environment.company_id(),
+            "target": "current",
+        }))
+    }
+
+    /// Default Access Rights: the group whose implied groups every new user
+    /// gets (`base.default_user_group`), in its form.
+    #[api(read)]
+    async fn open_new_user_default_groups(
+        environment: &mut Environment,
+        records: RecordSet,
+        arguments: JsonValue,
+    ) -> Result<JsonValue, OrmError> {
+        let _ = (records, arguments);
+        let group_id = XmlReferences::record_id(environment, NewUserGroups::DEFAULT_GROUP).await?;
+        Ok(json!({
+            "type": "ir.actions.act_window",
+            "name": "Edit new user default group",
+            "view_mode": "form",
+            "res_model": Group::NAME,
+            "res_id": group_id,
+            "target": "new",
+        }))
     }
 
     /// Saves defaults, groups and parameters; modules override it for their

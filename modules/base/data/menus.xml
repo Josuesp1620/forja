@@ -135,6 +135,25 @@
         <field name="view_mode">kanban,list,form</field>
         <field name="help">No module found! You should try other search criteria.</field>
     </record>
+    <record id="action_general_configuration" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="path">settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{"module": "general_settings"}</field>
+    </record>
+    <record id="action_apikeys_admin" model="ir.actions.act_window">
+        <field name="name">API Keys Listing</field>
+        <field name="path">api-keys</field>
+        <field name="res_model">res.users.apikeys</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="action_view_base_language_install" model="ir.actions.act_window">
+        <field name="name">Add Languages</field>
+        <field name="path">add-languages</field>
+        <field name="res_model">res.lang</field>
+        <field name="domain">[["active", "=", false]]</field>
+    </record>
     <record id="ir_default_menu_action" model="ir.actions.act_window">
         <field name="name">User-defined Defaults</field>
         <field name="path">user-defined-defaults</field>
@@ -296,6 +315,13 @@
         <field name="web_icon">sliders-horizontal</field>
         <field name="web_icon_color">#52606b</field>
         <field name="sequence" type="int">100</field>
+        <field name="group_ids" refs="group_system"/>
+    </record>
+    <record id="menu_config" model="ir.ui.menu">
+        <field name="name">General Settings</field>
+        <field name="parent_id" ref="menu_settings_root"/>
+        <field name="action_id" ref="action_general_configuration"/>
+        <field name="sequence" type="int">0</field>
         <field name="group_ids" refs="group_system"/>
     </record>
     <record id="menu_users_companies" model="ir.ui.menu">

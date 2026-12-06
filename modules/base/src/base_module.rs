@@ -164,6 +164,10 @@ impl Module for BaseModule {
                 "views/default_value_views.xml",
                 include_str!("../views/default_value_views.xml"),
             ),
+            ModuleDataFile::new(
+                "views/res_config_settings_views.xml",
+                include_str!("../views/res_config_settings_views.xml"),
+            ),
             ModuleDataFile::new("data/menus.xml", include_str!("../data/menus.xml")),
         ]
     }

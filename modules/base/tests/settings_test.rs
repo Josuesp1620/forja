@@ -243,3 +243,76 @@ async fn execute_saves_each_kind_of_setting_where_odoo_does() {
             .contains(&discount)
     );
 }
+
+#[tokio::test]
+async fn general_settings_count_users_languages_and_companies() {
+    let database = BaseDatabase::create("base_general_settings").await;
+    let environment = database.environment().await;
+    let mut environment = environment.with_companies(vec![1]);
+    let peru = environment
+        .search(
+            "res.country",
+            &Domain::condition("code", DomainOperator::Equal, json!("PE")),
+            &SearchOptions::new(),
+        )
+        .await
+        .unwrap()
+        .ids()[0];
+    environment
+        .browse("res.company", vec![1])
+        .write(
+            &mut environment,
+            FieldValues::new()
+                .with("vat", "20123456789")
+                .with("country_id", peru)
+                .with("street", "Av. Arequipa 123")
+                .with("city", "Lima")
+                .with("zip", "15001"),
+        )
+        .await
+        .unwrap();
+    let current = environment
+        .browse("res.config.settings", vec![])
+        .call(&mut environment, "default_get", json!({}))
+        .await
+        .unwrap();
+    assert_eq!(current["active_user_count"], json!(1), "the administrator");
+    assert_eq!(current["company_count"], json!(1));
+    assert_eq!(current["language_count"], json!(1));
+    let informations = current["company_informations"].as_str().unwrap();
+    assert!(
+        informations.starts_with("Av. Arequipa 123\n15001 - Lima\nPeru\n")
+            && informations.ends_with(": 20123456789"),
+        "{informations}"
+    );
+
+    let settings = environment
+        .create("res.config.settings", vec![FieldValues::new()])
+        .await
+        .unwrap();
+    let rows = settings
+        .read(&mut environment, &["company_id", "company_name"])
+        .await
+        .unwrap();
+    assert_eq!(rows[0].get("company_id"), Some(&Value::Integer(1)));
+    assert_eq!(
+        rows[0].get("company_name"),
+        Some(&Value::from("My Company"))
+    );
+    let company = settings
+        .call(&mut environment, "open_company", json!({}))
+        .await
+        .unwrap();
+    assert_eq!(
+        (company["res_model"].clone(), company["res_id"].clone()),
+        (json!("res.company"), json!(1))
+    );
+    let default_group = XmlReferences::record_id(&mut environment, "base.default_user_group")
+        .await
+        .unwrap();
+    let groups = settings
+        .call(&mut environment, "open_new_user_default_groups", json!({}))
+        .await
+        .unwrap();
+    assert_eq!(groups["res_id"], json!(default_group));
+}

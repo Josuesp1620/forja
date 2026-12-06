@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form</field>
+        <field name="model">res.config.settings</field>
+        <field name="arch" type="xml">
+            <form string="Settings" class="oe_form_configuration" js_class="base_settings">
+            </form>
+        </field>
+    </record>
+
+    <record id="res_config_settings_view_form_general" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.general</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="General Settings" name="general_settings" logo="sliders-horizontal">
+
+                    <div id="invite_users">
+                        <block title="Users" name="users_setting_container">
+                            <setting id="active_user_setting">
+                                <field name="active_user_count" class="w-auto ps-3 fw-bold"/>
+                                <span class="o_form_label" invisible="active_user_count &gt; 1">Active User</span>
+                                <span class="o_form_label" invisible="active_user_count &lt;= 1">Active Users</span>
+                                <br/>
+                                <button name="%(base.action_users)d" icon="oi-arrow-right" type="action" string="Manage Users" class="btn-link"/>
+                            </setting>
+                        </block>
+                    </div>
+
+                    <div id="languages">
+                        <block title="Languages" name="languages_setting_container">
+                            <setting id="languages_setting">
+                                <div class="w-50">
+                                    <field name="language_count" class="w-auto ps-1 fw-bold"/>
+                                    <span class="o_form_label" invisible="language_count &gt; 1">Language</span>
+                                    <span class="o_form_label" invisible="language_count &lt;= 1">Languages</span>
+                                </div>
+                                <div class="mt8">
+                                    <button name="%(base.action_view_base_language_install)d" icon="oi-arrow-right" type="action" string="Add Languages" class="btn-link"/>
+                                </div>
+                                <div class="mt8" groups="base.group_no_one">
+                                    <button name="%(base.action_languages)d" icon="oi-arrow-right" type="action" string="Manage Languages" class="btn-link"/>
+                                </div>
+                            </setting>
+                        </block>
+                    </div>
+
+                    <div id="companies">
+                        <block title="Companies" name="companies_setting_container">
+                            <field name="company_id" invisible="1"/>
+                            <setting id="company_details_settings">
+                                <field name="company_name" nolabel="1" class="fw-bold"/>
+                                <br/>
+                                <field name="company_informations" class="text-muted"/>
+                                <br/>
+                                <button name="open_company" icon="oi-arrow-right" type="object" string="Update Info" class="btn-link"/>
+                            </setting>
+                            <setting id="companies_setting">
+                                <field name="company_count" nolabel="1" class="w-auto ps-1 fw-bold"/>
+                                <span class="o_form_label" invisible="company_count &gt; 1">Company</span>
+                                <span class="o_form_label" invisible="company_count &lt;= 1">Companies</span>
+                                <br/>
+                                <div class="mt8">
+                                    <button name="%(base.action_companies)d" icon="oi-arrow-right" type="action" string="Manage Companies" class="btn-link"/>
+                                </div>
+                            </setting>
+                        </block>
+                    </div>
+
+                    <block title="Permissions" id="user_default_rights">
+                        <setting string="Default Access Rights" help="Set custom access rights for new users" title="By default, new users get highest access rights for all installed apps. If unchecked, new users will only have basic employee access." id="access_rights">
+                            <div class="content-group">
+                                <div class="mt8">
+                                    <button type="object" name="open_new_user_default_groups" string="Default Access Rights" icon="oi-arrow-right" class="btn-link"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="API Keys" help="API Keys allow your users to access Crisol with external tools." groups="base.group_system">
+                            <button type="action" name="%(base.action_apikeys_admin)d" string="Manage API Keys" icon="oi-arrow-right" class="btn-link"/>
+                        </setting>
+                    </block>
+
+                    <widget name="res_config_dev_tool"/>
+                    <div id="about">
+                        <block title="About" name="about_setting_container">
+                            <widget name="res_config_edition"/>
+                        </block>
+                    </div>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</crisol>
