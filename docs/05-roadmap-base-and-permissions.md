@@ -72,6 +72,10 @@ Approvals, conditions, delegations, validity windows, teams and shared records w
 - [x] Settings mechanism (`res.config.settings` with Odoo's five kinds of fields, `execute`, module install and uninstall from the settings) with one inheritable view where each module adds its `<app>`; General Settings (`base_setup`) in base; the settings form in the web client.
 - [x] Views, menus and Spanish translations matching Odoo 19 Contacts and Settings: the menu tree with Odoo's identifiers and sequences (Currencies and Currency Rates under Contacts ▸ Configuration ▸ Localization until Invoicing), and records a module no longer ships deleted on update.
 
+- [x] ORM: computed fields stored or computed on read (Odoo's `store`), writable through an inverse or as stored writable fields, searchable through a search method, depending on fields of linked records; selections whose options a method gives; onchange (`docs/06-orm-reference.md`).
+- [x] Contacts as Odoo 19: Person / Company (`company_type`), languages (active ones, taken from the company) and timezones as selections, addresses laid out by the company's country and the tax ID named after it.
+- [x] Apps with Odoo 19's Activate, Upgrade and Uninstall (with the confirmation of the modules that go too); My Preferences with Odoo 19's API key flow (identity check, description and duration, the key shown once).
+
 Left for later: translation import, export and Application Terms in the interface (the `crisol i18n-export` command covers export), inviting users by email (2.6), document layout (reports), import settings (once an import module exists).
 
 ## Phase 2.5 · Jobs and scheduled actions
