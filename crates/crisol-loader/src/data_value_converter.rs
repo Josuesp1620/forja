@@ -6,6 +6,7 @@ use crisol_views::{DataValue, XmlDocumentWriter};
 use crate::{ExternalIdentifier, ExternalIdentifierStore, LoaderError};
 
 /// Converts a `<field>` of a data file into a typed value for its field.
+/// An empty many2one (`<field name="parent_id"/>`) clears the link.
 pub struct DataValueConverter;
 
 impl DataValueConverter {
@@ -43,6 +44,9 @@ impl DataValueConverter {
             (DataValue::Integer(number), _) => Value::Integer(*number),
             (DataValue::Float(number), _) => Value::Float(*number),
             (DataValue::Boolean(flag), _) => Value::Boolean(*flag),
+            (DataValue::Text(text), FieldKind::Many2one { .. }) if text.trim().is_empty() => {
+                Value::Null
+            }
             (DataValue::Text(text), kind) => Self::text(text, kind)
                 .ok_or_else(|| invalid(&format!("`{text}` is not a valid {}", kind.type_name())))?,
         })
