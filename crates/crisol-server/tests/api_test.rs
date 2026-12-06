@@ -496,6 +496,46 @@ async fn views_are_resolved_or_generated() {
 }
 
 #[tokio::test]
+async fn action_buttons_name_their_action_by_id() {
+    let server = TestServer::start("api_action_buttons").await;
+    let form_view = server.reference("base.view_partner_form").await;
+    let companies = server.reference("base.action_companies").await;
+    let mut environment = Environment::begin(server.registry.clone(), &server.pool)
+        .await
+        .unwrap();
+    environment
+        .create(
+            "ir.ui.view",
+            vec![FieldValues::new()
+                .with("name", "res.partner.form.buttons")
+                .with("model", "res.partner")
+                .with("inherit_id", form_view)
+                .with(
+                    "arch_db",
+                    r#"<sheet position="inside"><button name="%(base.action_companies)d" type="action" string="Companies"/><button name="%(base.no_such_action)d" type="action" string="Gone"/></sheet>"#,
+                )],
+        )
+        .await
+        .unwrap();
+    environment.commit().await.unwrap();
+    let cookie = server.login("admin", "admin-password").await;
+    let (_, form, _) = server
+        .call(
+            "GET",
+            "/api/v1/models/res.partner/views/form",
+            Some(&cookie),
+            json!(null),
+        )
+        .await;
+    let text = form.to_string();
+    assert!(text.contains(&format!(r#""name":"{companies}""#)), "{text}");
+    assert!(
+        !text.contains("no_such_action") && !text.contains("Gone"),
+        "{text}"
+    );
+}
+
+#[tokio::test]
 async fn read_group_and_history_with_old_and_new_values() {
     let server = TestServer::start("api_group_history").await;
     let cookie = server.login("admin", "admin-password").await;

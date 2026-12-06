@@ -1,3 +1,4 @@
+mod action_references;
 mod arch_access_filter;
 mod arch_json_converter;
 mod default_view_builder;
@@ -10,6 +11,7 @@ mod values_reader;
 mod view_locator;
 mod window_action_reader;
 
+pub use action_references::ActionReferences;
 pub use arch_access_filter::ArchAccessFilter;
 pub use arch_json_converter::ArchJsonConverter;
 pub use default_view_builder::DefaultViewBuilder;

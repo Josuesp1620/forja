@@ -8,8 +8,8 @@ use serde_json::{Value as JsonValue, json};
 
 use crate::request_scope::RequestScope;
 use crate::serialization::{
-    ArchAccessFilter, ArchJsonConverter, DefaultViewBuilder, FieldLabels, FieldMetadata,
-    ViewLocator,
+    ActionReferences, ArchAccessFilter, ArchJsonConverter, DefaultViewBuilder, FieldLabels,
+    FieldMetadata, ViewLocator,
 };
 use crate::{ApiError, ServerState};
 
@@ -53,6 +53,7 @@ impl MetadataEndpoints {
             ),
         };
         ArchAccessFilter::apply(&mut scope, &model, &mut arch).await?;
+        ActionReferences::resolve(&mut scope, &mut arch).await?;
         let body = json!({ "xml_id": xml_id, "arch": ArchJsonConverter::convert(&arch) });
         scope.commit().await?;
         Ok(Json(body))
