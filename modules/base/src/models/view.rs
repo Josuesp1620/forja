@@ -25,6 +25,7 @@ pub struct View {
         help = "Kind of view, taken from the root element of its architecture",
         selection = [("list", "List"), ("form", "Form"), ("kanban", "Kanban"), ("search", "Search")],
         compute = ViewType,
+        store,
         depends = ["arch_db"]
     )]
     pub r#type: Option<String>,
@@ -40,6 +41,7 @@ pub struct View {
                 arch.",
         selection = [("primary", "Base view"), ("extension", "Extension View")],
         compute = ViewMode,
+        store,
         depends = ["inherit_id"]
     )]
     pub mode: Option<String>,

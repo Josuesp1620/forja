@@ -41,7 +41,7 @@ pub struct SaleOrder {
     pub order_line: One2many<SaleOrderLine>,
     #[field(aggregate = "sum(order_line.price_subtotal)")]
     pub amount_untaxed: Decimal,
-    #[field(compute = OrderTotal, depends = ["amount_untaxed"])]
+    #[field(compute = OrderTotal, store, depends = ["amount_untaxed"])]
     pub amount_total: Decimal,
     #[field(aggregate = "count(order_line)")]
     pub line_count: i64,
@@ -57,7 +57,7 @@ pub struct SaleOrderLine {
     pub quantity: Decimal,
     #[field(default = 0)]
     pub price_unit: Decimal,
-    #[field(compute = LineSubtotal, depends = ["quantity", "price_unit"])]
+    #[field(compute = LineSubtotal, store, depends = ["quantity", "price_unit"])]
     pub price_subtotal: Decimal,
 }
 

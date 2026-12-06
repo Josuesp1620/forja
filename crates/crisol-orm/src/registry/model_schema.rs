@@ -167,7 +167,12 @@ impl ModelSchema {
         let mut pending: Vec<&FieldDefinition> = self
             .fields
             .iter()
-            .filter(|field| matches!(field.computation, Some(FieldComputation::SameRecord { .. })))
+            .filter(|field| {
+                matches!(
+                    field.computation,
+                    Some(FieldComputation::SameRecord { stored: true, .. })
+                )
+            })
             .collect();
         let mut ordered: Vec<&FieldDefinition> = Vec::with_capacity(pending.len());
         while !pending.is_empty() {

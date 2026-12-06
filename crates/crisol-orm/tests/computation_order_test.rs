@@ -33,8 +33,16 @@ impl Module for OrderModule {
     fn register(&self, registry: &mut RegistryBuilder) {
         registry.model(
             ModelDefinition::new("x.tag", "Tag")
-                .field(FieldDefinition::char("loud").computed(&["upper"], Arc::new(Upper("upper"))))
-                .field(FieldDefinition::char("upper").computed(&["name"], Arc::new(Upper("name"))))
+                .field(
+                    FieldDefinition::char("loud")
+                        .computed(&["upper"], Arc::new(Upper("upper")))
+                        .store(),
+                )
+                .field(
+                    FieldDefinition::char("upper")
+                        .computed(&["name"], Arc::new(Upper("name")))
+                        .store(),
+                )
                 .field(FieldDefinition::char("name")),
         );
     }

@@ -30,6 +30,7 @@ pub struct Partner {
         string = "Complete Name",
         help = "Name with its company, e.g. Acme, John Smith",
         compute = PartnerCompleteName,
+        store,
         depends = [
             "name",
             "is_company",
@@ -177,6 +178,7 @@ pub struct Partner {
         string = "Commercial Entity",
         help = "Company the contact belongs to, or the contact itself",
         compute = CommercialPartner,
+        store,
         depends = ["id", "is_company", "parent_id", "parent_commercial_partner_id"],
         index
     )]
@@ -191,6 +193,7 @@ pub struct Partner {
         string = "Company Name Entity",
         help = "Name of the company the contact belongs to",
         compute = CommercialCompanyName,
+        store,
         depends = [
             "name",
             "is_company",

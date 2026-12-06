@@ -65,7 +65,7 @@ impl RelatedResolver {
                 target.kind.type_name()
             )));
         }
-        if related.stored && !target.kind.has_column() {
+        if related.stored && (!target.kind.has_column() || target.is_computed_on_read()) {
             return Err(invalid(format!(
                 "a stored related field cannot copy the {} `{}`",
                 target.kind.type_name(),

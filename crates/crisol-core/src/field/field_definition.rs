@@ -331,10 +331,14 @@ impl FieldDefinition {
         self
     }
 
+    /// Computed from fields of the same record each time it is read, without
+    /// a column (Odoo's `compute=` with the default `store=False`); `store()`
+    /// keeps it in a column recomputed when a dependency changes.
     pub fn computed(mut self, depends: &[&str], computer: Arc<dyn FieldComputer>) -> Self {
         self.computation = Some(FieldComputation::SameRecord {
             depends: depends.iter().map(|name| (*name).to_owned()).collect(),
             computer,
+            stored: false,
         });
         self.readonly = true;
         self
@@ -353,17 +357,31 @@ impl FieldDefinition {
         self
     }
 
-    /// Keeps a related field in its own column, refreshed when the source changes.
+    /// Keeps a related or computed field in its own column, refreshed when
+    /// the source or a dependency changes.
     pub fn store(mut self) -> Self {
         if let Some(related) = &mut self.related {
             related.stored = true;
+        }
+        if let Some(FieldComputation::SameRecord { stored, .. }) = &mut self.computation {
+            *stored = true;
         }
         self
     }
 
     /// Whether the field owns a column in the model's table.
     pub fn has_column(&self) -> bool {
-        self.kind.has_column() && self.related.as_ref().is_none_or(|related| related.stored)
+        self.kind.has_column()
+            && self.related.as_ref().is_none_or(|related| related.stored)
+            && !self.is_computed_on_read()
+    }
+
+    /// A computed field without a column, computed each time it is read.
+    pub fn is_computed_on_read(&self) -> bool {
+        matches!(
+            self.computation,
+            Some(FieldComputation::SameRecord { stored: false, .. })
+        )
     }
 
     /// A related field read through its path instead of a column of its own.

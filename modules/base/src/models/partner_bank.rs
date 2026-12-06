@@ -34,6 +34,7 @@ pub struct PartnerBank {
         string = "Sanitized Account Number",
         help = "Account number without spaces nor punctuation, used to find duplicates",
         compute = SanitizedAccountNumber,
+        store,
         depends = ["acc_number"],
         index
     )]

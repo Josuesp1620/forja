@@ -77,7 +77,8 @@ impl Module for SalesModule {
                 )
                 .field(
                     FieldDefinition::monetary("amount_total")
-                        .computed(&["amount_untaxed"], Arc::new(OrderTotal)),
+                        .computed(&["amount_untaxed"], Arc::new(OrderTotal))
+                        .store(),
                 )
                 .field(
                     FieldDefinition::integer("line_count")
@@ -96,7 +97,8 @@ impl Module for SalesModule {
                 .field(FieldDefinition::monetary("price_unit").default(rust_decimal::Decimal::ZERO))
                 .field(
                     FieldDefinition::monetary("price_subtotal")
-                        .computed(&["quantity", "price_unit"], Arc::new(LineSubtotal)),
+                        .computed(&["quantity", "price_unit"], Arc::new(LineSubtotal))
+                        .store(),
                 ),
         );
         registry.method(

@@ -7,10 +7,13 @@ use super::{AggregateDefinition, FieldComputer};
 /// a field depends either on its own record or on one one2many.
 #[derive(Clone)]
 pub enum FieldComputation {
-    /// Stored, recomputed in the same write when a dependency changes.
+    /// Computed from fields of the same record. Stored fields are recomputed
+    /// in the same write when a dependency changes; the others (Odoo's
+    /// default `store=False`) are computed each time they are read.
     SameRecord {
         depends: Vec<String>,
         computer: Arc<dyn FieldComputer>,
+        stored: bool,
     },
     /// Stored, refreshed with one set-based UPDATE when the children change.
     Aggregate(AggregateDefinition),
@@ -19,8 +22,13 @@ pub enum FieldComputation {
 impl fmt::Debug for FieldComputation {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            FieldComputation::SameRecord { depends, .. } => {
-                write!(formatter, "SameRecord(depends: {depends:?})")
+            FieldComputation::SameRecord {
+                depends, stored, ..
+            } => {
+                write!(
+                    formatter,
+                    "SameRecord(depends: {depends:?}, stored: {stored})"
+                )
             }
             FieldComputation::Aggregate(aggregate) => write!(formatter, "Aggregate({aggregate:?})"),
         }
@@ -34,12 +42,18 @@ impl PartialEq for FieldComputation {
                 FieldComputation::SameRecord {
                     depends: left,
                     computer: left_computer,
+                    stored: left_stored,
                 },
                 FieldComputation::SameRecord {
                     depends: right,
                     computer: right_computer,
+                    stored: right_stored,
                 },
-            ) => left == right && Arc::ptr_eq(left_computer, right_computer),
+            ) => {
+                left == right
+                    && left_stored == right_stored
+                    && Arc::ptr_eq(left_computer, right_computer)
+            }
             (FieldComputation::Aggregate(left), FieldComputation::Aggregate(right)) => {
                 left == right
             }

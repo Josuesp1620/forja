@@ -55,7 +55,8 @@ impl Module for StoredModule {
                 )
                 .field(
                     FieldDefinition::char("lang_label")
-                        .computed(&["partner_lang"], Arc::new(UpperLanguage)),
+                        .computed(&["partner_lang"], Arc::new(UpperLanguage))
+                        .store(),
                 ),
         );
     }

@@ -47,7 +47,8 @@ impl Module for BenchModule {
                 .field(FieldDefinition::monetary("price_unit"))
                 .field(
                     FieldDefinition::monetary("price_subtotal")
-                        .computed(&["quantity", "price_unit"], Arc::new(LineSubtotal)),
+                        .computed(&["quantity", "price_unit"], Arc::new(LineSubtotal))
+                        .store(),
                 ),
         );
     }

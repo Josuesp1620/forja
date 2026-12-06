@@ -80,6 +80,13 @@ impl<'a> DomainCompiler<'a> {
             };
             return self.condition(schema, alias, &through_path);
         }
+        if field.is_computed_on_read() {
+            return Err(CrisolError::InvalidDomain(format!(
+                "`{}.{}` is computed without being stored and cannot be searched",
+                schema.name, field.name
+            ))
+            .into());
+        }
         if condition.path.len() > 1 {
             let rest = DomainCondition {
                 path: condition.path[1..].to_vec(),

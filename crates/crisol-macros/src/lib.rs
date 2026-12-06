@@ -59,7 +59,7 @@ use model_expansion::ModelExpansion;
 /// }
 /// ```
 ///
-/// `store` without `related`:
+/// `store` without `related` nor `compute`:
 /// ```compile_fail
 /// #[crisol_macros::model(name = "doc.item")]
 /// pub struct Item { #[field(store)] pub name: String }

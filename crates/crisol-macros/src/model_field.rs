@@ -106,6 +106,9 @@ impl ModelField {
         }
         if let (Some(computer), Some((_, depends))) = (&options.compute, &options.depends) {
             calls.push(quote!(.computed(&[#(#depends),*], ::std::sync::Arc::new(#computer))));
+            if options.store.is_some() {
+                calls.push(quote!(.store()));
+            }
         }
         if let Some((_, aggregate)) = &options.aggregate {
             let aggregate = aggregate.tokens();
@@ -269,10 +272,11 @@ impl ModelField {
         let options = &self.options;
         let kind = self.field_type.type_name();
         let error = |span: Span, message: String| Err(syn::Error::new(span, message));
-        if let (Some(span), None) = (options.store, &options.related) {
+        if let (Some(span), None, None) = (options.store, &options.related, &options.compute) {
             return error(
                 span,
-                "`store` is for related fields: add `related = \"..\"`".to_owned(),
+                "`store` is for related and computed fields: add `related = \"..\"` or `compute = ..`"
+                    .to_owned(),
             );
         }
         if let Some(path) = &options.related {

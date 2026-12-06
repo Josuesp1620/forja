@@ -53,7 +53,7 @@ pub struct CatalogItem {
     #[field(default = 1)]
     pub quantity: Decimal,
     pub price_unit: Decimal,
-    #[field(compute = ItemTotal, depends = ["quantity", "price_unit"])]
+    #[field(compute = ItemTotal, store, depends = ["quantity", "price_unit"])]
     pub price_total: Decimal,
     pub available_on: Option<NaiveDate>,
     pub checked_at: Option<DateTime<Utc>>,

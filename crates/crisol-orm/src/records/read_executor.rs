@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use crisol_core::{FieldDefinition, FieldKind, FieldValues, RelatedField, Value};
+use crisol_core::{FieldComputation, FieldDefinition, FieldKind, FieldValues, RelatedField, Value};
 use sqlx::Row;
 
 use crate::access::{Operation, RecordGuard};
@@ -89,6 +89,8 @@ impl ReadExecutor {
     ) -> Result<HashMap<i64, FieldValues>, OrmError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
+        let (fields, dependencies) = Self::with_dependencies(schema, fields)?;
+        let fields = fields.as_slice();
         let mut columns: Vec<&FieldDefinition> = fields
             .iter()
             .filter(|field| field.has_column() && field.name != ModelSchema::ID)
@@ -107,10 +109,9 @@ impl ReadExecutor {
         }
         let mut records = Self::read_columns(environment, schema, ids, &columns).await?;
         let mut contents = Vec::new();
-        for field in fields
-            .iter()
-            .filter(|field| !field.has_column() && !field.is_related_through_path())
-        {
+        for field in fields.iter().filter(|field| {
+            !field.has_column() && !field.is_related_through_path() && !field.is_computed_on_read()
+        }) {
             if field.kind.is_binary() {
                 contents.push(field);
             } else {
@@ -119,8 +120,9 @@ impl ReadExecutor {
         }
         Self::read_contents(environment, model, ids, &contents, &mut records).await?;
         Self::read_related(environment, schema, &related, &mut records).await?;
+        Self::compute_on_read(fields, &mut records)?;
         for record in records.values_mut() {
-            for link in &hidden_links {
+            for link in hidden_links.iter().chain(&dependencies) {
                 record.remove(link);
             }
         }
@@ -136,6 +138,73 @@ impl ReadExecutor {
             });
         }
         Ok(records)
+    }
+
+    /// The fields to read plus the dependencies of the fields computed on
+    /// read that were not asked for (their names are returned to drop them
+    /// from the result), dependencies of dependencies included.
+    fn with_dependencies(
+        schema: &ModelSchema,
+        fields: &[FieldDefinition],
+    ) -> Result<(Vec<FieldDefinition>, Vec<String>), OrmError> {
+        let mut all = fields.to_vec();
+        let mut added = Vec::new();
+        let mut position = 0;
+        while position < all.len() {
+            if let Some(FieldComputation::SameRecord {
+                depends,
+                stored: false,
+                ..
+            }) = &all[position].computation
+            {
+                for depend in depends.clone() {
+                    let known = depend == ModelSchema::ID
+                        || all.iter().any(|definition| definition.name == depend);
+                    if !known {
+                        all.push(schema.field(&depend)?.clone());
+                        added.push(depend);
+                    }
+                }
+            }
+            position += 1;
+        }
+        Ok((all, added))
+    }
+
+    /// Computes the fields computed on read, each after the computed fields
+    /// it depends on, from the values already read.
+    fn compute_on_read(
+        fields: &[FieldDefinition],
+        records: &mut HashMap<i64, FieldValues>,
+    ) -> Result<(), OrmError> {
+        let mut pending: Vec<&FieldDefinition> = fields
+            .iter()
+            .filter(|field| field.is_computed_on_read())
+            .collect();
+        while !pending.is_empty() {
+            let position = pending
+                .iter()
+                .position(|field| {
+                    let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation
+                    else {
+                        return true;
+                    };
+                    !depends.iter().any(|depend| {
+                        pending
+                            .iter()
+                            .any(|other| &other.name == depend && other.name != field.name)
+                    })
+                })
+                .unwrap_or(0);
+            let field = pending.remove(position);
+            if let Some(FieldComputation::SameRecord { computer, .. }) = &field.computation {
+                for record in records.values_mut() {
+                    let value = computer.compute(record)?;
+                    record.insert(&field.name, value);
+                }
+            }
+        }
+        Ok(())
     }
 
     /// Follows the first hop of each related field, grouped by many2one, and

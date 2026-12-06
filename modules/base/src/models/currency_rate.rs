@@ -28,6 +28,7 @@ pub struct CurrencyRate {
         string = "Inverse Company Rate",
         help = "Units of the currency of rate 1 for one unit of this currency",
         compute = InverseRate,
+        store,
         depends = ["rate"]
     )]
     pub inverse_company_rate: Decimal,
