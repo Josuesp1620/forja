@@ -4,7 +4,7 @@ use crisol_core::{FieldComputation, FieldDefinition};
 
 use super::ReadExecutor;
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement};
-use crate::{Environment, ModelSchema, OrmError};
+use crate::{DependencyPath, Environment, ModelSchema, OrmError};
 
 /// Recomputes stored same-record fields whose dependencies changed: one read
 /// of the dependencies, compute in Rust, one UPDATE ... FROM unnest(...).
@@ -32,7 +32,7 @@ impl SameRecordRecomputer {
         dependencies.remove(ModelSchema::ID);
         let dependencies: Vec<&str> = dependencies.into_iter().collect();
         let mut records =
-            ReadExecutor::read_unchecked(environment, model, ids, &dependencies).await?;
+            ReadExecutor::read_dependencies(environment, model, ids, &dependencies).await?;
         let mut columns = targets
             .iter()
             .map(|field| ColumnValues::for_kind(&field.kind))
@@ -94,7 +94,11 @@ impl SameRecordRecomputer {
                 };
                 let is_selected = selected.iter().any(|chosen| chosen.name == field.name)
                     || changed.contains(&field.name);
-                if !is_selected && depends.iter().any(|depend| dirty.contains(depend.as_str())) {
+                if !is_selected
+                    && depends
+                        .iter()
+                        .any(|depend| dirty.contains(DependencyPath::first_hop(depend)))
+                {
                     dirty.insert(&field.name);
                     selected.push(field);
                 }

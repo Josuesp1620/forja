@@ -5,7 +5,7 @@ use sqlx::Row;
 
 use crate::access::{Operation, RecordGuard};
 use crate::sql::{RowDecoder, SqlIdentifier, SqlParameters, SqlStatement};
-use crate::{Environment, FieldAttachments, ModelSchema, OrmError};
+use crate::{DependencyPath, Environment, FieldAttachments, ModelSchema, OrmError, Registry};
 
 /// Reads records: one SELECT for the columns plus one per x2many field and
 /// one per related hop. Only requested fields are loaded; there is no
@@ -51,6 +51,31 @@ impl ReadExecutor {
         }
     }
 
+    /// Reads the dependencies of computed fields, without record rules:
+    /// fields of the model or paths through many2one fields
+    /// (`"parent_id.lang"`, see `DependencyPath`).
+    pub async fn read_dependencies(
+        environment: &mut Environment,
+        model: &str,
+        ids: &[i64],
+        dependencies: &[&str],
+    ) -> Result<Vec<FieldValues>, OrmError> {
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let registry = environment.registry().clone();
+        let schema = registry.model(model)?;
+        let fields: Vec<FieldDefinition> = dependencies
+            .iter()
+            .map(|dependency| DependencyPath::definition(&registry.models, schema, dependency))
+            .collect::<Result<_, _>>()?;
+        let records = Self::read_fields(environment, model, ids, &fields).await?;
+        Ok(ids
+            .iter()
+            .filter_map(|id| records.get(id).cloned())
+            .collect())
+    }
+
     /// Reads without record rules, for the ORM's own recomputations.
     pub async fn read_unchecked(
         environment: &mut Environment,
@@ -89,7 +114,7 @@ impl ReadExecutor {
     ) -> Result<HashMap<i64, FieldValues>, OrmError> {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
-        let (fields, dependencies) = Self::with_dependencies(schema, fields)?;
+        let (fields, dependencies) = Self::with_dependencies(&registry, schema, fields)?;
         let fields = fields.as_slice();
         let mut columns: Vec<&FieldDefinition> = fields
             .iter()
@@ -144,6 +169,7 @@ impl ReadExecutor {
     /// read that were not asked for (their names are returned to drop them
     /// from the result), dependencies of dependencies included.
     fn with_dependencies(
+        registry: &Registry,
         schema: &ModelSchema,
         fields: &[FieldDefinition],
     ) -> Result<(Vec<FieldDefinition>, Vec<String>), OrmError> {
@@ -161,7 +187,11 @@ impl ReadExecutor {
                     let known = depend == ModelSchema::ID
                         || all.iter().any(|definition| definition.name == depend);
                     if !known {
-                        all.push(schema.field(&depend)?.clone());
+                        all.push(DependencyPath::definition(
+                            &registry.models,
+                            schema,
+                            &depend,
+                        )?);
                         added.push(depend);
                     }
                 }

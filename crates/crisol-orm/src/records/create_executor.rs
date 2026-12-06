@@ -7,12 +7,12 @@ use sqlx::Row;
 
 use super::{
     ChangeOrigin, ChangePropagator, ConstraintChecker, DefaultResolver, InverseApplier,
-    ParentPathMaintainer, RelatedValues, TransientVacuum, ValuesNormalizer, ValuesValidator,
-    WriteExecutor,
+    ParentPathMaintainer, ReadExecutor, RelatedValues, TransientVacuum, ValuesNormalizer,
+    ValuesValidator, WriteExecutor,
 };
 use crate::access::{Operation, RecordGuard};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
-use crate::{Environment, FieldAttachments, ModelSchema, OrmError, StoredContent};
+use crate::{DependencyPath, Environment, FieldAttachments, ModelSchema, OrmError, StoredContent};
 
 /// Creates records in bulk: delegation parents first (one create per parent
 /// model), defaults, same-record computes, then one
@@ -80,10 +80,11 @@ impl CreateExecutor {
                 normalized.push(row);
             }
             Self::create_parents(environment, schema, &mut normalized, &mut forwarded).await?;
+            let path_inputs = Self::path_inputs(environment, schema, &normalized).await?;
             let mut prepared = Vec::with_capacity(normalized.len());
             let mut relational = Vec::with_capacity(normalized.len());
-            for row in normalized {
-                let (row, relations) = Self::prepare(schema, &defaults, row)?;
+            for (row, inputs) in normalized.into_iter().zip(&path_inputs) {
+                let (row, relations) = Self::prepare(schema, &defaults, row, inputs)?;
                 prepared.push(row);
                 relational.push(relations);
             }
@@ -116,10 +117,64 @@ impl CreateExecutor {
         })
     }
 
+    /// The values of the linked records the stored computed fields depend
+    /// on (`"parent_id.lang"`), per row: one read per path for every row.
+    async fn path_inputs(
+        environment: &mut Environment,
+        schema: &ModelSchema,
+        rows: &[FieldValues],
+    ) -> Result<Vec<FieldValues>, OrmError> {
+        let mut inputs = vec![FieldValues::new(); rows.len()];
+        let mut paths: BTreeSet<&str> = BTreeSet::new();
+        for field in schema.same_record_computed_fields() {
+            if let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation {
+                paths.extend(
+                    depends
+                        .iter()
+                        .map(String::as_str)
+                        .filter(|depend| depend.contains(DependencyPath::SEPARATOR)),
+                );
+            }
+        }
+        for path in paths {
+            let link = DependencyPath::first_hop(path);
+            let rest = &path[link.len() + 1..];
+            let Some(comodel) = schema.field(link)?.kind.comodel() else {
+                continue;
+            };
+            let targets: Vec<i64> = rows
+                .iter()
+                .filter_map(|row| row.get(link).and_then(Value::as_integer))
+                .collect::<BTreeSet<i64>>()
+                .into_iter()
+                .collect();
+            let linked: HashMap<i64, Value> =
+                ReadExecutor::read_dependencies(environment, comodel, &targets, &[rest])
+                    .await?
+                    .into_iter()
+                    .filter_map(|record| {
+                        let id = record.get(ModelSchema::ID).and_then(Value::as_integer)?;
+                        Some((id, record.get(rest).cloned().unwrap_or(Value::Null)))
+                    })
+                    .collect();
+            for (row, input) in rows.iter().zip(inputs.iter_mut()) {
+                let value = row
+                    .get(link)
+                    .and_then(Value::as_integer)
+                    .and_then(|id| linked.get(&id))
+                    .cloned()
+                    .unwrap_or(Value::Null);
+                input.insert(path, value);
+            }
+        }
+        Ok(inputs)
+    }
+
     fn prepare(
         schema: &ModelSchema,
         defaults: &DefaultResolver,
         mut row: FieldValues,
+        path_inputs: &FieldValues,
     ) -> Result<(FieldValues, RelationalValues), OrmError> {
         ValuesValidator::check_writable(schema, &row)?;
         defaults.apply_links(schema, &mut row);
@@ -154,12 +209,17 @@ impl CreateExecutor {
         }
         let given: Vec<String> = row.field_names().map(str::to_owned).collect();
         defaults.apply(schema, &mut row);
+        let mut input = row.clone();
+        for (path, value) in path_inputs.iter() {
+            input.insert(path, value.clone());
+        }
         for field in schema.same_record_computed_fields() {
             if given.contains(&field.name) {
                 continue;
             }
             if let Some(FieldComputation::SameRecord { computer, .. }) = &field.computation {
-                let value = computer.compute(&row)?;
+                let value = computer.compute(&input)?;
+                input.insert(&field.name, value.clone());
                 row.insert(&field.name, value);
             }
         }

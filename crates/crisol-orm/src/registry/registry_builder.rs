@@ -7,8 +7,8 @@ use crisol_core::{
 };
 
 use super::{
-    AggregateTrigger, ChangeObserver, DefaultsProvider, DelegationResolver, ModelSchema, Registry,
-    RelatedResolver, RelatedTrigger,
+    AggregateTrigger, ChangeObserver, DefaultsProvider, DelegationResolver, DependencyPath,
+    ModelSchema, Registry, RelatedResolver, RelatedTrigger,
 };
 use crate::access::Operation;
 use crate::sql::{ConstraintName, SqlIdentifier};
@@ -334,8 +334,7 @@ impl RegistryBuilder {
                 }
                 if let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation {
                     for depend in depends {
-                        schema
-                            .field(depend)
+                        DependencyPath::definition(models, schema, depend)
                             .map_err(|error| invalid(error.to_string()))?;
                     }
                 }

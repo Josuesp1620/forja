@@ -38,6 +38,35 @@ impl FieldComputer for Nickname {
     }
 }
 
+/// `lang`: the parent's language when there is a parent, else the record's
+/// own (Odoo's `res.partner._compute_lang`).
+struct LanguageFromParent;
+
+impl FieldComputer for LanguageFromParent {
+    fn compute(&self, record: &FieldValues) -> Result<Value, CrisolError> {
+        let has_parent = record
+            .get("parent_id")
+            .and_then(Value::as_integer)
+            .is_some();
+        let parent_language = record
+            .get("parent_id.lang")
+            .filter(|value| !value.is_null());
+        Ok(match (has_parent, parent_language) {
+            (true, Some(language)) => language.clone(),
+            _ => record.get("lang").cloned().unwrap_or(Value::Null),
+        })
+    }
+}
+
+/// `parent_name`: the name of the parent, read through the path.
+struct ParentName;
+
+impl FieldComputer for ParentName {
+    fn compute(&self, record: &FieldValues) -> Result<Value, CrisolError> {
+        Ok(record.get("parent_id.name").cloned().unwrap_or(Value::Null))
+    }
+}
+
 /// `label`: the name followed by the kind, computed from another computed field.
 struct ContactLabel;
 
@@ -60,6 +89,20 @@ impl Module for ContactModule {
             ModelDefinition::new("x.contact", "Contact")
                 .field(FieldDefinition::char("name"))
                 .field(FieldDefinition::boolean("is_company").default(false))
+                .field(FieldDefinition::many2one("parent_id", "x.contact"))
+                .field(
+                    FieldDefinition::char("lang")
+                        .computed(
+                            &["parent_id", "parent_id.lang", "lang"],
+                            Arc::new(LanguageFromParent),
+                        )
+                        .store()
+                        .writable(),
+                )
+                .field(
+                    FieldDefinition::char("parent_name")
+                        .computed(&["parent_id.name"], Arc::new(ParentName)),
+                )
                 .field(
                     FieldDefinition::selection(
                         "kind",
@@ -314,4 +357,87 @@ async fn writable_stored_computed_fields_keep_written_values_until_a_dependency_
         .await
         .unwrap();
     assert_eq!(nicknames(rows), [Value::from("dee"), Value::from("dee")]);
+}
+
+#[tokio::test]
+async fn computed_fields_depend_on_fields_of_linked_records() {
+    let database = database("orm2_computed_paths").await;
+    let mut environment = database.environment().await;
+    let companies = environment
+        .create(
+            "x.contact",
+            vec![
+                FieldValues::new()
+                    .with("name", "Acme")
+                    .with("lang", "es_PE"),
+                FieldValues::new()
+                    .with("name", "Beta")
+                    .with("lang", "fr_FR"),
+            ],
+        )
+        .await
+        .unwrap();
+    let (acme, beta) = (companies.ids()[0], companies.ids()[1]);
+    let people = environment
+        .create(
+            "x.contact",
+            vec![
+                FieldValues::new()
+                    .with("name", "Ann")
+                    .with("parent_id", acme),
+                FieldValues::new()
+                    .with("name", "Bob")
+                    .with("parent_id", acme)
+                    .with("lang", "de_DE"),
+                FieldValues::new().with("name", "Cy").with("lang", "it_IT"),
+            ],
+        )
+        .await
+        .unwrap();
+    let languages = |rows: &[FieldValues]| -> Vec<Value> {
+        rows.iter()
+            .map(|row| row.get("lang").cloned().unwrap_or(Value::Null))
+            .collect()
+    };
+    let rows = people
+        .read(&mut environment, &["lang", "parent_name"])
+        .await
+        .unwrap();
+    assert_eq!(
+        languages(&rows),
+        [
+            Value::from("es_PE"),
+            Value::from("de_DE"),
+            Value::from("it_IT")
+        ],
+        "taken from the parent unless given"
+    );
+    assert_eq!(rows[0].get("parent_name"), Some(&Value::from("Acme")));
+    assert_eq!(rows[2].get("parent_name"), Some(&Value::Null));
+
+    people
+        .write(&mut environment, FieldValues::new().with("parent_id", beta))
+        .await
+        .unwrap();
+    let rows = people.read(&mut environment, &["lang"]).await.unwrap();
+    assert_eq!(
+        languages(&rows),
+        [
+            Value::from("fr_FR"),
+            Value::from("fr_FR"),
+            Value::from("fr_FR")
+        ],
+        "a new parent brings its language"
+    );
+
+    companies
+        .write(&mut environment, FieldValues::new().with("lang", "en_US"))
+        .await
+        .unwrap();
+    let rows = people.read(&mut environment, &["lang"]).await.unwrap();
+    assert_eq!(
+        rows[0].get("lang"),
+        Some(&Value::from("fr_FR")),
+        "only the link triggers, as Odoo's depends('parent_id')"
+    );
 }
