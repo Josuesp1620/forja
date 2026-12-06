@@ -98,7 +98,7 @@ Data files mark records `noupdate` with `<data noupdate="1">` (or on the root): 
 
 ### When it runs
 
-- **Module install or update** (`ModuleInstaller`, `crisol module-install`): after the schema and the reflection, for each module in dependency order, its data files load, then its terms for every active language. When a module activates a language through its data (as `l10n_pe` does with `es_PE`), the modules loaded before it get their terms in that language too.
+- **Module install or update** (`ModuleInstaller`, `crisol module-install`): after the schema and the reflection, for each module in dependency order, its data files load, then its terms for every active language. Records the updated modules no longer ship are deleted at the end (`docs/09-settings.md`). When a module activates a language through its data (as `l10n_pe` does with `es_PE`), the modules loaded before it get their terms in that language too.
 - **Language activation through the API**: writing `active = true` on `res.lang` loads the terms of every installed module for the languages that were inactive.
 - **Command line**: `crisol language-install es_PE,pt_BR [--overwrite]` activates the languages and loads every installed module's terms for them.
 

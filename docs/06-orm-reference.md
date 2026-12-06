@@ -130,7 +130,7 @@ FieldDefinition::datetime("assigned_at").default_now()    // #[field(default = n
 
 Resolved once per create call from the environment: `with_user`, `with_company` (or the first of `with_companies`), and `with_timezone("America/Lima")` for `today` (the date in the user's timezone, computed by PostgreSQL; UTC without a timezone). `now` is the same instant for every row of the call.
 
-Stored defaults (Odoo `ir.default`) plug in through `DefaultsProvider`, registered with `RegistryBuilder::defaults_provider`. Providers run once per create call and model; precedence is: values passed by the caller, then providers (later modules win), then dynamic defaults, then constant defaults.
+Stored defaults (Odoo `ir.default`) plug in through `DefaultsProvider`, registered with `RegistryBuilder::defaults_provider`. Providers run once per create call and model and may give stored fields and many2many id lists; precedence is: values passed by the caller, then providers (later modules win), then dynamic defaults, then constant defaults. Base registers `ir.default` itself (`DefaultValues`) and the groups of new users (`NewUserGroups`), see `docs/09-settings.md`.
 
 ## Model options
 
@@ -204,6 +204,19 @@ ModelDefinition::new("sale.order", "Sales Order").owner("salesperson_id")
 ```
 
 The field naming the user who owns a record, for the `own` permission scope: `user_id` (a many2one to `res.users`) or `create_uid` when unset; `res.users` uses `id`. Model methods take a named permission with `#[api(write, permission = "sale.order.confirm")]` (`MethodDefinition::permission`); see `docs/08-permissions.md` for how environments enforce permissions (`with_access_policy`, `enter_sudo`, `ensure_operation`, `field_access`) and how modules observe changes (`RegistryBuilder::change_observer`).
+
+### Transient models
+
+```rust
+ModelDefinition::new("res.config.settings", "Config Settings").transient()
+#[model(name = "res.config.settings", transient)]
+```
+
+Odoo's `TransientModel`: records for wizards and settings. Creating records of a transient model deletes its rows written more than `TransientVacuum::MAX_AGE_HOURS` (1) ago, through the ORM as the superuser; `TransientVacuum::vacuum_all` cleans every transient model.
+
+### Settings parameters
+
+`config_parameter = "key"`, `implied_group = "module.group"`, `group = "module.a,module.b"` and `default_model = "model"` (builder: `.config_parameter(..)`, `.implied_group(..)`, `.group(..)`, `.default_model(..)`; XML-only modules: attributes of the declared `<field>`) tell `res.config.settings` where a setting is saved (`docs/09-settings.md`). `group` and `implied_group` are only accepted on boolean and selection fields.
 
 ### Other options
 

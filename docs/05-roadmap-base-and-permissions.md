@@ -68,9 +68,11 @@ Approvals, conditions, delegations, validity windows, teams and shared records w
 - [x] Users through delegation, devices and sessions (`res.device`, `res.device.log`), API keys (`res.users.apikeys`, Bearer authentication), login log (`res.users.log`).
 - [x] Company through delegation, logo, address, bank accounts, branches, report layout fields.
 - [x] Technical: full `ir.sequence` (date ranges, interpolation), `ir.ui.menu`, `ir.actions.act_window`, `ir.ui.view` (mode, active), `ir.filters` (favorites), `ir.module.module` metadata, `ir.model.data` noupdate, `ir.model` and `ir.model.fields` reflection, with their screens.
-- [ ] Technical: `ir.config_parameter`, `ir.default`.
-- [ ] Settings mechanism (`res.config.settings` backed by parameters) with sections per module.
-- [ ] Views, menus and Spanish translations matching Odoo 19 Contacts and Settings.
+- [x] Technical: `ir.config_parameter` with Odoo 20's typed reads and writes, `ir.default` applied at create, transient models (`docs/09-settings.md`).
+- [x] Settings mechanism (`res.config.settings` with Odoo's five kinds of fields, `execute`, module install and uninstall from the settings) with one inheritable view where each module adds its `<app>`; General Settings (`base_setup`) in base; the settings form in the web client.
+- [x] Views, menus and Spanish translations matching Odoo 19 Contacts and Settings: the menu tree with Odoo's identifiers and sequences (Currencies and Currency Rates under Contacts ▸ Configuration ▸ Localization until Invoicing), and records a module no longer ships deleted on update.
+
+Left for later: translation import, export and Application Terms in the interface (the `crisol i18n-export` command covers export), inviting users by email (2.6), document layout (reports), import settings (once an import module exists).
 
 ## Phase 2.5 · Jobs and scheduled actions
 

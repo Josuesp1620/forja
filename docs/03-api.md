@@ -61,7 +61,8 @@ A menu shows when it has no `group_ids` or the user has one of them, and its act
 
 `GET /api/v1/actions` → every window action the user may open (its model is readable), in a menu or not, with the same fields as the menu's `action`, ordered by id. The web client resolves the paths of its URLs with it.
 
-- `path` is the readable segment of the web client URL (`/crisol/contacts`), Odoo's `ir.actions.act_window.path`. Every window action has one: it is required and unique, matches `[a-z][a-z0-9_-]*`, may not be `new` and may not start with `m-` or `action-` (Odoo's reserved prefixes). The shipped ones follow Odoo 19's names: `contacts`, `companies`, `users`, `groups`, `privileges`, `access-rights`, `restrictions`, `field-access`, `access-explain`, `permission-history`, `currencies`, `currency-rates`, `countries`, `country-states`, `country-groups`, `languages`, `sequences`, `audit-log`, `apps`, `user-device`; where Odoo 19 has none they are readable names: `contact-tags`, `industries`, `banks`, `bank-accounts`, `menu-items`, `window-actions`, `views`, `user-filters`, `models`, `fields`, `fields-selection`, `external-identifiers`.
+- `path` is the readable segment of the web client URL (`/crisol/contacts`), Odoo's `ir.actions.act_window.path`. Every window action has one: it is required and unique, matches `[a-z][a-z0-9_-]*`, may not be `new` and may not start with `m-` or `action-` (Odoo's reserved prefixes). The shipped ones follow Odoo 19's names: `contacts`, `companies`, `users`, `groups`, `privileges`, `access-rights`, `restrictions`, `field-access`, `access-explain`, `permission-history`, `currencies`, `currency-rates`, `countries`, `country-states`, `country-groups`, `languages`, `add-languages`, `sequences`, `audit-log`, `apps`, `user-device`, `settings`, `api-keys`; where Odoo 19 has none they are readable names: `contact-tags`, `industries`, `banks`, `bank-accounts`, `menu-items`, `window-actions`, `views`, `user-filters`, `models`, `fields`, `fields-selection`, `external-identifiers`, `system-parameters`, `user-defined-defaults`.
+- An action whose `view_modes` is only `form` is a settings action (Odoo's `res.config.settings` actions, `settings` among them): the web client draws the settings form of its model (`docs/09-settings.md`).
 - `xml_id` is the action's external identifier (`module.name`), `false` for actions created through the API.
 
 ## Model metadata
@@ -83,7 +84,7 @@ A menu shows when it has no `group_ids` or the user has one of them, and its act
 { "xml_id": "base.view_partner_form", "arch": { "tag": "form", "attrs": { "string": "Contact" }, "children": [ { "tag": "field", "attrs": { "name": "name" }, "children": [] } ] } }
 ```
 
-Text nodes appear as `{ "text": "..." }`. Attributes `invisible`, `readonly`, `required` and `column_invisible` hold a compiled expression as a JSON string:
+Text nodes appear as `{ "text": "..." }`. `<button type="action" name="%(module.xml_id)d">` is served with the window action's id as `name`, as Odoo resolves it; a button naming an action that does not exist is left out. Attributes `invisible`, `readonly`, `required` and `column_invisible` hold a compiled expression as a JSON string:
 
 - `{"field":"is_company"}` — value of a field of the record
 - `{"value":false}` — literal (string, number, boolean, null)
@@ -121,7 +122,7 @@ Binary and image fields read as the SHA-256 checksum of their content (64 hex di
 
 `/api/v1/models/{model}/name_search` `{ "query": "ac", "limit": 8 }` → `{ "results": [[7, "Acme"]] }` (for many2one inputs).
 
-`/api/v1/models/{model}/call/{method}` `{ "ids": [7], "arguments": {} }` → `{ "result": ... }`. Only methods exposed with `#[api(read)]` or `#[api(write)]`; form buttons `<button name="archive" type="object"/>` use it.
+`/api/v1/models/{model}/call/{method}` `{ "ids": [7], "arguments": {} }` → `{ "result": ... }`. Only methods exposed with `#[api(read)]` or `#[api(write)]`; form buttons `<button name="archive" type="object"/>` use it. After a write method commits, the server installs and uninstalls the modules it marked (`to install`, `to remove`, as `res.config.settings.execute` does) and the next requests see the new modules (`docs/09-settings.md`). The settings form uses `res.config.settings`'s `default_get`, `execute` and `module_changes`.
 
 ## Grouping
 
