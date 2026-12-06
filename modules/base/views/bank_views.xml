@@ -15,13 +15,16 @@
                         </group>
                     </group>
                     <group>
-                        <group name="address_details" string="Bank Address">
-                            <field name="street" placeholder="Street..."/>
-                            <field name="street2" placeholder="Street 2..."/>
-                            <field name="city" placeholder="City"/>
-                            <field name="state" placeholder="State"/>
-                            <field name="zip" placeholder="ZIP"/>
-                            <field name="country" placeholder="Country"/>
+                        <group name="address_details">
+                            <label for="street" string="Bank Address"/>
+                            <div class="o_address_format">
+                                <field name="street" placeholder="Street..." class="o_address_street"/>
+                                <field name="street2" placeholder="Street 2..." class="o_address_street"/>
+                                <field name="city" placeholder="City" class="o_address_city"/>
+                                <field name="state" placeholder="State" class="o_address_state"/>
+                                <field name="zip" placeholder="ZIP" class="o_address_zip"/>
+                                <field name="country" placeholder="Country" class="o_address_country"/>
+                            </div>
                         </group>
                         <group name="communication_details">
                             <field name="phone"/>

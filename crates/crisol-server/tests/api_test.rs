@@ -1334,3 +1334,60 @@ async fn onchange_recomputes_the_computed_fields_of_a_form() {
             .contains(&json!("name"))
     );
 }
+
+#[tokio::test]
+async fn address_fields_follow_the_format_of_the_company_country() {
+    let server = TestServer::start("api_address_format").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let address_fields = |arch: &Value| -> Vec<String> {
+        fn find(node: &Value, found: &mut Vec<String>) {
+            let is_address = node["attrs"]["class"]
+                .as_str()
+                .is_some_and(|classes| classes.contains("o_address_format"));
+            if is_address {
+                for child in node["children"].as_array().into_iter().flatten() {
+                    if let Some(name) = child["attrs"]["name"].as_str() {
+                        found.push(name.to_owned());
+                    }
+                }
+                return;
+            }
+            for child in node["children"].as_array().into_iter().flatten() {
+                find(child, found);
+            }
+        }
+        let mut found = Vec::new();
+        find(arch, &mut found);
+        found
+    };
+    for (code, expected) in [
+        (
+            "US",
+            ["street", "street2", "city", "state_id", "zip", "country_id"],
+        ),
+        (
+            "CY",
+            ["street", "street2", "zip", "city", "state_id", "country_id"],
+        ),
+    ] {
+        let country = server.country(&cookie, code).await;
+        let (status, _, _) = server
+            .call(
+                "POST",
+                "/api/v1/models/res.company/write",
+                Some(&cookie),
+                json!({ "ids": [1], "values": { "country_id": country } }),
+            )
+            .await;
+        assert_eq!(status, StatusCode::OK);
+        let (_, form, _) = server
+            .call(
+                "GET",
+                "/api/v1/models/res.partner/views/form",
+                Some(&cookie),
+                json!(null),
+            )
+            .await;
+        assert_eq!(address_fields(&form["arch"]), expected, "{code}");
+    }
+}

@@ -23,12 +23,20 @@
                             <field name="parent_id" string="Company" placeholder="Company Name..." domain='[["is_company", "=", true]]' invisible="is_company"/>
                             <field name="company_name" invisible="not company_name or is_company"/>
                             <field name="type" invisible="is_company or not parent_id"/>
-                            <field name="street" placeholder="Street..."/>
-                            <field name="street2" placeholder="Street 2..."/>
-                            <field name="city" placeholder="City"/>
-                            <field name="state_id" placeholder="State"/>
-                            <field name="zip" placeholder="ZIP"/>
-                            <field name="country_id" placeholder="Country"/>
+                            <span class="o_form_label o_td_label o_address_type" name="address_name">
+                                <div invisible="is_company or type != 'invoice'">Invoice Address</div>
+                                <div invisible="is_company or type != 'delivery'">Delivery Address</div>
+                                <div invisible="is_company or type != 'contact' or not parent_id">Company Address</div>
+                                <div invisible="not is_company and (type in ('invoice', 'delivery') or (type == 'contact' and parent_id))">Address</div>
+                            </span>
+                            <div class="o_address_format">
+                                <field name="street" placeholder="Street..." class="o_address_street"/>
+                                <field name="street2" placeholder="Street 2..." class="o_address_street"/>
+                                <field name="city" placeholder="City" class="o_address_city"/>
+                                <field name="state_id" placeholder="State" class="o_address_state"/>
+                                <field name="zip" placeholder="ZIP" class="o_address_zip"/>
+                                <field name="country_id" placeholder="Country" class="o_address_country"/>
+                            </div>
                         </group>
                         <group name="details">
                             <field name="function" placeholder="e.g. Sales Director" invisible="is_company"/>

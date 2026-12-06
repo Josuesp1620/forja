@@ -102,12 +102,15 @@
                             <group>
                                 <group name="address">
                                     <field name="partner_id" string="Contact" readonly="1" required="0" invisible="not id"/>
-                                    <field name="street" placeholder="Street..."/>
-                                    <field name="street2" placeholder="Street 2..."/>
-                                    <field name="city" placeholder="City"/>
-                                    <field name="state_id" placeholder="State"/>
-                                    <field name="zip" placeholder="ZIP"/>
-                                    <field name="country_id" placeholder="Country"/>
+                                    <label for="street" string="Address"/>
+                                    <div class="o_address_format">
+                                        <field name="street" placeholder="Street..." class="o_address_street"/>
+                                        <field name="street2" placeholder="Street 2..." class="o_address_street"/>
+                                        <field name="city" placeholder="City" class="o_address_city"/>
+                                        <field name="state_id" placeholder="State" class="o_address_state"/>
+                                        <field name="zip" placeholder="ZIP" class="o_address_zip"/>
+                                        <field name="country_id" placeholder="Country" class="o_address_country"/>
+                                    </div>
                                     <field name="vat"/>
                                     <field name="company_registry"/>
                                     <field name="currency_id"/>

@@ -12,8 +12,8 @@ use serde_json::{Value as JsonValue, json};
 use crate::request_scope::RequestScope;
 use crate::requests::ViewQuery;
 use crate::serialization::{
-    ActionReferences, ArchAccessFilter, ArchJsonConverter, DefaultViewBuilder, FieldLabels,
-    FieldMetadata, ViewLocator,
+    ActionReferences, AddressFormatArranger, ArchAccessFilter, ArchJsonConverter,
+    DefaultViewBuilder, FieldLabels, FieldMetadata, ViewLocator,
 };
 use crate::{ApiError, ServerState};
 
@@ -21,6 +21,8 @@ use crate::{ApiError, ServerState};
 pub struct MetadataEndpoints;
 
 impl MetadataEndpoints {
+    pub const FORM: &'static str = "form";
+
     pub async fn fields(
         State(state): State<ServerState>,
         Path(model): Path<String>,
@@ -81,6 +83,9 @@ impl MetadataEndpoints {
             ),
         };
         ArchAccessFilter::apply(&mut scope, &model, &mut arch).await?;
+        if view_type == Self::FORM {
+            AddressFormatArranger::apply(&mut scope.environment, &mut arch).await?;
+        }
         ActionReferences::resolve(&mut scope, &mut arch).await?;
         let body = json!({ "xml_id": xml_id, "arch": ArchJsonConverter::convert(&arch) });
         scope.commit().await?;

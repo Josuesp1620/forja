@@ -85,6 +85,8 @@ A menu shows when it has no `group_ids` or the user has one of them, and its act
 { "xml_id": "base.view_partner_form", "arch": { "tag": "form", "attrs": { "string": "Contact" }, "children": [ { "tag": "field", "attrs": { "name": "name" }, "children": [] } ] } }
 ```
 
+In form views, the zip, city and state fields of each address block (`<div class="o_address_format">`) are ordered as the address format of the current company's country writes its city line (Odoo's `_view_get_address`): `%(city)s %(state_code)s %(zip)s` gives city, state, zip; `%(zip)s %(city)s` gives zip, city, then state.
+
 `?view=<external identifier>` asks for the view an action names instead of the primary one (Odoo's `views: [[view, "form"]]`, which methods answer with the identifier); it must be a primary view of that model and type, otherwise 404.
 
 Text nodes appear as `{ "text": "..." }`. `<button type="action" name="%(module.xml_id)d">` is served with the window action's id as `name`, as Odoo resolves it; a button naming an action that does not exist is left out. Attributes `invisible`, `readonly`, `required` and `column_invisible` hold a compiled expression as a JSON string:

@@ -334,6 +334,12 @@ msgid "Addis Ababa"
 msgstr "Adís Abeba"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_company_form
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid "Address"
+msgstr "Dirección"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__type
 #: model:ir.model.fields,field_description:base.field_res_partner__type
 #: model:ir.model.fields,field_description:base.field_res_users__type
@@ -5012,6 +5018,11 @@ msgid "Company"
 msgstr "Compañía"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid "Company Address"
+msgstr "Dirección de la empresa"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__company_details
 msgid "Company Details"
 msgstr "Datos de la compañía"
@@ -6155,6 +6166,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:base.selection__res_users__type__delivery
 msgid "Delivery"
 msgstr "Entrega"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid "Delivery Address"
+msgstr "Dirección de entrega"
 
 #. module: base
 #: model:res.country.state,name:base.state_ng_de
@@ -10112,6 +10128,11 @@ msgstr "Tipo de cambio inverso de la compañía"
 #: model:ir.model.fields.selection,name:base.selection__res_users__type__invoice
 msgid "Invoice"
 msgstr "Factura"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_partner_form
+msgid "Invoice Address"
+msgstr "Dirección de facturación"
 
 #. module: base
 #: model:res.country.state,name:base.state_gr_f
