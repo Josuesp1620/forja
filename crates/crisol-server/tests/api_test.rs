@@ -1402,6 +1402,50 @@ async fn address_fields_follow_the_format_of_the_company_country() {
             .await;
         assert_eq!(address_fields(&form["arch"]), expected, "{code}");
     }
+    let (_, form, _) = server
+        .call(
+            "GET",
+            "/api/v1/models/res.partner/views/form",
+            Some(&cookie),
+            json!(null),
+        )
+        .await;
+    let vat_label = |node: &Value| -> Option<String> {
+        fn find(node: &Value) -> Option<String> {
+            if node["tag"] == "field" && node["attrs"]["name"] == "vat" {
+                return node["attrs"]["string"].as_str().map(str::to_owned);
+            }
+            node["children"].as_array()?.iter().find_map(find)
+        }
+        find(node)
+    };
+    assert_eq!(
+        vat_label(&form["arch"]).as_deref(),
+        None,
+        "Cyprus has no tax ID label"
+    );
+    let peru = server.country(&cookie, "PE").await;
+    server
+        .call(
+            "POST",
+            "/api/v1/models/res.company/write",
+            Some(&cookie),
+            json!({ "ids": [1], "values": { "country_id": peru } }),
+        )
+        .await;
+    let (_, form, _) = server
+        .call(
+            "GET",
+            "/api/v1/models/res.partner/views/form",
+            Some(&cookie),
+            json!(null),
+        )
+        .await;
+    assert_eq!(
+        vat_label(&form["arch"]).as_deref(),
+        Some("RUC"),
+        "the tax ID is called as the company's country does"
+    );
 }
 
 #[tokio::test]

@@ -1,7 +1,7 @@
-use crisol_core::Value;
 use crisol_orm::Environment;
 use crisol_views::{XmlElement, XmlNode};
 
+use super::CompanyCountry;
 use crate::ApiError;
 
 /// Orders the zip, city and state fields of the address blocks of a form
@@ -15,6 +15,7 @@ impl AddressFormatArranger {
     pub const ADDRESS_CLASS: &'static str = "o_address_format";
     pub const ARRANGED_FIELDS: [&'static str; 3] = ["zip", "city", "state_id"];
     pub const CITY_PLACEHOLDER: &'static str = "%(city)s";
+    pub const FORMAT_FIELD: &'static str = "address_format";
 
     pub async fn apply(
         environment: &mut Environment,
@@ -120,41 +121,10 @@ impl AddressFormatArranger {
         })
     }
 
-    /// The address format of the current company's country, read as the
-    /// superuser.
+    /// The address format of the current company's country.
     async fn company_format(environment: &mut Environment) -> Result<Option<String>, ApiError> {
-        let Some(company_id) = environment.company_id() else {
-            return Ok(None);
-        };
-        environment.enter_sudo();
-        let format = Self::read_format(environment, company_id).await;
-        environment.leave_sudo();
-        format
-    }
-
-    async fn read_format(
-        environment: &mut Environment,
-        company_id: i64,
-    ) -> Result<Option<String>, ApiError> {
-        let companies = environment
-            .browse("res.company", vec![company_id])
-            .read(environment, &["country_id"])
-            .await?;
-        let Some(country_id) = companies
-            .first()
-            .and_then(|company| company.get("country_id"))
-            .and_then(Value::as_integer)
-        else {
-            return Ok(None);
-        };
-        let countries = environment
-            .browse("res.country", vec![country_id])
-            .read(environment, &["address_format"])
-            .await?;
-        Ok(countries
-            .first()
-            .and_then(|country| country.get("address_format"))
-            .and_then(Value::as_text)
-            .map(str::to_owned))
+        Ok(CompanyCountry::read(environment, Self::FORMAT_FIELD)
+            .await?
+            .and_then(|value| value.as_text().map(str::to_owned)))
     }
 }

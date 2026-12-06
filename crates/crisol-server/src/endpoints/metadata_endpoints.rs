@@ -13,7 +13,7 @@ use crate::request_scope::RequestScope;
 use crate::requests::ViewQuery;
 use crate::serialization::{
     ActionReferences, AddressFormatArranger, ArchAccessFilter, ArchJsonConverter,
-    DefaultViewBuilder, FieldLabels, FieldMetadata, ViewLocator,
+    DefaultViewBuilder, FieldLabels, FieldMetadata, VatLabelApplier, ViewLocator,
 };
 use crate::{ApiError, ServerState};
 
@@ -95,6 +95,7 @@ impl MetadataEndpoints {
         ArchAccessFilter::apply(&mut scope, &model, &mut arch).await?;
         if view_type == Self::FORM {
             AddressFormatArranger::apply(&mut scope.environment, &mut arch).await?;
+            VatLabelApplier::apply(&mut scope.environment, &model, &mut arch).await?;
         }
         ActionReferences::resolve(&mut scope, &mut arch).await?;
         let body = json!({ "xml_id": xml_id, "arch": ArchJsonConverter::convert(&arch) });
