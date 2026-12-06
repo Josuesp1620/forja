@@ -77,7 +77,8 @@ impl SameRecordRecomputer {
     }
 
     /// Computed fields depending on a changed field, including fields that
-    /// depend on other computed fields of the same record.
+    /// depend on other computed fields of the same record; a field written
+    /// itself keeps the written value.
     fn affected_fields<'a>(
         computed: impl Iterator<Item = &'a FieldDefinition>,
         changed: &BTreeSet<String>,
@@ -91,7 +92,8 @@ impl SameRecordRecomputer {
                 let Some(FieldComputation::SameRecord { depends, .. }) = &field.computation else {
                     continue;
                 };
-                let is_selected = selected.iter().any(|chosen| chosen.name == field.name);
+                let is_selected = selected.iter().any(|chosen| chosen.name == field.name)
+                    || changed.contains(&field.name);
                 if !is_selected && depends.iter().any(|depend| dirty.contains(depend.as_str())) {
                     dirty.insert(&field.name);
                     selected.push(field);

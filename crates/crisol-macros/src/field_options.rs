@@ -15,13 +15,18 @@ pub struct FieldOptions {
     pub help: Option<LitStr>,
     pub required: bool,
     pub readonly: bool,
+    /// `readonly = false`: a stored computed field the user may write.
+    pub writable: Option<Span>,
     pub sensitive: bool,
     pub index: Option<TokenStream>,
     pub text: Option<Span>,
     pub selection: Option<(Span, Vec<(LitStr, LitStr)>)>,
     pub default: Option<FieldDefault>,
     pub on_delete: Option<(Span, TokenStream)>,
+    /// `inverse = "field"` of a one2many: the many2one pointing back.
     pub inverse: Option<LitStr>,
+    /// `inverse = Type` of a computed field: what writing it does.
+    pub inverter: Option<Path>,
     pub relation: Option<LitStr>,
     pub column: Option<LitStr>,
     pub comodel_column: Option<LitStr>,
@@ -75,7 +80,17 @@ impl FieldOptions {
                     "string" => options.string = Some(meta.value()?.parse()?),
                     "help" => options.help = Some(meta.value()?.parse()?),
                     "required" => options.required = true,
-                    "readonly" => options.readonly = true,
+                    "readonly" => {
+                        if meta.input.peek(syn::Token![=]) {
+                            let flag: syn::LitBool = meta.value()?.parse()?;
+                            options.readonly = flag.value;
+                            if !flag.value {
+                                options.writable = Some(span);
+                            }
+                        } else {
+                            options.readonly = true;
+                        }
+                    }
                     "sensitive" => options.sensitive = true,
                     "text" => options.text = Some(span),
                     "index" => options.index = Some(Self::parse_index(&meta)?),
@@ -90,7 +105,14 @@ impl FieldOptions {
                         let policy: LitStr = meta.value()?.parse()?;
                         options.on_delete = Some((span, Self::on_delete_tokens(&policy)?));
                     }
-                    "inverse" => options.inverse = Some(meta.value()?.parse()?),
+                    "inverse" => {
+                        let value = meta.value()?;
+                        if value.peek(LitStr) {
+                            options.inverse = Some(value.parse()?);
+                        } else {
+                            options.inverter = Some(value.parse()?);
+                        }
+                    }
                     "relation" => options.relation = Some(meta.value()?.parse()?),
                     "column" => options.column = Some(meta.value()?.parse()?),
                     "comodel_column" => options.comodel_column = Some(meta.value()?.parse()?),

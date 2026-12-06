@@ -78,7 +78,7 @@ impl DelegationResolver {
                 delegated.related =
                     Some(RelatedField::delegated(&delegation.link_field, &field.name));
                 delegated.readonly =
-                    field.readonly || field.is_computed() || field.resized_from.is_some();
+                    field.readonly || !field.accepts_writes() || field.resized_from.is_some();
                 delegated.computation = None;
                 delegated.resized_from = None;
                 delegated.default = None;

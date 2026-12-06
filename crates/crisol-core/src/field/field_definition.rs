@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use super::{
-    AggregateDefinition, DynamicDefault, FieldComputation, FieldComputer, FieldIndex, FieldKind,
-    OnDelete, RelatedField, SelectionOption, SettingsParameters,
+    AggregateDefinition, DynamicDefault, FieldComputation, FieldComputer, FieldIndex, FieldInverse,
+    FieldKind, OnDelete, RelatedField, SelectionOption, SettingsParameters,
 };
 use crate::Value;
 
@@ -339,8 +339,28 @@ impl FieldDefinition {
             depends: depends.iter().map(|name| (*name).to_owned()).collect(),
             computer,
             stored: false,
+            inverse: None,
         });
         self.readonly = true;
+        self
+    }
+
+    /// Lets a computed field be written: written values go through `inverse`,
+    /// which gives the values of the fields it is computed from (Odoo's
+    /// `inverse=`). A stored one keeps the written value too.
+    pub fn inverse(mut self, inverter: Arc<dyn FieldInverse>) -> Self {
+        if let Some(FieldComputation::SameRecord { inverse, .. }) = &mut self.computation {
+            *inverse = Some(inverter);
+            self.readonly = false;
+        }
+        self
+    }
+
+    /// Lets a stored computed field be written as is (Odoo's `readonly=False`
+    /// on a computed field): a written value is kept until a dependency
+    /// changes, and a value given at create replaces the computed one.
+    pub fn writable(mut self) -> Self {
+        self.readonly = false;
         self
     }
 
@@ -398,5 +418,20 @@ impl FieldDefinition {
 
     pub fn is_computed(&self) -> bool {
         self.computation.is_some()
+    }
+
+    /// Whether a computed field may be written: through its inverse, or as is
+    /// when it is stored and declared writable. Other fields always may.
+    pub fn accepts_writes(&self) -> bool {
+        match &self.computation {
+            None => true,
+            Some(FieldComputation::Aggregate(_)) => false,
+            Some(FieldComputation::SameRecord {
+                stored: true,
+                inverse,
+                ..
+            }) => inverse.is_some() || !self.readonly,
+            Some(FieldComputation::SameRecord { inverse, .. }) => inverse.is_some(),
+        }
     }
 }

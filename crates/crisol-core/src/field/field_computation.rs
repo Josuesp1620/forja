@@ -1,7 +1,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use super::{AggregateDefinition, FieldComputer};
+use super::{AggregateDefinition, FieldComputer, FieldInverse};
 
 /// How a computed field gets its value. There are no implicit cascades:
 /// a field depends either on its own record or on one one2many.
@@ -14,6 +14,8 @@ pub enum FieldComputation {
         depends: Vec<String>,
         computer: Arc<dyn FieldComputer>,
         stored: bool,
+        /// Makes the field writable: written values go through it.
+        inverse: Option<Arc<dyn FieldInverse>>,
     },
     /// Stored, refreshed with one set-based UPDATE when the children change.
     Aggregate(AggregateDefinition),
@@ -43,16 +45,23 @@ impl PartialEq for FieldComputation {
                     depends: left,
                     computer: left_computer,
                     stored: left_stored,
+                    inverse: left_inverse,
                 },
                 FieldComputation::SameRecord {
                     depends: right,
                     computer: right_computer,
                     stored: right_stored,
+                    inverse: right_inverse,
                 },
             ) => {
                 left == right
                     && left_stored == right_stored
                     && Arc::ptr_eq(left_computer, right_computer)
+                    && match (left_inverse, right_inverse) {
+                        (Some(left), Some(right)) => Arc::ptr_eq(left, right),
+                        (None, None) => true,
+                        _ => false,
+                    }
             }
             (FieldComputation::Aggregate(left), FieldComputation::Aggregate(right)) => {
                 left == right

@@ -109,6 +109,12 @@ impl ModelField {
             if options.store.is_some() {
                 calls.push(quote!(.store()));
             }
+            if let Some(inverter) = &options.inverter {
+                calls.push(quote!(.inverse(::std::sync::Arc::new(#inverter))));
+            }
+            if options.writable.is_some() {
+                calls.push(quote!(.writable()));
+            }
         }
         if let Some((_, aggregate)) = &options.aggregate {
             let aggregate = aggregate.tokens();
@@ -391,6 +397,20 @@ impl ModelField {
                 return Err(syn::Error::new(*span, "`depends` needs at least one field"));
             }
             _ => {}
+        }
+        if let (Some(inverter), None) = (&options.inverter, &options.compute) {
+            return Err(syn::Error::new_spanned(
+                inverter,
+                "`inverse = Type` is for computed fields: add `compute = ..`",
+            ));
+        }
+        if let Some(span) = options.writable
+            && (options.compute.is_none() || options.store.is_none())
+        {
+            return Err(syn::Error::new(
+                span,
+                "`readonly = false` is for stored computed fields: add `compute = ..` and `store`",
+            ));
         }
         if let (Some((span, _)), Some(_)) = (&options.aggregate, &options.compute) {
             return Err(syn::Error::new(

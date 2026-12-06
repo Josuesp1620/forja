@@ -64,6 +64,11 @@ use model_expansion::ModelExpansion;
 /// #[crisol_macros::model(name = "doc.item")]
 /// pub struct Item { #[field(store)] pub name: String }
 /// ```
+/// `readonly = false` on a field that is not a stored computed field:
+/// ```compile_fail
+/// #[crisol_macros::model(name = "doc.item")]
+/// pub struct Item { #[field(readonly = false)] pub name: String }
+/// ```
 /// `translate` on a number:
 /// ```compile_fail
 /// #[crisol_macros::model(name = "doc.item")]

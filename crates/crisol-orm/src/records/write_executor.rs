@@ -5,8 +5,8 @@ use std::pin::Pin;
 use crisol_core::{CrisolError, FieldKind, FieldValues, Value};
 
 use super::{
-    ChangeOrigin, ChangePropagator, ConstraintChecker, CreateExecutor, ParentPathMaintainer,
-    RelatedValues, ValuesNormalizer, ValuesValidator,
+    ChangeOrigin, ChangePropagator, ConstraintChecker, CreateExecutor, InverseApplier,
+    ParentPathMaintainer, RelatedValues, ValuesNormalizer, ValuesValidator,
 };
 use crate::access::{Operation, RecordGuard};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
@@ -81,6 +81,7 @@ impl WriteExecutor {
         normalizer
             .normalize(environment, schema, &mut values)
             .await?;
+        InverseApplier::apply(schema, &mut values)?;
         let changed: BTreeSet<String> = values.field_names().map(str::to_owned).collect();
         let forwarded = RelatedValues::split(schema, &mut values)?;
         let mut previous_parents = HashMap::new();

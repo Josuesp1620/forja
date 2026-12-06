@@ -13,7 +13,7 @@ pub use domain::{Domain, DomainCondition, DomainOperator, DomainParser};
 pub use error::CrisolError;
 pub use field::{
     AggregateDefinition, AggregateFunction, DynamicDefault, FieldComputation, FieldComputer,
-    FieldDefinition, FieldIndex, FieldKind, OnDelete, RelatedField, SelectionOption,
+    FieldDefinition, FieldIndex, FieldInverse, FieldKind, OnDelete, RelatedField, SelectionOption,
     SettingsParameters,
 };
 pub use model::{

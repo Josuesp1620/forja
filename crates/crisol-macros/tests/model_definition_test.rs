@@ -2,7 +2,7 @@ use chrono::{DateTime, NaiveDate, Utc};
 use crisol_core::typed::{Many2many, Many2one, ModelName, One2many, TypedModel};
 use crisol_core::{
     AggregateDefinition, AggregateFunction, CrisolError, FieldComputation, FieldComputer,
-    FieldDefinition, FieldIndex, FieldKind, FieldValues, ModelDefinition, OnDelete,
+    FieldDefinition, FieldIndex, FieldInverse, FieldKind, FieldValues, ModelDefinition, OnDelete,
     SelectionOption, Value,
 };
 use crisol_macros::model;
@@ -17,6 +17,23 @@ impl FieldComputer for ItemTotal {
         Ok(Value::Decimal(
             quantity.unwrap_or_default() * price.unwrap_or_default(),
         ))
+    }
+}
+
+/// `doubled`: twice the quantity; writing it halves into the quantity.
+pub struct Doubled;
+
+impl FieldComputer for Doubled {
+    fn compute(&self, record: &FieldValues) -> Result<Value, CrisolError> {
+        let quantity = record.get("quantity").and_then(Value::as_decimal);
+        Ok(Value::Decimal(quantity.unwrap_or_default() * Decimal::TWO))
+    }
+}
+
+impl FieldInverse for Doubled {
+    fn inverse(&self, values: &FieldValues) -> Result<FieldValues, CrisolError> {
+        let doubled = values.get("doubled").and_then(Value::as_decimal);
+        Ok(FieldValues::new().with("quantity", doubled.unwrap_or_default() / Decimal::TWO))
     }
 }
 
@@ -55,6 +72,10 @@ pub struct CatalogItem {
     pub price_unit: Decimal,
     #[field(compute = ItemTotal, store, depends = ["quantity", "price_unit"])]
     pub price_total: Decimal,
+    #[field(compute = Doubled, inverse = Doubled, depends = ["quantity"])]
+    pub doubled: Decimal,
+    #[field(compute = ItemTotal, store, readonly = false, depends = ["quantity", "price_unit"])]
+    pub suggested_total: Decimal,
     pub available_on: Option<NaiveDate>,
     pub checked_at: Option<DateTime<Utc>>,
     pub metadata: serde_json::Value,
@@ -103,8 +124,8 @@ fn model_names_and_header_come_from_the_attribute() {
 fn id_is_read_but_not_declared() {
     let definition = CatalogItem::definition();
     assert!(definition.fields.iter().all(|field| field.name != "id"));
-    assert_eq!(definition.fields.len(), 19);
-    assert_eq!(CatalogItem::FIELD_NAMES.len(), 20);
+    assert_eq!(definition.fields.len(), 21);
+    assert_eq!(CatalogItem::FIELD_NAMES.len(), 22);
     assert_eq!(CatalogItem::FIELD_NAMES[0], "id");
     assert_eq!(<CatalogItem as TypedModel>::MODEL, "catalog.item");
 }
@@ -219,6 +240,11 @@ fn computed_and_aggregate_fields_are_readonly() {
         }
         other => panic!("price_total should be computed, got {other:?}"),
     }
+    let doubled = field(&definition, "doubled");
+    assert!(!doubled.readonly && !doubled.has_column() && doubled.accepts_writes());
+    let suggested = field(&definition, "suggested_total");
+    assert!(!suggested.readonly && suggested.has_column() && suggested.accepts_writes());
+    assert!(!total.accepts_writes());
     let aggregates = [
         (
             "children_total",

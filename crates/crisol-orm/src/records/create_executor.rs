@@ -6,8 +6,9 @@ use crisol_core::{CrisolError, FieldComputation, FieldDefinition, FieldKind, Fie
 use sqlx::Row;
 
 use super::{
-    ChangeOrigin, ChangePropagator, ConstraintChecker, DefaultResolver, ParentPathMaintainer,
-    RelatedValues, TransientVacuum, ValuesNormalizer, ValuesValidator, WriteExecutor,
+    ChangeOrigin, ChangePropagator, ConstraintChecker, DefaultResolver, InverseApplier,
+    ParentPathMaintainer, RelatedValues, TransientVacuum, ValuesNormalizer, ValuesValidator,
+    WriteExecutor,
 };
 use crate::access::{Operation, RecordGuard};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
@@ -73,6 +74,8 @@ impl CreateExecutor {
             let mut forwarded = Vec::with_capacity(rows.len());
             for mut row in rows {
                 normalizer.normalize(environment, schema, &mut row).await?;
+                ValuesValidator::check_writable(schema, &row)?;
+                InverseApplier::apply(schema, &mut row)?;
                 forwarded.push(RelatedValues::split(schema, &mut row)?);
                 normalized.push(row);
             }
@@ -149,8 +152,12 @@ impl CreateExecutor {
                 }
             }
         }
+        let given: Vec<String> = row.field_names().map(str::to_owned).collect();
         defaults.apply(schema, &mut row);
         for field in schema.same_record_computed_fields() {
+            if given.contains(&field.name) {
+                continue;
+            }
             if let Some(FieldComputation::SameRecord { computer, .. }) = &field.computation {
                 let value = computer.compute(&row)?;
                 row.insert(&field.name, value);

@@ -3,7 +3,7 @@ mod support;
 use std::sync::Arc;
 
 use crisol_core::{
-    CrisolError, Domain, DomainOperator, FieldComputer, FieldDefinition, FieldValues,
+    CrisolError, Domain, DomainOperator, FieldComputer, FieldDefinition, FieldInverse, FieldValues,
     ModelDefinition, ModuleManifest, Value,
 };
 use crisol_orm::{Module, RegistryBuilder, SearchOptions};
@@ -16,6 +16,25 @@ impl FieldComputer for ContactKind {
     fn compute(&self, record: &FieldValues) -> Result<Value, CrisolError> {
         let is_company = matches!(record.get("is_company"), Some(Value::Boolean(true)));
         Ok(Value::from(if is_company { "company" } else { "person" }))
+    }
+}
+
+impl FieldInverse for ContactKind {
+    fn inverse(&self, values: &FieldValues) -> Result<FieldValues, CrisolError> {
+        let is_company = values.get("kind").and_then(Value::as_text) == Some("company");
+        Ok(FieldValues::new().with("is_company", is_company))
+    }
+}
+
+/// `nickname`: the name in lower case, unless someone wrote another one.
+struct Nickname;
+
+impl FieldComputer for Nickname {
+    fn compute(&self, record: &FieldValues) -> Result<Value, CrisolError> {
+        Ok(record
+            .get("name")
+            .and_then(Value::as_text)
+            .map_or(Value::Null, |name| Value::from(name.to_lowercase())))
     }
 }
 
@@ -46,7 +65,14 @@ impl Module for ContactModule {
                         "kind",
                         &[("person", "Person"), ("company", "Company")],
                     )
-                    .computed(&["is_company"], Arc::new(ContactKind)),
+                    .computed(&["is_company"], Arc::new(ContactKind))
+                    .inverse(Arc::new(ContactKind)),
+                )
+                .field(
+                    FieldDefinition::char("nickname")
+                        .computed(&["name"], Arc::new(Nickname))
+                        .store()
+                        .writable(),
                 )
                 .field(
                     FieldDefinition::char("label")
@@ -167,4 +193,125 @@ async fn computed_fields_without_store_refuse_writes_searches_and_ordering() {
             .await
             .is_err()
     );
+}
+
+#[tokio::test]
+async fn computed_fields_with_an_inverse_write_the_fields_they_come_from() {
+    let database = database("orm2_computed_inverse").await;
+    let mut environment = database.environment().await;
+    let contacts = environment
+        .create(
+            "x.contact",
+            vec![
+                FieldValues::new()
+                    .with("name", "Acme")
+                    .with("kind", "company"),
+            ],
+        )
+        .await
+        .unwrap();
+    let rows = contacts
+        .read(&mut environment, &["is_company", "kind"])
+        .await
+        .unwrap();
+    assert_eq!(rows[0].get("is_company"), Some(&Value::Boolean(true)));
+    assert_eq!(rows[0].get("kind"), Some(&Value::from("company")));
+
+    contacts
+        .write(&mut environment, FieldValues::new().with("kind", "person"))
+        .await
+        .unwrap();
+    let rows = contacts
+        .read(&mut environment, &["is_company"])
+        .await
+        .unwrap();
+    assert_eq!(rows[0].get("is_company"), Some(&Value::Boolean(false)));
+    assert!(
+        contacts
+            .write(&mut environment, FieldValues::new().with("kind", "robot"))
+            .await
+            .is_err(),
+        "the options of the computed field are checked"
+    );
+
+    let members = environment
+        .create(
+            "x.member",
+            vec![FieldValues::new().with("name", "Bob").with("login", "bob")],
+        )
+        .await
+        .unwrap();
+    members
+        .write(&mut environment, FieldValues::new().with("kind", "company"))
+        .await
+        .unwrap();
+    let rows = members
+        .read(&mut environment, &["is_company", "kind"])
+        .await
+        .unwrap();
+    assert_eq!(rows[0].get("is_company"), Some(&Value::Boolean(true)));
+    assert_eq!(rows[0].get("kind"), Some(&Value::from("company")));
+}
+
+#[tokio::test]
+async fn writable_stored_computed_fields_keep_written_values_until_a_dependency_changes() {
+    let database = database("orm2_computed_writable").await;
+    let mut environment = database.environment().await;
+    let contacts = environment
+        .create(
+            "x.contact",
+            vec![
+                FieldValues::new().with("name", "Ann"),
+                FieldValues::new()
+                    .with("name", "Bob")
+                    .with("nickname", "bobby"),
+            ],
+        )
+        .await
+        .unwrap();
+    let nicknames = |rows: Vec<FieldValues>| -> Vec<Value> {
+        rows.iter()
+            .map(|row| row.get("nickname").cloned().unwrap_or(Value::Null))
+            .collect()
+    };
+    let rows = contacts
+        .read(&mut environment, &["nickname"])
+        .await
+        .unwrap();
+    assert_eq!(nicknames(rows), [Value::from("ann"), Value::from("bobby")]);
+
+    contacts
+        .write(&mut environment, FieldValues::new().with("nickname", "pal"))
+        .await
+        .unwrap();
+    let rows = contacts
+        .read(&mut environment, &["nickname"])
+        .await
+        .unwrap();
+    assert_eq!(nicknames(rows), [Value::from("pal"), Value::from("pal")]);
+
+    contacts
+        .write(
+            &mut environment,
+            FieldValues::new()
+                .with("name", "Cy")
+                .with("nickname", "cee"),
+        )
+        .await
+        .unwrap();
+    let rows = contacts
+        .read(&mut environment, &["nickname"])
+        .await
+        .unwrap();
+    assert_eq!(nicknames(rows), [Value::from("cee"), Value::from("cee")]);
+
+    contacts
+        .write(&mut environment, FieldValues::new().with("name", "Dee"))
+        .await
+        .unwrap();
+    let rows = contacts
+        .read(&mut environment, &["nickname"])
+        .await
+        .unwrap();
+    assert_eq!(nicknames(rows), [Value::from("dee"), Value::from("dee")]);
 }
