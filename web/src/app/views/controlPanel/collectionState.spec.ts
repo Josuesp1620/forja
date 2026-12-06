@@ -43,3 +43,21 @@ describe('collection state favorites', () => {
     expect(state.favorite()).toBeNull();
   });
 });
+
+describe('collection state search defaults', () => {
+  it("turns on the filters named by the action's search_default_ context", () => {
+    const arch: SearchArch = {
+      fields: [],
+      filterGroups: [
+        [
+          { name: 'app', label: 'Apps', domain: [['application', '=', true]] },
+          { name: 'extra', label: 'Extra', domain: [['application', '=', false]] },
+        ],
+      ],
+      groupBys: [],
+    };
+    const state = new CollectionState();
+    state.applySearchDefaults({ search_default_app: 1, search_default_extra: 0, module: 'x' }, arch);
+    expect(state.activeFilters()).toEqual(['app']);
+  });
+});

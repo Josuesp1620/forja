@@ -295,15 +295,20 @@ export class ActionPage {
     effect(() => {
       const state = this.state();
       const favorites = this.favoritesQuery.data();
-      if (!favorites || state.defaultFavoriteHandled()) {
+      if (!favorites || !this.searchViewQuery.isSuccess() || state.defaultFavoriteHandled()) {
         return;
       }
       state.defaultFavoriteHandled.set(true);
+      if (state.facets(this.searchArch()).length > 0) {
+        return;
+      }
       const preferred = favorites.find((favorite) => favorite.isDefault && !favorite.shared);
       const fallback = favorites.find((favorite) => favorite.isDefault);
       const chosen = preferred ?? fallback;
-      if (chosen && state.facets(this.searchArch()).length === 0) {
+      if (chosen) {
         state.applyFavorite(chosen);
+      } else {
+        state.applySearchDefaults(this.action().context, this.searchArch());
       }
     });
     effect(() => {

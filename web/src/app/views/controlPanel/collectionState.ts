@@ -20,6 +20,7 @@ export function isCollectionViewType(mode: string): mode is CollectionViewType {
  */
 export class CollectionState {
   static readonly pageSize = 80;
+  static readonly searchDefaultPrefix = 'search_default_';
 
   /** null until the user switches views: the action's first view mode applies. */
   readonly viewType = signal<CollectionViewType | null>(null);
@@ -67,6 +68,18 @@ export class CollectionState {
     this.groupBy.set(favorite.groupBy);
     this.defaultFavoriteHandled.set(true);
     this.offset.set(0);
+  }
+
+  /**
+   * The filters an action turns on by its context, Odoo's `search_default_<filter name>`, when it opens without a
+   * default favorite.
+   */
+  applySearchDefaults(context: Record<string, unknown>, arch: SearchArch): void {
+    const wanted = Object.entries(context)
+      .filter(([key, value]) => key.startsWith(CollectionState.searchDefaultPrefix) && Boolean(value))
+      .map(([key]) => key.slice(CollectionState.searchDefaultPrefix.length));
+    const filters = arch.filterGroups.flat().filter((filter) => wanted.includes(filter.name));
+    this.activeFilters.set(filters.map((filter) => filter.name));
   }
 
   removeFacet(key: string, arch: SearchArch): void {
