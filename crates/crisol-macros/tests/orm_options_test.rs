@@ -110,6 +110,10 @@ pub struct Task {
     pub date_start: Option<NaiveDate>,
     #[field(default = now())]
     pub assigned_at: Option<DateTime<Utc>>,
+    #[field(default = lang())]
+    pub lang: Option<String>,
+    #[field(default = tz())]
+    pub tz: Option<String>,
     #[field(default = "<p>Describe the task</p>")]
     pub description: Option<Html>,
     #[field(selection = [("task", "Task"), ("bug", "Bug")], default = "task")]
@@ -313,6 +317,11 @@ fn field_options_become_definition_calls() {
         field("assigned_at").dynamic_default,
         Some(DynamicDefault::Now)
     );
+    assert_eq!(
+        field("lang").dynamic_default,
+        Some(DynamicDefault::Language)
+    );
+    assert_eq!(field("tz").dynamic_default, Some(DynamicDefault::Timezone));
     assert_eq!(
         field("description").default,
         Some(Value::from("<p>Describe the task</p>"))

@@ -6,7 +6,8 @@ use crate::field_type::FieldType;
 
 /// The value of `#[field(default = ..)]`: a string, integer, float or
 /// boolean literal, or a value taken from the environment at create:
-/// `user()`, `company()` (many2one fields), `today()` (dates) or `now()`
+/// `user()`, `company()` (many2one fields), `today()` (dates), `lang()`,
+/// `tz()` (texts) or `now()`
 /// (datetimes).
 pub struct FieldDefault {
     expression: Expr,
@@ -16,7 +17,7 @@ pub struct FieldDefault {
 }
 
 impl FieldDefault {
-    const DYNAMIC_DEFAULTS: [&'static str; 4] = ["user", "company", "today", "now"];
+    const DYNAMIC_DEFAULTS: [&'static str; 6] = ["user", "company", "today", "now", "lang", "tz"];
 
     pub fn parse(expression: Expr) -> syn::Result<Self> {
         if let Expr::Call(call) = &expression {
@@ -121,6 +122,14 @@ impl FieldDefault {
                 matches!(field_type, FieldType::Date),
                 quote!(.default_today()),
             ),
+            "lang" => (
+                matches!(field_type, FieldType::Char),
+                quote!(.default_language()),
+            ),
+            "tz" => (
+                matches!(field_type, FieldType::Char),
+                quote!(.default_timezone()),
+            ),
             _ => (
                 matches!(field_type, FieldType::DateTime),
                 quote!(.default_now()),
@@ -147,7 +156,7 @@ impl FieldDefault {
         syn::Error::new_spanned(
             expression,
             "`default` must be a string, integer, float or boolean literal, \
-             or one of `user()`, `company()`, `today()`, `now()`",
+             or one of `user()`, `company()`, `today()`, `now()`, `lang()`, `tz()`",
         )
     }
 }

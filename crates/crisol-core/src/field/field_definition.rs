@@ -273,6 +273,16 @@ impl FieldDefinition {
         self.dynamic(DynamicDefault::Now)
     }
 
+    /// Defaults to the language of the user who creates the record.
+    pub fn default_language(self) -> Self {
+        self.dynamic(DynamicDefault::Language)
+    }
+
+    /// Defaults to the timezone of the user who creates the record.
+    pub fn default_timezone(self) -> Self {
+        self.dynamic(DynamicDefault::Timezone)
+    }
+
     fn dynamic(mut self, default: DynamicDefault) -> Self {
         self.dynamic_default = Some(default);
         self.default = None;

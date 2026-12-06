@@ -9,4 +9,8 @@ pub enum DynamicDefault {
     Today,
     /// The current moment.
     Now,
+    /// The language of the environment (Odoo's `default=lambda self: self.env.lang`).
+    Language,
+    /// The user's timezone, empty without one (Odoo's `default=lambda self: self.env.context.get('tz')`).
+    Timezone,
 }

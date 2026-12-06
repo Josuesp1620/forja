@@ -51,6 +51,8 @@ impl Module for ProjectModule {
                 .field(FieldDefinition::many2one("company_id", "res.company").default_company())
                 .field(FieldDefinition::date("date_start").default_today())
                 .field(FieldDefinition::datetime("assigned_at").default_now())
+                .field(FieldDefinition::char("lang").default_language())
+                .field(FieldDefinition::char("tz").default_timezone())
                 .field(FieldDefinition::integer("priority").default(1))
                 .field(FieldDefinition::many2many(
                     "follower_ids",
@@ -242,4 +244,43 @@ async fn stored_defaults_override_field_defaults() {
         rows[1].get("follower_ids"),
         Some(&Value::Ids(vec![users.ids()[1]]))
     );
+}
+
+#[tokio::test]
+async fn language_and_timezone_follow_the_user() {
+    let database =
+        TestDatabase::create("orm2_defaults_language", &[&ProjectModule], &["project"]).await;
+    let mut environment = database
+        .environment()
+        .await
+        .with_language("es_PE")
+        .with_timezone("America/Lima");
+    let tasks = environment
+        .create(
+            "project.task",
+            vec![
+                FieldValues::new().with("name", "Plan"),
+                FieldValues::new()
+                    .with("name", "Ship")
+                    .with("lang", "en_US"),
+            ],
+        )
+        .await
+        .unwrap();
+    let rows = tasks.read(&mut environment, &["lang", "tz"]).await.unwrap();
+    assert_eq!(rows[0].get("lang"), Some(&Value::from("es_PE")));
+    assert_eq!(rows[0].get("tz"), Some(&Value::from("America/Lima")));
+    assert_eq!(rows[1].get("lang"), Some(&Value::from("en_US")));
+
+    let mut anonymous = database.environment().await;
+    let tasks = anonymous
+        .create(
+            "project.task",
+            vec![FieldValues::new().with("name", "Plan")],
+        )
+        .await
+        .unwrap();
+    let rows = tasks.read(&mut anonymous, &["lang", "tz"]).await.unwrap();
+    assert_eq!(rows[0].get("lang"), Some(&Value::from("en_US")));
+    assert_eq!(rows[0].get("tz"), Some(&Value::Null));
 }

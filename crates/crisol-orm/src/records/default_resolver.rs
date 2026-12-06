@@ -8,7 +8,8 @@ use crate::{Environment, ModelSchema, OrmError};
 
 /// The defaults of one create call, resolved once for every row: values of
 /// the defaults providers (`ir.default`, many2many lists included), then dynamic defaults taken from the
-/// environment (today in the user's timezone, UTC without one), then the
+/// environment (today in the user's timezone, UTC without one, the user's
+/// language and timezone), then the
 /// fields' constant defaults.
 pub struct DefaultResolver {
     provided: FieldValues,
@@ -16,6 +17,8 @@ pub struct DefaultResolver {
     company: Value,
     today: Value,
     now: Value,
+    language: Value,
+    timezone: Value,
 }
 
 impl DefaultResolver {
@@ -51,6 +54,8 @@ impl DefaultResolver {
             company: environment.company_id().map_or(Value::Null, Value::Integer),
             today: Value::Date(today),
             now: Value::DateTime(now),
+            language: Value::from(environment.language()),
+            timezone: environment.timezone().map_or(Value::Null, Value::from),
         })
     }
 
@@ -112,6 +117,8 @@ impl DefaultResolver {
             Some(DynamicDefault::CurrentCompany) => Some(self.company.clone()),
             Some(DynamicDefault::Today) => Some(self.today.clone()),
             Some(DynamicDefault::Now) => Some(self.now.clone()),
+            Some(DynamicDefault::Language) => Some(self.language.clone()),
+            Some(DynamicDefault::Timezone) => Some(self.timezone.clone()),
             None => field.default.clone(),
         }
     }
