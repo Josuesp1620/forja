@@ -7,8 +7,8 @@ use sqlx::Row;
 
 use super::{
     ChangeOrigin, ChangePropagator, ConstraintChecker, DefaultResolver, InverseApplier,
-    ParentPathMaintainer, ReadExecutor, RelatedValues, TransientVacuum, ValuesNormalizer,
-    ValuesValidator, WriteExecutor,
+    ParentPathMaintainer, ReadExecutor, RelatedValues, SelectionResolver, TransientVacuum,
+    ValuesNormalizer, ValuesValidator, WriteExecutor,
 };
 use crate::access::{Operation, RecordGuard};
 use crate::sql::{ColumnValues, SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
@@ -70,11 +70,13 @@ impl CreateExecutor {
             let schema = registry.model(model)?;
             let defaults = DefaultResolver::prepare(environment, model).await?;
             let mut normalizer = ValuesNormalizer::new();
+            let mut selections = SelectionResolver::new();
             let mut normalized = Vec::with_capacity(rows.len());
             let mut forwarded = Vec::with_capacity(rows.len());
             for mut row in rows {
                 normalizer.normalize(environment, schema, &mut row).await?;
                 ValuesValidator::check_writable(schema, &row)?;
+                selections.check(environment, schema, &row).await?;
                 InverseApplier::apply(schema, &mut row)?;
                 forwarded.push(RelatedValues::split(schema, &mut row)?);
                 normalized.push(row);

@@ -61,6 +61,8 @@ pub struct CatalogItem {
     pub notes: Option<String>,
     #[field(selection = [("draft", "Draft"), ("done", "Done")], default = "draft")]
     pub state: String,
+    #[field(selection = "lang_get")]
+    pub lang: Option<String>,
     #[field(default = true)]
     pub active: bool,
     #[field(default = 10)]
@@ -124,8 +126,8 @@ fn model_names_and_header_come_from_the_attribute() {
 fn id_is_read_but_not_declared() {
     let definition = CatalogItem::definition();
     assert!(definition.fields.iter().all(|field| field.name != "id"));
-    assert_eq!(definition.fields.len(), 21);
-    assert_eq!(CatalogItem::FIELD_NAMES.len(), 22);
+    assert_eq!(definition.fields.len(), 22);
+    assert_eq!(CatalogItem::FIELD_NAMES.len(), 23);
     assert_eq!(CatalogItem::FIELD_NAMES[0], "id");
     assert_eq!(<CatalogItem as TypedModel>::MODEL, "catalog.item");
 }
@@ -240,6 +242,9 @@ fn computed_and_aggregate_fields_are_readonly() {
         }
         other => panic!("price_total should be computed, got {other:?}"),
     }
+    let lang = field(&definition, "lang");
+    assert_eq!(lang.selection_method.as_deref(), Some("lang_get"));
+    assert_eq!(lang.kind, FieldKind::Selection(Vec::new()));
     let doubled = field(&definition, "doubled");
     assert!(!doubled.readonly && !doubled.has_column() && doubled.accepts_writes());
     let suggested = field(&definition, "suggested_total");

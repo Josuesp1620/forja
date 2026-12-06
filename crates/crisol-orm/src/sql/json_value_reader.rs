@@ -23,7 +23,9 @@ impl JsonValueReader {
                 Value::Text(text.clone())
             }
             (FieldKind::Selection(options), Json::String(text)) => {
-                if !options.iter().any(|option| &option.value == text) {
+                // A selection without options takes them from a method; the
+                // ORM checks those when the value is written.
+                if !options.is_empty() && !options.iter().any(|option| &option.value == text) {
                     return Err(CrisolError::Validation(format!(
                         "`{text}` is not an allowed option"
                     )));

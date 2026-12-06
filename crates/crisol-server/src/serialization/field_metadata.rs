@@ -1,4 +1,6 @@
-use crisol_core::{FieldDefinition, FieldKind};
+use std::collections::HashMap;
+
+use crisol_core::{FieldDefinition, FieldKind, SelectionOption};
 use crisol_orm::{FieldAccess, FieldAccessLevel, ModelSchema};
 use serde_json::{Map, Value as Json, json};
 
@@ -10,9 +12,12 @@ use super::FieldLabels;
 pub struct FieldMetadata;
 
 impl FieldMetadata {
+    /// `dynamic`: the options of the selections a method answers, which
+    /// carry their own labels.
     pub fn describe(
         schema: &ModelSchema,
         labels: &FieldLabels,
+        dynamic: &HashMap<String, Vec<SelectionOption>>,
         field_access: Option<&FieldAccess>,
     ) -> Json {
         let mut fields = Map::new();
@@ -23,12 +28,20 @@ impl FieldMetadata {
             if level == FieldAccessLevel::Hidden {
                 continue;
             }
-            fields.insert(field.name.clone(), Self::field(field, labels, level));
+            fields.insert(
+                field.name.clone(),
+                Self::field(field, labels, dynamic.get(&field.name), level),
+            );
         }
         Json::Object(fields)
     }
 
-    fn field(field: &FieldDefinition, labels: &FieldLabels, level: FieldAccessLevel) -> Json {
+    fn field(
+        field: &FieldDefinition,
+        labels: &FieldLabels,
+        dynamic: Option<&Vec<SelectionOption>>,
+        level: FieldAccessLevel,
+    ) -> Json {
         let mut description = json!({
             "type": field.kind.type_name(),
             "string": labels.string(field),
@@ -41,15 +54,21 @@ impl FieldMetadata {
         let object = description.as_object_mut();
         match (&field.kind, object) {
             (FieldKind::Selection(options), Some(object)) => {
-                let options: Vec<Json> = options
-                    .iter()
-                    .map(|option| {
-                        json!([
-                            option.value,
-                            labels.option(field, &option.value, &option.label)
-                        ])
-                    })
-                    .collect();
+                let options: Vec<Json> = match dynamic {
+                    Some(dynamic) => dynamic
+                        .iter()
+                        .map(|option| json!([option.value, option.label]))
+                        .collect(),
+                    None => options
+                        .iter()
+                        .map(|option| {
+                            json!([
+                                option.value,
+                                labels.option(field, &option.value, &option.label)
+                            ])
+                        })
+                        .collect(),
+                };
                 object.insert("selection".into(), Json::Array(options));
             }
             (kind, Some(object)) => {

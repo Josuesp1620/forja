@@ -21,6 +21,8 @@ pub struct FieldOptions {
     pub index: Option<TokenStream>,
     pub text: Option<Span>,
     pub selection: Option<(Span, Vec<(LitStr, LitStr)>)>,
+    /// `selection = "method"`: options answered by a model method.
+    pub selection_method: Option<LitStr>,
     pub default: Option<FieldDefault>,
     pub on_delete: Option<(Span, TokenStream)>,
     /// `inverse = "field"` of a one2many: the many2one pointing back.
@@ -97,7 +99,12 @@ impl FieldOptions {
                     "text" => options.text = Some(span),
                     "index" => options.index = Some(Self::parse_index(&meta)?),
                     "selection" => {
-                        options.selection = Some((span, StringList::parse_pairs(meta.value()?)?));
+                        let value = meta.value()?;
+                        if value.peek(LitStr) {
+                            options.selection_method = Some(value.parse()?);
+                        } else {
+                            options.selection = Some((span, StringList::parse_pairs(value)?));
+                        }
                     }
                     "default" => {
                         options.default =

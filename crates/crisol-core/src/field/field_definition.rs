@@ -36,6 +36,10 @@ pub struct FieldDefinition {
     pub resized_from: Option<String>,
     /// Where `res.config.settings` saves the field, see `SettingsParameters`.
     pub settings: SettingsParameters,
+    /// A selection whose options a model method gives (Odoo's
+    /// `selection='_lang_get'`): the method of the model declaring the
+    /// field answers `[[value, label], ...]`.
+    pub selection_method: Option<String>,
 }
 
 impl FieldDefinition {
@@ -65,6 +69,7 @@ impl FieldDefinition {
             related: None,
             resized_from: None,
             settings: SettingsParameters::default(),
+            selection_method: None,
         }
     }
 
@@ -138,6 +143,14 @@ impl FieldDefinition {
             .map(|(value, label)| SelectionOption::new(value, label))
             .collect();
         Self::new(name, FieldKind::Selection(options))
+    }
+
+    /// A selection whose options `method`, a method of the model, answers
+    /// when they are needed (installed languages, timezones).
+    pub fn selection_from(name: &str, method: &str) -> Self {
+        let mut definition = Self::new(name, FieldKind::Selection(Vec::new()));
+        definition.selection_method = Some(method.to_owned());
+        definition
     }
 
     pub fn many2one(name: &str, comodel: &str) -> Self {

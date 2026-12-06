@@ -6,7 +6,7 @@ use crisol_core::{CrisolError, FieldKind, FieldValues, Value};
 
 use super::{
     ChangeOrigin, ChangePropagator, ConstraintChecker, CreateExecutor, InverseApplier,
-    ParentPathMaintainer, RelatedValues, ValuesNormalizer, ValuesValidator,
+    ParentPathMaintainer, RelatedValues, SelectionResolver, ValuesNormalizer, ValuesValidator,
 };
 use crate::access::{Operation, RecordGuard};
 use crate::sql::{SqlIdentifier, SqlParameters, SqlStatement, TranslatedText};
@@ -77,6 +77,9 @@ impl WriteExecutor {
         let registry = environment.registry().clone();
         let schema = registry.model(model)?;
         ValuesValidator::check_writable(schema, &values)?;
+        SelectionResolver::new()
+            .check(environment, schema, &values)
+            .await?;
         let mut normalizer = ValuesNormalizer::new();
         normalizer
             .normalize(environment, schema, &mut values)

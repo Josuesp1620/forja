@@ -36,6 +36,7 @@ impl ValuesValidator {
                 )));
             }
             if let (FieldKind::Selection(options), Value::Text(text)) = (&field.kind, value)
+                && field.selection_method.is_none()
                 && !options.iter().any(|option| &option.value == text)
             {
                 return Err(CrisolError::Validation(format!(

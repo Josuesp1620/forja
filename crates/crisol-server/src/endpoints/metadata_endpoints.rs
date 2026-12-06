@@ -2,7 +2,10 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::HeaderMap;
 use crisol_loader::ViewArchService;
-use crisol_orm::Operation;
+use std::collections::HashMap;
+
+use crisol_core::SelectionOption;
+use crisol_orm::{ModelSchema, Operation, SelectionResolver};
 use crisol_views::XmlElement;
 use serde_json::{Value as JsonValue, json};
 
@@ -29,10 +32,31 @@ impl MetadataEndpoints {
         let field_access = scope.environment.field_access(&model).await?;
         scope.environment.enter_sudo();
         let labels = FieldLabels::load(&mut scope.environment, schema).await;
+        let dynamic = Self::dynamic_selections(&mut scope, schema).await;
         scope.environment.leave_sudo();
-        let body = FieldMetadata::describe(schema, &labels?, field_access.as_deref());
+        let body = FieldMetadata::describe(schema, &labels?, &dynamic?, field_access.as_deref());
         scope.commit().await?;
         Ok(Json(body))
+    }
+
+    /// The options of the selections a method answers, by field name.
+    async fn dynamic_selections(
+        scope: &mut RequestScope,
+        schema: &ModelSchema,
+    ) -> Result<HashMap<String, Vec<SelectionOption>>, ApiError> {
+        let mut resolver = SelectionResolver::new();
+        let mut options = HashMap::new();
+        for field in schema
+            .fields()
+            .iter()
+            .filter(|field| field.selection_method.is_some())
+        {
+            let resolved = resolver
+                .options(&mut scope.environment, &schema.name, &field.name)
+                .await?;
+            options.insert(field.name.clone(), resolved);
+        }
+        Ok(options)
     }
 
     pub async fn view(

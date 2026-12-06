@@ -144,13 +144,15 @@ impl ModelField {
         let definition = quote!(::crisol_core::FieldDefinition);
         let comodel = |model: &syn::Type| quote!(<#model as ::crisol_core::typed::ModelName>::NAME);
         match &self.field_type {
-            FieldType::Char => match (&options.text, &options.selection) {
-                (Some(_), _) => quote!(#definition::text(#name)),
-                (None, Some((_, pairs))) => {
+            FieldType::Char => match (&options.text, &options.selection, &options.selection_method)
+            {
+                (Some(_), _, _) => quote!(#definition::text(#name)),
+                (None, Some((_, pairs)), _) => {
                     let pairs = pairs.iter().map(|(value, label)| quote!((#value, #label)));
                     quote!(#definition::selection(#name, &[#(#pairs),*]))
                 }
-                (None, None) => quote!(#definition::char(#name)),
+                (None, None, Some(method)) => quote!(#definition::selection_from(#name, #method)),
+                (None, None, None) => quote!(#definition::char(#name)),
             },
             FieldType::Boolean => quote!(#definition::boolean(#name)),
             FieldType::Integer => quote!(#definition::integer(#name)),
@@ -215,12 +217,20 @@ impl ModelField {
             if !self.is_textual() {
                 return error(span, format!("`text` needs a String field, not {kind}"));
             }
-            if options.selection.is_some() {
+            if options.selection.is_some() || options.selection_method.is_some() {
                 return error(
                     span,
                     "a field cannot be both `text` and `selection`".to_owned(),
                 );
             }
+        }
+        if let Some(method) = &options.selection_method
+            && !self.is_textual()
+        {
+            return error(
+                method.span(),
+                format!("`selection` needs a String field, not {kind}"),
+            );
         }
         if let Some((span, pairs)) = &options.selection {
             if !self.is_textual() {
@@ -244,6 +254,7 @@ impl ModelField {
         if let Some(group) = options.implied_group.as_ref().or(options.group.as_ref())
             && !matches!(self.field_type, FieldType::Boolean)
             && options.selection.is_none()
+            && options.selection_method.is_none()
         {
             return error(
                 group.span(),
@@ -321,7 +332,10 @@ impl ModelField {
                     format!("`translate` needs a String or Html field, not {kind}"),
                 );
             }
-            if options.selection.is_some() || options.compute.is_some() {
+            if options.selection.is_some()
+                || options.selection_method.is_some()
+                || options.compute.is_some()
+            {
                 return error(
                     span,
                     "selection and computed fields cannot be translated".to_owned(),
