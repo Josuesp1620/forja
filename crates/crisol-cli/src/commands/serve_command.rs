@@ -5,7 +5,7 @@ use std::sync::Arc;
 use crisol_loader::TranslationCatalog;
 use crisol_orm::{DiskAttachmentStore, RegistryBuilder};
 use crisol_security::PermissionEngine;
-use crisol_server::{CrisolServer, ServerState};
+use crisol_server::{CrisolServer, RegistryHandle, ServerState};
 use sqlx::postgres::PgPoolOptions;
 
 use crate::installed_modules::InstalledModules;
@@ -37,7 +37,8 @@ impl ServeCommand {
         println!("modules: {}", registry.module_order().join(", "));
         println!("filestore: {}", filestore.display());
         let state = ServerState {
-            registry,
+            registry: RegistryHandle::new(registry),
+            modules: Arc::new(catalog.shared_modules()),
             pool,
             translations,
             permissions: PermissionEngine::new(),

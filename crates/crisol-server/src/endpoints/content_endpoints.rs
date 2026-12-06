@@ -45,7 +45,8 @@ impl ContentEndpoints {
         headers: HeaderMap,
     ) -> Result<Response, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        let schema = state.registry.model(&model)?;
+        let registry = state.registry.current();
+        let schema = registry.model(&model)?;
         let field = RecordFieldContent::field(schema, &field_name)?;
         let other_fields: Vec<&str> = query.filename_field.as_deref().into_iter().collect();
         let record = RecordFieldContent::read(&mut scope, schema, id, field, &other_fields).await?;

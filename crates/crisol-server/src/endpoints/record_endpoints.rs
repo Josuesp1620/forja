@@ -13,7 +13,7 @@ use crate::requests::{
     ReadRequest, SearchReadRequest, WriteRequest,
 };
 use crate::serialization::{RecordSerializer, ValuesReader};
-use crate::{ApiError, ServerState};
+use crate::{ApiError, ModuleOperations, ServerState};
 
 /// CRUD, name search and method calls on any model. The ORM enforces the
 /// user's permissions; every change gets an audit entry.
@@ -27,7 +27,8 @@ impl RecordEndpoints {
         Json(request): Json<SearchReadRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        let schema = state.registry.model(&model)?;
+        let registry = state.registry.current();
+        let schema = registry.model(&model)?;
         let domain = DomainParser::parse(&request.domain)?;
         let mut options = SearchOptions::new().limit(
             request
@@ -59,7 +60,8 @@ impl RecordEndpoints {
         Json(request): Json<ReadRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        let schema = state.registry.model(&model)?;
+        let registry = state.registry.current();
+        let schema = registry.model(&model)?;
         let fields: Vec<&str> = request.fields.iter().map(String::as_str).collect();
         let records = scope
             .environment
@@ -78,7 +80,8 @@ impl RecordEndpoints {
         Json(request): Json<CreateRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        let values = ValuesReader::read(state.registry.model(&model)?, &request.values)?;
+        let registry = state.registry.current();
+        let values = ValuesReader::read(registry.model(&model)?, &request.values)?;
         let created = scope
             .environment
             .create(&model, vec![values])
@@ -106,7 +109,8 @@ impl RecordEndpoints {
         Json(request): Json<WriteRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        let values = ValuesReader::read(state.registry.model(&model)?, &request.values)?;
+        let registry = state.registry.current();
+        let values = ValuesReader::read(registry.model(&model)?, &request.values)?;
         let written_fields: Vec<&str> = values.field_names().collect();
         let records = scope.environment.browse(&model, request.ids.clone());
         let previous = records
@@ -158,7 +162,8 @@ impl RecordEndpoints {
         Json(request): Json<ExportRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        let schema = state.registry.model(&model)?;
+        let registry = state.registry.current();
+        let schema = registry.model(&model)?;
         scope
             .environment
             .ensure_operation(&model, Operation::EXPORT, &request.ids)
@@ -191,7 +196,8 @@ impl RecordEndpoints {
         Json(request): Json<ImportRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        let schema = state.registry.model(&model)?;
+        let registry = state.registry.current();
+        let schema = registry.model(&model)?;
         scope.ensure(&model, Operation::IMPORT).await?;
         let rows = request
             .rows
@@ -248,7 +254,8 @@ impl RecordEndpoints {
         Json(request): Json<CallRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        let chain = state.registry.method(&model, &method)?;
+        let registry = state.registry.current();
+        let chain = registry.method(&model, &method)?;
         if chain.exposure == MethodExposure::Private {
             return Err(ApiError::not_found(format!(
                 "`{model}.{method}` is not exposed"
@@ -273,7 +280,11 @@ impl RecordEndpoints {
             )
             .await?;
         }
+        let simulating = scope.simulating;
         scope.commit().await?;
+        if changes && !simulating {
+            ModuleOperations::apply_pending(&state).await?;
+        }
         Ok(Json(json!({ "result": result })))
     }
 }

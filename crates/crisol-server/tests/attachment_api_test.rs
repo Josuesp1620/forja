@@ -9,7 +9,7 @@ use crisol_loader::{ModuleInstaller, TranslationCatalog};
 use crisol_module_base::BaseModule;
 use crisol_orm::{DiskAttachmentStore, Environment, Module, RegistryBuilder, SearchOptions};
 use crisol_security::{Authenticator, PermissionEngine};
-use crisol_server::{CrisolServer, ServerState};
+use crisol_server::{CrisolServer, RegistryHandle, ServerState};
 use http_body_util::BodyExt;
 use image::{DynamicImage, ImageFormat, RgbImage};
 use serde_json::{Value, json};
@@ -132,7 +132,8 @@ impl TestServer {
             .unwrap();
         environment.commit().await.unwrap();
         let state = ServerState {
-            registry,
+            registry: RegistryHandle::new(registry),
+            modules: Arc::new(vec![Arc::new(BaseModule)]),
             pool,
             translations,
             secure_cookie: false,

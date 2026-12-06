@@ -15,7 +15,8 @@ use crate::{
 /// their data files this time is removed with its identifier, newest first.
 /// A record that cannot be removed (a `restrict` link points at it) keeps
 /// its identifier and is reported instead of failing the update. A record
-/// with identifiers of other modules only loses this one.
+/// with identifiers of other modules only loses this one. Uninstalling a
+/// module removes all its records the same way (`remove_module_data`).
 pub struct OrphanCleaner;
 
 impl OrphanCleaner {
@@ -33,10 +34,30 @@ impl OrphanCleaner {
         let domain = Domain::condition("module", DomainOperator::In, json!(modules)).and(
             Domain::condition("noupdate", DomainOperator::NotEqual, json!(true)),
         );
+        Self::remove_unloaded(environment, &domain, loaded, report).await
+    }
+
+    /// Removes every record of modules being uninstalled, `noupdate` ones
+    /// included (Odoo's `_module_data_uninstall`); tables and columns stay.
+    pub async fn remove_module_data(
+        environment: &mut Environment,
+        modules: &[String],
+        report: &mut InstallReport,
+    ) -> Result<(), LoaderError> {
+        let domain = Domain::condition("module", DomainOperator::In, json!(modules));
+        Self::remove_unloaded(environment, &domain, &LoadedIdentifiers::new(), report).await
+    }
+
+    async fn remove_unloaded(
+        environment: &mut Environment,
+        domain: &Domain,
+        loaded: &LoadedIdentifiers,
+        report: &mut InstallReport,
+    ) -> Result<(), LoaderError> {
         let rows = environment
             .search_read(
                 ExternalIdentifierStore::MODEL,
-                &domain,
+                domain,
                 &["module", "name", "model", "res_id"],
                 &SearchOptions::new().order("id desc"),
             )

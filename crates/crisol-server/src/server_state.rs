@@ -1,15 +1,19 @@
 use std::sync::Arc;
 
 use crisol_loader::TranslationCatalog;
-use crisol_orm::{AttachmentStore, Registry};
+use crisol_orm::{AttachmentStore, Module};
 use crisol_security::PermissionEngine;
 use sqlx::PgPool;
+
+use crate::RegistryHandle;
 
 /// What every request shares: the registry, the pool, the translation files
 /// and the attachment store.
 #[derive(Clone)]
 pub struct ServerState {
-    pub registry: Arc<Registry>,
+    pub registry: RegistryHandle,
+    /// Every module the binary offers, to install from the settings.
+    pub modules: Arc<Vec<Arc<dyn Module>>>,
     pub pool: PgPool,
     /// The modules' `.po` files: server messages, and the terms loaded
     /// when a language is activated through the API.

@@ -108,7 +108,8 @@ impl AttachmentEndpoints {
         let records = created
             .read(&mut scope.environment, &Self::UPLOAD_FIELDS)
             .await?;
-        let schema = state.registry.model(Self::MODEL)?;
+        let registry = state.registry.current();
+        let schema = registry.model(Self::MODEL)?;
         let attachments =
             RecordSerializer::serialize(&mut scope.environment, schema, &records).await?;
         scope.commit().await?;
@@ -141,7 +142,7 @@ impl AttachmentEndpoints {
             }
             Err(error) if error.status == StatusCode::UNAUTHORIZED => {
                 let mut environment =
-                    Environment::begin(state.registry.clone(), &state.pool).await?;
+                    Environment::begin(state.registry.current(), &state.pool).await?;
                 let attachment = Self::attachment(&mut environment, id).await?;
                 let public = attachment.get("public") == Some(&Value::Boolean(true));
                 if !public && !Self::token_matches(&attachment, &query) {

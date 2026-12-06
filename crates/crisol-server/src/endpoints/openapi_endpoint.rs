@@ -10,8 +10,8 @@ pub struct OpenApiEndpoint;
 
 impl OpenApiEndpoint {
     pub async fn document(State(state): State<ServerState>) -> Json<JsonValue> {
-        let models: Vec<&str> = state
-            .registry
+        let registry = state.registry.current();
+        let models: Vec<&str> = registry
             .models()
             .map(|schema| schema.name.as_str())
             .collect();

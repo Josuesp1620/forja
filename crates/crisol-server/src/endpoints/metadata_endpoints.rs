@@ -24,7 +24,8 @@ impl MetadataEndpoints {
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
         scope.ensure(&model, Operation::READ).await?;
-        let schema = state.registry.model(&model)?;
+        let registry = state.registry.current();
+        let schema = registry.model(&model)?;
         let field_access = scope.environment.field_access(&model).await?;
         scope.environment.enter_sudo();
         let labels = FieldLabels::load(&mut scope.environment, schema).await;
@@ -41,7 +42,8 @@ impl MetadataEndpoints {
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
         scope.ensure(&model, Operation::READ).await?;
-        let schema = state.registry.model(&model)?;
+        let registry = state.registry.current();
+        let schema = registry.model(&model)?;
         scope.environment.enter_sudo();
         let located = Self::locate(&mut scope, &model, &view_type).await;
         scope.environment.leave_sudo();

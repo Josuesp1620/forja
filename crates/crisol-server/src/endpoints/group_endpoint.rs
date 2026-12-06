@@ -24,7 +24,8 @@ impl GroupEndpoint {
         Json(request): Json<ReadGroupRequest>,
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        let schema = state.registry.model(&model)?;
+        let registry = state.registry.current();
+        let schema = registry.model(&model)?;
         let (field_name, granularity) = request
             .groupby
             .split_once(':')

@@ -198,6 +198,12 @@ impl Environment {
         }
     }
 
+    /// Continues the transaction with another registry: modules are being
+    /// installed or uninstalled (Odoo reloads its registry the same way).
+    pub fn set_registry(&mut self, registry: Arc<Registry>) {
+        self.registry = registry;
+    }
+
     pub fn registry(&self) -> &Arc<Registry> {
         &self.registry
     }

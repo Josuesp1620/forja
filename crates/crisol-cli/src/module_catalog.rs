@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::sync::Arc;
 
 use crisol_loader::{AddonsDirectory, DeclarativeModule, LoaderError};
 use crisol_module_base::BaseModule;
@@ -23,6 +24,18 @@ impl ModuleCatalog {
     pub fn modules(&self) -> Vec<&dyn Module> {
         let mut modules: Vec<&dyn Module> = vec![&BaseModule, &PeruLocalizationModule];
         modules.extend(self.declarative.iter().map(|module| module as &dyn Module));
+        modules
+    }
+
+    /// The same modules, owned, for a server that installs modules while it runs.
+    pub fn shared_modules(&self) -> Vec<Arc<dyn Module>> {
+        let mut modules: Vec<Arc<dyn Module>> =
+            vec![Arc::new(BaseModule), Arc::new(PeruLocalizationModule)];
+        modules.extend(
+            self.declarative
+                .iter()
+                .map(|module| Arc::new(module.clone()) as Arc<dyn Module>),
+        );
         modules
     }
 }

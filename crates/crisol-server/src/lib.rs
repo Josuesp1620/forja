@@ -8,6 +8,8 @@ mod crisol_server;
 mod endpoints;
 mod interface_groups;
 mod language_activation;
+mod module_operations;
+mod registry_handle;
 mod request_client;
 mod request_scope;
 mod requests;
@@ -18,5 +20,7 @@ mod session_cookie;
 
 pub use api_error::ApiError;
 pub use crisol_server::CrisolServer;
+pub use module_operations::ModuleOperations;
+pub use registry_handle::RegistryHandle;
 pub use server_messages::ServerMessages;
 pub use server_state::ServerState;

@@ -54,7 +54,8 @@ impl ImageEndpoint {
         headers: HeaderMap,
     ) -> Result<Response, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
-        let schema = state.registry.model(&model)?;
+        let registry = state.registry.current();
+        let schema = registry.model(&model)?;
         let requested = RecordFieldContent::field(schema, &field_name)?;
         if !matches!(requested.kind, FieldKind::Image { .. }) {
             return Err(ApiError::not_found(format!(

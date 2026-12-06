@@ -27,13 +27,13 @@ impl PermissionEndpoints {
         headers: HeaderMap,
     ) -> Result<Json<JsonValue>, ApiError> {
         let scope = RequestScope::open(&state, &headers).await?;
-        state.registry.model(&model)?;
+        let registry = state.registry.current();
+        registry.model(&model)?;
         let mut operations: Vec<JsonValue> = Operation::STANDARD
             .iter()
             .map(|operation| json!({ "name": operation, "method": false, "description": false }))
             .collect();
-        let mut named: Vec<JsonValue> = state
-            .registry
+        let mut named: Vec<JsonValue> = registry
             .methods_of(&model)
             .filter_map(|chain| {
                 let permission = chain.permission.as_deref()?;
@@ -55,7 +55,7 @@ impl PermissionEndpoints {
     ) -> Result<Json<JsonValue>, ApiError> {
         let mut scope = RequestScope::open(&state, &headers).await?;
         scope.ensure(Self::GRANT_MODEL, Operation::READ).await?;
-        state.registry.model(&request.model)?;
+        state.registry.current().model(&request.model)?;
         let explanation = PermissionExplainer::explain(
             &mut scope.environment,
             &state.permissions,
@@ -85,9 +85,9 @@ impl PermissionEndpoints {
         let user = UserContextLoader::load(environment, request.user_id).await;
         environment.leave_sudo();
         let policy = state.permissions.policy(environment, &user?).await?;
+        let registry = state.registry.current();
         let mut models: Vec<String> = if request.models.is_empty() {
-            state
-                .registry
+            registry
                 .models()
                 .map(|schema| schema.name.clone())
                 .collect()
@@ -97,14 +97,14 @@ impl PermissionEndpoints {
         models.sort();
         let mut summary = Vec::with_capacity(models.len());
         for model in models {
-            state.registry.model(&model)?;
+            registry.model(&model)?;
             let mut allowed = Vec::new();
             let mut limited = Vec::new();
             let mut operations: Vec<String> = Operation::STANDARD
                 .iter()
                 .map(|operation| (*operation).to_owned())
                 .collect();
-            operations.extend(state.registry.methods_of(&model).filter_map(|chain| {
+            operations.extend(registry.methods_of(&model).filter_map(|chain| {
                 Operation::from_permission(&model, chain.permission.as_deref()?).map(str::to_owned)
             }));
             for operation in operations {
@@ -151,7 +151,8 @@ impl PermissionEndpoints {
             .into_iter()
             .find(|grant| grant.id == grant_id)
             .ok_or_else(|| ApiError::not_found(format!("no active permission {grant_id}")))?;
-        let schema = state.registry.model(&grant.model)?;
+        let registry = state.registry.current();
+        let schema = registry.model(&grant.model)?;
         let operation = grant
             .operations
             .first()

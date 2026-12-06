@@ -41,10 +41,11 @@ impl LanguageActivation {
         if codes.is_empty() {
             return Ok(());
         }
+        let modules = environment.registry().module_order().to_vec();
         LanguageInstaller::load_terms(
             environment,
             &state.translations,
-            state.registry.module_order(),
+            &modules,
             codes,
             TranslationOverwrite::UpdatableRecords,
         )

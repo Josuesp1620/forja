@@ -24,7 +24,7 @@ impl SessionEndpoints {
         headers: HeaderMap,
         Json(request): Json<LoginRequest>,
     ) -> Result<Response, ApiError> {
-        let mut environment = Environment::begin(state.registry.clone(), &state.pool).await?;
+        let mut environment = Environment::begin(state.registry.current(), &state.pool).await?;
         let (token, user) =
             Authenticator::login(&mut environment, request.login.trim(), &request.password).await?;
         DeviceTracker::register(
@@ -49,7 +49,7 @@ impl SessionEndpoints {
         headers: HeaderMap,
     ) -> Result<Response, ApiError> {
         if let Some(token) = SessionCookie::read(&headers) {
-            let mut environment = Environment::begin(state.registry.clone(), &state.pool).await?;
+            let mut environment = Environment::begin(state.registry.current(), &state.pool).await?;
             Authenticator::logout(&mut environment, &token).await?;
             environment.commit().await?;
         }

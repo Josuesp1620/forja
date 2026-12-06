@@ -34,7 +34,8 @@ impl HistoryEndpoint {
             .ensure_operation(&model, Operation::READ, &[request.id])
             .await?;
         let field_access = scope.environment.field_access(&model).await?;
-        let schema = state.registry.model(&model)?;
+        let registry = state.registry.current();
+        let schema = registry.model(&model)?;
         let mut parameters = SqlParameters::new();
         let model_parameter =
             parameters.push_value(&FieldKind::Char, &Value::from(model.as_str()))?;
