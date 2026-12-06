@@ -114,10 +114,10 @@ export class RecordApi {
     await this.client.post<{ ok: boolean }>(`/models/${model}/unlink`, { ids });
   }
 
-  async call(model: string, method: string, ids: number[]): Promise<unknown> {
+  async call(model: string, method: string, ids: number[], methodArguments: object = {}): Promise<unknown> {
     const result = await this.client.post<{ result: unknown }>(`/models/${model}/call/${method}`, {
       ids,
-      arguments: {},
+      arguments: methodArguments,
     });
     return result.result;
   }

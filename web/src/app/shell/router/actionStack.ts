@@ -20,6 +20,12 @@ export class ActionStack {
     return [...stack, { path, activeId, resId: null }];
   }
 
+  /** Opens another action (or one of its records) from the screen on top, as a button of the settings does. */
+  withOpenedAction(stack: readonly ActionStackEntry[], path: string, resId: number | null): ActionStackEntry[] {
+    const opened: ActionStackEntry[] = [...stack, { path, activeId: null, resId: null }];
+    return resId === null ? opened : [...opened, { path, activeId: null, resId }];
+  }
+
   /** Shows another record (or a new one) in the form on top: pager, "New", a record just created. */
   withRecordReplaced<Entry extends ActionStackEntry>(stack: readonly Entry[], resId: RecordReference): Entry[] {
     const current = stack.at(-1);

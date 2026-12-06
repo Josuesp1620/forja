@@ -16,6 +16,19 @@ export class ActionResolver {
 
   readonly isPending = computed(() => this.actions.isPending());
 
+  byId(actionId: number): WindowAction | null {
+    return (this.actions.data() ?? []).find((action) => action.id === actionId) ?? null;
+  }
+
+  byXmlId(xmlId: string): WindowAction | null {
+    return (this.actions.data() ?? []).find((action) => action.xml_id === xmlId) ?? null;
+  }
+
+  /** The first action on a model, for the actions methods answer with a model and a record. */
+  byModel(model: string): WindowAction | null {
+    return (this.actions.data() ?? []).find((action) => action.model === model) ?? null;
+  }
+
   /** The stack with its actions; null when a path names no action the user may open. */
   resolve(stack: readonly ActionStackEntry[]): ResolvedStackEntry[] | null {
     const resolved: ResolvedStackEntry[] = [];

@@ -4,7 +4,7 @@ import { NotFoundPage } from '../notFound/notFoundPage';
 import { ListSkeleton } from '../../views/list/listSkeleton';
 import { FormView } from '../../views/form/formView';
 import type { LeaveConfirmation } from '../../views/form/unsavedChangesGuard';
-import { SettingsView } from '../../views/settings/settingsView';
+import { SettingsFormView } from '../../views/settings/settingsFormView';
 import { CollectionStateStore } from '../../views/controlPanel/collectionStateStore';
 import { PermissionScreen } from '../../views/permissions/permissionScreen';
 import { isClientViewType } from '../../core/api/types/clientViewType';
@@ -15,19 +15,19 @@ import { CrisolUrl } from '../../shell/router/crisolUrl';
 
 /**
  * Every URL under `/crisol/…`: the breadcrumb stack of the URL, its top entry shown as a list or kanban, a form or
- * the general settings, inside the app the action belongs to. Anything outside the grammar is not found.
+ * the settings of a form-only action, inside the app the action belongs to. Anything outside the grammar is not found.
  */
 @Component({
   selector: 'crisol-action-stack-page',
-  imports: [ActionPage, AppShell, FormView, ListSkeleton, NotFoundPage, PermissionScreen, SettingsView],
+  imports: [ActionPage, AppShell, FormView, ListSkeleton, NotFoundPage, PermissionScreen, SettingsFormView],
   template: `
-    @if (isSettings()) {
-      <crisol-app-shell [app]="menuStore.settingsApp()"><crisol-settings-view /></crisol-app-shell>
-    } @else if (trail(); as trail) {
+    @if (trail(); as trail) {
       <crisol-app-shell [app]="app()">
         @for (screen of [screenKey()]; track screen) {
           @if (trail.at(-1)?.resId === null) {
-            @if (clientView(); as view) {
+            @if (isSettings()) {
+              <crisol-settings-form-view [trail]="trail" />
+            } @else if (clientView(); as view) {
               <crisol-permission-screen [trail]="trail" [viewType]="view" />
             } @else {
               <crisol-action-page [trail]="trail" />
@@ -47,7 +47,7 @@ import { CrisolUrl } from '../../shell/router/crisolUrl';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ActionStackPage implements LeaveConfirmation {
-  protected readonly menuStore = inject(MenuStore);
+  private readonly menuStore = inject(MenuStore);
   protected readonly resolver = inject(ActionResolver);
   private readonly stateStore = inject(CollectionStateStore);
   private readonly crisolUrl = inject(CrisolUrl);
@@ -56,16 +56,8 @@ export class ActionStackPage implements LeaveConfirmation {
   readonly stack = input.required<string>();
 
   private readonly formView = viewChild(FormView);
+  private readonly settingsView = viewChild(SettingsFormView);
   protected readonly parsedStack = computed(() => this.crisolUrl.parseSegments(this.stack().split('/')));
-  protected readonly isSettings = computed(() => {
-    const stack = this.parsedStack();
-    return (
-      stack?.length === 1 &&
-      stack[0]?.path === MenuStore.settingsPath &&
-      stack[0].activeId === null &&
-      stack[0].resId === null
-    );
-  });
   protected readonly trail = computed(() => {
     const stack = this.parsedStack();
     return stack && stack.length > 0 ? this.resolver.resolve(stack) : null;
@@ -80,6 +72,11 @@ export class ActionStackPage implements LeaveConfirmation {
       }
     }
     return null;
+  });
+  /** An action that only has a form (Odoo's settings): the settings screen of its model. */
+  protected readonly isSettings = computed(() => {
+    const modes = this.trail()?.at(-1)?.action.view_modes ?? [];
+    return modes.length === 1 && modes[0] === 'form';
   });
   /** The screen the client draws for the top action, when its active view type is one. */
   protected readonly clientView = computed(() => {
@@ -97,6 +94,6 @@ export class ActionStackPage implements LeaveConfirmation {
   });
 
   canLeave(): Promise<boolean> {
-    return this.formView()?.canLeave() ?? Promise.resolve(true);
+    return (this.formView() ?? this.settingsView())?.canLeave() ?? Promise.resolve(true);
   }
 }

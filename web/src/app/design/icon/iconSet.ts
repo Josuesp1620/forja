@@ -64,6 +64,7 @@ export const uiIcons = {
   eye: LucideEye,
   ban: LucideBan,
   access_explain: LucideCircleQuestionMark,
+  help: LucideCircleQuestionMark,
   archive: LucideArchive,
   arrowRight: LucideArrowRight,
   bell: LucideBell,

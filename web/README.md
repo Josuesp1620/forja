@@ -27,7 +27,7 @@ src/
                  expressions (invisible/readonly/required), format, layout, preferences
     design/      presentational components without business logic (button, input, menu, tabs, toast…)
     shell/       app shell, navbar, systray, home launcher, command palette (Ctrl K), menu store
-    views/       control panel and search, list, kanban, form (nodes, widgets, statusbar), chatter, settings
+    views/       control panel and search, list, kanban, form (nodes, widgets, statusbar), chatter, settings form
     pages/       one component per route; actionStack renders every /crisol/… URL
 ```
 
@@ -42,7 +42,7 @@ The router works like Odoo 19's, under `/crisol` instead of `/odoo`. The menu is
 | An action's list or kanban                                                 | `/crisol/contacts`                                                        |
 | A record                                                                   | `/crisol/contacts/5`                                                      |
 | A new record                                                               | `/crisol/contacts/new`                                                    |
-| General settings                                                           | `/crisol/settings`                                                        |
+| General settings (an app of it)                                            | `/crisol/settings` (`/crisol/settings#general_settings`)                  |
 | Permission matrix, field matrix, explain (client views)                    | `/crisol/access-rights`, `/crisol/field-access`, `/crisol/access-explain` |
 | A record opened from another record (active id 5)                          | `/crisol/contacts/5/companies/3`                                          |
 | An action whose active id (6) is not the record before (5)                 | `/crisol/contacts/5/6/companies`                                          |
@@ -52,7 +52,7 @@ The router works like Odoo 19's, under `/crisol` instead of `/odoo`. The menu is
 - `shell/router/crisolUrl.ts` serializes and parses the stack (`ActionStackEntry`: `path`, `activeId`, `resId`). As in Odoo, a number or `new` after a path is that entry's record and a number before a path is its active id; `/crisol/contacts/5` is the stack `contacts` (list) → `contacts` record 5, and the list entry folds into the record's when serialized. Any other segment (`action-…`, `m-…`, model names, ids not next to a path) makes the URL not found.
 - `shell/router/actionStack.ts` builds the moves: open a record from a list (`withRecord`), pager and "New" in a form (`withRecordReplaced`), back to the previous breadcrumb (`parent`).
 - `shell/router/actionResolver.ts` finds each path among `GET /api/v1/actions`; an unknown path shows the not found page. The app (navbar) is the one whose menus open the deepest action of the stack, as Odoo deduces it from the action.
-- `settings` is the general settings client screen, Odoo's path for it; it is checked before window actions.
+- An action whose only view mode is `form` (Odoo's settings actions, `settings` among them) shows the settings form of its model; its URL anchor names the app shown.
 - Every state lives in the URL, so reload and the browser's back and forward buttons restore any screen.
 - An action opened from a record (`ActionStack.withAction`) whose `context` names `active_model_field` and `active_id_field` lists only the records pointing at it: `attachments` under a contact shows `res_model = res.partner` and `res_id = 5`, and its Upload button attaches the files to that contact.
 
@@ -66,7 +66,7 @@ The router works like Odoo 19's, under `/crisol` instead of `/odoo`. The menu is
 
 ## Menus and developer mode
 
-The navbar shows the menus of `GET /api/v1/menus` as the server sends them (`shell/menuStore.ts`): a leaf is a link, a submenu a dropdown with one section per nested submenu, and the Settings app starts with General Settings. The client hides nothing on its own: which menus a user sees is decided by their groups on the server. Developer mode (Settings ▸ Developer mode, kept in this browser by `core/preferences/developerModeStore.ts`) sends `X-Crisol-Debug: 1` with every request, so the menus and view elements of Technical Features (`base.group_no_one`) come back for internal users, as in Odoo 19's debug mode; the menu and view queries key on it, so switching it fetches them again. Without it the Settings navbar reads General Settings, Users & Companies and Currencies; with it, Translations and Technical are added, and Users & Companies lists Groups and Privileges.
+The navbar shows the menus of `GET /api/v1/menus` as the server sends them (`shell/menuStore.ts`): a leaf is a link, a submenu a dropdown with one section per nested submenu, and the Settings app starts with General Settings (its first menu, as in Odoo). The client hides nothing on its own: which menus a user sees is decided by their groups on the server. Developer mode (Settings ▸ General Settings ▸ Developer Tools, kept in this browser by `core/preferences/developerModeStore.ts`) sends `X-Crisol-Debug: 1` with every request, so the menus and view elements of Technical Features (`base.group_no_one`) come back for internal users, as in Odoo 19's debug mode; the menu and view queries key on it, so switching it fetches them again. Without it the Settings navbar reads General Settings and Users & Companies; with it, Translations and Technical are added, and Users & Companies lists Groups and Privileges. Currencies and their rates are in Contacts ▸ Configuration ▸ Localization until Invoicing exists.
 
 Actions whose view modes include `permission_matrix`, `field_matrix` or `access_explain` show those screens (`views/permissions/`), drawn by the client from the permission API (`docs/08-permissions.md`); the view switcher moves between them and the list. While "See as this user" is active, every request carries `X-Crisol-Simulate-User` (`core/session/simulationStore.ts`) and a banner offers the way back.
 
@@ -75,3 +75,7 @@ Form views are metadata driven: the edited values are one signal map keyed by fi
 Files and images go through `core/api/contentApi.ts` (multipart uploads) and `core/api/contentUrls.ts` (URLs of `docs/03-api.md`, "Files and images"). Image and binary widgets store a picked file with `POST /api/v1/content` and keep its checksum as the field value, saved with the record; `class="oe_avatar"` floats the image to the top right of the sheet. An image field in a list arch is the avatar of the first column, the first image field of a kanban arch the card's portrait, and the user menu shows the user's `image_128`; images load at 128 px with the checksum as cache key, and `crisol-avatar` falls back to initials. Saved forms show an Attachments smart button (`views/form/attachmentsButton.ts`).
 
 The search menu's Favorites are `ir.filters` records (`core/api/favoriteApi.ts`): saving the current search stores its facets' domain and grouping for the action, private or shared with every user, optionally as the default; the default favorite applies when the action opens with no search, and an applied favorite is a facet like the others (`views/controlPanel/collectionState.ts`).
+
+## Settings
+
+`views/settings/` draws Odoo's settings form (`js_class="base_settings"`, `docs/09-settings.md`): `settingsFormView.ts` loads the arch and fields of `res.config.settings`, creates the settings record from `default_get` and reads it back into a `FormContext`, so settings reuse the form's field widgets. `settingsArch.ts` finds the `<app>` sections and decides what the search matches; `settingsNode.ts` renders an app recursively (`settingsBlock.ts` for `<block>`, `searchableSetting.ts` for `<setting>` with its header checkbox, `highlightText.ts` for every text, `developerToolsWidget.ts` and `editionWidget.ts` for Odoo's two widgets). Save confirms the module changes `module_changes` lists (`moduleChangesDialog.ts`), writes the changes, calls `execute` and reloads the page when modules changed; leaving with unsaved changes asks first. Buttons open the action they name (`type="action"`, by id) or the action their method answers (`type="object"`). The UI language follows the user's language.

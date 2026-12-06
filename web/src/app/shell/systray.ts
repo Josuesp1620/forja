@@ -10,6 +10,7 @@ import { MenuItem } from '../design/menu/menuItem';
 import { MenuPanel } from '../design/menu/menuPanel';
 import { MenuSeparator } from '../design/menu/menuSeparator';
 import { MenuStore } from './menuStore';
+import { ActionResolver } from './router/actionResolver';
 
 @Component({
   selector: 'crisol-systray',
@@ -51,12 +52,18 @@ import { MenuStore } from './menuStore';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Systray {
+  static readonly settingsAction = 'base.action_general_configuration';
   protected readonly sessionStore = inject(SessionStore);
   private readonly contentUrls = inject(ContentUrls);
   private readonly menuStore = inject(MenuStore);
+  private readonly actionResolver = inject(ActionResolver);
   private readonly router = inject(Router);
 
-  protected readonly settingsUrl = computed(() => (this.menuStore.settingsApp() ? this.menuStore.settingsUrl() : null));
+  /** General Settings, for administrators: the settings action when they may open it. */
+  protected readonly settingsUrl = computed(() => {
+    const settings = this.actionResolver.byXmlId(Systray.settingsAction);
+    return settings ? this.menuStore.actionUrl(settings) : null;
+  });
 
   /** The user's picture: the image of their contact, an initial avatar when it has none. */
   protected avatarUrl(userId: number): string {

@@ -1,0 +1,158 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import type { ArchNode } from '../../core/api/types/viewArch';
+import { evaluateModifier } from '../../core/expressions/expressionEvaluator';
+import { FieldFormatter } from '../../core/format/fieldFormatter';
+import { Button } from '../../design/button/button';
+import { Icon } from '../../design/icon/icon';
+import { FormContext } from '../form/formContext';
+import { FieldNode } from '../form/nodes/fieldNode';
+import { isArchElement } from '../shared/archQueries';
+import { DeveloperToolsWidget } from './developerToolsWidget';
+import { EditionWidget } from './editionWidget';
+import { HighlightText } from './highlightText';
+import { SearchableSetting } from './searchableSetting';
+import { SettingsBlock } from './settingsBlock';
+import { SettingsContext } from './settingsContext';
+
+/**
+ * Renders one node of a settings app and recurses: blocks, settings, fields (read-only ones as text, like the
+ * counts of General Settings), action and object buttons, the settings widgets, and plain markup whose texts the
+ * search highlights.
+ */
+@Component({
+  selector: 'crisol-settings-node',
+  imports: [
+    Button,
+    DeveloperToolsWidget,
+    EditionWidget,
+    FieldNode,
+    HighlightText,
+    Icon,
+    SearchableSetting,
+    SettingsBlock,
+  ],
+  template: `
+    @if (element(); as current) {
+      @if (!invisible()) {
+        @switch (current.tag) {
+          @case ('block') {
+            <crisol-settings-block [node]="current" [childTemplate]="childTemplate" />
+          }
+          @case ('setting') {
+            <crisol-searchable-setting [node]="current" [childTemplate]="childTemplate" [revealed]="revealed()" />
+          }
+          @case ('field') {
+            @if (!isReadonly()) {
+              <crisol-field-node [node]="current" />
+            } @else if (readonlyText(); as text) {
+              <span class="whitespace-pre-line" [class]="textClasses()">{{ text }}</span>
+            }
+          }
+          @case ('button') {
+            @if (isLink()) {
+              <button
+                type="button"
+                class="inline-flex items-center gap-1.5 font-medium text-accent hover:underline disabled:opacity-50"
+                [disabled]="form.busy()"
+                (click)="run()"
+              >
+                <crisol-icon name="arrowRight" [size]="15" /><crisol-highlight-text [text]="label()" />
+              </button>
+            } @else {
+              <button crisol-button type="button" [disabled]="form.busy()" (click)="run()">
+                <crisol-highlight-text [text]="label()" />
+              </button>
+            }
+          }
+          @case ('widget') {
+            @switch (current.attrs['name']) {
+              @case ('res_config_dev_tool') {
+                <crisol-developer-tools-widget />
+              }
+              @case ('res_config_edition') {
+                <crisol-edition-widget />
+              }
+            }
+          }
+          @case ('br') {
+            <br />
+          }
+          @case ('span') {
+            <span class="mx-1">
+              @for (child of current.children; track $index) {
+                <crisol-settings-node [node]="child" />
+              }
+            </span>
+          }
+          @default {
+            <div [class]="current.tag === 'div' ? 'block' : 'contents'">
+              @for (child of current.children; track $index) {
+                <crisol-settings-node [node]="child" [revealed]="revealed()" />
+              }
+            </div>
+          }
+        }
+      }
+    } @else if (text().trim()) {
+      <crisol-highlight-text [text]="text()" />
+    }
+
+    <ng-template #childTemplate let-element let-revealed="revealed">
+      <crisol-settings-node [node]="element" [revealed]="revealed ?? false" />
+    </ng-template>
+  `,
+  host: { class: 'contents' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SettingsNode {
+  protected readonly form = inject(FormContext);
+  private readonly context = inject(SettingsContext);
+  private readonly formatter = inject(FieldFormatter);
+  readonly node = input.required<ArchNode>();
+  /** Inside a block found by its title: its settings show whatever the search. */
+  readonly revealed = input(false);
+
+  protected readonly element = computed(() => {
+    const node = this.node();
+    return isArchElement(node) ? node : null;
+  });
+  protected readonly text = computed(() => {
+    const node = this.node();
+    return isArchElement(node) ? '' : node.text;
+  });
+  protected readonly invisible = computed(() =>
+    evaluateModifier(this.element()?.attrs['invisible'], this.form.state.values()),
+  );
+  private readonly field = computed(() => this.form.fields()[this.element()?.attrs['name'] ?? '']);
+  protected readonly isReadonly = computed(() => Boolean(this.field()?.readonly));
+  /** Read-only fields show their value as text; empty ones show nothing. */
+  protected readonly readonlyText = computed(() => {
+    const field = this.field();
+    if (!field?.readonly) {
+      return null;
+    }
+    return this.formatter.format(this.form.state.values()[this.element()?.attrs['name'] ?? ''], field) || null;
+  });
+  /** Odoo's `fw-bold` and `text-muted` on read-only fields. */
+  protected readonly textClasses = computed(() => {
+    const classes = (this.element()?.attrs['class'] ?? '').split(/\s+/);
+    return [classes.includes('fw-bold') ? 'font-semibold' : '', classes.includes('text-muted') ? 'text-muted' : '']
+      .filter(Boolean)
+      .join(' ');
+  });
+  protected readonly label = computed(() => this.element()?.attrs['string'] ?? this.element()?.attrs['name'] ?? '');
+  protected readonly isLink = computed(() => {
+    const classes = this.element()?.attrs['class'] ?? '';
+    return /\b(btn-link|oe_link)\b/.test(classes);
+  });
+
+  protected run(): void {
+    const element = this.element();
+    const name = element?.attrs['name'] ?? '';
+    if (element?.attrs['type'] === 'action' && /^\d+$/.test(name)) {
+      void this.context.openAction(Number(name));
+    } else if (element?.attrs['type'] === 'object' && name) {
+      void this.context.runObject(name);
+    }
+  }
+}
