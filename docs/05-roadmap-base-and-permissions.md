@@ -64,10 +64,11 @@ Approvals, conditions, delegations, validity windows, teams and shared records w
 
 ## Phase 2.4 · Base models and screens
 
-- [ ] Contacts: full `res.partner` (address, type, function, tags, industry, language, website, notes, bank accounts, commercial partner), `res.partner.category`, `res.partner.industry`, `res.bank`, `res.partner.bank`.
-- [ ] Users through delegation, devices and sessions, API keys, login log.
-- [ ] Company through delegation, logo, address, bank accounts, report layout fields.
-- [ ] Technical: full `ir.sequence` (date ranges, interpolation), `ir.ui.menu`, `ir.actions.act_window`, `ir.ui.view` (mode, active), `ir.config_parameter`, `ir.filters` (favorites), `ir.default`, `ir.module.module` metadata, `ir.model.data` noupdate, `ir.model` and `ir.model.fields` reflection.
+- [x] Contacts: full `res.partner` (address, type, function, tags, industry, language, website, notes, bank accounts, commercial partner), `res.partner.category`, `res.partner.industry`, `res.bank`, `res.partner.bank`.
+- [x] Users through delegation, devices and sessions (`res.device`, `res.device.log`), API keys (`res.users.apikeys`, Bearer authentication), login log (`res.users.log`).
+- [x] Company through delegation, logo, address, bank accounts, branches, report layout fields.
+- [x] Technical: full `ir.sequence` (date ranges, interpolation), `ir.ui.menu`, `ir.actions.act_window`, `ir.ui.view` (mode, active), `ir.filters` (favorites), `ir.module.module` metadata, `ir.model.data` noupdate, `ir.model` and `ir.model.fields` reflection, with their screens.
+- [ ] Technical: `ir.config_parameter`, `ir.default`.
 - [ ] Settings mechanism (`res.config.settings` backed by parameters) with sections per module.
 - [ ] Views, menus and Spanish translations matching Odoo 19 Contacts and Settings.
 

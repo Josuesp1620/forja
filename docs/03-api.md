@@ -28,6 +28,10 @@ Constraint messages that modules declare as code terms come in the user's langua
 
 `POST /api/v1/session/logout` → 204, cookie cleared.
 
+Each login is written to `res.users.log` and the user's `login_date`, and registers a device (`res.device`, with its `res.device.log`): platform, browser, computer or mobile, and the address a reverse proxy forwards (`X-Forwarded-For`, else `X-Real-IP`). Requests refresh it at most once an hour, or when the address changes. Calling `revoke` on a device (`/api/v1/models/res.device/call/revoke`, the user's own devices, every one for administrators) deletes its session.
+
+Programs log in with an API key instead of the cookie: `Authorization: Bearer <key>`. A key is generated for the current user with `POST /api/v1/models/res.users.apikeys/call/generate` `{ "ids": [], "arguments": { "name": "Reports", "expiration_date": "2027-01-01T00:00:00Z" } }` → `{ "result": { "key": "…" } }`; it is shown only then, the database keeps its SHA-256. A key works until its `expiration_date` (none: never expires) when its `scope` is empty or `rpc`; deleting the `res.users.apikeys` record revokes it.
+
 `GET /api/v1/session` → session info:
 
 ```json
@@ -57,7 +61,7 @@ A menu shows when it has no `group_ids` or the user has one of them, and its act
 
 `GET /api/v1/actions` → every window action the user may open (its model is readable), in a menu or not, with the same fields as the menu's `action`, ordered by id. The web client resolves the paths of its URLs with it.
 
-- `path` is the readable segment of the web client URL (`/crisol/contacts`), Odoo's `ir.actions.act_window.path`. Every window action has one: it is required and unique, matches `[a-z][a-z0-9_-]*`, may not be `new` and may not start with `m-` or `action-` (Odoo's reserved prefixes). The shipped ones follow Odoo 19's names: `contacts`, `companies`, `users`, `groups`, `privileges`, `access-rights`, `restrictions`, `field-access`, `access-explain`, `permission-history`, `currencies`, `currency-rates`, `countries`, `country-states`, `country-groups`, `languages`, `sequences`, `audit-log`, `apps`.
+- `path` is the readable segment of the web client URL (`/crisol/contacts`), Odoo's `ir.actions.act_window.path`. Every window action has one: it is required and unique, matches `[a-z][a-z0-9_-]*`, may not be `new` and may not start with `m-` or `action-` (Odoo's reserved prefixes). The shipped ones follow Odoo 19's names: `contacts`, `companies`, `users`, `groups`, `privileges`, `access-rights`, `restrictions`, `field-access`, `access-explain`, `permission-history`, `currencies`, `currency-rates`, `countries`, `country-states`, `country-groups`, `languages`, `sequences`, `audit-log`, `apps`, `user-device`; where Odoo 19 has none they are readable names: `contact-tags`, `industries`, `banks`, `bank-accounts`, `menu-items`, `window-actions`, `views`, `user-filters`, `models`, `fields`, `fields-selection`, `external-identifiers`.
 - `xml_id` is the action's external identifier (`module.name`), `false` for actions created through the API.
 
 ## Model metadata
