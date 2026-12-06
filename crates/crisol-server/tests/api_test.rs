@@ -1140,9 +1140,11 @@ async fn settings_menus_of_technical_features_need_developer_mode() {
         "Ajustes",
         "Usuarios y compañías",
         "Usuarios",
+        "Ajustes generales",
+        "Contactos",
         "Monedas",
         "Aplicaciones",
-        "Módulos",
+        "Aplicaciones principales",
     ] {
         assert!(
             names.contains(&expected.to_owned()),

@@ -32,7 +32,7 @@ msgstr "Tasa de cambio"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_currency_rates
-#: model:ir.ui.menu,name:base.menu_currency_rates
+#: model:ir.ui.menu,name:base.menu_action_currency_rate
 #: model_terms:ir.ui.view,arch_db:base.view_currency_rate_list
 msgid "Currency Rates"
 msgstr "Tasas de cambio"

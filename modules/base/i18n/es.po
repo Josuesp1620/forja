@@ -33,6 +33,30 @@ msgid "'new' is reserved, and can not be used as path."
 msgstr "'new' está reservado y no se puede usar como ruta."
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid ""
+"<span class=\"o_form_label\" invisible=\"active_user_count &gt; 1\">Active "
+"User</span><span class=\"o_form_label\" invisible=\"active_user_count &lt;= "
+"1\">Active Users</span><br/>"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid ""
+"<span class=\"o_form_label\" invisible=\"company_count &gt; "
+"1\">Company</span><span class=\"o_form_label\" invisible=\"company_count "
+"&lt;= 1\">Companies</span><br/>"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid ""
+"<span class=\"o_form_label\" invisible=\"language_count &gt; "
+"1\">Language</span><span class=\"o_form_label\" invisible=\"language_count "
+"&lt;= 1\">Languages</span>"
+msgstr ""
+
+#. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_A
 msgid "A - AGRICULTURE, FORESTRY AND FISHING"
 msgstr "A - AGRICULTURA, GANADERÍA, SILVICULTURA Y PESCA"
@@ -54,9 +78,20 @@ msgstr ""
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__api_key_ids
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 msgid "API Keys"
 msgstr "Claves API"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_apikeys_admin
+msgid "API Keys Listing"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid "API Keys allow your users to access Crisol with external tools."
+msgstr ""
 
 #. module: base
 #: model:crisol.grant,name:base.grant_api_key_system
@@ -87,6 +122,11 @@ msgstr "Abiyán"
 #: model:res.country.state,name:base.state_ge_ab
 msgid "Abkhazia"
 msgstr "Abjasia"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid "About"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_it_65
@@ -125,7 +165,7 @@ msgstr "Grupos de acceso"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_access
-#: model:ir.ui.menu,name:base.menu_access
+#: model:ir.ui.menu,name:base.menu_ir_access_act
 #: model:res.groups,name:base.group_erp_manager
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 msgid "Access Rights"
@@ -270,6 +310,12 @@ msgstr "Región Adamawa"
 #: model:res.country.state,name:base.state_tr_01
 msgid "Adana"
 msgstr "Provincia de Adana"
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_view_base_language_install
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid "Add Languages"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_et_aa
@@ -1192,6 +1238,7 @@ msgid "Applied when the action opens"
 msgstr "Se aplica al abrir la acción"
 
 #. module: base
+#: model:ir.ui.menu,name:base.menu_apps
 #: model:ir.ui.menu,name:base.menu_management
 #: model_terms:ir.ui.view,arch_db:base.module_tree
 #: model_terms:ir.ui.view,arch_db:base.view_module_filter
@@ -3444,6 +3491,13 @@ msgid "Buzău"
 msgstr ""
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid ""
+"By default, new users get highest access rights for all installed apps. If "
+"unchecked, new users will only have basic employee access."
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_vn_43
 msgid "Bà Rịa–Vũng Tàu"
 msgstr "Bà Rịa-Vũng Tàu"
@@ -4897,7 +4951,8 @@ msgstr ""
 #: model:ir.actions.act_window,name:base.action_companies
 #: model:ir.model,name:base.model_res_company
 #: model:ir.model.fields,field_description:base.field_res_users__company_ids
-#: model:ir.ui.menu,name:base.menu_companies
+#: model:ir.ui.menu,name:base.menu_action_res_company_form
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 #: model_terms:ir.ui.view,arch_db:base.view_company_list
 #: model_terms:ir.ui.view,arch_db:base.view_partner_search
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
@@ -4921,12 +4976,15 @@ msgstr "Compañías cuyos registros puede ver el usuario"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_attachment__company_id
+#: model:ir.model.fields,field_description:base.field_ir_default__company_id
 #: model:ir.model.fields,field_description:base.field_ir_sequence__company_id
 #: model:ir.model.fields,field_description:base.field_res_company__company_id
+#: model:ir.model.fields,field_description:base.field_res_config_settings__company_id
 #: model:ir.model.fields,field_description:base.field_res_currency_rate__company_id
 #: model:ir.model.fields,field_description:base.field_res_partner__company_id
 #: model:ir.model.fields,field_description:base.field_res_partner_bank__company_id
 #: model:ir.model.fields,field_description:base.field_res_users__company_id
+#: model_terms:ir.ui.view,arch_db:base.ir_default_search_view
 #: model_terms:ir.ui.view,arch_db:base.view_attachment_search
 #: model_terms:ir.ui.view,arch_db:base.view_company_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -4949,12 +5007,18 @@ msgid "Company ID"
 msgstr "ID de la compañía"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_config_settings__company_informations
+msgid "Company Informations"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__logo
 msgid "Company Logo"
 msgstr "Logo de la empresa"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__company_name
+#: model:ir.model.fields,field_description:base.field_res_config_settings__company_name
 #: model:ir.model.fields,field_description:base.field_res_partner__company_name
 #: model:ir.model.fields,field_description:base.field_res_users__company_name
 msgid "Company Name"
@@ -5045,7 +5109,17 @@ msgid "Concepción"
 msgstr ""
 
 #. module: base
-#: model:ir.ui.menu,name:base.menu_contacts_configuration
+#: model:ir.model.fields,field_description:base.field_ir_default__condition
+msgid "Condition"
+msgstr ""
+
+#. module: base
+#: model:ir.model,name:base.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: base
+#: model:ir.ui.menu,name:base.res_partner_menu_config
 msgid "Configuration"
 msgstr "Configuración"
 
@@ -5141,7 +5215,7 @@ msgstr "Etiquetas de contacto para usuarios"
 #. module: base
 #: model:ir.actions.act_window,name:base.action_partners
 #: model:ir.ui.menu,name:base.menu_contacts
-#: model:ir.ui.menu,name:base.menu_contacts_root
+#: model:ir.ui.menu,name:base.res_partner_menu_contacts
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
 #: model_terms:ir.ui.view,arch_db:base.view_partner_list
 msgid "Contacts"
@@ -5251,7 +5325,7 @@ msgstr "Provincia de Cotopaxi"
 #. module: base
 #: model:ir.actions.act_window,name:base.action_countries
 #: model:ir.model.fields,field_description:base.field_res_country_group__country_ids
-#: model:ir.ui.menu,name:base.menu_countries
+#: model:ir.ui.menu,name:base.menu_country_partner
 #: model_terms:ir.ui.view,arch_db:base.view_country_group_form
 #: model_terms:ir.ui.view,arch_db:base.view_country_list
 msgid "Countries"
@@ -5302,7 +5376,7 @@ msgstr "Código del país"
 #. module: base
 #: model:ir.actions.act_window,name:base.action_country_groups
 #: model:ir.model,name:base.model_res_country_group
-#: model:ir.ui.menu,name:base.menu_country_groups
+#: model:ir.ui.menu,name:base.menu_country_group
 #: model_terms:ir.ui.view,arch_db:base.view_country_group_form
 #: model_terms:ir.ui.view,arch_db:base.view_country_group_list
 msgid "Country Group"
@@ -5395,6 +5469,8 @@ msgstr "Creado"
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_uid
+#: model:ir.model.fields,field_description:base.field_ir_config_parameter__create_uid
+#: model:ir.model.fields,field_description:base.field_ir_default__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_filters__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__create_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_data__create_uid
@@ -5409,6 +5485,7 @@ msgstr "Creado"
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__create_uid
 #: model:ir.model.fields,field_description:base.field_res_bank__create_uid
 #: model:ir.model.fields,field_description:base.field_res_company__create_uid
+#: model:ir.model.fields,field_description:base.field_res_config_settings__create_uid
 #: model:ir.model.fields,field_description:base.field_res_country__create_uid
 #: model:ir.model.fields,field_description:base.field_res_country_group__create_uid
 #: model:ir.model.fields,field_description:base.field_res_country_state__create_uid
@@ -5437,6 +5514,8 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__create_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__create_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__create_date
+#: model:ir.model.fields,field_description:base.field_ir_config_parameter__create_date
+#: model:ir.model.fields,field_description:base.field_ir_default__create_date
 #: model:ir.model.fields,field_description:base.field_ir_filters__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model__create_date
 #: model:ir.model.fields,field_description:base.field_ir_model_data__create_date
@@ -5451,6 +5530,7 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__create_date
 #: model:ir.model.fields,field_description:base.field_res_bank__create_date
 #: model:ir.model.fields,field_description:base.field_res_company__create_date
+#: model:ir.model.fields,field_description:base.field_res_config_settings__create_date
 #: model:ir.model.fields,field_description:base.field_res_country__create_date
 #: model:ir.model.fields,field_description:base.field_res_country_group__create_date
 #: model:ir.model.fields,field_description:base.field_res_country_state__create_date
@@ -5573,8 +5653,7 @@ msgstr "Curazao"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_currencies
-#: model:ir.ui.menu,name:base.menu_currencies
-#: model:ir.ui.menu,name:base.menu_currency_configuration
+#: model:ir.ui.menu,name:base.menu_action_currency_form
 #: model_terms:ir.ui.view,arch_db:base.view_currency_list
 msgid "Currencies"
 msgstr "Monedas"
@@ -5609,7 +5688,7 @@ msgstr "Tipo de cambio"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_currency_rates
-#: model:ir.ui.menu,name:base.menu_currency_rates
+#: model:ir.ui.menu,name:base.menu_action_currency_rate
 #: model_terms:ir.ui.view,arch_db:base.view_currency_rate_list
 msgid "Currency Rates"
 msgstr "Tipos de cambio"
@@ -5982,6 +6061,11 @@ msgid "Decimal places"
 msgstr "Decimales"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid "Default Access Rights"
+msgstr ""
+
+#. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 msgid "Default Company"
 msgstr "Compañía predeterminada"
@@ -5992,9 +6076,29 @@ msgid "Default Filter"
 msgstr "Filtro predeterminado"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_default__json_value
+msgid "Default Value (JSON format)"
+msgstr ""
+
+#. module: base
+#: model:ir.model,name:base.model_ir_default
+msgid "Default Values"
+msgstr ""
+
+#. module: base
+#: model:res.groups,name:base.default_user_group
+msgid "Default access for new users"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_ir_model__order
 msgid "Default order of its records"
 msgstr "Orden por defecto de sus registros"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_default_system
+msgid "Default values for administrators"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_ps_deb
@@ -7255,7 +7359,7 @@ msgstr "Estado federal"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_country_states
-#: model:ir.ui.menu,name:base.menu_country_states
+#: model:ir.ui.menu,name:base.menu_country_state_partner
 msgid "Fed. States"
 msgstr "Estados federales"
 
@@ -7306,6 +7410,7 @@ msgstr "Provincia de Fianarantsoa"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__field
+#: model:ir.model.fields,field_description:base.field_ir_default__field_id
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__field_id
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_search
 #: model_terms:ir.ui.view,arch_db:base.view_model_fields_selection_search
@@ -7964,6 +8069,8 @@ msgid "General Information"
 msgstr "Información general"
 
 #. module: base
+#: model:ir.ui.menu,name:base.menu_config
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 #: model_terms:ir.ui.view,arch_db:base.view_window_action_form
 msgid "General Settings"
 msgstr "Ajustes generales"
@@ -8432,7 +8539,7 @@ msgstr "Grupo al que se aplica el permiso"
 #: model:ir.model.fields,field_description:base.field_ir_ui_menu__group_ids
 #: model:ir.model.fields,field_description:base.field_res_groups_privilege__group_ids
 #: model:ir.model.fields,field_description:base.field_res_users__group_ids
-#: model:ir.ui.menu,name:base.menu_groups
+#: model:ir.ui.menu,name:base.menu_action_res_groups
 #: model_terms:ir.ui.view,arch_db:base.view_groups_list
 #: model_terms:ir.ui.view,arch_db:base.view_privilege_form
 msgid "Groups"
@@ -9388,6 +9495,8 @@ msgstr "I - HOSTELERÍA"
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__id
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__id
 #: model:ir.model.fields,field_description:base.field_ir_attachment__id
+#: model:ir.model.fields,field_description:base.field_ir_config_parameter__id
+#: model:ir.model.fields,field_description:base.field_ir_default__id
 #: model:ir.model.fields,field_description:base.field_ir_filters__id
 #: model:ir.model.fields,field_description:base.field_ir_model__id
 #: model:ir.model.fields,field_description:base.field_ir_model_data__id
@@ -9402,6 +9511,7 @@ msgstr "I - HOSTELERÍA"
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__id
 #: model:ir.model.fields,field_description:base.field_res_bank__id
 #: model:ir.model.fields,field_description:base.field_res_company__id
+#: model:ir.model.fields,field_description:base.field_res_config_settings__id
 #: model:ir.model.fields,field_description:base.field_res_country__id
 #: model:ir.model.fields,field_description:base.field_res_country_group__id
 #: model:ir.model.fields,field_description:base.field_res_country_state__id
@@ -9571,6 +9681,21 @@ msgid ""
 "If True, the session file corresponding to this device no longer exists on "
 "the filesystem."
 msgstr "Si es verdadero, la sesión de este dispositivo ya no existe."
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_default__company_id
+msgid "If set, action binding only applies for this company"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_default__user_id
+msgid "If set, action binding only applies for this user."
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,help:base.field_ir_default__condition
+msgid "If set, applies the default upon condition."
+msgstr ""
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_ui_view__active
@@ -11090,7 +11215,9 @@ msgid "Kerċem"
 msgstr ""
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_config_parameter__key
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__key
+#: model_terms:ir.ui.view,arch_db:base.view_ir_config_search
 msgid "Key"
 msgstr "Clave"
 
@@ -12079,7 +12206,8 @@ msgstr "Idioma"
 #. module: base
 #: model:ir.actions.act_window,name:base.action_languages
 #: model:ir.model,name:base.model_res_lang
-#: model:ir.ui.menu,name:base.menu_languages
+#: model:ir.ui.menu,name:base.menu_res_lang_act_window
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 #: model_terms:ir.ui.view,arch_db:base.view_lang_form
 #: model_terms:ir.ui.view,arch_db:base.view_lang_list
 msgid "Languages"
@@ -12169,6 +12297,8 @@ msgstr "Último día del rango"
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_uid
+#: model:ir.model.fields,field_description:base.field_ir_config_parameter__write_uid
+#: model:ir.model.fields,field_description:base.field_ir_default__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_filters__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model__write_uid
 #: model:ir.model.fields,field_description:base.field_ir_model_data__write_uid
@@ -12183,6 +12313,7 @@ msgstr "Último día del rango"
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__write_uid
 #: model:ir.model.fields,field_description:base.field_res_bank__write_uid
 #: model:ir.model.fields,field_description:base.field_res_company__write_uid
+#: model:ir.model.fields,field_description:base.field_res_config_settings__write_uid
 #: model:ir.model.fields,field_description:base.field_res_country__write_uid
 #: model:ir.model.fields,field_description:base.field_res_country_group__write_uid
 #: model:ir.model.fields,field_description:base.field_res_country_state__write_uid
@@ -12211,6 +12342,8 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_crisol_permission_state__write_date
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window__write_date
 #: model:ir.model.fields,field_description:base.field_ir_attachment__write_date
+#: model:ir.model.fields,field_description:base.field_ir_config_parameter__write_date
+#: model:ir.model.fields,field_description:base.field_ir_default__write_date
 #: model:ir.model.fields,field_description:base.field_ir_filters__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model__write_date
 #: model:ir.model.fields,field_description:base.field_ir_model_data__write_date
@@ -12225,6 +12358,7 @@ msgstr "Actualizado por"
 #: model:ir.model.fields,field_description:base.field_ir_ui_view__write_date
 #: model:ir.model.fields,field_description:base.field_res_bank__write_date
 #: model:ir.model.fields,field_description:base.field_res_company__write_date
+#: model:ir.model.fields,field_description:base.field_res_config_settings__write_date
 #: model:ir.model.fields,field_description:base.field_res_country__write_date
 #: model:ir.model.fields,field_description:base.field_res_country_group__write_date
 #: model:ir.model.fields,field_description:base.field_res_country_state__write_date
@@ -13183,6 +13317,11 @@ msgid "Maidan Wardak"
 msgstr "Provincia de Vardak"
 
 #. module: base
+#: model:ir.ui.menu,name:base.menu_module_tree
+msgid "Main Apps"
+msgstr "Aplicaciones principales"
+
+#. module: base
 #: model:ir.model.fields,field_description:base.field_ir_sequence_date_range__sequence_id
 msgid "Main Sequence"
 msgstr "Secuencia principal"
@@ -13380,6 +13519,26 @@ msgstr "Mamou"
 #: model:res.country.state,name:base.state_ec_m
 msgid "Manabí"
 msgstr "Provincia de Manabí"
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid "Manage API Keys"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid "Manage Companies"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid "Manage Languages"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid "Manage Users"
+msgstr ""
 
 #. module: base
 #: model:ir.actions.act_window,help:base.grant_menu_access
@@ -14364,7 +14523,6 @@ msgstr ""
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_modules
-#: model:ir.ui.menu,name:base.menu_modules
 msgid "Modules"
 msgstr "Módulos"
 
@@ -16304,6 +16462,21 @@ msgid "Number every date range apart, a year by default"
 msgstr "Numerar cada rango de fechas por separado, un año por defecto"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_res_config_settings__active_user_count
+msgid "Number of Active Users"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_config_settings__company_count
+msgid "Number of Companies"
+msgstr ""
+
+#. module: base
+#: model:ir.model.fields,field_description:base.field_res_config_settings__language_count
+msgid "Number of Languages"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields,help:base.field_res_partner_bank__acc_number
 msgid "Number of the account, as the bank writes it"
 msgstr "Número de la cuenta, tal como lo escribe el banco"
@@ -17158,6 +17331,11 @@ msgid "Paramaribo"
 msgstr ""
 
 #. module: base
+#: model:ir.ui.menu,name:base.menu_ir_property
+msgid "Parameters"
+msgstr "Parámetros"
+
+#. module: base
 #: model:res.country.state,name:base.state_br_pr
 msgid "Paraná"
 msgstr ""
@@ -17419,6 +17597,7 @@ msgid "Permission state"
 msgstr "Estado de permisos"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 #: model_terms:ir.ui.view,arch_db:base.view_grant_list
 msgid "Permissions"
 msgstr "Permisos"
@@ -18070,7 +18249,7 @@ msgstr "Privilegio"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_privileges
-#: model:ir.ui.menu,name:base.menu_privileges
+#: model:ir.ui.menu,name:base.menu_action_res_groups_privilege
 #: model_terms:ir.ui.view,arch_db:base.view_privilege_list
 msgid "Privileges"
 msgstr "Privilegios"
@@ -20271,7 +20450,7 @@ msgstr "Secuencia a la que pertenece el rango"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_sequences
-#: model:ir.ui.menu,name:base.menu_sequences
+#: model:ir.ui.menu,name:base.menu_ir_sequence_form
 #: model_terms:ir.ui.view,arch_db:base.sequence_view
 #: model_terms:ir.ui.view,arch_db:base.view_sequence_date_range_list
 #: model_terms:ir.ui.view,arch_db:base.view_sequence_list
@@ -20341,10 +20520,22 @@ msgid "Set NULL"
 msgstr "Establecer NULL"
 
 #. module: base
-#: model:ir.ui.menu,name:base.menu_settings_root
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid "Set custom access rights for new users"
+msgstr ""
+
+#. module: base
+#: model:ir.actions.act_window,name:base.action_general_configuration
+#: model:ir.ui.menu,name:base.menu_administration
 #: model:res.groups,name:base.group_system
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form
 msgid "Settings"
 msgstr "Ajustes"
+
+#. module: base
+#: model:crisol.grant,name:base.grant_config_settings_system
+msgid "Settings for administrators"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_pt_15
@@ -21586,6 +21777,13 @@ msgid "Street2"
 msgstr "Calle 2"
 
 #. module: base
+#: model:ir.model.fields,help:base.field_ir_config_parameter__value
+msgid ""
+"Stringified Python variable value. Supported types: str, bool, int, float. "
+"Blank means undefined."
+msgstr ""
+
+#. module: base
 #: model:res.country.state,name:base.state_mk_312
 msgid "Struga"
 msgstr "Municipalidad de Struga"
@@ -21925,6 +22123,29 @@ msgstr "libra siria"
 #: model:res.currency,currency_unit_label:base.currency_syp
 msgid "Syrian pounds"
 msgstr "Libras sirias"
+
+#. module: base
+#: model:ir.model,name:base.model_ir_config_parameter
+msgid "System Parameter"
+msgstr ""
+
+#. module: base
+#: model:ir.actions.act_window,name:base.ir_config_list_action
+#: model:ir.ui.menu,name:base.ir_config_menu
+#: model_terms:ir.ui.view,arch_db:base.view_ir_config_form
+#: model_terms:ir.ui.view,arch_db:base.view_ir_config_list
+msgid "System Parameters"
+msgstr ""
+
+#. module: base
+#: model_terms:ir.ui.view,arch_db:base.view_ir_config_search
+msgid "System Properties"
+msgstr ""
+
+#. module: base
+#: model:crisol.grant,name:base.grant_config_parameter_system
+msgid "System parameters for administrators"
+msgstr ""
 
 #. module: base
 #: model:res.country.state,name:base.state_am_su
@@ -22429,7 +22650,7 @@ msgid "Tearce"
 msgstr "Municipalidad de Tearce"
 
 #. module: base
-#: model:ir.ui.menu,name:base.menu_technical
+#: model:ir.ui.menu,name:base.menu_custom
 msgid "Technical"
 msgstr "Técnico"
 
@@ -23156,7 +23377,7 @@ msgid "Translatable"
 msgstr "Traducible"
 
 #. module: base
-#: model:ir.ui.menu,name:base.menu_translations
+#: model:ir.ui.menu,name:base.menu_translation
 msgid "Translations"
 msgstr "Traducciones"
 
@@ -23746,6 +23967,11 @@ msgid "Updatable"
 msgstr "Actualizable"
 
 #. module: base
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
+msgid "Update Info"
+msgstr ""
+
+#. module: base
 #: model:ir.model.fields.selection,name:base.selection__audit_log__operation__write
 msgid "Updated"
 msgstr "Actualizado"
@@ -23856,9 +24082,11 @@ msgstr "Se usa para ordenar las compañías en el selector de compañías"
 #: model:ir.model.fields,field_description:base.field_auth_session__user_id
 #: model:ir.model.fields,field_description:base.field_crisol_field_access__user_id
 #: model:ir.model.fields,field_description:base.field_crisol_grant__user_id
+#: model:ir.model.fields,field_description:base.field_ir_default__user_id
 #: model:ir.model.fields,field_description:base.field_res_device__user_id
 #: model:ir.model.fields,field_description:base.field_res_device_log__user_id
 #: model:ir.model.fields,field_description:base.field_res_users_apikeys__user_id
+#: model_terms:ir.ui.view,arch_db:base.ir_default_search_view
 #: model_terms:ir.ui.view,arch_db:base.res_device_view_search
 #: model_terms:ir.ui.view,arch_db:base.view_users_search
 msgid "User"
@@ -23916,6 +24144,15 @@ msgid "User types"
 msgstr "Tipos de usuario"
 
 #. module: base
+#: model:ir.actions.act_window,name:base.ir_default_menu_action
+#: model:ir.ui.menu,name:base.ir_default_menu
+#: model_terms:ir.ui.view,arch_db:base.ir_default_form_view
+#: model_terms:ir.ui.view,arch_db:base.ir_default_search_view
+#: model_terms:ir.ui.view,arch_db:base.ir_default_tree_view
+msgid "User-defined Defaults"
+msgstr ""
+
+#. module: base
 #: model:ir.actions.act_window,name:base.actions_ir_filters_view
 #: model:ir.ui.menu,name:base.menu_ir_filters
 msgid "User-defined Filters"
@@ -23927,7 +24164,8 @@ msgstr "Filtros definidos por el usuario"
 #: model:ir.model.fields,field_description:base.field_res_groups__user_ids
 #: model:ir.model.fields,field_description:base.field_res_partner__user_ids
 #: model:ir.model.fields,field_description:base.field_res_users__user_ids
-#: model:ir.ui.menu,name:base.menu_users
+#: model:ir.ui.menu,name:base.menu_action_res_users
+#: model_terms:ir.ui.view,arch_db:base.res_config_settings_view_form_general
 #: model_terms:ir.ui.view,arch_db:base.view_groups_form
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 #: model_terms:ir.ui.view,arch_db:base.view_users_list
@@ -23936,7 +24174,7 @@ msgid "Users"
 msgstr "Usuarios"
 
 #. module: base
-#: model:ir.ui.menu,name:base.menu_users_companies
+#: model:ir.ui.menu,name:base.menu_users
 msgid "Users & Companies"
 msgstr "Usuarios y compañías"
 
@@ -24153,6 +24391,7 @@ msgid "Valparaíso"
 msgstr "Región de Valparaíso"
 
 #. module: base
+#: model:ir.model.fields,field_description:base.field_ir_config_parameter__value
 #: model:ir.model.fields,field_description:base.field_ir_model_fields_selection__value
 msgid "Value"
 msgstr "Valor"
