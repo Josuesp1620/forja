@@ -5,6 +5,7 @@ import { QueryClient, injectQuery } from '@tanstack/angular-query';
 import { ContentApi } from '../../core/api/contentApi';
 import { FavoriteApi } from '../../core/api/favoriteApi';
 import { ErrorDescriber } from '../../core/api/errorDescriber';
+import type { ArchElement } from '../../core/api/types/viewArch';
 import type { Domain } from '../../core/api/types/domain';
 import { pluralKey } from '../../core/i18n/pluralKey';
 import { ModelApi } from '../../core/api/modelApi';
@@ -45,7 +46,7 @@ import { ListSkeleton } from '../../views/list/listSkeleton';
 import { ListView, type RecordOpening } from '../../views/list/listView';
 import { MobileListGroup } from '../../views/list/mobileListGroup';
 import { MobileRecordRow } from '../../views/list/mobileRecordRow';
-import { fieldElements } from '../../views/shared/archQueries';
+import { childElements, fieldElements } from '../../views/shared/archQueries';
 import { domainAnd } from '../../views/shared/domainAlgebra';
 
 /** The window action on top of the stack shown as a list or kanban, with its control panel. */
@@ -180,6 +181,16 @@ export class ActionPage {
       const field = this.fields()[name];
       return field ? [{ name, field }] : [];
     });
+  });
+  /** The object buttons of the kanban arch's `<footer>`. */
+  protected readonly cardButtons = computed<ArchElement[]>(() => {
+    const arch = this.viewQuery.data()?.arch;
+    if (!arch || this.viewType() !== 'kanban') {
+      return [];
+    }
+    return childElements(arch)
+      .filter((element) => element.tag === 'footer')
+      .flatMap((footer) => childElements(footer).filter((element) => element.tag === 'button'));
   });
   private readonly fieldNames = computed(() =>
     this.viewType() === 'list'

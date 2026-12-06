@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { QueryClient } from '@tanstack/angular-query';
+import { ErrorDescriber } from '../../core/api/errorDescriber';
+import { RecordApi } from '../../core/api/recordApi';
+import type { ArchElement } from '../../core/api/types/viewArch';
+import { evaluateModifier } from '../../core/expressions/expressionEvaluator';
+import { Button } from '../../design/button/button';
+import { ToastStore } from '../../design/toast/toastStore';
+import { ActionRunner } from '../dialogs/actionRunner';
 import { ContentUrls } from '../../core/api/contentUrls';
 import type { FieldDescription } from '../../core/api/types/fieldDescription';
 import type { ServerRecord } from '../../core/api/types/recordValues';
@@ -13,12 +21,16 @@ export interface CardField {
   field: FieldDescription;
 }
 
-/** Kanban card as in the mockups: portrait column, name, contact lines with icons and badges. */
+/**
+ * Kanban card as in the mockups: portrait column, name, contact lines with icons and badges, and the object buttons
+ * of the arch's `<footer>` (Odoo's card buttons, such as the Apps' Activate), which run on the card's record and
+ * follow the action they answer.
+ */
 @Component({
   selector: 'crisol-kanban-card',
-  imports: [Badge, Icon],
+  imports: [Badge, Button, Icon],
   template: `
-    <button type="button" class="flex h-full min-h-28 w-full items-stretch text-left" (click)="opened.emit()">
+    <button type="button" class="flex min-h-28 w-full flex-1 items-stretch text-left" (click)="opened.emit()">
       @if (imageUrl(); as url) {
         <span class="w-19 shrink-0 bg-sunken" aria-hidden="true">
           <img class="size-full object-cover" alt="" loading="lazy" [src]="url" />
@@ -51,9 +63,25 @@ export interface CardField {
         }
       </span>
     </button>
+    @if (visibleButtons().length > 0) {
+      <div class="flex flex-wrap gap-1.5 border-t border-line px-3 py-2">
+        @for (button of visibleButtons(); track $index) {
+          <button
+            crisol-button
+            type="button"
+            [variant]="highlighted(button) ? 'primary' : 'secondary'"
+            [disabled]="busy()"
+            (click)="press(button)"
+          >
+            {{ button.attrs['string'] ?? button.attrs['name'] }}
+          </button>
+        }
+      </div>
+    }
   `,
   host: {
-    class: 'block overflow-hidden rounded-xl border border-line bg-surface transition-shadow hover:shadow-float',
+    class:
+      'flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface transition-shadow hover:shadow-float',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -70,7 +98,18 @@ export class KanbanCard {
   readonly model = input.required<string>();
   readonly record = input.required<ServerRecord>();
   readonly fields = input.required<CardField[]>();
+  readonly buttons = input<ArchElement[]>([]);
   readonly opened = output();
+
+  private readonly recordApi = inject(RecordApi);
+  private readonly actionRunner = inject(ActionRunner);
+  private readonly queryClient = inject(QueryClient);
+  private readonly toastStore = inject(ToastStore);
+  private readonly errorDescriber = inject(ErrorDescriber);
+  protected readonly busy = signal(false);
+  protected readonly visibleButtons = computed(() =>
+    this.buttons().filter((button) => !evaluateModifier(button.attrs['invisible'], this.record())),
+  );
 
   private readonly texts = computed(() =>
     this.fields().map((cardField) => ({
@@ -101,6 +140,28 @@ export class KanbanCard {
       .filter((entry) => KanbanCard.isBadgeType(entry.field) && entry.text !== '')
       .map((entry) => entry.text),
   );
+
+  protected highlighted(button: ArchElement): boolean {
+    const classes = button.attrs['class'] ?? '';
+    return classes.includes('btn-primary') || classes.includes('oe_highlight');
+  }
+
+  protected async press(button: ArchElement): Promise<void> {
+    const methodName = button.attrs['name'];
+    if (button.attrs['type'] !== 'object' || !methodName) {
+      return;
+    }
+    this.busy.set(true);
+    try {
+      const result = await this.recordApi.call(this.model(), methodName, [this.record().id]);
+      await this.queryClient.invalidateQueries({ queryKey: RecordApi.modelKey(this.model()) });
+      await this.actionRunner.run(result);
+    } catch (error) {
+      this.toastStore.show('danger', this.errorDescriber.describe(error));
+    } finally {
+      this.busy.set(false);
+    }
+  }
 
   private static isBadgeType(field: FieldDescription): boolean {
     return field.type === 'selection';

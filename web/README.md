@@ -80,6 +80,8 @@ Object buttons (`<button type="object">`) save the record, call the method with 
 
 Files and images go through `core/api/contentApi.ts` (multipart uploads) and `core/api/contentUrls.ts` (URLs of `docs/03-api.md`, "Files and images"). Image and binary widgets store a picked file with `POST /api/v1/content` and keep its checksum as the field value, saved with the record; `class="oe_avatar"` floats the image to the top right of the sheet. An image field in a list arch is the avatar of the first column, the first image field of a kanban arch the card's portrait, and the user menu shows the user's `image_128`; images load at 128 px with the checksum as cache key, and `crisol-avatar` falls back to initials. Saved forms show an Attachments smart button (`views/form/attachmentsButton.ts`).
 
+Kanban cards carry the object buttons of the arch's `<footer>` (Odoo's card buttons: Activate, Upgrade, Uninstall… in Apps), shown by their `invisible` and run on the card's record; the action they answer is followed like a form button's. An action's `search_default_<filter>` context turns those filters on when it opens without a default favorite.
+
 The search menu's Favorites are `ir.filters` records (`core/api/favoriteApi.ts`): saving the current search stores its facets' domain and grouping for the action, private or shared with every user, optionally as the default; the default favorite applies when the action opens with no search, and an applied favorite is a facet like the others (`views/controlPanel/collectionState.ts`).
 
 ## Settings

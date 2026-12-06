@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { Domain } from '../../core/api/types/domain';
+import type { ArchElement } from '../../core/api/types/viewArch';
 import type { ReadGroupResult } from '../../core/api/types/readGroup';
 import type { ServerRecord } from '../../core/api/types/recordValues';
 import type { RecordOpening } from '../list/listView';
@@ -30,6 +31,7 @@ import { KanbanColumn } from './kanbanColumn';
             [model]="model()"
             [record]="record"
             [fields]="fields()"
+            [buttons]="buttons()"
             (opened)="opened.emit({ recordId: record.id, recordIds: recordIds() })"
           />
         }
@@ -46,6 +48,8 @@ export class KanbanView {
   readonly records = input<ServerRecord[]>([]);
   readonly grouped = input<ReadGroupResult | null>(null);
   readonly order = input.required<string>();
+  /** The object buttons of the arch's `<footer>`, on every card. */
+  readonly buttons = input<ArchElement[]>([]);
   readonly stale = input(false);
   readonly opened = output<RecordOpening>();
 

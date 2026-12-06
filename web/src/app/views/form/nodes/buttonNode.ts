@@ -29,7 +29,10 @@ import { FormContext } from '../formContext';
 export class ButtonNode {
   protected readonly form = inject(FormContext);
   readonly node = input.required<ArchElement>();
-  protected readonly highlighted = computed(() => (this.node().attrs['class'] ?? '').includes('oe_highlight'));
+  protected readonly highlighted = computed(() => {
+    const classes = this.node().attrs['class'] ?? '';
+    return classes.includes('oe_highlight') || classes.includes('btn-primary');
+  });
 
   protected run(): void {
     const methodName = this.node().attrs['name'];

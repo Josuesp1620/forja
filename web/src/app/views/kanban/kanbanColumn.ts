@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { Domain } from '../../core/api/types/domain';
+import type { ArchElement } from '../../core/api/types/viewArch';
 import type { RecordGroup } from '../../core/api/types/readGroup';
 import { Skeleton } from '../../design/skeleton/skeleton';
 import { injectGroupRecords } from '../list/groupedRecords';
@@ -24,6 +25,7 @@ import { KanbanCard, type CardField } from './kanbanCard';
           [model]="model()"
           [record]="record"
           [fields]="fields()"
+          [buttons]="buttons()"
           (opened)="opened.emit({ recordId: record.id, recordIds: recordIds() })"
         />
       }
@@ -38,6 +40,8 @@ export class KanbanColumn {
   readonly group = input.required<RecordGroup>();
   readonly fields = input.required<CardField[]>();
   readonly order = input.required<string>();
+  /** The object buttons of the arch's `<footer>`, on every card. */
+  readonly buttons = input<ArchElement[]>([]);
   readonly opened = output<RecordOpening>();
 
   protected readonly groupRecords = injectGroupRecords({
