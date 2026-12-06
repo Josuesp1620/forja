@@ -5,14 +5,14 @@ use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, 
 
 use crate::models::{
     ApiKey, Attachment, AuditEntry, Bank, Company, ConfigParameter, Country, CountryGroup,
-    CountryState, Currency, CurrencyRate, Device, DeviceLog, ExternalIdentifier, FieldPermission,
-    Filter, Grant, Group, GroupPrivilege, InstalledModule, Language, Menu, ModuleCategory,
-    ModuleDependency, Partner, PartnerBank, PartnerCategory, PartnerIndustry, PermissionState,
-    ReflectedField, ReflectedModel, ReflectedSelection, Sequence, SequenceDateRange, Session, User,
-    UserLog, View, WindowAction,
+    CountryState, Currency, CurrencyRate, DefaultValue, Device, DeviceLog, ExternalIdentifier,
+    FieldPermission, Filter, Grant, Group, GroupPrivilege, InstalledModule, Language, Menu,
+    ModuleCategory, ModuleDependency, Partner, PartnerBank, PartnerCategory, PartnerIndustry,
+    PermissionState, ReflectedField, ReflectedModel, ReflectedSelection, Sequence,
+    SequenceDateRange, Session, User, UserLog, View, WindowAction,
 };
 
-use crate::services::PermissionGeneration;
+use crate::services::{DefaultValues, PermissionGeneration};
 
 /// Registers the base models, methods, data, views, menus and translations.
 pub struct BaseModule;
@@ -76,12 +76,14 @@ impl Module for BaseModule {
         registry.model(SequenceDateRange::definition());
         registry.model(AuditEntry::definition());
         registry.model(ConfigParameter::definition());
+        registry.model(DefaultValue::definition());
         Partner::register_methods(registry);
         WindowAction::register_methods(registry);
         Sequence::register_methods(registry);
         Device::register_methods(registry);
         ApiKey::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
+        registry.defaults_provider(Arc::new(DefaultValues));
     }
 
     fn data_files(&self) -> Vec<ModuleDataFile> {
@@ -154,6 +156,10 @@ impl Module for BaseModule {
             ModuleDataFile::new(
                 "views/config_parameter_views.xml",
                 include_str!("../views/config_parameter_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/default_value_views.xml",
+                include_str!("../views/default_value_views.xml"),
             ),
             ModuleDataFile::new("data/menus.xml", include_str!("../data/menus.xml")),
         ]

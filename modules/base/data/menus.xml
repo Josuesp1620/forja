@@ -135,6 +135,11 @@
         <field name="view_mode">kanban,list,form</field>
         <field name="help">No module found! You should try other search criteria.</field>
     </record>
+    <record id="ir_default_menu_action" model="ir.actions.act_window">
+        <field name="name">User-defined Defaults</field>
+        <field name="path">user-defined-defaults</field>
+        <field name="res_model">ir.default</field>
+    </record>
     <record id="ir_config_list_action" model="ir.actions.act_window">
         <field name="name">System Parameters</field>
         <field name="path">system-parameters</field>
@@ -491,6 +496,12 @@
         <field name="name">User Devices</field>
         <field name="parent_id" ref="menu_security"/>
         <field name="action_id" ref="action_user_device"/>
+        <field name="sequence" type="int">10</field>
+    </record>
+    <record id="ir_default_menu" model="ir.ui.menu">
+        <field name="name">User-defined Defaults</field>
+        <field name="parent_id" ref="next_id_6"/>
+        <field name="action_id" ref="ir_default_menu_action"/>
         <field name="sequence" type="int">10</field>
     </record>
 </crisol>

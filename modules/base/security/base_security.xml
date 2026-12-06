@@ -314,6 +314,12 @@
         <field name="group_id" ref="group_system"/>
         <field name="operations">read,write,archive,create,import,unlink</field>
     </record>
+    <record id="grant_default_system" model="crisol.grant">
+        <field name="name">Default values for administrators</field>
+        <field name="model">ir.default</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
     <record id="grant_module_system" model="crisol.grant">
         <field name="name">Modules for administrators</field>
         <field name="model">ir.module.module</field>
