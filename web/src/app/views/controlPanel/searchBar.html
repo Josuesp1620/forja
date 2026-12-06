@@ -60,5 +60,12 @@
 }
 
 @if (menuOpen()) {
-  <crisol-search-menu [state]="state()" [arch]="arch()" [groupableFields]="groupableFields()" />
+  <crisol-search-menu
+    [state]="state()"
+    [arch]="arch()"
+    [groupableFields]="groupableFields()"
+    [favorites]="favorites()"
+    (favoriteSaved)="favoriteSaved.emit($event)"
+    (favoriteRemoved)="favoriteRemoved.emit($event)"
+  />
 }

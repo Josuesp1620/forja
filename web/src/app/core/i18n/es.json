@@ -6,7 +6,8 @@
     "new": "Nuevo",
     "no": "No",
     "retry": "Reintentar",
-    "yes": "Sí"
+    "yes": "Sí",
+    "save": "Guardar"
   },
   "login": {
     "claim": "Tu empresa, ordenada en un solo lugar.",
@@ -100,7 +101,12 @@
     "customGroup": "Agrupación personalizada",
     "favorites": "Favoritos",
     "saveCurrent": "Guardar búsqueda actual",
-    "groupingFailed": "No se pudo agrupar; se muestra la lista sin agrupar."
+    "groupingFailed": "No se pudo agrupar; se muestra la lista sin agrupar.",
+    "favoriteName": "Nombre de la búsqueda",
+    "defaultFavorite": "Filtro predeterminado",
+    "sharedFavorite": "Compartido con todos los usuarios",
+    "deleteFavorite": "Eliminar favorito",
+    "favoriteSaved": "Búsqueda guardada en Favoritos"
   },
   "pager": {
     "previous": "Anterior",

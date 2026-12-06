@@ -1,15 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { Button } from '../../design/button/button';
+import { Checkbox } from '../../design/checkbox/checkbox';
 import { Icon } from '../../design/icon/icon';
+import { IconButton } from '../../design/iconButton/iconButton';
+import { Input } from '../../design/input/input';
 import { Select, type SelectOption } from '../../design/select/select';
-import { Tooltip } from '../../design/tooltip/tooltip';
 import type { CollectionState } from './collectionState';
+import type { Favorite } from './favorite';
+import type { FavoriteChoice } from './favoriteChoice';
 import type { SearchArch } from './searchArch';
 
-/** Filters, Group by and Favorites, opened from the search bar toggle. */
+/** Filters, Group by and Favorites (saved searches, `ir.filters`), opened from the search bar toggle. */
 @Component({
   selector: 'crisol-search-menu',
-  imports: [Icon, Select, Tooltip, TranslocoPipe],
+  imports: [Button, Checkbox, Icon, IconButton, Input, Select, TranslocoPipe],
   templateUrl: './searchMenu.html',
   host: {
     class:
@@ -22,6 +27,14 @@ export class SearchMenu {
   readonly state = input.required<CollectionState>();
   readonly arch = input.required<SearchArch>();
   readonly groupableFields = input.required<SelectOption[]>();
+  readonly favorites = input.required<Favorite[]>();
+  readonly favoriteSaved = output<FavoriteChoice>();
+  readonly favoriteRemoved = output<number>();
+
+  protected readonly saving = signal(false);
+  protected readonly favoriteName = signal('');
+  protected readonly favoriteDefault = signal(false);
+  protected readonly favoriteShared = signal(false);
 
   protected readonly customGroupValue = computed(() => {
     const groupBy = this.state().groupBy()?.groupBy ?? '';
@@ -30,6 +43,27 @@ export class SearchMenu {
 
   protected isFilterActive(filterName: string): boolean {
     return this.state().activeFilters().includes(filterName);
+  }
+
+  protected isFavoriteActive(id: number): boolean {
+    return this.state().favorite()?.id === id;
+  }
+
+  protected inputText(event: Event): string {
+    return event.target instanceof HTMLInputElement ? event.target.value : '';
+  }
+
+  protected save(event: Event): void {
+    event.preventDefault();
+    const name = this.favoriteName().trim();
+    if (name === '') {
+      return;
+    }
+    this.favoriteSaved.emit({ name, isDefault: this.favoriteDefault(), shared: this.favoriteShared() });
+    this.saving.set(false);
+    this.favoriteName.set('');
+    this.favoriteDefault.set(false);
+    this.favoriteShared.set(false);
   }
 
   protected isGroupActive(groupBy: string): boolean {

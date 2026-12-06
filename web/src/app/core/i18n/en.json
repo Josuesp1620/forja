@@ -6,7 +6,8 @@
     "new": "New",
     "no": "No",
     "retry": "Retry",
-    "yes": "Yes"
+    "yes": "Yes",
+    "save": "Save"
   },
   "login": {
     "claim": "Your business, in order, in one place.",
@@ -100,7 +101,12 @@
     "customGroup": "Custom group",
     "favorites": "Favorites",
     "saveCurrent": "Save current search",
-    "groupingFailed": "Grouping failed; the list is shown ungrouped."
+    "groupingFailed": "Grouping failed; the list is shown ungrouped.",
+    "favoriteName": "Name of the search",
+    "defaultFavorite": "Default filter",
+    "sharedFavorite": "Shared with all users",
+    "deleteFavorite": "Delete favorite",
+    "favoriteSaved": "Search saved under Favorites"
   },
   "pager": {
     "previous": "Previous",

@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { QueryClient, injectQuery } from '@tanstack/angular-query';
 import { ContentApi } from '../../core/api/contentApi';
+import { FavoriteApi } from '../../core/api/favoriteApi';
 import { ErrorDescriber } from '../../core/api/errorDescriber';
 import type { Domain } from '../../core/api/types/domain';
 import { pluralKey } from '../../core/i18n/pluralKey';
@@ -10,6 +11,7 @@ import { ModelApi } from '../../core/api/modelApi';
 import { RecordApi } from '../../core/api/recordApi';
 import { isGroupableFieldType } from '../../core/format/fieldTypes';
 import { Viewport } from '../../core/layout/viewport';
+import { SessionStore } from '../../core/session/sessionStore';
 import { Button } from '../../design/button/button';
 import { EmptyState } from '../../design/emptyState/emptyState';
 import { IconButton } from '../../design/iconButton/iconButton';
@@ -25,6 +27,7 @@ import {
   type CollectionViewType,
 } from '../../views/controlPanel/collectionState';
 import { CollectionStateStore } from '../../views/controlPanel/collectionStateStore';
+import type { FavoriteChoice } from '../../views/controlPanel/favoriteChoice';
 import { ControlPanel } from '../../views/controlPanel/controlPanel';
 import { GearMenu } from '../../views/controlPanel/gearMenu';
 import { Pager } from '../../views/controlPanel/pager';
@@ -83,6 +86,8 @@ export class ActionPage {
   private readonly errorDescriber = inject(ErrorDescriber);
   private readonly contentApi = inject(ContentApi);
   private readonly queryClient = inject(QueryClient);
+  private readonly favoriteApi = inject(FavoriteApi);
+  private readonly sessionStore = inject(SessionStore);
 
   /** The resolved breadcrumb stack; its last entry is this action without a record. */
   readonly trail = input.required<ResolvedStackEntry[]>();
@@ -132,6 +137,15 @@ export class ActionPage {
 
   private readonly fields = computed(() => this.fieldsQuery.data() ?? {});
   protected readonly searchArch = computed(() => parseSearchArch(this.searchViewQuery.data()?.arch, this.fields()));
+  private readonly favoritesQuery = injectQuery(() => ({
+    ...this.favoriteApi.favoritesQuery(
+      this.model(),
+      this.action().id,
+      (fieldName) => this.fields()[fieldName]?.string ?? fieldName,
+    ),
+    enabled: this.model() !== '' && this.fieldsQuery.isSuccess(),
+  }));
+  protected readonly favorites = computed(() => this.favoritesQuery.data() ?? []);
   protected readonly groupableFields = computed(() =>
     Object.entries(this.fields())
       .flatMap(([name, field]) =>
@@ -279,10 +293,58 @@ export class ActionPage {
       this.selection.clear();
     });
     effect(() => {
+      const state = this.state();
+      const favorites = this.favoritesQuery.data();
+      if (!favorites || state.defaultFavoriteHandled()) {
+        return;
+      }
+      state.defaultFavoriteHandled.set(true);
+      const preferred = favorites.find((favorite) => favorite.isDefault && !favorite.shared);
+      const fallback = favorites.find((favorite) => favorite.isDefault);
+      const chosen = preferred ?? fallback;
+      if (chosen && state.facets(this.searchArch()).length === 0) {
+        state.applyFavorite(chosen);
+      }
+    });
+    effect(() => {
       if (this.groupsQuery.isError()) {
         this.toastStore.show('danger', this.transloco.translate('search.groupingFailed'));
       }
     });
+  }
+
+  /** Saves the current search under Favorites, for this action. */
+  protected async saveFavorite(choice: FavoriteChoice): Promise<void> {
+    const user = this.sessionStore.user();
+    if (!user) {
+      return;
+    }
+    try {
+      await this.favoriteApi.save({
+        ...choice,
+        model: this.model(),
+        actionId: this.action().id,
+        domain: this.state().searchDomain(this.searchArch()),
+        groupBy: this.state().groupBy()?.groupBy ?? null,
+        userId: user.id,
+      });
+      await this.queryClient.invalidateQueries({ queryKey: FavoriteApi.queryKey(this.model(), this.action().id) });
+      this.toastStore.show('success', this.transloco.translate('search.favoriteSaved'));
+    } catch (error: unknown) {
+      this.toastStore.show('danger', this.errorDescriber.describe(error));
+    }
+  }
+
+  protected async removeFavorite(id: number): Promise<void> {
+    try {
+      await this.favoriteApi.remove(id);
+      if (this.state().favorite()?.id === id) {
+        this.state().favorite.set(null);
+      }
+      await this.queryClient.invalidateQueries({ queryKey: FavoriteApi.queryKey(this.model(), this.action().id) });
+    } catch (error: unknown) {
+      this.toastStore.show('danger', this.errorDescriber.describe(error));
+    }
   }
 
   protected describe(error: unknown): string {

@@ -36,7 +36,14 @@
   </div>
   <div panelCenter>
     @if (!viewport.isPhone()) {
-      <crisol-search-bar [state]="state()" [arch]="searchArch()" [groupableFields]="groupableFields()" />
+      <crisol-search-bar
+        [state]="state()"
+        [arch]="searchArch()"
+        [groupableFields]="groupableFields()"
+        [favorites]="favorites()"
+        (favoriteSaved)="saveFavorite($event)"
+        (favoriteRemoved)="removeFavorite($event)"
+      />
     }
   </div>
   <div panelEnd class="flex items-center gap-2">
@@ -82,7 +89,14 @@
   (phoneSearchOpen() || state().fieldSearches().length + state().activeFilters().length > 0 || state().groupBy())
 ) {
   <div class="border-b border-line bg-surface px-3 py-2.5">
-    <crisol-search-bar [state]="state()" [arch]="searchArch()" [groupableFields]="groupableFields()" />
+    <crisol-search-bar
+      [state]="state()"
+      [arch]="searchArch()"
+      [groupableFields]="groupableFields()"
+      [favorites]="favorites()"
+      (favoriteSaved)="saveFavorite($event)"
+      (favoriteRemoved)="removeFavorite($event)"
+    />
   </div>
 }
 

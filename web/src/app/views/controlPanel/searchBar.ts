@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from '../../design/icon/icon';
 import type { SelectOption } from '../../design/select/select';
 import type { CollectionState } from './collectionState';
 import { FacetChip } from './facetChip';
+import type { Favorite } from './favorite';
+import type { FavoriteChoice } from './favoriteChoice';
 import type { SearchArch } from './searchArch';
 import { SearchMenu } from './searchMenu';
 
@@ -24,6 +26,9 @@ export class SearchBar {
   readonly state = input.required<CollectionState>();
   readonly arch = input.required<SearchArch>();
   readonly groupableFields = input.required<SelectOption[]>();
+  readonly favorites = input<Favorite[]>([]);
+  readonly favoriteSaved = output<FavoriteChoice>();
+  readonly favoriteRemoved = output<number>();
 
   protected readonly menuOpen = signal(false);
   protected readonly text = signal('');
