@@ -16,6 +16,7 @@ Every field kind and model option of the Crisol ORM, with the builder API (`cris
 | date | `FieldDefinition::date("date_order")` | `NaiveDate` | `date` | comparisons, `in` |
 | datetime | `FieldDefinition::datetime("checked_at")` | `DateTime<Utc>` | `timestamp with time zone` | comparisons, `in` |
 | selection | `FieldDefinition::selection("state", &[("draft", "Draft")])` | `String` + `#[field(selection = [..])]` | `character varying` | as char |
+| selection from a method | `FieldDefinition::selection_from("lang", "lang_get")` | `String` + `#[field(selection = "lang_get")]` | `character varying` | as char |
 | json | `FieldDefinition::json("data")` | `serde_json::Value` | `jsonb` | `=`, `!=` |
 | properties | `FieldDefinition::properties("lead_properties")` | `Properties` | `jsonb` (object) | `= false`, `!= false` |
 | binary | `FieldDefinition::binary("file")` | `Binary` | none (`ir.attachment` row) | `= false`, `!= false` |
@@ -118,6 +119,66 @@ Every hop but the last must be a many2one. The declared kind must match the targ
 
 Limitation: when a record along the path is deleted and the database sets the link to null, stored related values are not refreshed.
 
+### Computed fields
+
+```rust
+FieldDefinition::char("label").computed(&["name", "kind"], Arc::new(ContactLabel))          // computed on read
+FieldDefinition::char("complete_name").computed(&["name", "parent_name"], Arc::new(CompleteName)).store()
+
+#[field(compute = ContactLabel, depends = ["name", "kind"])] pub label: Option<String>,
+#[field(compute = CompleteName, store, depends = ["name", "parent_name"])] pub complete_name: Option<String>,
+```
+
+A `FieldComputer` gets the record's values for every declared dependency and returns the field's value. As in Odoo, a computed field is **not stored** unless declared `store`:
+
+- **Not stored**: no column; it is computed each time it is read. The dependencies not asked for are read in the same pass (computed ones included, in dependency order) and dropped from the result. It cannot be ordered or grouped by, nor copied by a stored related field, and it can be searched only through a search method (below).
+- **Stored**: a column recomputed in the same create or write when a dependency changes (one read of the dependencies, one `UPDATE ... FROM unnest(...)`). After a create, those depending on `id` or on a stored related field are computed once the rows exist.
+
+Dependencies are fields of the same record or paths through many2one fields, `"parent_id.lang"` (`DependencyPath`): a path is read like a non-stored related field (at create, one read per path for all the rows) and triggers recomputation only when its first many2one changes, as Odoo's `@api.depends('parent_id')` reading `partner.parent_id.lang`.
+
+Computed fields are read-only unless:
+
+| Declared | Builder | Writing the field |
+|---|---|---|
+| `inverse = Type` (`FieldInverse`) | `.inverse(Arc::new(Type))` | its value is checked (a selection's options), the inverse turns it into values of the fields it comes from, which join the write; a stored field keeps the written value too (Odoo's `inverse=`) |
+| `store, readonly = false` | `.store().writable()` | the value is stored as is; a value given at create replaces the computed one, a written value stays until a dependency changes and the field is recomputed (Odoo's `readonly=False` on a computed field) |
+
+```rust
+impl FieldComputer for CompanyType {    // company_type from is_company
+    fn compute(&self, record: &FieldValues) -> Result<Value, CrisolError> { .. }
+}
+impl FieldInverse for CompanyType {     // is_company from company_type
+    fn inverse(&self, values: &FieldValues) -> Result<FieldValues, CrisolError> {
+        let is_company = values.get("company_type").and_then(Value::as_text) == Some("company");
+        Ok(FieldValues::new().with("is_company", is_company))
+    }
+}
+
+#[field(selection = [("person", "Person"), ("company", "Company")],
+        compute = CompanyType, inverse = CompanyType, depends = ["is_company"])]
+pub company_type: Option<String>,
+```
+
+The inverse receives the values being written (a create's whole row) and runs before the write, so delegated copies of the field (`res.users.company_type`) are written through their parent. A field written in the same write as its dependencies keeps the written value, as Odoo protects it.
+
+`search = Type` (`FieldSearch`, builder `.search(..)`) makes a non-stored computed field searchable: each condition on it becomes the domain the search method gives, compiled in its place (Odoo's `search=`).
+
+`Environment::onchange(model, values, changed_field)` (API: `POST /models/{model}/onchange`) gives what changing a field of a form changes, without writing (Odoo's `onchange`): the inverse of the changed field, then every computed field whose dependencies changed, in dependency order, paths read on the linked records.
+
+### Selections from a method
+
+```rust
+#[field(string = "Language", selection = "lang_get")]
+pub lang: Option<String>,
+
+#[api(private)]
+async fn lang_get(environment: &mut Environment, records: RecordSet, arguments: Value) -> Result<Value, OrmError> {
+    // [["en_US", "English (US)"], ["es_PE", "Spanish (PE) / Español (PE)"]]
+}
+```
+
+The options of the field come from a method of the model that declares it (Odoo's `selection='_lang_get'`), which answers `[[value, label], ...]` with labels in the user's language. `SelectionResolver` asks it once per field (related and delegated fields ask their source's), creates and writes check values against it, and `GET /fields` lists the options it answers. Such options are not reflected into `ir.model.fields.selection` nor exported to `.pot` files.
+
 ### Defaults
 
 ```rust
@@ -126,9 +187,11 @@ FieldDefinition::many2one("user_id", "res.users").default_user()       // #[fiel
 FieldDefinition::many2one("company_id", "res.company").default_company() // #[field(default = company())]
 FieldDefinition::date("date_order").default_today()       // #[field(default = today())]
 FieldDefinition::datetime("assigned_at").default_now()    // #[field(default = now())]
+FieldDefinition::char("lang").default_language()          // #[field(default = lang())]
+FieldDefinition::char("tz").default_timezone()            // #[field(default = tz())]
 ```
 
-Resolved once per create call from the environment: `with_user`, `with_company` (or the first of `with_companies`), and `with_timezone("America/Lima")` for `today` (the date in the user's timezone, computed by PostgreSQL; UTC without a timezone). `now` is the same instant for every row of the call.
+Resolved once per create call from the environment: `with_user`, `with_company` (or the first of `with_companies`), and `with_timezone("America/Lima")` for `today` (the date in the user's timezone, computed by PostgreSQL; UTC without a timezone). `now` is the same instant for every row of the call. `lang` and `tz` take the environment's language (`with_language`, `en_US` by default) and timezone (empty without one), Odoo's `self.env.lang` and the context's `tz`.
 
 Stored defaults (Odoo `ir.default`) plug in through `DefaultsProvider`, registered with `RegistryBuilder::defaults_provider`. Providers run once per create call and model and may give stored fields and many2many id lists; precedence is: values passed by the caller, then providers (later modules win), then dynamic defaults, then constant defaults. Base registers `ir.default` itself (`DefaultValues`) and the groups of new users (`NewUserGroups`), see `docs/09-settings.md`.
 
@@ -224,4 +287,4 @@ Odoo's `TransientModel`: records for wizards and settings. Creating records of a
 
 ## Macro checks
 
-`#[model]`, `#[extend]` and `#[methods]` reject at compile time, pointing at the offending option: unknown options, a `store` without `related`, `related` combined with `compute`, `aggregate`, `default` or `translate`, `translate` on anything but `String`/`Html` (or on selection and computed fields), `max_bytes`, `max_width` or `max_height` outside `Image` fields, a one-field `related` on anything but an `Image`, defaults that do not suit the type (`today()` on a `String`), `inherits` not written `"model:link"` or with a link that is not a `Many2one`, `parent_store` without a `Many2one<Self>` parent field, `parent_name` without `parent_store`, `rec_name` naming no field (unless the model inherits), malformed `check(..)`, and `#[constraint]` functions with the wrong signature or no fields.
+`#[model]`, `#[extend]` and `#[methods]` reject at compile time, pointing at the offending option: unknown options, a `store` without `related` nor `compute`, `readonly = false` on a field that is not a stored computed field, `inverse = Type` or `search = Type` without `compute` (or `search` with `store`), `related` combined with `compute`, `aggregate`, `default` or `translate`, `translate` on anything but `String`/`Html` (or on selection and computed fields), `max_bytes`, `max_width` or `max_height` outside `Image` fields, a one-field `related` on anything but an `Image`, defaults that do not suit the type (`today()` on a `String`), `inherits` not written `"model:link"` or with a link that is not a `Many2one`, `parent_store` without a `Many2one<Self>` parent field, `parent_name` without `parent_store`, `rec_name` naming no field (unless the model inherits), malformed `check(..)`, and `#[constraint]` functions with the wrong signature or no fields.

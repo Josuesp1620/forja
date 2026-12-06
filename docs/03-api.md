@@ -67,12 +67,13 @@ A menu shows when it has no `group_ids` or the user has one of them, and its act
 
 ## Model metadata
 
-`GET /api/v1/models/{model}/fields` → every field the user may read (sensitive fields are never listed), with `string`, `help` and option labels read from `ir.model.fields` and `ir.model.fields.selection` in the user's language:
+`GET /api/v1/models/{model}/fields` → every field the user may read (sensitive fields are never listed), with `string`, `help` and option labels read from `ir.model.fields` and `ir.model.fields.selection` in the user's language (the options of a selection taken from a method are the ones it answers); computed fields carry `depends` and `store`:
 
 ```json
 {
   "name":       { "type": "char", "string": "Name", "help": "...", "required": true, "readonly": false },
   "state":      { "type": "selection", "string": "Status", "selection": [["draft", "Quotation"], ["sale", "Sales order"]], ... },
+  "complete_name": { "type": "char", "string": "Complete Name", "depends": ["name", "parent_id"], "store": true, ... },
   "partner_id": { "type": "many2one", "string": "Customer", "relation": "res.partner", ... },
   "order_line": { "type": "one2many", "string": "Lines", "relation": "sale.order.line", ... }
 }
@@ -116,7 +117,9 @@ Value encoding in responses: empty values are `false` (Odoo style); many2one is 
 
 `/api/v1/models/{model}/unlink` `{ "ids": [8] }` → `{ "ok": true }`
 
-Value encoding in requests: `false` clears a field; many2one takes an id; many2many takes the full list of ids; monetary accepts a number or a decimal string.
+`/api/v1/models/{model}/onchange` `{ "values": { "name": "Ann", "is_company": false, "company_type": "company" }, "field": "company_type" }` → `{ "values": { "is_company": true } }`: what changes in a form when one field changes, nothing written (Odoo's `onchange`, `docs/06-orm-reference.md`). `values` are the form's values in request encoding; only the fields whose value changes come back, in response encoding. The web client calls it when the user changes a field another field depends on or a computed field with an inverse.
+
+Value encoding in requests: computed fields are written only when they have an inverse or are declared writable; `false` clears a field; many2one takes an id; many2many takes the full list of ids; monetary accepts a number or a decimal string.
 
 Binary and image fields read as the SHA-256 checksum of their content (64 hex digits) or `false`. They are written with a checksum returned by `POST /api/v1/content` (below) or with base64 content; an image is checked and scaled, and its resized copies (`image_128`…) follow (`docs/06-orm-reference.md`).
 
