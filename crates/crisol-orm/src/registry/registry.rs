@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
-use crisol_core::CrisolError;
+use crisol_core::{CrisolError, ModuleManifest};
 
 use super::{AggregateTrigger, ChangeObserver, DefaultsProvider, ModelSchema, RelatedTrigger};
 use crate::MethodChain;
@@ -19,6 +19,7 @@ pub struct Registry {
     pub(crate) defaults_providers: Vec<Arc<dyn DefaultsProvider>>,
     pub(crate) change_observers: Vec<Arc<dyn ChangeObserver>>,
     pub(crate) module_order: Vec<String>,
+    pub(crate) available_modules: Vec<ModuleManifest>,
 }
 
 impl Registry {
@@ -80,6 +81,11 @@ impl Registry {
 
     pub fn defaults_providers(&self) -> &[Arc<dyn DefaultsProvider>] {
         &self.defaults_providers
+    }
+
+    /// The manifests of every module the binary offers, installed or not.
+    pub fn available_modules(&self) -> &[ModuleManifest] {
+        &self.available_modules
     }
 
     pub fn module_order(&self) -> &[String] {

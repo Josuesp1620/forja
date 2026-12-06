@@ -43,7 +43,9 @@ impl RegistryBuilder {
             builder.current_module = name.clone();
             modules[name].register(&mut builder);
         }
-        builder.finish(order)
+        let mut registry = builder.finish(order)?;
+        registry.available_modules = available.iter().map(|module| module.manifest()).collect();
+        Ok(registry)
     }
 
     /// Records a problem found while a module registers; `build` returns it.
@@ -130,6 +132,7 @@ impl RegistryBuilder {
             defaults_providers: self.defaults_providers,
             change_observers: self.change_observers,
             module_order: order,
+            available_modules: Vec::new(),
         })
     }
 

@@ -15,6 +15,11 @@ pub struct BaseDatabase {
 
 impl BaseDatabase {
     pub async fn create(name: &str) -> Self {
+        Self::create_with(name, &[], BaseModule::NAME).await
+    }
+
+    /// Installs `requested` (and what it depends on) among base and `extra`.
+    pub async fn create_with(name: &str, extra: &[&dyn Module], requested: &str) -> Self {
         let url =
             std::env::var("DATABASE_URL").expect("DATABASE_URL must point to the dev database");
         let admin = PgPoolOptions::new()
@@ -43,10 +48,10 @@ impl BaseDatabase {
             .connect(&format!("{base_url}/{database}"))
             .await
             .unwrap();
-        let modules: Vec<&dyn Module> = vec![&BaseModule];
+        let mut modules: Vec<&dyn Module> = vec![&BaseModule];
+        modules.extend(extra);
         let registry = Arc::new(
-            RegistryBuilder::build(&modules, &[BaseModule::NAME.to_owned()])
-                .expect("registry builds"),
+            RegistryBuilder::build(&modules, &[requested.to_owned()]).expect("registry builds"),
         );
         let database = Self { pool, registry };
         let mut environment = database.environment().await;

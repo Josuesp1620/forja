@@ -320,6 +320,13 @@
         <field name="group_id" ref="group_system"/>
         <field name="operations">read,write,archive,create,import,unlink</field>
     </record>
+    <record id="grant_config_settings_system" model="crisol.grant">
+        <field name="name">Settings for administrators</field>
+        <field name="model">res.config.settings</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,create</field>
+        <field name="scope">own</field>
+    </record>
     <record id="grant_module_system" model="crisol.grant">
         <field name="name">Modules for administrators</field>
         <field name="model">ir.module.module</field>

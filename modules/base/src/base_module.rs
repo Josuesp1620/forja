@@ -4,11 +4,11 @@ use crisol_core::{CodeTerm, ModuleManifest};
 use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::models::{
-    ApiKey, Attachment, AuditEntry, Bank, Company, ConfigParameter, Country, CountryGroup,
-    CountryState, Currency, CurrencyRate, DefaultValue, Device, DeviceLog, ExternalIdentifier,
-    FieldPermission, Filter, Grant, Group, GroupPrivilege, InstalledModule, Language, Menu,
-    ModuleCategory, ModuleDependency, Partner, PartnerBank, PartnerCategory, PartnerIndustry,
-    PermissionState, ReflectedField, ReflectedModel, ReflectedSelection, Sequence,
+    ApiKey, Attachment, AuditEntry, Bank, Company, ConfigParameter, ConfigSettings, Country,
+    CountryGroup, CountryState, Currency, CurrencyRate, DefaultValue, Device, DeviceLog,
+    ExternalIdentifier, FieldPermission, Filter, Grant, Group, GroupPrivilege, InstalledModule,
+    Language, Menu, ModuleCategory, ModuleDependency, Partner, PartnerBank, PartnerCategory,
+    PartnerIndustry, PermissionState, ReflectedField, ReflectedModel, ReflectedSelection, Sequence,
     SequenceDateRange, Session, User, UserLog, View, WindowAction,
 };
 
@@ -77,8 +77,10 @@ impl Module for BaseModule {
         registry.model(AuditEntry::definition());
         registry.model(ConfigParameter::definition());
         registry.model(DefaultValue::definition());
+        registry.model(ConfigSettings::definition());
         Partner::register_methods(registry);
         WindowAction::register_methods(registry);
+        ConfigSettings::register_methods(registry);
         Sequence::register_methods(registry);
         Device::register_methods(registry);
         ApiKey::register_methods(registry);
