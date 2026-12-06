@@ -221,6 +221,7 @@ impl OdooPermissionImporter {
         values: FieldValues,
         report: &mut PermissionImportReport,
     ) -> Result<(), LoaderError> {
+        report.identifiers.push(identifier.clone());
         match ExternalIdentifierStore::lookup(environment, identifier).await? {
             Some((_, record_id, _)) => {
                 environment

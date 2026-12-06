@@ -2,13 +2,13 @@ use crisol_core::{Domain, DomainOperator, FieldValues, ModuleManifest, Value};
 use crisol_orm::{Environment, SearchOptions};
 use serde_json::json;
 
-use crate::{ExternalIdentifier, ExternalIdentifierStore, LoaderError};
+use crate::{ExternalIdentifier, ExternalIdentifierStore, LoadedIdentifiers, LoaderError};
 
 /// Writes an installed module into `ir.module.module` with the metadata of
 /// its manifest, its dependencies (`ir.module.module.dependency`) and its
 /// category (`ir.module.category`, created from the manifest's path such as
 /// `Hidden/Core` with Odoo's identifiers `base.module_category_hidden` and
-/// `base.module_category_hidden_core`).
+/// `base.module_category_hidden_core`), which count as loaded so updates keep them.
 pub struct ModuleRecorder;
 
 impl ModuleRecorder {
@@ -23,8 +23,9 @@ impl ModuleRecorder {
     pub async fn record(
         environment: &mut Environment,
         manifest: &ModuleManifest,
+        loaded: &mut LoadedIdentifiers,
     ) -> Result<(), LoaderError> {
-        let category = Self::category(environment, &manifest.category).await?;
+        let category = Self::category(environment, &manifest.category, loaded).await?;
         let shortdesc = if manifest.shortdesc.is_empty() {
             &manifest.name
         } else {
@@ -110,6 +111,7 @@ impl ModuleRecorder {
     async fn category(
         environment: &mut Environment,
         path: &str,
+        loaded: &mut LoadedIdentifiers,
     ) -> Result<Option<i64>, LoaderError> {
         let mut parent: Option<i64> = None;
         let mut slug = String::new();
@@ -149,6 +151,7 @@ impl ModuleRecorder {
                     id
                 }
             };
+            loaded.insert(identifier);
             parent = Some(id);
         }
         Ok(parent)

@@ -1,6 +1,8 @@
 use std::sync::Arc;
 
-use crisol_core::{FieldDefinition, ModelDefinition, ModuleManifest, OnDelete, Value};
+use crisol_core::{
+    Domain, DomainOperator, FieldDefinition, ModelDefinition, ModuleManifest, OnDelete, Value,
+};
 use crisol_loader::{ExternalIdentifier, ExternalIdentifierStore, ModuleInstaller};
 use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, Module, ModuleDataFile, RegistryBuilder};
@@ -75,7 +77,7 @@ async fn install(pool: &PgPool, module: &CatalogModule) -> crisol_loader::Instal
     report
 }
 
-async fn environment(pool: &PgPool, module: &CatalogModule) -> Environment {
+async fn open_environment(pool: &PgPool, module: &CatalogModule) -> Environment {
     let modules: Vec<&dyn Module> = vec![&BaseModule, module];
     let registry = Arc::new(RegistryBuilder::build(&modules, &["catalog".to_owned()]).unwrap());
     Environment::begin(registry, pool).await.unwrap()
@@ -112,7 +114,7 @@ async fn an_empty_many2one_in_a_data_file_clears_the_link() {
         </crisol>"#,
     };
     install(&pool, &second).await;
-    let mut environment = environment(&pool, &second).await;
+    let mut environment = open_environment(&pool, &second).await;
     let items = record_of(&mut environment, "menu_items").await.unwrap();
     let rows = environment
         .browse("ir.ui.menu", vec![items])
@@ -120,4 +122,85 @@ async fn an_empty_many2one_in_a_data_file_clears_the_link() {
         .await
         .unwrap();
     assert_eq!(rows[0].get("parent_id"), Some(&Value::Null));
+}
+
+#[tokio::test]
+async fn an_update_deletes_the_records_a_module_no_longer_ships() {
+    let pool = fresh_pool("loader_orphans").await;
+    let first = CatalogModule {
+        data: r#"<crisol>
+            <record id="menu_root" model="ir.ui.menu"><field name="name">Catalog</field></record>
+            <record id="menu_items" model="ir.ui.menu">
+                <field name="name">Items</field>
+                <field name="parent_id" ref="menu_root"/>
+            </record>
+            <record id="menu_tags" model="ir.ui.menu">
+                <field name="name">Tags</field>
+                <field name="parent_id" ref="menu_root"/>
+            </record>
+            <record id="tag_used" model="catalog.tag"><field name="name">Used</field></record>
+            <record id="item_kept" model="catalog.item">
+                <field name="name">Kept</field>
+                <field name="tag_id" ref="tag_used"/>
+            </record>
+            <data noupdate="1">
+                <record id="tag_customized" model="catalog.tag"><field name="name">Mine</field></record>
+            </data>
+        </crisol>"#,
+    };
+    install(&pool, &first).await;
+    let mut environment = open_environment(&pool, &first).await;
+    let tags_menu = record_of(&mut environment, "menu_tags").await.unwrap();
+    let customized = record_of(&mut environment, "tag_customized").await.unwrap();
+    environment.rollback().await.unwrap();
+
+    let second = CatalogModule {
+        data: r#"<crisol>
+            <record id="menu_root" model="ir.ui.menu"><field name="name">Catalog</field></record>
+            <record id="menu_items" model="ir.ui.menu">
+                <field name="name">Items</field>
+                <field name="parent_id" ref="menu_root"/>
+            </record>
+            <record id="item_kept" model="catalog.item"><field name="name">Kept</field></record>
+        </crisol>"#,
+    };
+    let report = install(&pool, &second).await;
+    assert_eq!(report.orphans_removed, ["catalog.menu_tags"]);
+    let [(kept, reason)] = report.orphans_kept.as_slice() else {
+        panic!("one record kept: {:?}", report.orphans_kept);
+    };
+    assert_eq!(kept, "catalog.tag_used");
+    assert!(!reason.is_empty());
+
+    let mut environment = open_environment(&pool, &second).await;
+    assert_eq!(record_of(&mut environment, "menu_tags").await, None);
+    assert!(record_of(&mut environment, "menu_items").await.is_some());
+    assert!(
+        record_of(&mut environment, "tag_used").await.is_some(),
+        "a refused deletion keeps its identifier"
+    );
+    assert_eq!(
+        record_of(&mut environment, "tag_customized").await,
+        Some(customized)
+    );
+    let tags_domain = Domain::condition("id", DomainOperator::Equal, serde_json::json!(tags_menu));
+    assert_eq!(
+        environment
+            .search_count("ir.ui.menu", &tags_domain)
+            .await
+            .unwrap(),
+        0
+    );
+    assert!(
+        record_of(&mut environment, "base.action_partners")
+            .await
+            .is_some(),
+        "base keeps its records"
+    );
+    assert!(
+        record_of(&mut environment, "model_catalog_tag")
+            .await
+            .is_some(),
+        "reflection is not an orphan"
+    );
 }

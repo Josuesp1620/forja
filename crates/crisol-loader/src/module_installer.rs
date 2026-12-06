@@ -3,15 +3,16 @@ use std::collections::HashMap;
 use crisol_orm::{Environment, Module, SchemaSynchronizer};
 
 use crate::{
-    DataFileLoader, InstallReport, LanguageInstaller, LoaderError, ModelReflector, ModuleRecorder,
-    TranslationCatalog, TranslationOverwrite,
+    DataFileLoader, InstallReport, LanguageInstaller, LoadedIdentifiers, LoaderError,
+    ModelReflector, ModuleRecorder, OrphanCleaner, TranslationCatalog, TranslationOverwrite,
 };
 
 /// Installs or updates the registry's modules in one transaction: schema,
 /// model reflection (`ir.model`, `ir.model.fields`), `ir.module.module`
 /// rows, then for each module in dependency order its
 /// data files and its terms in every active language. A language a module
-/// activates also gets the terms of the modules loaded before it.
+/// activates also gets the terms of the modules loaded before it. Records
+/// the modules no longer ship are deleted at the end (`OrphanCleaner`).
 pub struct ModuleInstaller;
 
 impl ModuleInstaller {
@@ -31,13 +32,15 @@ impl ModuleInstaller {
         let catalog = TranslationCatalog::from_modules(available)?;
         let mut languages = LanguageInstaller::active_codes(environment).await?;
         let order = environment.registry().module_order().to_vec();
+        let mut loaded = LoadedIdentifiers::new();
         for name in order {
             let module = modules
                 .get(&name)
                 .ok_or_else(|| LoaderError::UnknownExternalIdentifier(name.clone()))?;
-            ModuleRecorder::record(environment, &module.manifest()).await?;
+            ModuleRecorder::record(environment, &module.manifest(), &mut loaded).await?;
             for file in module.data_files() {
-                let (created, updated) = DataFileLoader::load(environment, &name, &file).await?;
+                let (created, updated) =
+                    DataFileLoader::load(environment, &name, &file, &mut loaded).await?;
                 report.records_created += created;
                 report.records_updated += updated;
             }
@@ -66,6 +69,8 @@ impl ModuleInstaller {
             languages = active;
             report.modules.push(name);
         }
+        let modules = report.modules.clone();
+        OrphanCleaner::clean(environment, &modules, &loaded, &mut report).await?;
         Ok(report)
     }
 }

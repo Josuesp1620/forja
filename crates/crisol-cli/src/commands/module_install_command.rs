@@ -4,9 +4,13 @@ use crisol_loader::ModuleInstaller;
 use crisol_orm::{Environment, RegistryBuilder};
 use sqlx::postgres::PgPoolOptions;
 
+use crate::installed_modules::InstalledModules;
 use crate::module_catalog::ModuleCatalog;
 
-/// `crisol module-install sale,stock`: one transaction, all or nothing.
+/// `crisol module-install sale,stock`: one transaction, all or nothing. The
+/// modules already installed are updated with them, as Odoo keeps every
+/// installed module in its registry; their records no longer shipped are
+/// removed.
 pub struct ModuleInstallCommand;
 
 impl ModuleInstallCommand {
@@ -16,11 +20,15 @@ impl ModuleInstallCommand {
         modules: &[String],
     ) -> Result<(), Box<dyn std::error::Error>> {
         let available = catalog.modules();
-        let registry = Arc::new(RegistryBuilder::build(&available, modules)?);
         let pool = PgPoolOptions::new()
             .max_connections(2)
             .connect(database_url)
             .await?;
+        let mut requested = InstalledModules::read(&pool).await.unwrap_or_default();
+        requested.extend(modules.iter().cloned());
+        requested.sort();
+        requested.dedup();
+        let registry = Arc::new(RegistryBuilder::build(&available, &requested)?);
         let mut environment = Environment::begin(registry, &pool).await?;
         let report = ModuleInstaller::install(&mut environment, &available).await?;
         environment.commit().await?;
@@ -31,9 +39,14 @@ impl ModuleInstallCommand {
             report.schema.columns_added.len()
         );
         println!(
-            "records created: {}, updated: {}",
-            report.records_created, report.records_updated
+            "records created: {}, updated: {}, removed: {}",
+            report.records_created,
+            report.records_updated,
+            report.orphans_removed.len()
         );
+        for (xml_id, reason) in &report.orphans_kept {
+            println!("kept {xml_id}, no longer shipped: {reason}");
+        }
         Ok(())
     }
 }

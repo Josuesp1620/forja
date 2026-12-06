@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use crisol_core::{Domain, DomainOperator, FieldValues, Value};
 use crisol_loader::{
-    DataFileLoader, ModuleInstaller, OdooDomain, OdooDomainTranslator, OdooPermissionImporter,
-    OdooPermissionReader, PermissionImportReport,
+    DataFileLoader, LoadedIdentifiers, ModuleInstaller, OdooDomain, OdooDomainTranslator,
+    OdooPermissionImporter, OdooPermissionReader, PermissionImportReport,
 };
 use crisol_module_base::BaseModule;
 use crisol_orm::{Environment, Module, ModuleDataFile, RegistryBuilder, SearchOptions};
@@ -136,6 +136,7 @@ async fn odoo_access_rows_rules_and_ir_access_become_permissions() {
         &mut environment,
         "odoo_sales",
         &ModuleDataFile::new("security/rules.xml", RULES_XML),
+        &mut LoadedIdentifiers::new(),
     )
     .await
     .unwrap();

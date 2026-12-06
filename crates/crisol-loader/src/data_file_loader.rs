@@ -5,8 +5,9 @@ use crisol_orm::{Environment, ModuleDataFile};
 use crisol_views::{DataFileParser, DataRecord, XmlDocumentWriter};
 
 use crate::{
-    CsvDataReader, DataValueConverter, ExternalIdentifier, ExternalIdentifierStore, LoaderError,
-    OdooPermissionImporter, OdooPermissionReader, PermissionImportReport, RecordOutcome,
+    CsvDataReader, DataValueConverter, ExternalIdentifier, ExternalIdentifierStore,
+    LoadedIdentifiers, LoaderError, OdooPermissionImporter, OdooPermissionReader,
+    PermissionImportReport, RecordOutcome,
 };
 
 /// Loads the `<record>` elements of a data file: creates each record the
@@ -24,11 +25,13 @@ impl DataFileLoader {
     pub const FIELD_ALIASES: [(&'static str, &'static str, &'static str); 1] =
         [("ir.ui.view", "arch", "arch_db")];
 
-    /// Returns `(created, updated)`.
+    /// Returns `(created, updated)`; the identifiers of the file's records
+    /// go to `loaded`.
     pub async fn load(
         environment: &mut Environment,
         module: &str,
         file: &ModuleDataFile,
+        loaded: &mut LoadedIdentifiers,
     ) -> Result<(usize, usize), LoaderError> {
         let mut counts = (0, 0);
         let mut imported = PermissionImportReport::default();
@@ -53,8 +56,11 @@ impl DataFileLoader {
         };
         counts.0 += imported.created;
         counts.1 += imported.updated;
+        for identifier in imported.identifiers {
+            loaded.insert(identifier);
+        }
         for record in &records {
-            let outcome = Self::load_record(environment, module, record)
+            let outcome = Self::load_record(environment, module, record, loaded)
                 .await
                 .map_err(|error| LoaderError::Data {
                     file: format!("{module}/{}", file.path),
@@ -74,8 +80,10 @@ impl DataFileLoader {
         environment: &mut Environment,
         module: &str,
         record: &DataRecord,
+        loaded: &mut LoadedIdentifiers,
     ) -> Result<RecordOutcome, LoaderError> {
         let identifier = ExternalIdentifier::parse(&record.xml_id, module)?;
+        loaded.insert(identifier.clone());
         let existing = ExternalIdentifierStore::lookup(environment, &identifier).await?;
         if let Some((_, _, true)) = existing {
             return Ok(RecordOutcome::Kept);
