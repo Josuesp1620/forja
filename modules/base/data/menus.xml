@@ -135,6 +135,11 @@
         <field name="view_mode">kanban,list,form</field>
         <field name="help">No module found! You should try other search criteria.</field>
     </record>
+    <record id="ir_config_list_action" model="ir.actions.act_window">
+        <field name="name">System Parameters</field>
+        <field name="path">system-parameters</field>
+        <field name="res_model">ir.config_parameter</field>
+    </record>
     <record id="action_attachment" model="ir.actions.act_window">
         <field name="name">Attachments</field>
         <field name="path">attachments</field>
@@ -405,6 +410,17 @@
         <field name="name">Sequences</field>
         <field name="parent_id" ref="next_id_5"/>
         <field name="action_id" ref="action_sequences"/>
+        <field name="sequence" type="int">10</field>
+    </record>
+    <record id="menu_ir_property" model="ir.ui.menu">
+        <field name="name">Parameters</field>
+        <field name="parent_id" ref="menu_technical"/>
+        <field name="sequence" type="int">24</field>
+    </record>
+    <record id="ir_config_menu" model="ir.ui.menu">
+        <field name="name">System Parameters</field>
+        <field name="parent_id" ref="menu_ir_property"/>
+        <field name="action_id" ref="ir_config_list_action"/>
         <field name="sequence" type="int">10</field>
     </record>
     <record id="menu_action_attachment" model="ir.ui.menu">

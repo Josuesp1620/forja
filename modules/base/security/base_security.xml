@@ -308,6 +308,12 @@
         <field name="group_id" ref="group_system"/>
         <field name="operations">read,write,archive,create,import,unlink</field>
     </record>
+    <record id="grant_config_parameter_system" model="crisol.grant">
+        <field name="name">System parameters for administrators</field>
+        <field name="model">ir.config_parameter</field>
+        <field name="group_id" ref="group_system"/>
+        <field name="operations">read,write,archive,create,import,unlink</field>
+    </record>
     <record id="grant_module_system" model="crisol.grant">
         <field name="name">Modules for administrators</field>
         <field name="model">ir.module.module</field>

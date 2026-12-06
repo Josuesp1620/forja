@@ -4,11 +4,12 @@ use crisol_core::{CodeTerm, ModuleManifest};
 use crisol_orm::{ImageProcessor, Module, ModuleDataFile, ModuleTranslationFile, RegistryBuilder};
 
 use crate::models::{
-    ApiKey, Attachment, AuditEntry, Bank, Company, Country, CountryGroup, CountryState, Currency,
-    CurrencyRate, Device, DeviceLog, ExternalIdentifier, FieldPermission, Filter, Grant, Group,
-    GroupPrivilege, InstalledModule, Language, Menu, ModuleCategory, ModuleDependency, Partner,
-    PartnerBank, PartnerCategory, PartnerIndustry, PermissionState, ReflectedField, ReflectedModel,
-    ReflectedSelection, Sequence, SequenceDateRange, Session, User, UserLog, View, WindowAction,
+    ApiKey, Attachment, AuditEntry, Bank, Company, ConfigParameter, Country, CountryGroup,
+    CountryState, Currency, CurrencyRate, Device, DeviceLog, ExternalIdentifier, FieldPermission,
+    Filter, Grant, Group, GroupPrivilege, InstalledModule, Language, Menu, ModuleCategory,
+    ModuleDependency, Partner, PartnerBank, PartnerCategory, PartnerIndustry, PermissionState,
+    ReflectedField, ReflectedModel, ReflectedSelection, Sequence, SequenceDateRange, Session, User,
+    UserLog, View, WindowAction,
 };
 
 use crate::services::PermissionGeneration;
@@ -74,6 +75,7 @@ impl Module for BaseModule {
         registry.model(Sequence::definition());
         registry.model(SequenceDateRange::definition());
         registry.model(AuditEntry::definition());
+        registry.model(ConfigParameter::definition());
         Partner::register_methods(registry);
         WindowAction::register_methods(registry);
         Sequence::register_methods(registry);
@@ -148,6 +150,10 @@ impl Module for BaseModule {
             ModuleDataFile::new(
                 "views/technical_views.xml",
                 include_str!("../views/technical_views.xml"),
+            ),
+            ModuleDataFile::new(
+                "views/config_parameter_views.xml",
+                include_str!("../views/config_parameter_views.xml"),
             ),
             ModuleDataFile::new("data/menus.xml", include_str!("../data/menus.xml")),
         ]

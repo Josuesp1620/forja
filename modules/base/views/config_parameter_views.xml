@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<crisol>
+    <record id="view_ir_config_search" model="ir.ui.view">
+        <field name="name">ir.config_parameter.search</field>
+        <field name="model">ir.config_parameter</field>
+        <field name="arch" type="xml">
+            <search string="System Properties">
+                <field name="key" string="Key"/>
+                <field name="value"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_ir_config_list" model="ir.ui.view">
+        <field name="name">ir.config_parameter.list</field>
+        <field name="model">ir.config_parameter</field>
+        <field name="arch" type="xml">
+            <list string="System Parameters">
+                <field name="key"/>
+                <field name="value"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ir_config_form" model="ir.ui.view">
+        <field name="name">ir.config_parameter.form</field>
+        <field name="model">ir.config_parameter</field>
+        <field name="arch" type="xml">
+            <form string="System Parameters">
+                <sheet>
+                    <group>
+                        <field name="key"/>
+                        <field name="value"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</crisol>
