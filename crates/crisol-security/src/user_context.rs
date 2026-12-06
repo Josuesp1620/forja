@@ -9,6 +9,8 @@ pub struct UserContext {
     pub lang: String,
     /// The user's IANA timezone (`America/Lima`), when they chose one.
     pub tz: Option<String>,
+    /// The `auth.session` the user logged in with; none for API keys.
+    pub session_id: Option<i64>,
     pub company_id: i64,
     pub company_ids: Vec<i64>,
     pub group_ids: Vec<i64>,

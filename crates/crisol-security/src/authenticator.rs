@@ -49,11 +49,12 @@ impl Authenticator {
                 "expires_at",
                 Value::DateTime(Utc::now() + Duration::days(Self::SESSION_DAYS)),
             );
-        environment
+        let session = environment
             .create(Self::SESSION_MODEL, vec![session])
             .await?;
         Self::record_login(environment, user_id).await?;
-        let context = UserContextLoader::load(environment, user_id).await?;
+        let mut context = UserContextLoader::load(environment, user_id).await?;
+        context.session_id = session.ids().first().copied();
         Ok((token, context))
     }
 
@@ -94,12 +95,39 @@ impl Authenticator {
                 &SearchOptions::new().limit(1),
             )
             .await?;
-        let user_id = sessions
-            .first()
-            .and_then(|session| session.get("user_id"))
+        let session = sessions.first().ok_or(SecurityError::NotAuthenticated)?;
+        let user_id = session
+            .get("user_id")
             .and_then(Value::as_integer)
             .ok_or(SecurityError::NotAuthenticated)?;
-        UserContextLoader::load(environment, user_id).await
+        let mut context = UserContextLoader::load(environment, user_id).await?;
+        context.session_id = session.get("id").and_then(Value::as_integer);
+        Ok(context)
+    }
+
+    /// Fails unless `password` is the password of the user, for actions that
+    /// ask for it again (Odoo's identity check).
+    pub async fn verify_password(
+        environment: &mut Environment,
+        user_id: i64,
+        password: &str,
+    ) -> Result<(), SecurityError> {
+        environment.enter_sudo();
+        let users = environment
+            .browse(UserContextLoader::USER_MODEL, vec![user_id])
+            .read(environment, &["password_hash"])
+            .await;
+        environment.leave_sudo();
+        let users = users?;
+        let stored_hash = users
+            .first()
+            .and_then(|user| user.get("password_hash"))
+            .and_then(Value::as_text)
+            .unwrap_or_default();
+        if stored_hash.is_empty() || !PasswordDigest::verify(password, stored_hash) {
+            return Err(SecurityError::InvalidCredentials);
+        }
+        Ok(())
     }
 
     pub async fn logout(

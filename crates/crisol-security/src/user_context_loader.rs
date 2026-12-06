@@ -61,6 +61,7 @@ impl UserContextLoader {
                 .filter(|lang| !lang.is_empty())
                 .unwrap_or_else(|| Self::DEFAULT_LANGUAGE.to_owned()),
             tz: Some(text("tz")).filter(|tz| !tz.is_empty()),
+            session_id: None,
             company_id,
             company_ids,
             group_ids,

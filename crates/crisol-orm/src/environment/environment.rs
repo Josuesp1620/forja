@@ -24,6 +24,7 @@ pub struct Environment {
     company_id: Option<i64>,
     timezone: Option<String>,
     language: String,
+    session_id: Option<i64>,
     attachment_store: Option<Arc<dyn AttachmentStore>>,
     access_policy: Option<Arc<dyn AccessPolicy>>,
     sudo_depth: u32,
@@ -43,6 +44,7 @@ impl Environment {
             company_id: None,
             timezone: None,
             language: TranslatedText::SOURCE_LANGUAGE.to_owned(),
+            session_id: None,
             attachment_store: None,
             access_policy: None,
             sudo_depth: 0,
@@ -69,6 +71,17 @@ impl Environment {
 
     pub fn timezone(&self) -> Option<&str> {
         self.timezone.as_deref()
+    }
+
+    /// The interactive session (`auth.session` id) the request runs in, as
+    /// Odoo's `request.session`; requests with an API key have none.
+    pub fn with_session(mut self, session_id: i64) -> Self {
+        self.session_id = Some(session_id);
+        self
+    }
+
+    pub fn session_id(&self) -> Option<i64> {
+        self.session_id
     }
 
     /// The language of translatable fields (`es_PE`); `en_US` by default.

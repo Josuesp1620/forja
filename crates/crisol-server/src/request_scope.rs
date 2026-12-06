@@ -74,6 +74,9 @@ impl RequestScope {
         if let Some(timezone) = &user.tz {
             environment = environment.with_timezone(timezone);
         }
+        if let Some(session_id) = user.session_id {
+            environment = environment.with_session(session_id);
+        }
         let environment = environment
             .with_user(user.user_id)
             .with_companies(user.company_ids.clone())
