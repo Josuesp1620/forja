@@ -12,7 +12,7 @@ use crate::models::{
     SequenceDateRange, Session, User, UserLog, View, WindowAction,
 };
 
-use crate::services::{DefaultValues, PermissionGeneration};
+use crate::services::{DefaultValues, NewUserGroups, PermissionGeneration};
 
 /// Registers the base models, methods, data, views, menus and translations.
 pub struct BaseModule;
@@ -85,6 +85,7 @@ impl Module for BaseModule {
         Device::register_methods(registry);
         ApiKey::register_methods(registry);
         registry.change_observer(Arc::new(PermissionGeneration));
+        registry.defaults_provider(Arc::new(NewUserGroups));
         registry.defaults_provider(Arc::new(DefaultValues));
     }
 

@@ -131,4 +131,10 @@
         <field name="group_id" ref="group_erp_manager"/>
         <field name="level">editable</field>
     </record>
+
+    <data noupdate="1">
+        <record id="default_user_group" model="res.groups">
+            <field name="name">Default access for new users</field>
+        </record>
+    </data>
 </crisol>
