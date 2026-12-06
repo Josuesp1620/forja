@@ -22,6 +22,7 @@ impl UserContextLoader {
             "name",
             "login",
             "lang",
+            "tz",
             "active",
             "company_id",
             "company_ids",
@@ -59,6 +60,7 @@ impl UserContextLoader {
             lang: Some(text("lang"))
                 .filter(|lang| !lang.is_empty())
                 .unwrap_or_else(|| Self::DEFAULT_LANGUAGE.to_owned()),
+            tz: Some(text("tz")).filter(|tz| !tz.is_empty()),
             company_id,
             company_ids,
             group_ids,

@@ -11,8 +11,8 @@ use crate::request_client::RequestClient;
 use crate::{ApiError, ServerState, session_cookie::SessionCookie};
 
 /// One authenticated request: the logged-in user and an environment with
-/// their user id, companies, language and permission policy, inside one
-/// transaction. The ORM enforces the policy on every operation.
+/// their user id, companies, language, timezone and permission policy,
+/// inside one transaction. The ORM enforces the policy on every operation.
 ///
 /// A user who may read permissions can send `X-Crisol-Simulate-User` to see
 /// the application as another user: the request runs with that user's
@@ -70,6 +70,9 @@ impl RequestScope {
             user = UserContextLoader::load(&mut checker, simulated).await?;
             policy = state.permissions.policy(&mut checker, &user).await?;
             environment = checker;
+        }
+        if let Some(timezone) = &user.tz {
+            environment = environment.with_timezone(timezone);
         }
         let environment = environment
             .with_user(user.user_id)

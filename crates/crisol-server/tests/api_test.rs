@@ -1391,3 +1391,37 @@ async fn address_fields_follow_the_format_of_the_company_country() {
         assert_eq!(address_fields(&form["arch"]), expected, "{code}");
     }
 }
+
+#[tokio::test]
+async fn requests_run_in_the_user_timezone() {
+    let server = TestServer::start("api_timezone").await;
+    let cookie = server.login("admin", "admin-password").await;
+    let models = "/api/v1/models";
+    let (status, _, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.users/write"),
+            Some(&cookie),
+            json!({ "ids": [1], "values": { "tz": "America/Lima" } }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, created, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/create"),
+            Some(&cookie),
+            json!({ "values": { "name": "Acme" } }),
+        )
+        .await;
+    let (_, read, _) = server
+        .call(
+            "POST",
+            &format!("{models}/res.partner/read"),
+            Some(&cookie),
+            json!({ "ids": [created["id"]], "fields": ["tz", "lang"] }),
+        )
+        .await;
+    assert_eq!(read["records"][0]["tz"], "America/Lima");
+    assert_eq!(read["records"][0]["lang"], "es_PE");
+}
